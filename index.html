@@ -727,8 +727,12 @@
       try {
         var v = JSON.parse(localStorage.getItem(k));
         if (!v || typeof v !== 'object') continue;
-        var alias = k.slice(K.addr.length);
-        try { alias = decodeURIComponent(alias); } catch (e2) {}
+        /* 문서 id 는 base64url 이라 키에서 되돌릴 수 없다 → 기록 안의 alias 를 쓴다 */
+        var alias = String(v.alias || '');
+        if (!alias){
+          alias = k.slice(K.addr.length);
+          try { alias = decodeURIComponent(alias); } catch (e2) {}
+        }
         addrs[alias] = {
           name: String(v.name || ''),
           phone: String(v.phone || ''),
@@ -897,7 +901,17 @@
       addr: String(r.addr || ''), updatedAt: Number(r.updatedAt) || 0
     };
   }
-  function addrDocId(alias){ return encodeURIComponent(String(alias)); }
+  /* 주소 문서 id — Firestore 가 그대로 돌려주도록 URL 안전 문자(base64url)만 쓴다.
+     `%` 가 들어가면 SDK 가 풀어서 돌려줘 id 가 달라지는 문제가 생긴다. */
+  function addrDocId(alias){
+    var s = String(alias);
+    try {
+      var b = btoa(unescape(encodeURIComponent(s)));
+      return 'a' + b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch (e) {
+      return 'a' + s.replace(/[^0-9A-Za-z_-]/g, '_');
+    }
+  }
 
   /* ── 이 기기에 저장 (그리고 클라우드로) ── */
   function saveLocal(kind, id, rec){

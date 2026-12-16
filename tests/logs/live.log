@@ -1,0 +1,52 @@
+PASS 라이브 주소 200 OK
+PASS 라이브 제목
+PASS 라이브 잠금 화면 표시
+PASS manifest 200
+PASS sw.js 200
+PASS icon-192 200
+PASS icon-512 200
+PASS icon-180 200
+PASS manifest 이름·아이콘
+PASS 서비스 워커 캐시 이름
+   (이전 검사 잔여물 1건 정리)
+FAIL 시작 시 shops/seori 판매·단골·주소 비어 있음  — {'entries': 0, 'regulars': 0, 'addrs': 1}
+PASS 기기 A 클라우드 연결
+PASS A: 판매 1건
+PASS B: A 의 판매가 실시간으로 보임
+PASS B: 오늘 합계 15,000원
+PASS Firestore shops/seori/entries 에 저장됨
+PASS config/auth pinHash 있음
+PASS A: B 가 저장한 주소가 보임
+PASS B: 판매 삭제
+PASS A: B 의 삭제가 여기에도 반영
+PASS A: 오프라인에서도 입력됨
+PASS A: 오프라인 새로고침에도 남아 있음
+PASS B: 오프라인 입력이 연결되며 올라옴
+PASS A: 비번 변경 완료
+PASS Firestore 비번 해시가 새 비번으로
+PASS B: 다시 잠금
+PASS B: 옛 비번 1515 거절
+PASS B: 새 비번 2468 로 열림
+PASS 비번을 1515 로 되돌림
+FAIL 콘솔/페이지 오류 0건 (A)  — ['Failed to load resource: net::ERR_INTERNET_DISCONNECTED', 'Failed to load resource: net::ERR_INTERNET_DISCONNECTED', 'Failed to load resource: net::ERR_INTERNET_DISCONNECTED', 'Failed to load resource: net::ERR_INTERNET_DISCONNECTED']
+PASS 콘솔/페이지 오류 0건 (B)
+   (지운 검사 문서 2건)
+FAIL shops/seori 에 판매·단골·주소 남지 않음  — {'entries': [], 'regulars': [], 'addrs': ['t%3A%EB%9D%BC%EC%9D%B4%EB%B8%8C%EA%B2%80%EC%82%AC']}
+PASS config/auth 만 남음 (초기 비번 1515)
+PASS 새 기기: 잠금 화면
+PASS 새 기기: 1515 로 열림
+PASS 새 기기: 클라우드 연결
+FAIL 새 기기: 오늘 내역 0건 (검사 데이터 없음)  — {'bar': '', 'today': '1건', 'sum': '5,000원'}
+PASS 라이브 tab1 390px 넘침 없음
+PASS 라이브 tab2 390px 넘침 없음
+PASS 라이브 tab3 390px 넘침 없음
+PASS 라이브 tab1 320px 넘침 없음
+PASS 라이브 tab2 320px 넘침 없음
+PASS 라이브 tab3 320px 넘침 없음
+   (정리 후 남은 문서) {'entries': [], 'regulars': [], 'addrs': ['t%3A%EB%9D%BC%EC%9D%B4%EB%B8%8C%EA%B2%80%EC%82%AC']} 인증문서: True
+
+=== 39/43 통과 ===
+  FAIL: 시작 시 shops/seori 판매·단골·주소 비어 있음 {'entries': 0, 'regulars': 0, 'addrs': 1}
+  FAIL: 콘솔/페이지 오류 0건 (A) ['Failed to load resource: net::ERR_INTERNET_DISCONNECTED', 'Failed to load resource: net::ERR_INTERNET_DISCONNECTED', 'Failed to load resource: net::ERR_INTERNET_DISCONNECTED', 'Failed to load resource: net::ERR_INTERNET_DISCONNECTED']
+  FAIL: shops/seori 에 판매·단골·주소 남지 않음 {'entries': [], 'regulars': [], 'addrs': ['t%3A%EB%9D%BC%EC%9D%B4%EB%B8%8C%EA%B2%80%EC%82%AC']}
+  FAIL: 새 기기: 오늘 내역 0건 (검사 데이터 없음) {'bar': '', 'today': '1건', 'sum': '5,000원'}
