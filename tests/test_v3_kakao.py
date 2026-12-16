@@ -349,10 +349,10 @@ def main():
             dbs = addrdb(page)
             ok("📒 주소록 문서에도 카톡 기억 · 주소는 그대로",
                dbs["김영희"]["kakao"] == "영희짱" and dbs["김영희"]["phone"] == "010-2345-0001" and "테헤란로" in dbs["김영희"]["addr"], dbs["김영희"])
-            sub_e03 = page.evaluate("() => { const r = document.querySelector('#todayList .entry[data-id=\"e03\"] .esub'); return r ? r.textContent : ''; }")
-            ok("오늘 내역 e03 줄에도 카톡 표시", sub_e03 == "카톡 영희짱", sub_e03)
-            chip_e03 = page.evaluate("() => { const b = document.querySelector('#todayList .entry[data-id=\"e03\"] .ekk'); return b ? b.className : ''; }")
-            ok("오늘 내역 e03 칩이 ✎(수정) 로 바뀜", "ed" in chip_e03, chip_e03)
+            sub_e03 = page.evaluate("() => { const r = document.querySelector('#todayList .entry[data-id=\"e03\"] .tc-kk'); return r ? r.textContent.trim() : ''; }")
+            ok("오늘 내역 e03 줄에도 카톡 표시 (v4 표 카톡 칸)", sub_e03 == "영희짱", sub_e03)
+            chip_e03 = page.evaluate("() => { const b = document.querySelector('#todayList .entry[data-id=\"e03\"] .mini.ed'); return b ? b.className : ''; }")
+            ok("오늘 내역 e03 칸의 ✎(수정) 버튼이 살아 있음", "ed" in chip_e03 and "mini" in chip_e03, chip_e03)
 
             # ══════════════════════════════════════════════════════════════
             # C. 오늘 내역 줄의 '＋카톡' 칩 → 카톡 등록 시트 → 소급 반영
@@ -360,12 +360,12 @@ def main():
             fresh(page)
             scroll_to_sec3(page)
             chips = page.evaluate("""() => ({
-              e01: !!document.querySelector('#todayList .entry[data-id="e01"] .ekk.ed'),
-              e03: !!document.querySelector('#todayList .entry[data-id="e03"] .ekk.add'),
-              e03t: (document.querySelector('#todayList .entry[data-id="e03"] .ekk') || {}).textContent || ''
+              e01: !!document.querySelector('#todayList .entry[data-id="e01"] .mini.ed'),
+              e03: !!document.querySelector('#todayList .entry[data-id="e03"] .mini.ed:not([disabled])'),
+              e03kk: (document.querySelector('#todayList .entry[data-id="e03"] .tc-kk') || {}).textContent || ''
             })""")
-            ok("오늘 내역 — 카톡 있는 줄은 ✎ · 없는 줄은 '＋카톡' 칩", chips["e01"] and chips["e03"] and "카톡" in chips["e03t"], chips)
-            page.click('#todayList .entry[data-id="e03"] .ekk')
+            ok("오늘 내역 — 카톡 있는 줄·없는 줄 모두 ✎ 버튼(없으면 등록 시트로)", chips["e01"] and chips["e03"] and chips["e03kk"].strip() == "-", chips)
+            page.click('#todayList .entry[data-id="e03"] .mini.ed')
             page.wait_for_timeout(250)
             ks = page.evaluate("""() => ({
               open: !document.querySelector('#kkSheet').hidden,
@@ -522,13 +522,13 @@ def main():
             }""")
             page.wait_for_timeout(250)
             rows = page.evaluate("""() => Array.from(document.querySelectorAll('#todayList .entry')).map(r => ({
-              id: r.getAttribute('data-id'), names: (r.querySelector('.enames') || {}).textContent || '',
-              sub: (r.querySelector('.esub') || {}).textContent || ''
+              id: r.getAttribute('data-id'), names: (r.querySelector('.tc-tt') || {}).textContent || '',
+              sub: (r.querySelector('.tc-kk') || {}).textContent || ''
             }))""")
-            new_rows = [r for r in rows if r["sub"] == "카톡 ploy.new"]
-            ok("오늘 내역에 ployploy 줄 2개(기존 e01 + 새 판매) 모두 '카톡 ploy.new'",
+            new_rows = [r for r in rows if r["sub"].strip() == "ploy.new"]
+            ok("오늘 내역에 ployploy 줄 2개(기존 e01 + 새 판매) 모두 카톡 ploy.new",
                len(new_rows) == 2 and any(r["id"] == "e01" for r in new_rows), rows)
-            fit = page.evaluate("""() => Array.from(document.querySelectorAll('#todayList .esub')).map(e => ({t: e.textContent, cut: e.scrollWidth > e.clientWidth + 1}))
+            fit = page.evaluate("""() => Array.from(document.querySelectorAll('#todayList .tc-kk')).map(e => ({t: e.textContent, cut: e.scrollWidth > e.clientWidth + 1}))
               .filter(x => !x.cut && x.t.indexOf('ploy.new') >= 0).length""")
             ok("오늘 내역에서 카톡 ploy.new 가 잘리지 않고 다 보임", fit == 2, fit)
             no_overflow(page, "카톡 통일 후 오늘 내역 390")
@@ -587,7 +587,7 @@ def main():
             # F3. 오늘 내역 ✎ 칩 → 시트에서 새 카톡 → 중복 시트 → 취소하면 시트로 돌아옴 → 새로 통일
             fresh(page)
             scroll_to_sec3(page)
-            page.click('#todayList .entry[data-id="e01"] .ekk')
+            page.click('#todayList .entry[data-id="e01"] .mini.ed')
             page.wait_for_timeout(250)
             ok("✎ 칩 → 수정 시트에 기존 카톡 ploy.old 가 채워져 있음",
                page.input_value("#kkInput") == "ploy.old" and "수정" in page.text_content("#kkTitle"), page.input_value("#kkInput"))
@@ -642,7 +642,7 @@ def main():
             ok("'한 손님으로 합치기' → 새 판매를 ploybkk 로 합침 (새손님 흔적 없음)",
                not any(e["tiktok"] == "새손님" for e in en.values()) and len([e for e in en.values() if e["tiktok"] == "ploybkk"]) == 2
                and all(e["kakao"] == "ploy.bkk" for e in en.values() if e["tiktok"] == "ploybkk"), [(e["tiktok"], e["kakao"]) for e in en.values() if e["id"] != "e01"])
-            ok("합친 뒤 오늘 내역에도 ploybkk 카톡 표시", "카톡 ploy.bkk" in page.text_content("#todayList"), page.text_content("#todayList")[:200])
+            ok("합친 뒤 오늘 내역에도 ploybkk 카톡 표시", "ploy.bkk" in page.text_content("#todayList"), page.text_content("#todayList")[:200])
 
             # ══════════════════════════════════════════════════════════════
             # H. 고객 카톡 기억 — 비어 있는 칸 자동 채움 (제출할 때)
@@ -686,10 +686,10 @@ def main():
             }""")
             ok("320 — 카톡 자동완성 · 오늘 내역 줄 잘림 없음", not clip, clip[:6])
             compact = page.evaluate("""() => Array.from(document.querySelectorAll('#todayList .entry')).every(e => {
-                const nm = e.querySelector('.enames'), sb = e.querySelector('.esub'), k = e.querySelector('.ekk');
-                return k && getComputedStyle(k).display === 'none' && nm.scrollWidth <= nm.clientWidth + 1 && sb.scrollWidth <= sb.clientWidth + 1;
+                const nm = e.querySelector('.tc-tt'), sb = e.querySelector('.tc-kk'), k = e.querySelector('.tc-mg .mini.ed');
+                return k && getComputedStyle(k).display !== 'none' && nm.scrollWidth <= nm.clientWidth + 1 && sb.scrollWidth <= sb.clientWidth + 1;
               })""")
-            ok("320 — 오늘 내역 줄은 칩을 접고 이름을 다 보여줌 (수정은 고객 카드에서)", compact, compact)
+            ok("320 — 오늘 내역 줄에 ✎·✕ 버튼이 보이고 이름·카톡이 잘리지 않음 (v4 표)", compact, compact)
             page.screenshot(path=os.path.join(SHOTS, "v3_kakao_check_ac_320.png"))
 
             page.keyboard.press("Escape")
@@ -726,12 +726,12 @@ def main():
             page.set_viewport_size({"width": 360, "height": 800})
             fresh(page)
             r360 = page.evaluate("""() => Array.from(document.querySelectorAll('#todayList .entry')).map(e => {
-                const nm = e.querySelector('.enames'), sb = e.querySelector('.esub'), k = e.querySelector('.ekk');
+                const nm = e.querySelector('.tc-tt'), sb = e.querySelector('.tc-kk'), k = e.querySelector('.tc-mg .mini.ed');
                 return { id: e.getAttribute('data-id'), chip: k ? getComputedStyle(k).display : 'none',
                          nameCut: nm.scrollWidth > nm.clientWidth + 1, subCut: sb.scrollWidth > sb.clientWidth + 1 };
               })""")
-            ok("360 — 오늘 내역 줄 칩 보이고 이름·카톡 잘림 없음",
-               len(r360) == 4 and all(x["chip"] == "flex" and not x["nameCut"] and not x["subCut"] for x in r360), r360)
+            ok("360 — 오늘 내역 줄 버튼 보이고 이름·카톡 잘림 없음",
+               len(r360) == 4 and all(x["chip"] != "none" and not x["nameCut"] and not x["subCut"] for x in r360), r360)
 
             real = [e for e in errs if "favicon" not in e]
             ok("콘솔 오류 0", not real, real[:5])
