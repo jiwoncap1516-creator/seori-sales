@@ -94,6 +94,71 @@
     padding:2px 9px;border-radius:999px;white-space:nowrap;flex:0 0 auto;
   }
 
+  /* ══ 섹션 제목 줄 오른쪽 작은 버튼 ══════════════════════════════
+     #19748 접기·초기화·복구 시안 · #19760 "우측에 작게 만들어줘 버튼"
+     · .sec-acts  : 제목 줄 오른쪽 끝에 모으는 작은 버튼 묶음
+     · .foldbtn   : 접기/펴기 (⌃ 화살표 하나, 28×26)
+     · .tinypill  : 초기화 · 복구 (26px 높이 · 12.5px 글자)
+     높이는 26px 하나로 맞춰 제목 줄이 얇고 깔끔하게 유지된다. */
+  .sec-acts{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex:0 0 auto;min-width:0;}
+  .foldbtn{
+    flex:0 0 auto;width:28px;height:26px;padding:0;border-radius:8px;
+    border:1.5px solid rgba(28,107,76,.26);background:var(--green-soft);color:var(--green-d);
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .foldbtn svg{width:14px;height:14px;display:block;transition:transform .16s ease;}
+  .foldbtn:active{transform:translateY(1px);}
+  .foldbtn[aria-expanded="false"]{background:var(--card);border-color:var(--line-2);color:var(--sub);}
+
+  .tinypill{
+    flex:0 0 auto;height:26px;padding:0 8px;border-radius:8px;
+    border:1.5px solid var(--line-2);background:var(--card);color:var(--sub);
+    font-size:12.5px;font-weight:900;letter-spacing:-.02em;line-height:1;
+    display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
+  }
+  .tinypill:active{transform:translateY(1px);}
+  .tinypill.rd{color:var(--coral-d);border-color:rgba(207,83,48,.34);background:var(--coral-soft);}
+  .tinypill.bk{color:var(--green-d);border-color:rgba(28,107,76,.34);background:var(--green-soft);}
+  .tinypill[disabled]{
+    background:var(--card);border-color:var(--line-2);color:#B4A88C;opacity:.55;
+    transform:none;
+  }
+
+  /* ＋ 단골 추가도 같은 줄에 맞춰 작게 (접기 버튼과 높이 통일) */
+  .sec-h .addreg{
+    height:26px;padding:0 9px;border-radius:8px;border-width:1.5px;
+    font-size:12.5px;font-weight:900;letter-spacing:-.02em;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+
+  /* 접힌 섹션 — 제목 줄만 남기고 본문은 숨긴다 (칩·가격 버튼·단골 폼) */
+  #secReg.folded > :not(.sec-h),
+  #secPrice.folded > :not(.sec-h){display:none;}
+  #secPrice.folded .hint{display:none;}
+  #secReg.folded .foldbtn svg,
+  #secPrice.folded .foldbtn svg{transform:rotate(180deg);}
+
+  /* 오늘 등록 내역 — 초기화 확인 줄 (제목 바로 아래 얇게) */
+  .resetbar{
+    display:flex;align-items:center;gap:6px;margin:0 2px 6px;padding:7px 9px;
+    border-radius:12px;border:1.5px solid rgba(207,83,48,.35);background:#FFF4EE;
+  }
+  .resetbar span{
+    flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:900;color:var(--coral-d);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .resetbar .cbtn{height:30px;padding:0 12px;border-radius:9px;font-size:13px;flex:0 0 auto;}
+  .resetbar .cbtn.yes{background:var(--coral);color:#fff;}
+  .resetbar .cbtn.no{background:var(--card);border:1.5px solid var(--line-2);color:var(--sub);}
+  .resetbar .cbtn[disabled]{opacity:.5;}
+  @media (max-width:340px){
+    .sec-acts{gap:4px;}
+    .tinypill{padding:0 7px;font-size:12px;}
+    .sec-h .addreg{padding:0 7px;font-size:12px;}
+    .resetbar span{font-size:12.5px;}
+    .resetbar .cbtn{height:28px;padding:0 9px;font-size:12.5px;}
+  }
+
   /* ── 탭 1: 단골 칩 ─────────────────────── */
   .addreg{
     flex:0 0 auto;height:44px;padding:0 12px;border-radius:12px;border:2px dashed var(--green);
@@ -373,6 +438,122 @@
   .btn.copy.done{background:var(--green);color:#fff;border-color:var(--green-d);}
   .btn.copy:active{transform:translateY(1px);}
 
+  /* ══ 2번 탭 맨 위 : 계좌 · 안내 설정 (v5 시안 · #19773) ══════════
+     · .acct-bar  : 평소 한 줄. 설정 전엔 `⚙️ 계좌 · 안내 설정`, 설정 뒤엔 계좌가 보인다
+     · .acct-panel: 줄을 눌렀을 때 그 자리에서 펼쳐지는 입력칸(은행·계좌번호·예금주·안내문구)
+     설정은 이 기기(localStorage)와 클라우드(shops/seori/config/shopinfo)에 같이 남는다. */
+  .acct{margin-top:14px;}
+  .acct-bar{
+    display:flex;align-items:center;gap:9px;width:100%;text-align:left;min-height:54px;
+    padding:8px 10px 8px 12px;border-radius:16px;border:2px dashed var(--line-2);
+    background:rgba(255,253,246,.72);box-shadow:none;color:var(--sub);
+  }
+  .acct-bar.set{
+    border-style:solid;border-color:rgba(28,107,76,.34);color:var(--ink);
+    background:linear-gradient(180deg,#FFFDF6,#F2F8F3);box-shadow:var(--shadow);
+  }
+  .acct-bar:active{transform:translateY(1px);}
+  .acct-ico{flex:0 0 auto;font-size:19px;line-height:1;width:22px;text-align:center;}
+  .acct-bar:not(.set) .acct-ico{opacity:.45;filter:grayscale(1);}
+  .acct-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;}
+  .acct-val{
+    font-size:16.5px;font-weight:900;letter-spacing:-.01em;line-height:1.25;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .acct-bar.set .acct-val{color:var(--green-d);font-variant-numeric:tabular-nums;}
+  .acct-sub{
+    font-size:12.5px;font-weight:800;color:var(--sub);line-height:1.3;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .acct-bar.set .acct-sub{color:#4C7A62;}
+  .acct-gear{
+    flex:0 0 auto;width:34px;height:34px;border-radius:10px;background:var(--paper);
+    display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1;
+    border:1.5px solid var(--line);
+  }
+  .acct-bar.set .acct-gear{background:#fff;border-color:rgba(28,107,76,.24);}
+
+  .acct-panel{
+    margin-top:8px;padding:12px;border-radius:18px;border:2px solid var(--green);
+    background:var(--card);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;
+  }
+  .arow{display:flex;align-items:center;gap:8px;min-width:0;}
+  .arow > label{flex:0 0 60px;font-size:15px;font-weight:900;color:var(--sub);line-height:1.2;}
+  .arow .in{flex:1 1 auto;min-width:0;width:auto;height:46px;font-size:18px;padding:0 11px;}
+  .acct-panel .in:focus-visible,.acct-panel .in:focus{outline:0;border-color:var(--green);box-shadow:0 0 0 3px rgba(28,107,76,.16);}
+  .arow textarea.in{height:auto;min-height:58px;padding:8px 11px;font-size:17px;line-height:1.35;}
+  .arow > .in::placeholder{font-size:16px;}
+
+  .acct-prev{
+    background:var(--paper);border:2px dashed var(--line-2);border-radius:13px;padding:8px 11px 9px;
+  }
+  .acct-prev .ap-lab{
+    display:block;font-size:12px;font-weight:900;color:var(--sub);letter-spacing:.04em;margin-bottom:3px;
+  }
+  .acct-prev pre{
+    margin:0;font-family:inherit;font-size:13.5px;font-weight:800;color:var(--ink);
+    line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;
+  }
+  .acct-btns{display:flex;gap:8px;margin-top:2px;}
+  .acct-btns .btn{
+    flex:1 1 0;min-width:0;height:50px;border-radius:14px;font-size:18px;font-weight:900;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  /* ══ 손님 카드 — 틱톡 · 카톡 칩 + 카톡 아이디 복사 (#19773) ═══════
+     카톡 칩 안 오른쪽 작은 `📋 복사` — 누르면 아이디만 복사된다. */
+  .who{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px;min-width:0;}
+  .who-t{
+    display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%;
+    height:30px;padding:0 10px;border-radius:999px;font-size:14.5px;font-weight:800;line-height:1;
+  }
+  .who-t.tik{background:inherit;background-color:var(--green-soft);color:var(--green-d);}
+  .who-t.kak{background-color:var(--gold-soft);color:var(--gold-d);padding-right:3px;gap:4px;}
+  .who-k{font-size:11.5px;font-weight:900;opacity:.72;letter-spacing:-.01em;}
+  .who-t b{font-weight:900;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .kcp{
+    flex:0 0 auto;height:24px;padding:0 8px;border-radius:999px;
+    border:1.5px solid rgba(122,84,8,.3);background:#fff;color:var(--gold-d);
+    font-size:11.5px;font-weight:900;letter-spacing:-.02em;line-height:1;
+    display:inline-flex;align-items:center;gap:2px;white-space:nowrap;
+    transition:background .12s,color .12s,border-color .12s;
+  }
+  .kcp:active{transform:translateY(1px);}
+  .kcp.done{background:var(--gold);border-color:var(--gold-d);color:#fff;}
+
+  /* ══ 토스트 (카톡 아이디 복사됨 · 저장됨) ═════════════════════════ */
+  .toast{
+    position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:80;
+    transform:translateX(-50%) translateY(10px);max-width:calc(100vw - 36px);
+    padding:11px 18px;border-radius:999px;background:rgba(15,75,52,.97);color:#FFF8E6;
+    font-size:15px;font-weight:900;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;
+    box-shadow:0 14px 26px -14px rgba(0,0,0,.85);
+    opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease;
+  }
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+  @media (prefers-reduced-motion:reduce){ .toast{transition:none;} }
+
+  /* ══ 클립보드가 막혔을 때 — 선택 복사 시트 ══════════════════════ */
+  .kcp-in{
+    text-align:center;font-size:22px;font-weight:900;letter-spacing:.01em;
+    font-variant-numeric:tabular-nums;background:#fff;
+  }
+  .kcp-in:focus,.kcp-in:focus-visible{outline:0;border-color:var(--green);box-shadow:0 0 0 3px rgba(28,107,76,.16);}
+
+  @media (max-width:340px){
+    .acct{margin-top:12px;}
+    .acct-bar{min-height:52px;padding:8px 8px 8px 10px;gap:7px;}
+    .acct-val{font-size:15.5px;}
+    .acct-sub{font-size:12px;}
+    .acct-gear{width:30px;height:30px;font-size:15px;}
+    .arow > label{flex:0 0 52px;font-size:14px;}
+    .arow .in{height:44px;font-size:17px;}
+    .arow textarea.in{font-size:16px;min-height:54px;}
+    .acct-prev pre{font-size:12.5px;}
+    .who-t{height:28px;padding:0 8px;font-size:13.5px;gap:4px;}
+    .kcp{height:23px;padding:0 7px;font-size:11px;}
+  }
+
   /* ── 탭 3: 고객분류표 ──────────────────── */
   .searchwrap{
     margin-top:14px;display:flex;align-items:center;gap:8px;height:60px;padding:0 14px;border-radius:18px;
@@ -650,6 +831,116 @@
   }
   .aw-ok:active{transform:translateY(1px);background:#fff;}
 
+  /* ══ 3번 탭 : 주소 검색 · 송장 체크 · CJ 엑셀 (v5 시안 · #19810) ════════ */
+
+  /* 검색창 — 화면 위에 붙어 따라온다 + 오른쪽 작은 ✕ (검색어가 있을 때만) */
+  .searchwrap{position:sticky;top:0;z-index:16;}
+  .searchin::-webkit-search-cancel-button,
+  .searchin::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none;}
+  .searchin{padding-right:36px;}
+  .searchx{
+    position:absolute;right:7px;top:50%;transform:translateY(-50%);
+    width:32px;height:32px;border-radius:50%;display:none;align-items:center;justify-content:center;
+    background:var(--paper);border:1.5px solid var(--line);color:var(--sub);
+    font-size:13px;font-weight:900;line-height:1;
+  }
+  .searchx.on{display:flex;}
+  .searchx:active{background:var(--line);}
+
+  /* 📒 주소록에서 찾음 — 검색했을 때만 나오는 카드 */
+  .hit-h{margin-top:16px;}
+  .hit-h h2{font-size:17px;}
+  .dbhit{padding:12px 12px 11px;}
+  .dbhit-head{display:flex;align-items:center;gap:7px;min-width:0;}
+  .dbhit-name{
+    margin:0;font-size:19px;font-weight:900;letter-spacing:-.02em;line-height:1.2;
+    min-width:0;overflow-wrap:anywhere;
+  }
+  .dbhit-meta{
+    margin:4px 0 0;font-size:12.5px;font-weight:800;color:var(--sub);line-height:1.35;
+  }
+  .dbhit .addr{margin-top:8px;padding-top:8px;gap:6px;}
+  .dbhit .addr-t{font-size:14px;}
+  .dbhit .afield .in{height:46px;font-size:17px;padding:0 10px;}
+  .dbhit .af-lab{flex:0 0 50px;font-size:14.5px;}
+  .dbhit .afield.top .af-lab{padding-top:12px;}
+  .dbhit textarea.in{min-height:58px;font-size:16.5px;padding:8px 10px;}
+  .dbhit .addr-btns .btn{min-height:46px;font-size:15.5px;border-radius:12px;}
+
+  /* 고객 카드 — 이름 앞 체크박스 */
+  .cust-titlerow{display:flex;align-items:center;gap:9px;min-width:0;}
+  .cust-titlerow .cust-name{flex:1 1 auto;min-width:0;}
+  .pick{position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer;}
+  .pick input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;margin:0;}
+  .ckbox{
+    width:30px;height:30px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;
+    background:#fff;border:2.5px solid var(--line-2);color:transparent;
+    font-size:17px;font-weight:900;line-height:1;transition:background .12s,border-color .12s,color .12s;
+  }
+  .pick input:checked + .ckbox{background:var(--green);border-color:var(--green-d);color:#fff;}
+  .pick input:disabled + .ckbox{background:var(--paper);border-style:dashed;border-color:var(--line-2);opacity:.7;}
+  .pick input:focus-visible + .ckbox{outline:3px solid var(--coral);outline-offset:2px;}
+  .pick:active .ckbox{transform:scale(.94);}
+  .ckneed{
+    flex:0 0 auto;padding:2px 7px;border-radius:999px;white-space:nowrap;
+    font-size:11px;font-weight:900;color:var(--coral-d);background:var(--coral-soft);
+    border:1.5px solid rgba(207,83,48,.28);
+  }
+
+  /* 하단 고정 — CJ 송장 엑셀 만들기 */
+  .cjbar{
+    position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:19;
+    margin-top:18px;padding:9px 10px 8px;border-radius:18px;
+    background:rgba(255,253,246,.98);border:2px solid var(--green);
+    box-shadow:0 16px 26px -18px rgba(20,40,30,.9), inset 0 1px 0 rgba(255,255,255,.9);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .cjrow{display:flex;align-items:center;gap:8px;}
+  .cjall{
+    flex:0 0 auto;display:flex;align-items:center;gap:7px;min-height:40px;padding:0 9px 0 3px;
+    border-radius:12px;font-size:12.5px;font-weight:900;color:var(--sub);white-space:nowrap;
+    letter-spacing:-.02em;
+  }
+  .cjall .ckbox{width:24px;height:24px;border-radius:7px;font-size:14px;border-width:2px;}
+  .cjall[aria-pressed="true"]{background:var(--green-soft);color:var(--green-d);}
+  .cjall[aria-pressed="true"] .ckbox{background:var(--green);border-color:var(--green-d);color:#fff;}
+  .cjall:active{transform:translateY(1px);}
+  .cjgo{
+    flex:1 1 auto;min-width:0;min-height:48px;padding:0 10px;border-radius:13px;
+    display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
+    background:linear-gradient(180deg,#238059,var(--green));color:#fff;
+    border:2px solid var(--green-d);font-size:clamp(14.5px,4.1vw,16px);font-weight:900;letter-spacing:-.02em;
+    box-shadow:0 8px 14px -10px rgba(15,75,52,.9);
+  }
+  .cjgo b{font-variant-numeric:tabular-nums;}
+  .cjgo:disabled{background:var(--paper);color:#A79B80;border-color:var(--line-2);box-shadow:none;}
+  .cjgo:not(:disabled):active{transform:translateY(1px);}
+  .cjnote{
+    margin:0;font-size:11.5px;font-weight:800;color:var(--sub);line-height:1.25;text-align:center;
+  }
+
+  /* 결과 알림 (내려받았어요 · 저장했어요) */
+  .cjtoast{
+    position:fixed;left:20px;right:20px;bottom:calc(184px + env(safe-area-inset-bottom));
+    z-index:60;padding:11px 15px;border-radius:14px;
+    background:rgba(31,44,37,.96);color:#FFF8E6;font-size:14px;font-weight:800;line-height:1.35;
+    text-align:center;box-shadow:0 14px 26px -14px rgba(0,0,0,.65);word-break:normal;
+    opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .16s,transform .16s;
+  }
+  .cjtoast.on{opacity:1;transform:translateY(0);}
+  @media (min-width:520px){.cjtoast{left:50%;right:auto;width:420px;margin-left:-210px;}}
+
+  @media (max-width:340px){
+    .searchwrap{height:56px;padding:0 12px;}
+    .searchin{font-size:17.5px;}
+    .cjall{font-size:11.5px;gap:5px;padding-right:6px;}
+    .cjall .ckbox{width:21px;height:21px;border-radius:6px;font-size:12px;}
+    .cjgo{font-size:13.5px;min-height:44px;}
+    .cjnote{font-size:11px;}
+    .ckbox{width:27px;height:27px;border-radius:8px;font-size:15px;}
+  }
+
   /* ── 📒 기존 고객 주소 넣기 시트 ───────────────────────── */
   .dbtabs{display:flex;gap:6px;}
   .dbtab{
@@ -902,10 +1193,13 @@
   <main>
     <!-- ════════ 탭 1 : 판매 입력 ════════ -->
     <section class="tab" id="tab-input" role="tabpanel" aria-label="판매 입력">
-      <div class="sec">
+      <div class="sec" id="secReg">
         <div class="sec-h">
           <h2><span class="step">1</span>단골</h2>
-          <button type="button" class="addreg" id="btnAddReg">＋ 단골 추가</button>
+          <div class="sec-acts">
+            <button type="button" class="addreg" id="btnAddReg">＋ 단골 추가</button>
+            <button type="button" class="foldbtn" id="btnFoldReg" aria-expanded="true" aria-controls="regChips" aria-label="단골 접기" title="단골 접기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          </div>
         </div>
         <div class="chips" id="regChips"></div>
         <button type="button" class="chip-more" id="chipMore" hidden></button>
@@ -926,10 +1220,13 @@
         </div>
       </div>
 
-      <div class="sec">
+      <div class="sec" id="secPrice">
         <div class="sec-h">
           <h2><span class="step">2</span>가격</h2>
-          <span class="hint">누르면 가격이 들어가요</span>
+          <div class="sec-acts">
+            <span class="hint">누르면 가격이 들어가요</span>
+            <button type="button" class="foldbtn" id="btnFoldPrice" aria-expanded="true" aria-controls="priceBtns" aria-label="가격 접기" title="가격 접기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          </div>
         </div>
         <div class="prices" id="priceBtns">
           <button type="button" class="price" data-price="5000">5,000</button>
@@ -969,14 +1266,69 @@
         </div>
       </div>
 
-      <div class="sec">
-        <div class="sec-h"><h2>오늘 등록 내역</h2><span class="count" id="todayCount">0건</span></div>
+      <div class="sec" id="secToday">
+        <div class="sec-h">
+          <h2>오늘 등록 내역</h2>
+          <div class="sec-acts">
+            <span class="count" id="todayCount">0건</span>
+            <button type="button" class="tinypill rd" id="btnTodayReset" aria-controls="todayList"
+                    aria-label="오늘 등록 내역 초기화" title="오늘 등록 내역 비우기 · 복구로 되살릴 수 있어요">초기화</button>
+            <button type="button" class="tinypill bk" id="btnTodayRestore"
+                    aria-label="비운 내역 복구" title="복구할 내역이 없어요" disabled>복구</button>
+          </div>
+        </div>
+        <div class="resetbar" id="resetBar" hidden>
+          <span id="resetBarText">정말 비울까요?</span>
+          <button type="button" class="cbtn no" id="btnResetNo">취소</button>
+          <button type="button" class="cbtn yes" id="btnResetYes">초기화</button>
+        </div>
         <div class="list" id="todayList"></div>
       </div>
     </section>
 
     <!-- ════════ 탭 2 : 개인정산서 ════════ -->
     <section class="tab" id="tab-statement" role="tabpanel" aria-label="개인정산서" hidden>
+      <!-- 🏦 계좌 · 안내 설정 (정산서 맨 위 · 복사 문구에 자동 포함) -->
+      <div class="acct" id="acctBox">
+        <button type="button" class="acct-bar" id="acctBar" aria-expanded="false" aria-controls="acctPanel">
+          <span class="acct-ico" id="acctIco" aria-hidden="true">🏦</span>
+          <span class="acct-txt">
+            <span class="acct-val" id="acctVal">계좌 · 안내 설정</span>
+            <span class="acct-sub" id="acctSub">정산서 복사 문구에 자동으로 들어가요</span>
+          </span>
+          <span class="acct-gear" aria-hidden="true">⚙️</span>
+        </button>
+
+        <div class="acct-panel" id="acctPanel" hidden>
+          <div class="arow">
+            <label for="acctBank">은행</label>
+            <input id="acctBank" class="in" type="text" placeholder="예) 국민" autocomplete="off" enterkeyhint="next">
+          </div>
+          <div class="arow">
+            <label for="acctNo">계좌번호</label>
+            <input id="acctNo" class="in" type="text" inputmode="numeric" placeholder="예) 123-45-6789-0"
+                   autocomplete="off" spellcheck="false" enterkeyhint="next">
+          </div>
+          <div class="arow">
+            <label for="acctOwner">예금주</label>
+            <input id="acctOwner" class="in" type="text" placeholder="예) 서리놀이터" autocomplete="off" enterkeyhint="next">
+          </div>
+          <div class="arow">
+            <label for="acctNotice">안내문구</label>
+            <textarea id="acctNotice" class="in" rows="2" placeholder="예) 입금 후 카톡으로 입금자명 보내주세요"
+                      autocomplete="off"></textarea>
+          </div>
+          <div class="acct-prev">
+            <span class="ap-lab">정산서 복사에 붙는 문구</span>
+            <pre id="acctPrev"></pre>
+          </div>
+          <div class="acct-btns">
+            <button type="button" class="btn ghost" id="acctCancel">닫기</button>
+            <button type="button" class="btn primary" id="acctSave">저장</button>
+          </div>
+        </div>
+      </div>
+
       <div class="datebar">
         <label for="stmtDate">날짜</label>
         <div class="date-row">
@@ -1006,21 +1358,65 @@
     <section class="tab" id="tab-customers" role="tabpanel" aria-label="고객분류표" hidden>
       <div class="searchwrap">
         <span aria-hidden="true">🔍</span>
-        <input id="custSearch" class="searchin" type="search" placeholder="틱톡·카톡·전화번호 검색" autocomplete="off" enterkeyhint="search">
+        <input id="custSearch" class="searchin" type="search" placeholder="이름 또는 카톡 닉네임 검색" autocomplete="off" enterkeyhint="search" aria-label="이름 또는 카카오톡 닉네임으로 주소 찾기">
+        <button type="button" class="searchx" id="custSearchX" aria-label="검색어 지우기">✕</button>
       </div>
       <button type="button" class="dbopen" id="btnAddrDB">
         <span class="db-i" aria-hidden="true">📒</span>
         <span class="db-t">기존 고객 주소 넣기</span>
         <span class="db-n" id="dbCount">0명</span>
       </button>
+
+      <!-- 📒 주소록에서 찾음 — 검색어가 있을 때만 (오늘 구매 카드에 없는 사람) -->
+      <div id="dbHits" hidden>
+        <div class="sec-h hit-h">
+          <h2>📒 주소록에서 찾음</h2>
+          <div class="hgrp"><span class="count" id="dbHitCount">0명</span></div>
+        </div>
+        <div class="cards" id="dbHitList"></div>
+      </div>
+
       <div class="sec-h cust-h">
         <h2>고객분류표</h2>
         <div class="hgrp"><span class="warnpill" id="custWarn" hidden>⚠️ 확인 필요 0</span><span class="count" id="custCount">0명</span></div>
       </div>
       <div class="msg" id="custMsg" hidden></div>
       <div class="cards" id="custList"></div>
+
+      <!-- 📥 CJ 송장 엑셀 만들기 — 화면 아래에 떠 있는 바 -->
+      <div class="cjbar" id="cjBar">
+        <div class="cjrow">
+          <button type="button" class="cjall" id="cjAll" aria-pressed="false">
+            <span class="ckbox" aria-hidden="true">✓</span><span>주소 있는 고객 모두</span>
+          </button>
+          <button type="button" class="cjgo" id="cjGo" disabled>📥 CJ 송장 엑셀 <b>(0건)</b></button>
+        </div>
+        <p class="cjnote" id="cjNote">체크한 고객 주소로 CJ 로이스 32열 엑셀을 만들어요</p>
+      </div>
+
+      <div class="cjtoast" id="cjToast" role="status" aria-live="polite"></div>
     </section>
   </main>
+
+  <!-- 복사 결과 알림 (화면 아래 잠깐) -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 클립보드가 막혔을 때 — 선택해서 복사하는 시트 -->
+  <div class="sheet-w" id="kcpSheet" role="dialog" aria-modal="true" aria-labelledby="kcpTitle" hidden>
+    <div class="sheet-bg" id="kcpBg"></div>
+    <div class="sheet">
+      <div class="sheet-h">
+        <h2 id="kcpTitle">📋 카톡 아이디 복사</h2>
+        <button type="button" class="sheet-x" id="kcpX" aria-label="닫기">✕</button>
+      </div>
+      <p class="note">이 브라우저가 <b>자동 복사를 막고 있어요</b>. 아래 칸을 길게 눌러 <b>전체 선택 → 복사</b> 해 주세요.</p>
+      <input id="kcpVal" class="in kcp-in" type="text" readonly autocomplete="off" spellcheck="false">
+      <div class="sheet-btns">
+        <button type="button" class="btn ghost" id="kcpPick">전체 선택</button>
+        <button type="button" class="btn primary" id="kcpTry">한 번 더 복사</button>
+      </div>
+    </div>
+  </div>
 
   <nav class="tabbar" role="tablist" aria-label="화면 이동">
     <button type="button" class="tb on" role="tab" data-tab="input" aria-selected="true"><span class="i" aria-hidden="true">✏️</span><span>판매 입력</span></button>
@@ -1694,6 +2090,7 @@
       }
     }, function(e){ warnOnce(e, 'auth snap'); });
     CL.unsubs.push(un);
+    infoWatch();                         /* 계좌 · 안내 설정도 다른 폰과 실시간으로 맞춘다 */
   }
 
   function watchColl(kind){
@@ -1794,6 +2191,7 @@
       var h = lsGet(P.pin, '');
       if (h) pushAuth(h);
     });
+    if (lsGet(INFO_PEND, '') === '1') infoPush();     /* 오프라인 중 저장한 계좌 · 안내 */
   }
   function scheduleFlush(){
     clearTimeout(CL.flushTimer);
@@ -2129,7 +2527,10 @@
       $('#regTikTok').focus();
     }
   }
-  $('#btnAddReg').addEventListener('click', function(){ setRegForm($('#regForm').hidden); });
+  $('#btnAddReg').addEventListener('click', function(){
+    if (FOLD.reg){ setFold('reg', false, true); setRegForm(true); return; }   /* 접혀 있으면 펴고 연다 */
+    setRegForm($('#regForm').hidden);
+  });
   $('#btnRegCancel').addEventListener('click', function(){ setRegForm(false); });
   $('#btnRegSave').addEventListener('click', function(){
     var t = $('#regTikTok').value.trim();
@@ -2386,7 +2787,10 @@
     var d = String(date || '').split('-');
     var head = '[' + g.name + ' 정산서] ' + (d.length === 3 ? (d[0] + '년 ' + Number(d[1]) + '월 ' + Number(d[2]) + '일') : date);
     var lines = g.entries.map(function(e){ return '· ' + e.no + '번  ' + won(e.price); });
-    return head + '\n' + lines.join('\n') + '\n──────────\n합계 ' + won(g.total) + ' (' + g.count + '건)';
+    var body = head + '\n' + lines.join('\n') + '\n──────────\n합계 ' + won(g.total) + ' (' + g.count + '건)';
+    /* 🏦 계좌 · 안내 설정이 있으면 문구 끝에 자동으로 붙는다 (#19773) */
+    var info = infoBlockOf(SI.data);
+    return info ? (body + '\n\n' + info) : body;
   }
 
   function renderStatement(){
@@ -2413,12 +2817,14 @@
       var lines = g.entries.map(function(e){
         return '<li><span class="ln-no">' + esc(e.no) + '번</span><span class="ln-amt">' + won(e.price) + '</span></li>';
       }).join('');
-      var subs = [];
-      if (g.tiktok) subs.push('틱톡 ' + g.tiktok);
-      if (g.kakao) subs.push('카톡 ' + g.kakao);
+      var who = '';
+      if (g.tiktok) who += '<span class="who-t tik"><span class="who-k">틱톡</span><b>' + esc(g.tiktok) + '</b></span>';
+      if (g.kakao) who += '<span class="who-t kak"><span class="who-k">카톡</span><b>' + esc(g.kakao) + '</b>'
+        + '<button type="button" class="kcp" data-act="copy-kakao" data-kakao="' + esc(g.kakao) + '"'
+        + ' aria-label="카톡 아이디 ' + esc(g.kakao) + ' 복사" title="카톡 아이디 복사">📋 복사</button></span>';
       return '<article class="card stmt" data-key="' + esc(g.key) + '">'
         + '<div class="stmt-head">'
-          + '<div><h3 class="cust-name">' + esc(g.name) + '</h3><p class="cust-sub">' + esc(subs.join(' · ')) + '</p></div>'
+          + '<div><h3 class="cust-name">' + esc(g.name) + '</h3><div class="who">' + who + '</div></div>'
           + '<span class="pill-count">' + g.count + '건</span>'
         + '</div>'
         + '<ul class="lines">' + lines + '</ul>'
@@ -2429,6 +2835,11 @@
   }
 
   $('#stmtList').addEventListener('click', function(ev){
+    var kb = ev.target.closest('[data-act="copy-kakao"]');
+    if (kb){                                             /* 카톡 아이디만 바로 복사 (#19773) */
+      copyKakaoId(kb, kb.getAttribute('data-kakao'));
+      return;
+    }
     var btn = ev.target.closest('[data-act="copy-stmt"]');
     if (!btn) return;
     var card = btn.closest('.stmt');
@@ -2456,6 +2867,9 @@
 
   function applyCustSearch(){
     var q = ($('#custSearch').value || '').trim().toLowerCase();
+    var sx = $('#custSearchX');
+    if (sx) sx.classList.toggle('on', !!q);
+
     var cards = $$('#custList .cust');
     var shown = 0;
     cards.forEach(function(c){
@@ -2463,17 +2877,23 @@
       c.hidden = !hit;
       if (hit) shown++;
     });
-    if (!custGroups.length) return;
 
-    $('#custCount').textContent = q ? (shown + '명 찾음') : (custGroups.length + '명');
+    var dbN = dbHitSearch(q);        /* 📒 주소록에서도 같이 찾는다 */
+    paintCjBar();
+
+    if (!custGroups.length){
+      $('#custCount').textContent = q ? '0명 찾음' : '0명';
+    } else {
+      $('#custCount').textContent = q ? (shown + '명 찾음') : (custGroups.length + '명');
+    }
 
     var nohit = $('#custNoHit');
-    if (q && shown === 0){
+    if (q && shown === 0 && !dbN){
       if (!nohit){
         nohit = document.createElement('div');
         nohit.id = 'custNoHit';
         nohit.className = 'empty';
-        nohit.innerHTML = '<b>🔍</b>찾는 손님이 없어요.<br>틱톡·카톡 이름이나 전화번호를 다시 확인해 주세요.';
+        nohit.innerHTML = '<b>🔍</b>찾는 손님이 없어요.<br>이름·카톡 닉네임·전화번호를 다시 확인해 주세요.';
         $('#custList').appendChild(nohit);
       }
     } else if (nohit){
@@ -2515,6 +2935,7 @@
       box.innerHTML = '<div class="empty"><b>👥</b>아직 손님이 없어요.<br>판매를 등록하면 여기에 손님이 모여요.</div>';
       var w0 = $('#custWarn');
       if (w0) w0.hidden = true;
+      applyCustSearch();
       return;
     }
     var needN = 0;
@@ -2524,6 +2945,14 @@
       var blob = custSearchBlob(g, a);
       var st = addrStatus(g, a);
       if (st.kind === 'new' || st.kind === 'changed') needN++;
+
+      /* 송장에 넣을 수 있는 주소인지 — 다 있으면 체크할 수 있다 */
+      var canPick = addrComplete(a);
+      var picked = !!cjSel[g.key];
+      var pick = '<label class="pick" title="CJ 송장에 넣기">'
+        + '<input type="checkbox" class="ckin" data-pick="' + esc(g.key) + '" aria-label="' + esc(g.name) + ' 송장에 넣기"'
+        + (canPick ? '' : ' disabled') + (picked ? ' checked' : '') + '>'
+        + '<span class="ckbox" aria-hidden="true">✓</span></label>';
 
       /* 산 상품 번호 — `#1 5,000 · #4 10,000` (많으면 앞 8개 + N개) */
       var NOS_MAX = 8;
@@ -2553,9 +2982,12 @@
           + '</div>';
       }
 
-      return '<article class="card cust" data-key="' + esc(g.key) + '" data-search="' + esc(blob) + '">'
+      return '<article class="card cust" data-key="' + esc(g.key) + '" data-search="' + esc(blob) + '" data-full="' + (canPick ? '1' : '0') + '">'
         + '<div class="cust-head">'
-          + '<h3 class="cust-name">' + esc(g.name) + '</h3>'
+          + '<div class="cust-titlerow">' + pick
+            + '<h3 class="cust-name">' + esc(g.name) + '</h3>'
+            + (canPick ? '' : '<span class="ckneed">주소 필요</span>')
+          + '</div>'
           + '<div class="cust-tags">'
             + (g.tiktok ? '<span class="tag tik">틱톡 ' + esc(g.tiktok) + '</span>' : '')
             + (g.kakao ? '<span class="tag kak">카톡 ' + esc(g.kakao) + '</span>' : '')
@@ -2592,6 +3024,401 @@
     }
     applyCustSearch();
   }
+
+  /* ══════════════════════════════════════════════════════════════════
+     📒 이름·카톡닉 주소 검색 · 📥 CJ 송장 엑셀 (v5 시안 · 지원님 요청 #19810)
+     · 검색어 하나로 오늘 구매 고객 카드와 📒 주소록(addrdb) 사람을 같이 찾는다
+     · 주소록에서만 찾힌 사람은 `📒 주소록에서 찾음` 카드로 보여 주고
+       그 자리에서 주소를 넣거나(없을 때) 고쳐서(있을 때) 저장한다
+     · 고객 카드마다 체크 → `📥 CJ 송장 엑셀` 로 CJ 로이스 32열 .xlsx 를 바로 내려받는다
+       (외부 라이브러리 없이 zip + XML — 인터넷이 끊겨도 똑같이 동작)
+     ══════════════════════════════════════════════════════════════════ */
+  var cjSel = {};                 /* 고객 key → 체크 (화면을 다시 그려도 남는다) */
+  var dbHitSig = '';              /* 지금 그려 둔 주소록 카드 묶음 (같으면 다시 안 그린다) */
+
+  /* 송장에 넣을 수 있는 주소인가 — 받는분 · 연락처(9자리 이상) · 주소 */
+  function addrComplete(a){
+    return !!(a && String(a.name || '').trim() && digits(a.phone).length >= 9
+              && String(a.addr || '').trim().length >= 4);
+  }
+
+  function cjToast(text, ms){
+    var el = $('#cjToast');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add('on');
+    clearTimeout(el._t);
+    el._t = setTimeout(function(){ el.classList.remove('on'); }, ms || 2600);
+  }
+
+  /* ── 📒 주소록에서 찾기 ─────────────────────────────────────── */
+  function dbHitCard(x){
+    var has = !!String(x.addr || '').trim();
+    var meta = has
+      ? '📒 주소록에 저장된 주소예요 · 고쳐서 저장하면 모든 폰에 같이 바뀌어요'
+      : '주소를 아직 몰라요 · 여기서 넣어 두면 다음 주문부터 자동으로 채워져요';
+    return '<article class="card dbhit" data-dbid="' + esc(x.id) + '">'
+      + '<div class="dbhit-head">'
+        + '<h3 class="dbhit-name">' + esc(x.name || '(이름 없음)') + '</h3>'
+        + '<span class="ad-tag db">📒 주소록</span>'
+      + '</div>'
+      + '<p class="dbhit-meta">' + esc(meta) + '</p>'
+      + '<div class="addr">'
+        + '<label class="afield"><span class="af-lab">받는분</span><input class="in" data-f="name" value="' + esc(x.name) + '" placeholder="받는분 이름" autocomplete="off"></label>'
+        + '<label class="afield"><span class="af-lab">연락처</span><input class="in" data-f="phone" type="tel" inputmode="tel" value="' + esc(x.phone) + '" placeholder="010-0000-0000" autocomplete="off"></label>'
+        + '<label class="afield top"><span class="af-lab">주소</span><textarea class="in" data-f="addr" rows="2" placeholder="(우편번호) 도로명 주소, 동·호수">' + esc(x.addr) + '</textarea></label>'
+        + '<div class="addr-btns">'
+          + '<button type="button" class="btn save" data-act="db-save">💾 주소 저장</button>'
+          + '<button type="button" class="btn copyaddr" data-act="db-copy">📋 주소 복사</button>'
+        + '</div>'
+      + '</div>'
+      + '</article>';
+  }
+
+  /* 검색어로 주소록을 훑어 `📒 주소록에서 찾음` 카드를 그린다 → 찾은 사람 수 */
+  function dbHitSearch(q){
+    var box = $('#dbHits'), list = $('#dbHitList');
+    if (!box || !list) return 0;
+    if (!q){
+      box.hidden = true;
+      if (dbHitSig){ list.innerHTML = ''; dbHitSig = ''; }
+      return 0;
+    }
+    var mine = {};                     /* 오늘 구매 고객으로 카드가 이미 있는 사람 */
+    custGroups.forEach(function(g){
+      if (g.tiktok) mine[nmKey(g.tiktok)] = 1;
+      if (g.kakao) mine[nmKey(g.kakao)] = 1;
+      var a = findAddr(state.addrs, g);
+      if (a && a.name) mine[nmKey(a.name)] = 1;
+    });
+    var rows = addrDB.filter(function(x){
+      if (!String(x.name || x.phone).trim()) return false;
+      if (x.name && mine[nmKey(x.name)]) return false;
+      var s = [x.name, x.phone, x.addr, x.kakao].join(' ').toLowerCase();
+      return s.indexOf(q) !== -1;
+    });
+    var show = rows.slice(0, 6);
+    box.hidden = !show.length;
+    $('#dbHitCount').textContent = show.length + '명' + (rows.length > show.length ? ' / ' + rows.length : '');
+    var sig = show.map(function(x){ return x.id + '|' + (x.addr || '') + '|' + (x.phone || ''); }).join(',');
+    if (sig !== dbHitSig){
+      dbHitSig = sig;
+      list.innerHTML = show.map(dbHitCard).join('');
+    }
+    return show.length;
+  }
+
+  $('#dbHitList').addEventListener('click', function(ev){
+    var btn = ev.target.closest('[data-act]');
+    if (!btn) return;
+    var card = btn.closest('.dbhit');
+    if (!card) return;
+    var id = card.getAttribute('data-dbid');
+    var val = function(f){
+      var el = card.querySelector('[data-f="' + f + '"]');
+      return el ? el.value.trim() : '';
+    };
+    var act = btn.getAttribute('data-act');
+
+    if (act === 'db-copy'){
+      var text = [val('name'), val('phone'), val('addr')].filter(function(x){ return x; }).join('\n');
+      if (!text){ flashLabel(btn, '주소를 적어주세요', 1500); return; }
+      flashCopy(btn, text, '✅ 복사됐어요');
+      return;
+    }
+
+    if (act === 'db-save'){
+      var rec = { name: val('name'), phone: val('phone'), addr: val('addr') };
+      if (!rec.name && !rec.phone && !rec.addr){ flashLabel(btn, '주소를 적어주세요', 1500); return; }
+      var prev = null;
+      for (var i = 0; i < addrDB.length; i++){ if (addrDB[i].id === id){ prev = addrDB[i]; break; } }
+      addrDBSave({
+        name: rec.name || (prev && prev.name) || '',
+        phone: rec.phone, addr: rec.addr,
+        kakao: prev ? prev.kakao : undefined,
+        ts: new Date().toISOString()
+      });
+      state = loadState();
+      renderCustomers();
+      showMsg('#custMsg', '📒 주소록에 저장했어요 · 모든 폰 주소록에 같이 남아요', 'ok');
+      cjToast('📒 ' + (rec.name || '주소') + ' 저장했어요');
+    }
+  });
+
+  /* ── 체크 · 하단 송장 바 ────────────────────────────────────── */
+  function cjSelCount(){
+    var n = 0;
+    Object.keys(cjSel).forEach(function(k){ if (cjSel[k] && custKeyMap[k]) n++; });
+    return n;
+  }
+  function paintCjBar(){
+    var btn = $('#cjGo');
+    if (!btn) return;
+    var n = cjSelCount();
+    btn.disabled = !n;
+    btn.innerHTML = '📥 CJ 송장 엑셀 <b>(' + n + '건)</b>';
+    var all = $('#cjAll');
+    if (all){
+      /* `주소 있는 고객 모두` = 목록에 있는(체크 가능한) 고객 전부가 다 찍혔을 때만 켜진다 */
+      var pick = $$('#custList .cust').filter(function(c){ return c.getAttribute('data-full') === '1'; });
+      var on = pick.length > 0 && pick.every(function(c){ return cjSel[c.getAttribute('data-key')]; });
+      all.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  $('#cjAll').addEventListener('click', function(){
+    var pressed = this.getAttribute('aria-pressed') === 'true';
+    var pick = $$('#custList .cust').filter(function(c){ return c.getAttribute('data-full') === '1'; });
+    if (!pick.length){
+      cjToast($('#custSearch').value.trim()
+        ? '찾은 고객 중에 주소가 있는 사람이 없어요'
+        : '주소(받는분·연락처·주소)를 넣은 고객이 아직 없어요');
+      return;
+    }
+    pick.forEach(function(c){
+      var k = c.getAttribute('data-key');
+      if (pressed) delete cjSel[k]; else cjSel[k] = 1;
+      var inp = c.querySelector('.ckin');
+      if (inp) inp.checked = !pressed;
+    });
+    paintCjBar();
+    cjToast(pressed ? '선택을 풀었어요' : pick.length + '명 선택했어요');
+  });
+
+  $('#custList').addEventListener('change', function(ev){
+    var inp = ev.target.closest('.ckin');
+    if (!inp) return;
+    var k = inp.getAttribute('data-pick');
+    if (!k) return;
+    if (inp.checked) cjSel[k] = 1; else delete cjSel[k];
+    paintCjBar();
+  });
+
+  $('#custSearchX').addEventListener('click', function(){
+    var inp = $('#custSearch');
+    inp.value = '';
+    applyCustSearch();
+    inp.focus();
+  });
+
+  /* ── CJ 로이스 32열 송장 엑셀 — zip + XML 로 직접 만든다 ──────── */
+  var CJ_SENDER = '서리놀이터';      /* 주문자성명 칸 (매장 이름 — 한 줄만 고치면 된다) */
+  var CJ_HEAD = ['고객주문번호', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함',
+    '품목명', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함',
+    '주문자성명', '사용안함', '사용안함',
+    '받는분성명', '받는분전화번호', '받는분우편번호', '받는분주소(전체, 분할)', '배송메세지1',
+    '사용안함', '사용안함', '사용안함', '사용안함', '사용안함', '사용안함'];
+  var CJ_WIDTHS = [15, 8, 8, 8, 8, 8, 8, 8, 34, 8, 8, 8, 8, 8, 8, 8, 8, 8, 16, 8, 8, 18, 15, 11, 52, 30, 8, 8, 8, 8, 8, 8];
+
+  var cjCrcT = null;
+  function cjCrc32(u8){
+    if (!cjCrcT){
+      cjCrcT = new Uint32Array(256);
+      for (var i = 0; i < 256; i++){
+        var c = i;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        cjCrcT[i] = c >>> 0;
+      }
+    }
+    var cr = 0xFFFFFFFF;
+    for (var j = 0; j < u8.length; j++) cr = cjCrcT[(cr ^ u8[j]) & 0xFF] ^ (cr >>> 8);
+    return (cr ^ 0xFFFFFFFF) >>> 0;
+  }
+  function cjUtf8(s){ return new TextEncoder().encode(s); }
+  function cjZip(files){
+    var parts = [], central = [], offset = 0;
+    var now = new Date();
+    var dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+    var dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+    files.forEach(function(f){
+      var name = cjUtf8(f.name), data = f.data, crc = cjCrc32(data);
+      var head = new Uint8Array(30 + name.length), dv = new DataView(head.buffer);
+      dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true); dv.setUint16(8, 0, true);
+      dv.setUint16(10, dosTime, true); dv.setUint16(12, dosDate, true); dv.setUint32(14, crc, true);
+      dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true);
+      dv.setUint16(26, name.length, true); dv.setUint16(28, 0, true);
+      head.set(name, 30);
+      parts.push(head, data);
+      var cen = new Uint8Array(46 + name.length), cv = new DataView(cen.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true); cv.setUint16(12, dosTime, true); cv.setUint16(14, dosDate, true); cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+      cv.setUint16(28, name.length, true); cv.setUint16(30, 0, true); cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true); cv.setUint16(36, 0, true); cv.setUint32(38, 0, true); cv.setUint32(42, offset, true);
+      cen.set(name, 46);
+      central.push(cen);
+      offset += head.length + data.length;
+    });
+    var cdSize = central.reduce(function(s, c){ return s + c.length; }, 0);
+    var eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+    return new Blob(parts.concat(central, [eocd]),
+      { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  function cjXmlEsc(s){
+    return String(s == null ? '' : s)
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function cjColName(n){
+    var s = '';
+    while (n > 0){ var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+    return s;
+  }
+  function cjSheetXml(rows, widths){
+    var out = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'];
+    if (widths && widths.length){
+      out.push('<cols>');
+      widths.forEach(function(w, i){
+        out.push('<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + Number(w || 10) + '" customWidth="1"/>');
+      });
+      out.push('</cols>');
+    }
+    out.push('<sheetData>');
+    (rows || []).forEach(function(row, ri){
+      out.push('<row r="' + (ri + 1) + '">');
+      (row || []).forEach(function(v, ci){
+        if (v === null || v === undefined || v === '') return;
+        var ref = cjColName(ci + 1) + (ri + 1);
+        if (typeof v === 'number' && isFinite(v)) out.push('<c r="' + ref + '"><v>' + v + '</v></c>');
+        else out.push('<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + cjXmlEsc(v) + '</t></is></c>');
+      });
+      out.push('</row>');
+    });
+    out.push('</sheetData></worksheet>');
+    return out.join('');
+  }
+  function cjXlsx(rows, widths, sheetName){
+    var P = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    var ct = P + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+      + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+      + '<Default Extension="xml" ContentType="application/xml"/>'
+      + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+      + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+      + '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+      + '</Types>';
+    var rels = P + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+      + '</Relationships>';
+    var wb = P + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+      + '<sheets><sheet name="' + cjXmlEsc(sheetName || 'Sheet1') + '" sheetId="1" r:id="rId1"/></sheets></workbook>';
+    var wbRels = P + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+      + '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+      + '</Relationships>';
+    var styles = P + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+      + '<fonts count="1"><font><sz val="11"/><name val="Malgun Gothic"/></font></fonts>'
+      + '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
+      + '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
+      + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+      + '<cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs>'
+      + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    return cjZip([
+      { name: '[Content_Types].xml', data: cjUtf8(ct) },
+      { name: '_rels/.rels', data: cjUtf8(rels) },
+      { name: 'xl/workbook.xml', data: cjUtf8(wb) },
+      { name: 'xl/_rels/workbook.xml.rels', data: cjUtf8(wbRels) },
+      { name: 'xl/styles.xml', data: cjUtf8(styles) },
+      { name: 'xl/worksheets/sheet1.xml', data: cjUtf8(cjSheetXml(rows, widths)) }
+    ]);
+  }
+  function cjDownload(blob, filename){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){
+      try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {}
+    }, 4000);
+  }
+
+  /* 주소 앞 `(06234)` · `06234` 에서 우편번호를 뽑고, 주소에서는 그 앞자리를 뗀다 */
+  function cjZipOf(addr){
+    var m = /^\s*\(?\s*(\d{5})\s*\)?\s*/.exec(String(addr || ''));
+    return m ? m[1] : '';
+  }
+  function cjAddrOf(addr){
+    var s = String(addr || '').replace(/\s+/g, ' ').trim();
+    var m = /^\s*\(?\s*(\d{5})\s*\)?\s*/.exec(s);
+    if (m) s = s.slice(m[0].length).trim();
+    return s;
+  }
+  /* 품목명 — 그 고객이 산 상품 번호 (#10,#13,#14 의류 · 연속이면 #10~#13) */
+  function cjItemOf(g){
+    var nos = [];
+    ((g && g.entries) || []).forEach(function(e){
+      var n = Number(e.no) || 0;
+      if (n > 0 && nos.indexOf(n) === -1) nos.push(n);
+    });
+    if (!nos.length) return '의류';
+    nos.sort(function(a, b){ return a - b; });
+    var parts = [], i = 0;
+    while (i < nos.length){
+      var a = nos[i], b = a, j = i + 1;
+      while (j < nos.length && nos[j] === b + 1){ b = nos[j]; j++; }
+      /* 세 개 이상 이어지면 #10~#13, 두 개까지는 #10,#11 로 적는다 */
+      if (b - a >= 2) parts.push('#' + a + '~' + b);
+      else {
+        for (var m = a; m <= b; m++) parts.push('#' + m);
+      }
+      i = j;
+    }
+    var s = parts.join(',') + ' 의류';
+    if (s.length > 44) s = parts.slice(0, 4).join(',') + ' 외 ' + nos.length + '개 의류';
+    return s;
+  }
+
+  function cjRowsNow(keys){
+    var stamp = ymd(new Date()).replace(/-/g, '');
+    var rows = [CJ_HEAD.slice()], n = 0, skipped = 0, people = [];
+    keys.forEach(function(k){
+      var g = custKeyMap[k];
+      if (!g) return;
+      var a = findAddr(state.addrs, g) || { name: '', phone: '', addr: '' };
+      if (!addrComplete(a)){ skipped++; return; }
+      var name = String(a.name || '').replace(/\s+/g, ' ').trim();
+      var addrRaw = String(a.addr || '').replace(/\s+/g, ' ').trim();
+      n++;
+      var r = new Array(32);
+      for (var i = 0; i < 32; i++) r[i] = '';
+      r[0] = 'SR' + stamp + '-' + ('00' + n).slice(-3);
+      r[8] = cjItemOf(g);
+      r[18] = CJ_SENDER;
+      r[21] = name.slice(0, 20);
+      r[22] = digits(a.phone);
+      r[23] = cjZipOf(addrRaw);
+      r[24] = cjAddrOf(addrRaw);
+      r[25] = '';
+      rows.push(r);
+      people.push(name);
+    });
+    return { rows: rows, n: n, skipped: skipped, people: people };
+  }
+
+  function cjExport(){
+    var keys = Object.keys(cjSel).filter(function(k){ return cjSel[k] && custKeyMap[k]; });
+    if (!keys.length){ cjToast('송장에 넣을 고객을 먼저 체크해 주세요'); return; }
+    /* 체크한 순서 = 고객분류표 순서(많이 산 순) — 표와 같은 차례로 나온다 */
+    keys.sort(function(a, b){
+      var A = custKeyMap[a], B = custKeyMap[b];
+      return (B && A) ? (B.total - A.total || A.firstNo - B.firstNo) : 0;
+    });
+    var out = cjRowsNow(keys);
+    if (!out.n){ cjToast('체크한 고객에 주소가 없어요'); return; }
+    var d = new Date();
+    var file = '서리CJ송장_' + ymd(d).replace(/-/g, '') + '_' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.xlsx';
+    try {
+      cjDownload(cjXlsx(out.rows, CJ_WIDTHS, '송장'), file);
+      cjToast('📄 CJ 송장 ' + out.n + '장 내려받았어요', 3000);
+    } catch (e) {
+      cjToast('엑셀을 만들지 못했어요 — 다시 눌러 주세요');
+    }
+  }
+  $('#cjGo').addEventListener('click', cjExport);
 
   function flashLabel(btn, text, ms){
     var orig = btn.getAttribute('data-label') || btn.textContent;
@@ -3226,27 +4053,375 @@
   });
 
   /* ───────── 첫 화면 ───────── */
+  /* ══════════════════════════════════════════════════════════════════
+     🗂️ 접기 · 초기화 · 복구 (v5 시안 · #19748 · #19760 "우측에 작게")
+     · 단골·가격 : 제목 줄 오른쪽 작은 ⌃ 로 접고 편다. 접힘 상태는 이 기기에 기억.
+     · 오늘 등록 내역 : 건수 옆 작은 `초기화` · `복구`
+         초기화 → 한 번 더 묻고(정말 N건을 비울까요? [취소][초기화])
+                  → 직전 내역을 이 기기에 백업 → 백업이 진짜 남은 걸 확인한 뒤에만 비운다
+         복구   → 그 백업을 그대로 되살린다. 되살리면 백업은 소진(두 번 눌러 중복 안 됨)
+       지우는 방식은 줄마다 ✕ 로 지울 때와 같다 — 이 기기 + 클라우드에서 함께 사라진다.
+     ══════════════════════════════════════════════════════════════════ */
+  var FOLD_KEY = { reg: 'seori.ui.fold.reg.v1', price: 'seori.ui.fold.price.v1' };
+  var BAK_KEY  = 'seori.entry.bak.v1.last';      /* 직전에 비운 오늘 내역 한 벌 */
+  var FOLD = {
+    reg:   lsGet(FOLD_KEY.reg, '0') === '1',
+    price: lsGet(FOLD_KEY.price, '0') === '1'
+  };
+
+  function setFold(which, folded, remember){
+    FOLD[which] = !!folded;
+    var sec = document.getElementById(which === 'reg' ? 'secReg' : 'secPrice');
+    if (sec) sec.classList.toggle('folded', !!folded);
+    var b = document.getElementById(which === 'reg' ? 'btnFoldReg' : 'btnFoldPrice');
+    if (b){
+      var nm = (which === 'reg' ? '단골' : '가격');
+      b.setAttribute('aria-expanded', folded ? 'false' : 'true');
+      b.setAttribute('aria-label', nm + (folded ? ' 펼치기' : ' 접기'));
+      b.setAttribute('title', nm + (folded ? ' 펼치기' : ' 접기'));
+    }
+    if (remember) lsSet(FOLD_KEY[which], folded ? '1' : '0');
+    if (!folded && which === 'reg') setTimeout(fitChips, 0);   /* 숨었던 칩을 다시 재서 줄 수 맞춤 */
+  }
+  function initFold(){
+    setFold('reg', FOLD.reg, false);
+    setFold('price', FOLD.price, false);
+  }
+
+  /* ── 오늘 내역 초기화 · 복구 ─────────────────────────────────── */
+  function todayRows(){
+    return state.entries.filter(function(e){ return e.date === TODAY(); });
+  }
+  function rawTodayEntries(){                     /* 이 기기에 있는 오늘 내역 원본 (백업용) */
+    var t = TODAY(), out = [];
+    localIdList('entries').forEach(function(id){
+      var o = readLocal('entries', id);
+      if (!o || String(o.date || '') !== t) return;
+      if (!(Number(o.price) > 0) || !(o.tiktok || o.kakao)) return;
+      out.push({ id: String(id), no: Number(o.no) || 0, date: t,
+                 tiktok: String(o.tiktok || ''), kakao: String(o.kakao || ''),
+                 price: Number(o.price) || 0, ts: String(o.ts || '') });
+    });
+    return out;
+  }
+  function backupForToday(){
+    var b = lsJson(BAK_KEY, null);
+    return (b && b.date === TODAY() && b.items && b.items.length) ? b : null;
+  }
+
+  var resetOpen = false;
+  function openReset(){ resetOpen = true; $('#resetBar').hidden = false; paintTodayActs(); }
+  function closeReset(){ resetOpen = false; var bar = $('#resetBar'); if (bar) bar.hidden = true; }
+
+  function paintTodayActs(){
+    var n = todayRows().length;
+    var rb = $('#btnTodayReset');
+    if (rb){
+      rb.disabled = n === 0;
+      rb.setAttribute('aria-label', n ? ('오늘 등록 내역 ' + n + '건 초기화') : '비울 내역이 없어요');
+      rb.setAttribute('title', n ? ('오늘 ' + n + '건 비우기 · 복구로 되살릴 수 있어요') : '비울 내역이 없어요');
+    }
+    var bak = backupForToday();
+    var rbb = $('#btnTodayRestore');
+    if (rbb){
+      rbb.disabled = !bak;
+      rbb.setAttribute('aria-label', bak ? ('비운 ' + bak.items.length + '건 복구') : '복구할 내역이 없어요');
+      rbb.setAttribute('title', bak ? ('방금 비운 ' + bak.items.length + '건 되살리기') : '복구할 내역이 없어요');
+    }
+    if (resetOpen){
+      if (!n){ closeReset(); return; }
+      var txt = $('#resetBarText');
+      if (txt) txt.textContent = '정말 ' + n + '건을 비울까요?';
+      var yes = $('#btnResetYes');
+      if (yes) yes.disabled = false;
+    }
+  }
+
+  function doReset(){
+    var items = rawTodayEntries();
+    if (!items.length){ closeReset(); showMsg('#inputMsg', '비울 내역이 없어요', 'err'); return; }
+    lsSet(BAK_KEY, JSON.stringify({ date: TODAY(), at: new Date().toISOString(), items: items }));
+    var back = lsJson(BAK_KEY, null);             /* 백업이 진짜 남았는지 확인한 뒤에만 비운다 */
+    if (!back || !back.items || back.items.length !== items.length){
+      closeReset();
+      showMsg('#inputMsg', '백업을 만들지 못해 비우지 않았어요', 'err');
+      return;
+    }
+    items.forEach(function(it){ removeLocal('entries', it.id); });
+    closeReset();
+    state = loadState();
+    renderAll();
+    showMsg('#inputMsg', back.items.length + '건을 비웠어요 · 복구로 되살릴 수 있어요', 'ok');
+  }
+
+  function doRestore(){
+    var bak = backupForToday();
+    if (!bak){ showMsg('#inputMsg', '되살릴 내역이 없어요', 'err'); return; }
+    var n = 0;
+    bak.items.forEach(function(it){
+      if (!it || !(Number(it.price) > 0) || !(it.tiktok || it.kakao)) return;
+      var id = newId();                          /* 지운 기록(tomb)과 겹치지 않게 새 id */
+      saveLocal('entries', id, {
+        id: id, no: Number(it.no) || 0, date: bak.date || TODAY(),
+        tiktok: String(it.tiktok || ''), kakao: String(it.kakao || ''),
+        price: Number(it.price) || 0, ts: String(it.ts || new Date().toISOString())
+      });
+      n++;
+    });
+    lsDel(BAK_KEY);                              /* 한 번 되살리면 백업 소진 */
+    state = loadState();
+    renderAll();
+    showMsg('#inputMsg', n + '건을 되살렸어요', 'ok');
+  }
+
+  document.getElementById('btnFoldReg').addEventListener('click', function(){
+    setFold('reg', !FOLD.reg, true);
+  });
+  document.getElementById('btnFoldPrice').addEventListener('click', function(){
+    setFold('price', !FOLD.price, true);
+  });
+  document.getElementById('btnTodayReset').addEventListener('click', function(){
+    if (this.disabled) return;
+    if (resetOpen){ closeReset(); return; }       /* 한 번 더 누르면 그냥 닫기 */
+    openReset();
+  });
+  document.getElementById('btnResetNo').addEventListener('click', closeReset);
+  document.getElementById('btnResetYes').addEventListener('click', doReset);
+  document.getElementById('btnTodayRestore').addEventListener('click', doRestore);
+
+  /* ══════════════════════════════════════════════════════════════════
+     🏦 계좌 · 안내 설정 + 📋 카톡 아이디 복사 (v5 시안 · #19773)
+     · 설정은 이 기기(localStorage `seori.shopinfo.v1`)에 먼저 저장하고,
+       클라우드 Firestore `shops/seori/config/shopinfo` 한 문서로 사장님·직원 폰이 같이 본다.
+       (내역·단골·주소록 저장 구조는 손대지 않는다 — 설정 문서 하나만 더한다)
+     · 정산서 복사 문구 끝에 계좌·예금주·안내문구가 자동으로 붙는다.
+     · 손님 카드의 카톡 칩 안 `📋 복사` → 아이디만 복사 + `카톡 아이디 복사됨` 토스트.
+       브라우저가 클립보드를 막으면 선택 복사 시트가 대신 뜬다.
+     ══════════════════════════════════════════════════════════════════ */
+  var INFO_KEY = 'seori.shopinfo.v1';
+  var INFO_PEND = 'seori.shopinfo.v1.pending';
+  var SI = { data: { bank: '', acct: '', owner: '', notice: '', updatedAt: 0 }, open: false };
+
+  function infoNorm(o){
+    o = o || {};
+    function t(v, n){ return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n); }
+    return {
+      bank: t(o.bank, 20),
+      acct: t(o.acct, 40),
+      owner: t(o.owner, 20),
+      notice: String(o.notice == null ? '' : o.notice).replace(/[ \t]+/g, ' ').trim().slice(0, 200),
+      updatedAt: Number(o.updatedAt) || 0
+    };
+  }
+  function infoLoad(){
+    var d = lsJson(INFO_KEY, null);
+    if (d) SI.data = infoNorm(d);
+  }
+  function infoHas(d){
+    d = d || SI.data;
+    return !!(d.bank || d.acct || d.owner || d.notice);
+  }
+  function infoAcctText(d){ return [d.bank, d.acct].filter(Boolean).join(' '); }
+  /* 정산서 복사 문구에 붙는 부분 (설정이 비면 빈 문자열 → 문구가 예전과 똑같다) */
+  function infoBlockOf(d){
+    d = infoNorm(d || SI.data);
+    if (!infoHas(d)) return '';
+    var out = [];
+    var acct = infoAcctText(d);
+    if (acct) out.push('🏦 ' + acct);
+    if (d.owner) out.push('예금주 ' + d.owner);
+    var blk = out.join('\n');
+    if (d.notice) blk += (blk ? '\n\n' : '') + '※ ' + d.notice;
+    return blk;
+  }
+
+  /* ── 클라우드 (설정 문서 하나) ─────────────────────────────── */
+  function infoDocRef(){
+    var fs = CL.fs;
+    return fs.doc.apply(null, [CL.db].concat(SHOP, ['config', 'shopinfo']));
+  }
+  function infoPush(){
+    if (!CL.on || !CL.fs){ lsSet(INFO_PEND, '1'); return; }          /* 끊겼으면 다음 연결에 올린다 */
+    var d = SI.data;
+    CL.fs.setDoc(infoDocRef(), {
+      bank: d.bank, acct: d.acct, owner: d.owner, notice: d.notice,
+      updatedAt: Number(d.updatedAt) || Date.now(), note: '서리놀이터 계좌 · 안내'
+    }, { merge: true }).then(function(){
+      lsDel(INFO_PEND);
+    }).catch(function(e){
+      lsSet(INFO_PEND, '1');
+      warnOnce(e, 'shopinfo write');
+      setSyncState('local');
+    });
+  }
+  function infoWatch(){
+    if (!CL.fs || !CL.db) return;
+    var fs = CL.fs;
+    var un = fs.onSnapshot(infoDocRef(), function(snap){
+      if (!snap || !snap.exists || !snap.exists()) return;
+      var r = infoNorm(snap.data() || {});
+      if (r.updatedAt && r.updatedAt <= (Number(SI.data.updatedAt) || 0)) return;   /* 이 기기가 더 새로움 */
+      SI.data = r;
+      lsSet(INFO_KEY, JSON.stringify(SI.data));
+      paintAcct();
+      markDirty();
+      if (typeof currentTab !== 'undefined' && currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+    }, function(e){ warnOnce(e, 'shopinfo snap'); });
+    CL.unsubs.push(un);
+  }
+
+  /* ── 화면 ─────────────────────────────────────────────────── */
+  function fillAcctForm(){
+    var d = SI.data;
+    $('#acctBank').value = d.bank || '';
+    $('#acctNo').value = d.acct || '';
+    $('#acctOwner').value = d.owner || '';
+    $('#acctNotice').value = d.notice || '';
+    paintAcctPrev();
+  }
+  function acctFormData(){
+    return infoNorm({
+      bank: $('#acctBank').value, acct: $('#acctNo').value,
+      owner: $('#acctOwner').value, notice: $('#acctNotice').value
+    });
+  }
+  function paintAcctPrev(){
+    var blk = infoBlockOf(acctFormData());
+    $('#acctPrev').textContent = blk || '(비워 두면 정산서에 안 들어가요)';
+  }
+  function paintAcct(){
+    var d = SI.data, has = infoHas(d);
+    var bar = $('#acctBar');
+    if (!bar) return;
+    bar.classList.toggle('set', has);
+    bar.setAttribute('aria-expanded', SI.open ? 'true' : 'false');
+    $('#acctIco').textContent = '🏦';
+    if (has){
+      var acct = infoAcctText(d);
+      $('#acctVal').textContent = acct || (d.owner ? ('예금주 ' + d.owner) : '안내문구 설정됨');
+      var sub = [];
+      if (acct && d.owner) sub.push('예금주 ' + d.owner);
+      if (!acct) sub.push(d.owner ? '예금주만' : '안내문구만');
+      sub.push('정산서 복사에 포함');
+      $('#acctSub').textContent = sub.join(' · ');
+    } else {
+      $('#acctVal').textContent = '계좌 · 안내 설정';
+      $('#acctSub').textContent = '정산서 복사 문구에 자동으로 들어가요';
+    }
+    if (!SI.open) fillAcctForm();
+  }
+  function setAcctOpen(open){
+    SI.open = !!open;
+    var p = $('#acctPanel');
+    if (p) p.hidden = !SI.open;
+    if (SI.open) fillAcctForm();
+    paintAcct();
+  }
+  function saveAcct(){
+    var d = acctFormData();
+    d.updatedAt = Date.now();
+    SI.data = d;
+    lsSet(INFO_KEY, JSON.stringify(d));
+    infoPush();
+    setAcctOpen(false);
+    markDirty();
+    renderStatement();
+    toast(infoHas(d) ? '계좌 · 안내 저장됨' : '계좌 · 안내를 비웠어요');
+  }
+
+  $('#acctBar').addEventListener('click', function(){ setAcctOpen(!SI.open); });
+  $('#acctSave').addEventListener('click', saveAcct);
+  $('#acctCancel').addEventListener('click', function(){ setAcctOpen(false); });
+  ['#acctBank', '#acctNo', '#acctOwner', '#acctNotice'].forEach(function(sel){
+    $(sel).addEventListener('input', paintAcctPrev);
+  });
+
+  /* ── 토스트 ───────────────────────────────────────────────── */
+  var toastTimer = 0;
+  function toast(text){
+    var el = $('#toast');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('on'); }, 1900);
+  }
+
+  /* ── 📋 카톡 아이디 복사 ──────────────────────────────────── */
+  function copyKakaoId(btn, id){
+    id = String(id == null ? '' : id).trim();
+    if (!id) return;
+    copyText(id).then(function(ok){
+      if (ok){
+        toast('카톡 아이디 복사됨');
+        var orig = btn.getAttribute('data-label') || btn.textContent;
+        btn.setAttribute('data-label', orig);
+        btn.textContent = '✅ 복사됨';
+        btn.classList.add('done');
+        clearTimeout(btn._t);
+        btn._t = setTimeout(function(){
+          btn.textContent = orig;
+          btn.classList.remove('done');
+        }, 1600);
+      } else {
+        openKcpSheet(id);                       /* 자동 복사가 막히면 선택 복사 시트 */
+      }
+    });
+  }
+  function openKcpSheet(id){
+    var v = $('#kcpVal');
+    if (v) v.value = String(id || '');
+    $('#kcpSheet').hidden = false;
+    setTimeout(function(){
+      try { v.focus(); v.select(); v.setSelectionRange(0, v.value.length); } catch (e) {}
+    }, 60);
+  }
+  function closeKcpSheet(){
+    var w = $('#kcpSheet');
+    if (w) w.hidden = true;
+    try { $('#kcpVal').blur(); } catch (e) {}
+  }
+  $('#kcpX').addEventListener('click', closeKcpSheet);
+  $('#kcpBg').addEventListener('click', closeKcpSheet);
+  $('#kcpPick').addEventListener('click', function(){
+    var v = $('#kcpVal');
+    try { v.focus(); v.select(); v.setSelectionRange(0, v.value.length); } catch (e) {}
+  });
+  $('#kcpTry').addEventListener('click', function(){
+    var v = $('#kcpVal').value;
+    copyText(v).then(function(ok){
+      if (ok){ closeKcpSheet(); toast('카톡 아이디 복사됨'); }
+      else { toast('복사가 안 됐어요 · 길게 눌러 복사해 주세요'); }
+    });
+  });
+
+
   function renderAll(){
     renderHeader();
     renderChips();
     renderToday();
+    paintTodayActs();
     markDirty();
   }
 
   function init(){
     loadQueues();
+    initFold();
+    infoLoad();
     initAddrDB();
     $('#stmtDate').value = TODAY();
     showGate(!pinUnlocked());
     renderHeader();
     renderChips();
     renderToday();
+    paintTodayActs();
     setNextNo();
     renderStatement();
     renderCustomers();
     dirty.statement = false;
     dirty.customers = false;
     showTab('input');
+    paintAcct();
     paintPinNote();
     bootCloud();
   }
