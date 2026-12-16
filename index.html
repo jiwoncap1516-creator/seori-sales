@@ -360,6 +360,151 @@
   }
   .kchip.hot{background:var(--gold);border-color:var(--gold-d);color:#fff;transform:scale(1.05);}
 
+
+  /* ── 탭 1: 틱톡 이름 자동완성 (v3 시안) ────────────────── */
+  .acwrap{position:relative;}
+  /* 입력칸은 초록 테두리+링으로 이미 표시되니 코랄 포커스 테두리는 끈다 */
+  .acwrap .in:focus-visible{outline:0;}
+  .acpop{
+    position:absolute;left:0;right:0;top:calc(100% + 9px);z-index:60;
+    background:var(--card);border:2px solid var(--green);border-radius:16px;
+    box-shadow:0 20px 38px -20px rgba(24,48,36,.55), 0 1px 0 rgba(40,30,10,.04);
+    overflow:hidden;
+  }
+  .acpop:before{
+    content:'';position:absolute;top:-9px;left:var(--ax,42px);width:14px;height:14px;border-radius:3px 0 0 0;
+    background:var(--card);border-left:2px solid var(--green);border-top:2px solid var(--green);
+    transform:rotate(45deg);
+  }
+  .ac-h{
+    display:flex;align-items:center;gap:5px;padding:8px 12px 7px;
+    background:var(--paper);border-bottom:1.5px solid var(--line);
+    font-size:12.5px;font-weight:800;color:var(--sub);line-height:1.2;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .ac-h b{color:var(--green-d);font-weight:900;font-size:13px;letter-spacing:-.01em;}
+  .ac-h .ac-hk{margin-left:auto;font-size:11.5px;font-weight:800;color:#9A9377;}
+  .acr-scroll{max-height:212px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+  .acr{
+    display:flex;align-items:center;gap:7px;width:100%;min-height:52px;padding:8px 12px;
+    background:var(--card);border-bottom:1.5px solid var(--line);text-align:left;
+    transition:background .1s;
+  }
+  .acr:last-child{border-bottom:0;}
+  .acr:active,.acr.on{background:var(--green-soft);}
+  .acr-n{
+    flex:0 1 auto;min-width:0;font-size:17.5px;font-weight:900;color:var(--ink);
+    letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25;
+  }
+  .acr-n em,.acr-k em{
+    font-style:normal;color:var(--green);text-decoration:underline;
+    text-underline-offset:3px;text-decoration-thickness:2.5px;text-decoration-color:rgba(28,107,76,.35);
+  }
+  .acr-k{
+    flex:0 1 auto;min-width:0;max-width:44%;padding:2px 7px;border-radius:999px;
+    background:var(--gold-soft);color:var(--gold-d);font-size:12px;font-weight:800;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35;
+  }
+  .acr-k em{color:var(--gold-d);text-decoration-color:rgba(180,122,18,.4);}
+  .acr-sp{flex:1 1 auto;min-width:2px;}
+  .acr-c{
+    flex:0 0 auto;padding:1px 7px;border-radius:999px;background:var(--green-soft);color:var(--green-d);
+    font-size:12.5px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.4;
+  }
+  .acr-c.zero{background:transparent;color:var(--sub);font-weight:700;}
+  .acr-db{
+    flex:0 0 auto;padding:1px 6px;border-radius:999px;background:var(--gold-soft);color:var(--gold-d);
+    font-size:12px;font-weight:900;line-height:1.4;white-space:nowrap;
+  }
+
+  /* ── v3+: 카톡 양방향 자동완성 · 카톡 등록/수정 · 양자택일 ── */
+  .acpop.km{border-color:var(--gold);}
+  .acpop.km:before{border-left-color:var(--gold);border-top-color:var(--gold);}
+  .ac-h.kak b{color:var(--gold-d);}
+  .acr.km .acr-n em{color:var(--gold-d);text-decoration-color:rgba(180,122,18,.4);}
+  .acr-t{
+    flex:0 1 auto;min-width:0;max-width:46%;padding:2px 7px;border-radius:999px;
+    background:var(--green-soft);color:var(--green-d);font-size:12px;font-weight:800;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35;
+  }
+
+  /* 오늘 등록 내역 · 고객 카드의 카톡 등록/수정 칩 */
+  .ekk{
+    flex:0 0 auto;height:48px;min-width:44px;padding:0 8px;border-radius:12px;
+    display:inline-flex;align-items:center;justify-content:center;gap:2px;
+    font-size:12.5px;font-weight:900;line-height:1;white-space:nowrap;
+    transition:transform .1s,background .12s;
+  }
+  .ekk.add{background:var(--gold-soft);color:var(--gold-d);border:1.5px dashed rgba(180,122,18,.65);}
+  .ekk.ed{background:var(--paper);color:var(--gold-d);border:1.5px solid rgba(180,122,18,.4);font-size:16px;}
+  .ekk:active{transform:translateY(1px);}
+  .kbtn{
+    display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 11px;border-radius:999px;
+    font-size:14px;font-weight:900;line-height:1;white-space:nowrap;
+    transition:transform .1s,background .12s;
+  }
+  .kbtn.add{background:var(--gold-soft);color:var(--gold-d);border:2px dashed rgba(180,122,18,.6);}
+  .kbtn.ed{background:var(--card);color:var(--gold-d);border:2px solid rgba(180,122,18,.42);}
+  .kbtn:active{transform:translateY(1px);}
+
+  /* 💬 카톡 등록·수정 시트 */
+  .kk-who{
+    display:flex;align-items:center;flex-wrap:wrap;gap:5px 6px;padding:8px 11px;border-radius:13px;
+    background:var(--paper);border:2px solid var(--line);font-size:14px;font-weight:800;color:var(--sub);line-height:1.25;
+  }
+  .kkw-t b{color:var(--ink);font-weight:900;font-size:16.5px;letter-spacing:-.01em;}
+  .kkw-c{padding:2px 8px;border-radius:999px;background:var(--card);border:1.5px solid var(--line-2);font-size:12.5px;font-weight:800;color:var(--sub);white-space:nowrap;}
+  .kkw-c b{color:var(--green-d);font-weight:900;}
+  .kkwrap{position:relative;}
+  .kkwrap .in:focus-visible{outline:0;}
+  .kkwrap .acpop{top:calc(100% + 8px);}
+  .kkwrap .acpop:before{left:26px !important;}
+
+  /* 💬 카톡 중복 — 양자택일 시트 */
+  .dup-head{display:flex;align-items:flex-start;gap:10px;}
+  .dup-ic{
+    flex:0 0 auto;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:23px;
+    background:linear-gradient(160deg,#F6CB57,#DFA31C);
+    box-shadow:0 8px 14px -8px rgba(160,110,10,.75), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .dup-tt{flex:1 1 auto;min-width:0;}
+  .dup-tt h2{margin:1px 0 0;font-size:20px;font-weight:900;letter-spacing:-.02em;color:var(--ink);line-height:1.28;overflow-wrap:anywhere;}
+  .dup-tt h2 b{color:var(--green-d);font-weight:900;}
+  .dup-tt p{margin:4px 0 0;font-size:13px;font-weight:700;color:var(--sub);line-height:1.4;word-break:keep-all;}
+  .dup-opts{display:flex;align-items:stretch;gap:10px;margin-top:6px;position:relative;}
+  .dup-opt{
+    flex:1 1 0;min-width:0;padding:12px 9px 10px;border-radius:18px;
+    display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;
+    border:2px solid;transition:transform .1s;
+  }
+  .dup-opt:active{transform:translateY(1px);}
+  .dup-opt.old{background:var(--gold-soft);border-color:rgba(180,122,18,.45);box-shadow:0 1px 0 rgba(40,30,10,.04);}
+  .dup-opt.new{background:var(--green-soft);border-color:var(--green);box-shadow:0 8px 16px -12px rgba(15,75,52,.7);}
+  .dup-tag{font-size:12px;font-weight:900;padding:2px 9px;border-radius:999px;line-height:1.3;letter-spacing:.02em;white-space:nowrap;}
+  .dup-opt.old .dup-tag{background:#fff;color:var(--gold-d);border:1.5px solid rgba(180,122,18,.4);}
+  .dup-opt.new .dup-tag{background:var(--green);color:#fff;}
+  .dup-k{
+    display:block;max-width:100%;font-size:clamp(17px,5vw,21px);font-weight:900;letter-spacing:-.02em;
+    line-height:1.22;overflow-wrap:anywhere;
+  }
+  .dup-opt.old .dup-k{color:var(--gold-d);}
+  .dup-opt.new .dup-k{color:var(--green-d);}
+  .dup-d{display:block;font-size:12px;font-weight:700;color:var(--sub);line-height:1.35;word-break:keep-all;min-height:32px;}
+  .dup-go{
+    width:100%;margin-top:3px;min-height:46px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;padding:4px 6px;
+    font-size:15px;font-weight:900;line-height:1.15;white-space:nowrap;
+  }
+  .dup-opt.old .dup-go{background:var(--card);border:2px solid rgba(180,122,18,.55);color:var(--gold-d);}
+  .dup-opt.new .dup-go{background:linear-gradient(180deg,#238059,var(--green));border:2px solid var(--green-d);color:#fff;box-shadow:0 8px 14px -10px rgba(15,75,52,.85);}
+  .dup-vs{
+    pointer-events:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:34px;height:34px;border-radius:50%;background:var(--ink);color:#FFF8E6;
+    border:2px solid var(--card);display:grid;place-items:center;
+    font-size:12px;font-weight:900;letter-spacing:.02em;box-shadow:0 4px 10px -3px rgba(0,0,0,.45);z-index:1;
+  }
+  .dup-cancel{width:100%;min-height:54px;border-radius:14px;font-size:17px;font-weight:900;}
+
   /* ── 탭 3: 주소록 버튼 · 확인 필요 표시 · 상품 번호 ───────── */
   .dbopen{
     width:100%;min-height:54px;margin-top:10px;padding:0 12px 0 14px;border-radius:16px;
@@ -554,6 +699,13 @@
     .of .in{padding:0 8px;font-size:16px;}
     .of .won-in{padding:0 24px 0 6px;font-size:16px;}
     .of .won-u{right:7px;font-size:13px;}
+    /* 카톡 칩이 붙어도 오늘 내역 줄 이름이 안 잘리게 살짝 줄여 쓴다 */
+    .entry{gap:6px;padding:8px 6px 8px 8px;}
+    .eno{min-width:36px;height:38px;font-size:18px;}
+    .eamt{font-size:19px;}
+    .ekk{padding:0 6px;}
+    .ekk.ed{font-size:15px;}
+    .edel{width:44px;height:44px;}
   }
   @media (min-width:600px){
     .app{padding:0 18px;}
@@ -586,6 +738,23 @@
     .awarn .aw-t b{font-size:13.5px;}
     .awarn .aw-t span{font-size:11px;}
     .aw-ok{padding:0 9px;font-size:13px;min-height:42px;}
+    .acpop{border-radius:14px;}
+    .acpop:before{width:12px;height:12px;}
+    .acr-t{font-size:11px;padding:1px 6px;}
+    .kbtn{min-height:36px;padding:0 9px;font-size:13px;}
+    .ekk{height:46px;min-width:42px;padding:0 6px;font-size:11.5px;}
+    .entry .ekk{display:none;}
+    .dup-tt h2{font-size:18px;}
+    .dup-k{font-size:16px;}
+    .dup-d{font-size:11px;}
+    .dup-go{font-size:13.5px;min-height:44px;}
+    .dup-vs{width:30px;height:30px;font-size:11px;}
+    .ac-h{padding:7px 10px 6px;font-size:11.5px;}
+    .ac-h b{font-size:12px;}
+    .acr{min-height:48px;padding:7px 10px;gap:6px;}
+    .acr-n{font-size:16px;}
+    .acr-k{font-size:11px;padding:1px 6px;}
+    .acr-c{font-size:11.5px;padding:1px 6px;}
     .af-lab{flex-basis:50px;font-size:15px;}
     .eno{min-width:36px;height:38px;font-size:18px;}
     .edel{width:48px;height:48px;}
@@ -685,6 +854,7 @@
       <div class="sec">
         <div class="sec-h"><h2><span class="step">3</span>판매 입력</h2><span class="hint">번호는 자동 +1</span></div>
         <div class="form">
+          <div class="acwrap">
           <div class="oneline">
             <label class="of f-no" for="inpNo"><span class="ofl">순번</span>
               <input id="inpNo" class="in" type="number" inputmode="numeric" min="1" step="1" value="1" aria-label="순번">
@@ -701,6 +871,8 @@
                 <span class="won-u" aria-hidden="true">원</span>
               </span>
             </label>
+          </div>
+            <div class="acpop" id="acPop" role="listbox" aria-label="틱톡 이름 후보" hidden></div>
           </div>
           <div class="krow"><b class="kchip" id="kChip">5 → 5,000원</b><span>숫자만 눌러도 천원 단위로 채워져요</span></div>
           <div class="msg" id="inputMsg" hidden></div>
@@ -826,6 +998,61 @@
     </div>
     <div class="dbsum" id="dbSum" hidden></div>
     <div class="dblist" id="dbList"></div>
+  </div>
+</div>
+
+<!-- ════════ 💬 카톡 등록 · 수정 시트 (v3+ 시안) ════════ -->
+<div class="sheet-w" id="kkSheet" role="dialog" aria-modal="true" aria-labelledby="kkTitle" hidden>
+  <div class="sheet-bg" id="kkBg"></div>
+  <div class="sheet">
+    <div class="sheet-h">
+      <h2 id="kkTitle">💬 카톡 등록</h2>
+      <button type="button" class="sheet-x" id="kkX" aria-label="닫기">✕</button>
+    </div>
+    <div class="kk-who" id="kkWho"></div>
+    <div class="field">
+      <label for="kkInput">카카오톡 이름</label>
+      <div class="kkwrap">
+        <input id="kkInput" class="in" placeholder="예) ploy.new" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+        <div class="acpop kkin" id="kkPop" role="listbox" aria-label="기억해 둔 카톡 후보" hidden></div>
+      </div>
+    </div>
+    <p class="note">나중에 넣어도 이 손님의 <b>기존 판매 내역 · 단골 · 고객 카드</b>에 한 번에 반영돼요.</p>
+    <div class="msg" id="kkMsg" hidden></div>
+    <div class="sheet-btns">
+      <button type="button" class="btn ghost" id="kkCancel">취소</button>
+      <button type="button" class="btn primary" id="kkSave">등록하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 💬 카톡 중복 — 양자택일 시트 (v3+ 시안) ════════ -->
+<div class="sheet-w dup-w" id="dupSheet" role="dialog" aria-modal="true" aria-labelledby="dupTitle" hidden>
+  <div class="sheet-bg" id="dupBg"></div>
+  <div class="sheet dup">
+    <div class="dup-head">
+      <span class="dup-ic" aria-hidden="true">💬</span>
+      <div class="dup-tt">
+        <h2 id="dupTitle"></h2>
+        <p id="dupSub"></p>
+      </div>
+    </div>
+    <div class="dup-opts">
+      <button type="button" class="dup-opt old" id="dupA">
+        <span class="dup-tag" id="dupATag">기존</span>
+        <b class="dup-k" id="dupAK"></b>
+        <span class="dup-d" id="dupAD"></span>
+        <span class="dup-go" id="dupAGo"></span>
+      </button>
+      <span class="dup-vs" aria-hidden="true">VS</span>
+      <button type="button" class="dup-opt new" id="dupB">
+        <span class="dup-tag" id="dupBTag">새로</span>
+        <b class="dup-k" id="dupBK"></b>
+        <span class="dup-d" id="dupBD"></span>
+        <span class="dup-go" id="dupBGo"></span>
+      </button>
+    </div>
+    <button type="button" class="btn ghost dup-cancel" id="dupCancel">취소</button>
   </div>
 </div>
 
@@ -962,6 +1189,7 @@
       return {
         id: String(r.id || r.__key || ''),
         name: String(r.name || ''), phone: String(r.phone || ''), addr: String(r.addr || ''),
+        kakao: String(r.kakao || ''),
         ts: String(r.ts || ''), updatedAt: Number(r.updatedAt) || 0
       };
     }).filter(function(r){ return r.id && (r.name || r.phone || r.addr); })
@@ -971,9 +1199,11 @@
   function addrDBSave(o){                     /* 한 사람 저장 = 이 기기 + 클라우드 */
     var id = addrDocIdOf(o);
     if (!id) return null;
+    var prev = readLocal('addrdb', id);        /* 기억해 둔 카톡은 주소를 다시 저장해도 지우지 않는다 */
+    var kakao = (o.kakao !== undefined) ? String(o.kakao || '').trim() : String((prev && prev.kakao) || '');
     var doc = saveLocal('addrdb', id, {
       name: String(o.name || '').trim(), phone: String(o.phone || '').trim(),
-      addr: String(o.addr || '').trim(), ts: o.ts || new Date().toISOString()
+      addr: String(o.addr || '').trim(), kakao: kakao, ts: o.ts || new Date().toISOString()
     });
     refreshAddrDB();
     return doc;
@@ -1190,7 +1420,7 @@
     };
     if (kind === 'addrdb') return {
       id: id, name: String(r.name || ''), phone: String(r.phone || ''),
-      addr: String(r.addr || ''), ts: String(r.ts || ''), updatedAt: Number(r.updatedAt) || 0
+      addr: String(r.addr || ''), kakao: String(r.kakao || ''), ts: String(r.ts || ''), updatedAt: Number(r.updatedAt) || 0
     };
     var alias = String(r.alias || '');
     if (!alias) { try { alias = decodeURIComponent(id); } catch (e) {} }
@@ -1918,11 +2148,39 @@
     }
     if (!no || no < 1) no = nextNo();
 
+    /* 고객 카톡 기억 — 비어 있는 칸은 기억해 둔 이름으로 채운다 */
+    if (tiktok && !kakao){
+      var ks = kkStatsOfTiktok(tiktok);
+      if (ks.length === 1){ kakao = ks[0].value; $('#inpKakao').value = kakao; }
+    }
+    if (!tiktok && kakao){
+      var ts = tiktokStatsOfKakao(kakao);
+      if (ts.length === 1){ tiktok = ts[0].value; $('#inpTikTok').value = tiktok; }
+    }
+
+    var job = { tiktok: tiktok, kakao: kakao, price: price, no: no, date: t };
+    acClose();
+
+    /* 중복이면 마음대로 덮어쓰지 않고 양자택일 */
+    var conflict = kkConflictOf(tiktok, kakao);
+    if (conflict){
+      openDup(conflict, job, 'submit');
+      return;
+    }
+    finishSubmit(job, kakao, '');
+  }
+
+  function finishSubmit(job, kakao, note){
+    var tiktok = job.tiktok, price = job.price, no = job.no;
+    kakao = String(kakao == null ? '' : kakao).trim();
+    var res = null;
+    if (tiktok && kakao) res = applyKakao(tiktok, kakao);
     var id = newId();
-    var rec = { id: id, no: no, date: t, tiktok: tiktok, kakao: kakao, price: price, ts: new Date().toISOString() };
+    var rec = { id: id, no: no, date: job.date || TODAY(), tiktok: tiktok, kakao: kakao, price: price, ts: new Date().toISOString() };
     saveLocal('entries', id, rec);
     state = loadState();
 
+    acClose();
     $('#inpTikTok').value = '';
     $('#inpKakao').value = '';
     $('#inpPrice').value = '';
@@ -1932,8 +2190,11 @@
     setNextNo();
 
     var dbHit = dbFind({ tiktok: tiktok, kakao: kakao });
+    var extra = '';
+    if (note) extra = ' · ' + note;
+    else if (res && (res.entries || res.regulars)) extra = ' · 기존 ' + res.entries + '건 카톡 반영';
     showMsg('#inputMsg', '등록됐어요! ' + no + '번 · ' + (tiktok || kakao) + ' · ' + won(price)
-      + (dbHit ? ' · 📒 주소 자동 입력' : ''), 'ok');
+      + (dbHit ? ' · 📒 주소 자동 입력' : '') + extra, 'ok');
     renderAll();
   }
 
@@ -1951,17 +2212,32 @@
       return;
     }
 
+    var grpByEntry = {};
+    groupEntries(state.entries).forEach(function(g){
+      g.entries.forEach(function(x){ grpByEntry[x.id] = g; });
+    });
+
     box.innerHTML = list.map(function(e){
       var names = e.tiktok || e.kakao;
+      /* 이름 줄에 틱톡이 이미 보이니, 카톡이 있으면 둘째 줄엔 카톡만 짧게 (칩 자리 확보) */
       var sub = (e.tiktok && e.kakao)
-        ? ('틱톡 ' + e.tiktok + ' · 카톡 ' + e.kakao)
+        ? ('카톡 ' + e.kakao)
         : (e.tiktok ? '틱톡 ' + e.tiktok : '카톡 ' + e.kakao);
       var conf = (confirmId === e.id);
+      var g = grpByEntry[e.id];
+      var tkName = (g && g.tiktok) || e.tiktok || '';
+      var hasKakao = !!((g && g.kakao) || e.kakao);
+      var kkBtn = '';
+      if (tkName){
+        kkBtn = hasKakao
+          ? '<button type="button" class="ekk ed" data-act="kakao" aria-label="' + esc(e.no) + '번 카톡 수정" title="카톡 수정">✎</button>'
+          : '<button type="button" class="ekk add" data-act="kakao" aria-label="' + esc(e.no) + '번 카톡 등록">＋카톡</button>';
+      }
       return '<div class="entry' + (conf ? ' confirm' : '') + '" data-id="' + esc(e.id) + '">'
         + '<span class="eno">' + esc(e.no) + '</span>'
         + '<div class="einfo"><div class="enames">' + esc(names) + '</div><div class="esub">' + esc(sub) + '</div></div>'
         + '<span class="eamt">' + won(e.price) + '</span>'
-        + (conf ? '' : '<button type="button" class="edel" data-act="del" aria-label="' + esc(e.no) + '번 삭제">🗑</button>')
+        + (conf ? '' : (kkBtn + '<button type="button" class="edel" data-act="del" aria-label="' + esc(e.no) + '번 삭제">🗑</button>'))
         + (conf ? '<div class="confirmbar"><span>' + esc(e.no) + '번을 지울까요?</span><button type="button" class="cbtn yes" data-act="del-yes">지우기</button><button type="button" class="cbtn no" data-act="del-no">취소</button></div>' : '')
         + '</div>';
     }).join('');
@@ -1987,6 +2263,18 @@
       state = loadState();
       renderAll();
       showMsg('#inputMsg', '내역을 지웠어요', 'ok');
+    } else if (act === 'kakao'){
+      var e0 = null;
+      for (var i = 0; i < state.entries.length; i++){ if (state.entries[i].id === id){ e0 = state.entries[i]; break; } }
+      if (!e0) return;
+      var tk = e0.tiktok;
+      if (!tk){
+        var gg = groupEntries(state.entries).filter(function(g){
+          return g.entries.some(function(x){ return x.id === id; });
+        })[0];
+        tk = gg ? gg.tiktok : '';
+      }
+      if (tk) openKakaoSheet(tk);
     }
   });
 
@@ -2170,6 +2458,11 @@
           + '<div class="cust-tags">'
             + (g.tiktok ? '<span class="tag tik">틱톡 ' + esc(g.tiktok) + '</span>' : '')
             + (g.kakao ? '<span class="tag kak">카톡 ' + esc(g.kakao) + '</span>' : '')
+            + (g.tiktok
+                ? (g.kakao
+                    ? '<button type="button" class="kbtn ed" data-act="kakao"><span aria-hidden="true">✎</span> 카톡 수정</button>'
+                    : '<button type="button" class="kbtn add" data-act="kakao">＋ 카톡 등록</button>')
+                : '')
           + '</div>'
         + '</div>'
         + '<div class="cust-stats">'
@@ -2218,6 +2511,11 @@
     var g = custKeyMap[card.getAttribute('data-key')];
     if (!g) return;
     var act = btn.getAttribute('data-act');
+
+    if (act === 'kakao'){
+      openKakaoSheet(g.tiktok);
+      return;
+    }
 
     var val = function(f){
       var el = card.querySelector('[data-f="' + f + '"]');
@@ -2852,7 +3150,624 @@
     bootCloud();
   }
 
+
+
+  /* ══════════════════════════════════════════════════════════════════
+     💬 고객 카톡 기억 · 나중 등록 소급 반영 · 중복 양자택일 (v3+ 시안)
+     · 카톡을 나중에 등록해도 그 손님의 기존 판매 내역 · 단골 · 고객 카드 ·
+       📒 주소록에 한 번에 반영된다.
+     · 고객들의 카톡을 기억해 틱톡 ↔ 카톡 양방향 자동완성에 쓴다.
+     · 같은 손님에게 카톡이 2개이거나, 같은 카톡이 다른 틱톡과 겹치면
+       덮어쓰지 않고 양자택일 시트로 하나를 고르게 한다.
+     ══════════════════════════════════════════════════════════════════ */
+  function kkStatsOfTiktok(tiktok){
+    var T = acNorm(tiktok);
+    var map = {};
+    function bump(v, k){
+      v = String(v == null ? '' : v).trim();
+      if (!v) return;
+      var n = acNorm(v);
+      if (!map[n]) map[n] = { value: v, score: 0, entries: 0, regulars: 0, db: 0 };
+      map[n][k]++;
+      map[n].score++;
+    }
+    if (!T) return [];
+    state.entries.forEach(function(e){ if (acNorm(e.tiktok) === T) bump(e.kakao, 'entries'); });
+    state.regulars.forEach(function(r){ if (acNorm(r.tiktok) === T) bump(r.kakao, 'regulars'); });
+    addrDB.forEach(function(x){ if (acNorm(x.name) === T) bump(x.kakao, 'db'); });
+    return Object.keys(map).map(function(k){ return map[k]; })
+      .sort(function(a, b){ return b.score - a.score || a.value.localeCompare(b.value); });
+  }
+
+  function tiktokStatsOfKakao(kakao){
+    var K = acNorm(kakao);
+    var map = {};
+    function bump(v){
+      v = String(v == null ? '' : v).trim();
+      if (!v) return;
+      var n = acNorm(v);
+      if (!map[n]) map[n] = { value: v, score: 0 };
+      map[n].score++;
+    }
+    if (!K) return [];
+    state.entries.forEach(function(e){ if (acNorm(e.kakao) === K && e.tiktok) bump(e.tiktok); });
+    state.regulars.forEach(function(r){ if (acNorm(r.kakao) === K && r.tiktok) bump(r.tiktok); });
+    return Object.keys(map).map(function(k){ return map[k]; })
+      .sort(function(a, b){ return b.score - a.score || a.value.localeCompare(b.value); });
+  }
+
+  function kkClientCounts(tiktok){
+    var T = acNorm(tiktok), o = { entries: 0, regulars: 0 };
+    state.entries.forEach(function(e){ if (acNorm(e.tiktok) === T) o.entries++; });
+    state.regulars.forEach(function(r){ if (acNorm(r.tiktok) === T) o.regulars++; });
+    return o;
+  }
+
+  /* 기존 내역 · 단골 · 📒 주소록의 기억 카톡을 모두 kakao 로 맞춘다 */
+  function applyKakao(tiktok, kakao){
+    var T = acNorm(tiktok), res = { entries: 0, regulars: 0, db: 0 };
+    kakao = String(kakao == null ? '' : kakao).trim();
+    if (!T || !kakao) return res;
+    state.entries.forEach(function(e){
+      if (acNorm(e.tiktok) === T && e.kakao !== kakao){
+        saveLocal('entries', e.id, { id: e.id, no: e.no, date: e.date, tiktok: e.tiktok, kakao: kakao, price: e.price, ts: e.ts });
+        res.entries++;
+      }
+    });
+    state.regulars.forEach(function(r){
+      if (acNorm(r.tiktok) === T && r.kakao !== kakao){
+        saveLocal('regulars', r.id, { id: r.id, tiktok: r.tiktok, kakao: kakao, ts: r.ts });
+        res.regulars++;
+      }
+    });
+    addrDB.forEach(function(x){
+      if (acNorm(x.name) === T && (x.kakao || '') !== kakao){
+        addrDBSave({ name: x.name, phone: x.phone, addr: x.addr, ts: x.ts, kakao: kakao });
+        res.db++;
+      }
+    });
+    if (res.entries || res.regulars || res.db){ state = loadState(); refreshAddrDB(); }
+    return res;
+  }
+
+  /* 같은 카톡이 다른 틱톡과 겹칠 때 — 틱톡 이름을 toT 쪽으로 합친다 */
+  function mergeTiktokIntoTiktok(fromT, toT, kakao){
+    var F = acNorm(fromT), toName = String(toT || '').trim();
+    if (!F || acNorm(toName) === F) return applyKakao(toName, kakao);
+    state.entries.forEach(function(e){
+      if (acNorm(e.tiktok) === F){
+        saveLocal('entries', e.id, { id: e.id, no: e.no, date: e.date, tiktok: toName, kakao: kakao || e.kakao, price: e.price, ts: e.ts });
+      }
+    });
+    state.regulars.forEach(function(r){
+      if (acNorm(r.tiktok) === F){
+        saveLocal('regulars', r.id, { id: r.id, tiktok: toName, kakao: kakao || r.kakao, ts: r.ts });
+      }
+    });
+    state = loadState();
+    return applyKakao(toName, kakao);
+  }
+
+  function kkConflictOf(tiktok, kakao){
+    if (!tiktok || !kakao) return null;
+    var T = acNorm(tiktok), K = acNorm(kakao);
+    var ks = kkStatsOfTiktok(tiktok);
+    var others = ks.filter(function(x){ return acNorm(x.value) !== K; });
+    if (others.length){
+      var old = others[0];
+      var cc = kkClientCounts(tiktok);
+      return { type: 'two', tiktok: tiktok, oldK: old.value,
+               oldEntries: old.entries, oldRegulars: old.regulars, oldDb: old.db,
+               newK: kakao, entries: cc.entries, regulars: cc.regulars };
+    }
+    var hasK = ks.some(function(x){ return acNorm(x.value) === K; });
+    if (hasK) return null;
+    var ts = tiktokStatsOfKakao(kakao).filter(function(x){ return acNorm(x.value) !== T; });
+    if (ts.length){
+      var o = ts[0];
+      var cc2 = kkClientCounts(o.value);
+      return { type: 'cross', tiktok: tiktok, newK: kakao, otherT: o.value, otherEntries: cc2.entries };
+    }
+    return null;
+  }
+
+  /* ── 💬 카톡 등록 · 수정 시트 ── */
+  var kkCtx = null;
+  function openKakaoSheet(tiktok){
+    tiktok = String(tiktok || '').trim();
+    if (!tiktok) return;
+    var stats = kkStatsOfTiktok(tiktok);
+    var cur = stats.length ? stats[0].value : '';
+    var cc = kkClientCounts(tiktok);
+    kkCtx = { tiktok: tiktok };
+    $('#kkTitle').textContent = cur ? '✎ 카톡 수정' : '💬 카톡 등록';
+    $('#kkWho').innerHTML = '<span class="kkw-t">틱톡 <b>' + esc(tiktok) + '</b></span>'
+      + '<span class="kkw-c">기존 내역 <b>' + cc.entries + '건</b></span>'
+      + (cc.regulars ? '<span class="kkw-c">단골 <b>' + cc.regulars + '개</b></span>' : '');
+    $('#kkInput').value = cur;
+    $('#kkSave').textContent = cur ? '저장' : '등록하기';
+    $('#kkMsg').hidden = true;
+    acClose();
+    $('#kkSheet').hidden = false;
+  }
+  function closeKakaoSheet(){
+    $('#kkSheet').hidden = true;
+    kkCtx = null;
+    acClose();
+  }
+  function saveKakaoSheet(){
+    if (!kkCtx) return;
+    var t = kkCtx.tiktok;
+    var k = $('#kkInput').value.trim();
+    if (!k){ showMsg('#kkMsg', '카카오톡 이름을 적어주세요', 'err'); return; }
+    var stats = kkStatsOfTiktok(t);
+    if (stats.length === 1 && acNorm(stats[0].value) === acNorm(k)){
+      closeKakaoSheet();
+      if (stats[0].value === k){
+        afterKakaoChange('💬 ' + t + ' 님 카톡은 이미 ' + k + ' 예요', { entries: 0, regulars: 0 });
+      } else {
+        var r0 = applyKakao(t, k);
+        afterKakaoChange('💬 ' + t + ' 님 카톡을 ' + k + ' 로 저장했어요', r0);
+      }
+      return;
+    }
+    var conflict = kkConflictOf(t, k);
+    if (conflict){
+      $('#kkSheet').hidden = true;
+      acClose();
+      openDup(conflict, null, 'kk', { kakao: k });
+      return;
+    }
+    var res = applyKakao(t, k);
+    closeKakaoSheet();
+    afterKakaoChange('💬 ' + t + ' 님 카톡을 ' + k + ' 로 등록했어요'
+      + ((res.entries || res.regulars) ? ' · 기존 내역 ' + res.entries + '건 반영' : ''), res);
+  }
+
+  function afterKakaoChange(text, res){
+    renderHeader();
+    renderChips();
+    renderToday();
+    markDirty();
+    if (currentTab === 'customers'){
+      renderCustomers();
+      dirty.customers = false;
+      showMsg('#custMsg', text, 'ok');
+    } else if (currentTab === 'statement'){
+      renderStatement();
+      dirty.statement = false;
+      showMsg('#inputMsg', text, 'ok');
+    } else {
+      showMsg('#inputMsg', text, 'ok');
+    }
+  }
+
+  /* ── 💬 중복 — 양자택일 시트 ── */
+  var dupCtx = null;
+  function fillDup(x, o){
+    $('#dup' + x + 'Tag').textContent = o.tag;
+    $('#dup' + x + 'K').textContent = o.k;
+    $('#dup' + x + 'D').textContent = o.d;
+    $('#dup' + x + 'Go').textContent = o.cta;
+  }
+  function openDup(c, job, from, extra){
+    dupCtx = { c: c, job: job, from: from, extra: extra || {} };
+    var title, sub, A, B;
+    if (c.type === 'two'){
+      title = '<b>' + esc(c.tiktok) + '</b> 님 카톡이 2개예요';
+      sub = '하나로 골라주세요 · 고른 카톡으로 기존 내역·단골·고객 카드가 모두 통일돼요';
+      A = {
+        tag: '기존', k: c.oldK,
+        d: c.oldEntries + '건' + (c.oldRegulars ? ' · 단골 ' + c.oldRegulars + '개' : '') + '에 쓰던 카톡',
+        cta: '이대로 유지'
+      };
+      B = {
+        tag: '새로', k: c.newK,
+        d: '기존 ' + c.entries + '건' + (c.regulars ? ' · 단골 ' + c.regulars + '개' : '') + ' 모두 이 카톡으로',
+        cta: '이걸로 통일'
+      };
+    } else {
+      title = '카톡 <b>' + esc(c.newK) + '</b> 이(가) <b>' + esc(c.otherT) + '</b> 님에게도 있어요';
+      sub = '같은 손님인지 다른 손님인지 골라주세요 · 고르면 틱톡·카톡이 한 손님으로 정리돼요';
+      A = {
+        tag: '기존', k: c.otherT,
+        d: c.newK + ' 는 ' + c.otherT + ' 님 카톡 그대로 · 새 판매는 카톡 없이',
+        cta: '다른 손님이에요'
+      };
+      B = {
+        tag: '같은 손님', k: c.tiktok,
+        d: c.otherT + ' 님으로 합치고 카톡도 ' + c.newK + ' 하나로',
+        cta: '한 손님으로 합치기'
+      };
+    }
+    $('#dupTitle').innerHTML = title;
+    $('#dupSub').textContent = sub;
+    fillDup('A', A);
+    fillDup('B', B);
+    $('#dupSheet').hidden = false;
+  }
+  function closeDup(){ $('#dupSheet').hidden = true; }
+  function dupChoose(side){
+    var d = dupCtx;
+    if (!d) return;
+    dupCtx = null;
+    closeDup();
+    var c = d.c, job = d.job, res;
+    if (d.from === 'kk') kkCtx = null;
+    if (c.type === 'two'){
+      var chosen = side === 'B' ? c.newK : c.oldK;
+      res = applyKakao(c.tiktok, chosen);
+      if (d.from === 'submit' && job){
+        finishSubmit(job, chosen, '카톡을 ' + chosen + ' 로 통일했어요');
+      } else {
+        afterKakaoChange('💬 ' + c.tiktok + ' 님 카톡을 ' + chosen + ' 로 통일했어요 · 기존 내역 ' + res.entries + '건 반영', res);
+      }
+      return;
+    }
+    /* 같은 카톡이 다른 틱톡과 겹친 경우 */
+    if (side === 'B'){
+      res = mergeTiktokIntoTiktok(c.tiktok, c.otherT, c.newK);
+      if (d.from === 'submit' && job){
+        job.tiktok = c.otherT;
+        finishSubmit(job, c.newK, '틱톡을 ' + c.otherT + ' 님으로 합쳤어요');
+      } else {
+        afterKakaoChange('💬 ' + c.tiktok + ' 님을 ' + c.otherT + ' 님과 한 손님으로 합쳤어요', res);
+      }
+    } else {
+      if (d.from === 'submit' && job){
+        finishSubmit(job, '', '카톡은 ' + c.otherT + ' 님 것으로 유지했어요');
+      } else {
+        afterKakaoChange('카톡은 ' + c.otherT + ' 님 것으로 유지했어요', { entries: 0, regulars: 0 });
+      }
+    }
+  }
+  function dupCancel(){
+    var d = dupCtx;
+    if (!d) return;
+    dupCtx = null;
+    closeDup();
+    if (d.from === 'kk' && kkCtx){
+      $('#kkSheet').hidden = false;
+      setTimeout(function(){ try { $('#kkInput').focus(); } catch (e) {} }, 100);
+    }
+  }
+
+  $('#kkX').addEventListener('click', closeKakaoSheet);
+  $('#kkBg').addEventListener('click', closeKakaoSheet);
+  $('#kkCancel').addEventListener('click', closeKakaoSheet);
+  $('#kkSave').addEventListener('click', saveKakaoSheet);
+  $('#kkInput').addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229){ ev.preventDefault(); saveKakaoSheet(); }
+  });
+  $('#dupA').addEventListener('click', function(){ dupChoose('A'); });
+  $('#dupB').addEventListener('click', function(){ dupChoose('B'); });
+  $('#dupCancel').addEventListener('click', dupCancel);
+  $('#dupBg').addEventListener('click', dupCancel);
+  document.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape' && !$('#dupSheet').hidden) dupCancel();
+  });
+
+  /* ══════════════════════════════════════════════════════════════════
+     ✨ 이름 자동완성 (v3+ 시안 · 틱톡 ↔ 카톡 양방향)
+     · 틱톡 칸: 단골 · 판매 내역 · 📒 주소록에서 이름을 찾아 틱톡·카톡을 채운다
+     · 카톡 칸: 기억해 둔 고객 카톡(판매 내역 · 단골 · 📒 주소록)으로 찾아
+                카톡 + 틱톡(비어 있으면)을 채운다
+     · 한글·태국어 모두 같은 규칙(공백 무시 · 대소문자 무시)으로 찾는다.
+     ══════════════════════════════════════════════════════════════════ */
+  var AC_MAX = 8;                  /* 입력 중 후보 최대 줄 수 */
+  var AC_MAX_RECENT = 4;           /* 칸만 눌렀을 때 보여줄 최근 손님 수 */
+  var AC_RECENT_ON_FOCUS = false;  /* true 로 바꾸면 칸만 눌러도 최근 손님이 보임 */
+  var acRows = [];
+  var acActive = -1;
+  var acCtx = null;                /* { input, pop, mode:'tiktok'|'kakao' } */
+
+  function acNorm(s){ return String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase(); }
+
+  /* 후보 한 덩어리 — 같은 틱톡 이름은 한 줄로 합치고, 기억한 카톡을 모두 모은다 */
+  function acIndex(){
+    var map = {}, keys = [];
+    function put(tt, kk){
+      tt = String(tt == null ? '' : tt).trim();
+      kk = String(kk == null ? '' : kk).trim();
+      var key = acNorm(tt) || ('k:' + acNorm(kk));
+      if (!key) return null;
+      var r = map[key];
+      if (!r){
+        r = { tiktok: tt, kakao: '', count: 0, total: 0, lastTs: '', buyer: false, reg: false, db: false, kkMap: {} };
+        map[key] = r;
+        keys.push(key);
+      }
+      if (!r.tiktok && tt) r.tiktok = tt;
+      return r;
+    }
+    function addKk(r, kk){
+      kk = String(kk == null ? '' : kk).trim();
+      if (!r || !kk) return;
+      var n = acNorm(kk);
+      if (!n) return;
+      if (!r.kkMap[n]) r.kkMap[n] = { value: kk, n: 0 };
+      r.kkMap[n].n++;
+    }
+
+    /* 1) 판매 내역 — 산 횟수 · 총액 · 마지막 구매 · 틱톡↔카톡 짝 */
+    groupEntries(state.entries).forEach(function(g){
+      var r = put(g.tiktok, g.kakao);
+      if (!r) return;
+      r.count += g.count;
+      r.total += g.total;
+      r.buyer = true;
+      var last = g.entries.reduce(function(m, e){ return (e.ts || '') > m ? (e.ts || '') : m; }, '');
+      if (last > r.lastTs) r.lastTs = last;
+      g.entries.forEach(function(e){ addKk(r, e.kakao); });
+    });
+
+    /* 2) 직접 넣어 둔 단골 */
+    state.regulars.forEach(function(x){
+      var r = put(x.tiktok, x.kakao);
+      if (r){ r.reg = true; addKk(r, x.kakao); }
+    });
+
+    /* 3) 📒 기존 고객 주소록 — 이름과 거기에 기억해 둔 카톡 */
+    addrDB.forEach(function(x){
+      var r = put(x.name, x.kakao || '');
+      if (r) r.db = true;
+      if (x.kakao) addKk(r, x.kakao);
+    });
+
+    /* 카톡은 가장 많이 쓴 것을 대표로, 다른 카톡도 잊지 않고 후보로 남긴다 */
+    var out = [];
+    keys.forEach(function(k){
+      var r = map[k];
+      var arr = Object.keys(r.kkMap).map(function(x){ return r.kkMap[x]; })
+        .sort(function(a, b){ return b.n - a.n || a.value.localeCompare(b.value); });
+      r.kakao = arr.length ? arr[0].value : '';
+      delete r.kkMap;
+      out.push(r);
+      for (var i = 1; i < arr.length; i++){
+        out.push({ tiktok: r.tiktok, kakao: arr[i].value, count: r.count, total: r.total, lastTs: r.lastTs,
+                   buyer: r.buyer, reg: r.reg, db: r.db, alt: true });
+      }
+    });
+    return out;
+  }
+
+  function acRank(a, b){
+    /* ① 이름 앞에서 맞은 것 → ② 단골·구매자 → ③ 많이 산 순 → ④ 최근 순 */
+    var pa = a.hit === 0 ? 0 : 1, pb = b.hit === 0 ? 0 : 1;
+    if (pa !== pb) return pa - pb;
+    var ba = (a.r.buyer || a.r.reg) ? 0 : 1, bb = (b.r.buyer || b.r.reg) ? 0 : 1;
+    if (ba !== bb) return ba - bb;
+    if (a.r.count !== b.r.count) return b.r.count - a.r.count;
+    if (a.r.lastTs !== b.r.lastTs) return (b.r.lastTs || '').localeCompare(a.r.lastTs || '');
+    return String(a.r.tiktok || a.r.kakao).localeCompare(String(b.r.tiktok || b.r.kakao), 'ko');
+  }
+
+  function acFind(q){
+    var n = acNorm(q);
+    var out = [];
+    acIndex().forEach(function(r){
+      var tt = acNorm(r.tiktok), kk = acNorm(r.kakao);
+      var i1 = tt.indexOf(n), i2 = kk ? kk.indexOf(n) : -1;
+      if (i1 < 0 && i2 < 0) return;
+      out.push({ r: r, hit: i1 >= 0 ? i1 : 50 + i2 });
+    });
+    out.sort(acRank);
+    return out.slice(0, AC_MAX);
+  }
+
+  /* 카톡 칸에서 찾기 — 카톡 이름이 있는 고객만, 카톡 이름으로 찾는다 */
+  function acFindKakao(q){
+    var n = acNorm(q);
+    if (!n) return [];
+    var out = [];
+    acIndex().forEach(function(r){
+      if (!r.kakao) return;
+      var i = acNorm(r.kakao).indexOf(n);
+      if (i < 0) return;
+      out.push({ r: r, hit: i });
+    });
+    out.sort(acRank);
+    return out.slice(0, AC_MAX);
+  }
+
+  function acRecent(){
+    var all = acIndex().filter(function(r){ return r.buyer || r.reg; });
+    all.sort(function(a, b){
+      return (b.lastTs || '').localeCompare(a.lastTs || '') || (b.count - a.count)
+        || String(a.tiktok || a.kakao).localeCompare(String(b.tiktok || b.kakao), 'ko');
+    });
+    return all.slice(0, AC_MAX_RECENT).map(function(r){ return { r: r, hit: -1 }; });
+  }
+
+  /* 맞은 글자만 밑줄 — 이스케이프한 조각마다 감싼다 */
+  function acMark(raw, q){
+    var s = String(raw == null ? '' : raw);
+    var qq = String(q == null ? '' : q);
+    if (!qq) return esc(s);
+    var i = s.toLowerCase().indexOf(qq.toLowerCase());
+    if (i < 0) return esc(s);
+    return esc(s.slice(0, i)) + '<em>' + esc(s.slice(i, i + qq.length)) + '</em>' + esc(s.slice(i + qq.length));
+  }
+
+  function acHtml(q, rows, mode){
+    var isK = mode === 'kakao';
+    var head = q
+      ? '<div class="ac-h' + (isK ? ' kak' : '') + '">' + (isK ? '💬 ' : '') + '<b>\u2018' + esc(q) + '\u2019</b> '
+        + (isK ? '카톡 ' : '') + rows.length + '명 찾았어요<span class="ac-hk">눌러서 채우기</span></div>'
+      : (isK
+          ? '<div class="ac-h kak">💬 기억해 둔 고객 카톡<span class="ac-hk">눌러서 채우기</span></div>'
+          : '<div class="ac-h">최근 · 자주 산 손님<span class="ac-hk">눌러서 채우기</span></div>');
+    var body = rows.map(function(x, i){
+      var r = x.r;
+      var nm, pill = '';
+      if (isK){
+        nm = r.kakao;
+        pill = r.tiktok ? '<span class="acr-t">틱톡 ' + esc(r.tiktok) + '</span>' : '';
+      } else {
+        nm = r.tiktok || ('카톡 ' + r.kakao);
+        pill = (r.tiktok && r.kakao) ? '<span class="acr-k">카톡 ' + acMark(r.kakao, q) + '</span>' : '';
+      }
+      var cnt = r.count > 0
+        ? '<span class="acr-c">' + r.count + '건</span>'
+        : '<span class="acr-c zero">0건</span>';
+      var db = r.db ? '<span class="acr-db" title="📒 기존 고객 주소록에 있어요">📒</span>' : '';
+      return '<button type="button" class="acr' + (isK ? ' km' : '') + (i === acActive ? ' on' : '') + '" role="option" data-i="' + i + '">'
+        + '<span class="acr-n' + (isK ? ' kkn' : '') + '">' + acMark(nm, q) + '</span>' + pill
+        + '<span class="acr-sp"></span>' + cnt + db
+        + '</button>';
+    }).join('');
+    return head + '<div class="acr-scroll">' + body + '</div>';
+  }
+
+  function acClose(){
+    ['acPop', 'kkPop'].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el){ el.hidden = true; el.innerHTML = ''; }
+    });
+    acRows = [];
+    acActive = -1;
+  }
+  function acPlace(){
+    if (!acCtx) return;
+    var el = acCtx.pop, inp = acCtx.input;
+    if (!el || el.hidden) return;
+    var pr = el.getBoundingClientRect(), ir = inp.getBoundingClientRect();
+    var x = Math.round(ir.left + Math.min(ir.width * 0.4, 30) - pr.left);
+    x = Math.max(18, Math.min(pr.width - 28, x));
+    el.style.setProperty('--ax', x + 'px');
+  }
+  function acOpen(rows){
+    if (!acCtx) return;
+    var el = acCtx.pop;
+    if (!el) return;
+    if (!rows.length){ acClose(); return; }
+    acRows = rows;
+    el.className = 'acpop' + (acCtx.mode === 'kakao' ? ' km' : '');
+    el.innerHTML = acHtml(String(acCtx.input.value || '').trim(), acRows, acCtx.mode);
+    el.hidden = false;
+    acPlace();
+  }
+  function acRun(input){
+    if (!input) return;
+    var popId = input.id === 'kkInput' ? 'kkPop' : 'acPop';
+    var mode = (input.id === 'inpKakao' || input.id === 'kkInput') ? 'kakao' : 'tiktok';
+    acCtx = { input: input, pop: document.getElementById(popId), mode: mode };
+    var q = String(input.value || '').trim();
+    if (!q){
+      if (mode === 'kakao' || !AC_RECENT_ON_FOCUS){ acClose(); return; }
+      acActive = -1;
+      acOpen(acRecent());
+      return;
+    }
+    acActive = -1;
+    acOpen(mode === 'kakao' ? acFindKakao(q) : acFind(q));
+  }
+
+  function acPick(i){
+    var x = acRows[i];
+    if (!x) return;
+    var r = x.r;
+    var c = acCtx;
+    var inp = c && c.input ? c.input : $('#inpKakao');
+    var isK = c && c.mode === 'kakao';
+    acClose();
+    if (!isK){
+      $('#inpTikTok').value = r.tiktok || '';
+      $('#inpKakao').value = r.kakao || '';
+      syncChipSelection();
+      hideMsg('#inputMsg');
+    } else if (inp.id === 'kkInput'){
+      inp.value = r.kakao || '';
+      hideMsg('#kkMsg');
+      return;
+    } else {
+      /* 카톡 칸에서 골랐을 때: 카톡 + (틱톡이 비어 있으면) 틱톡까지 채우고 가격 칸으로 */
+      $('#inpKakao').value = r.kakao || '';
+      if (!$('#inpTikTok').value.trim() && r.tiktok) $('#inpTikTok').value = r.tiktok;
+      syncChipSelection();
+      hideMsg('#inputMsg');
+    }
+    var pr = $('#inpPrice');
+    if (pr){
+      try { pr.focus(); pr.select(); } catch (e) { try { pr.focus(); } catch (e2) {} }
+    }
+  }
+
+  function acBind(input){
+    if (!input) return;
+    var isSheet = input.id === 'kkInput';
+    input.addEventListener('focus', function(){
+      if (String(this.value || '').trim() || (AC_RECENT_ON_FOCUS && !isSheet)) acRun(this);
+    });
+    input.addEventListener('input', function(){
+      if (isSheet) hideMsg('#kkMsg');
+      acRun(this);
+    });
+    input.addEventListener('blur', function(){
+      setTimeout(function(){
+        if (document.activeElement !== input && acCtx && acCtx.input === input) acClose();
+      }, 160);
+    });
+    input.addEventListener('keydown', function(ev){
+      /* 한글·태국어 조합 중의 Enter 는 글자 확정에 써야 한다 */
+      if (ev.isComposing || ev.keyCode === 229) return;
+      var open = !!(acCtx && acCtx.input === input && acCtx.pop && !acCtx.pop.hidden);
+      if (ev.key === 'Escape'){
+        if (open){ acClose(); ev.preventDefault(); }
+        return;
+      }
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp'){
+        if (!open){
+          acRun(input);
+          if (!acRows.length) return;
+          ev.preventDefault();
+          acActive = 0;
+          acOpen(acRows);
+          return;
+        }
+        ev.preventDefault();
+        acActive = ev.key === 'ArrowDown'
+          ? Math.min(acRows.length - 1, acActive + 1)
+          : Math.max(0, acActive - 1);
+        acOpen(acRows);
+        return;
+      }
+      /* 목록이 떠 있으면 Enter 는 '첫 후보 넣기' — 등록으로 넘어가지 않는다 */
+      if (ev.key === 'Enter' && open && acRows.length){
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        acPick(acActive < 0 ? 0 : acActive);
+      }
+    }, true);
+  }
+
+  function acPopBind(popId){
+    var el = document.getElementById(popId);
+    if (!el) return;
+    /* 손가락으로 눌러도 입력칸 포커스가 안 풀리게 */
+    el.addEventListener('pointerdown', function(ev){ ev.preventDefault(); });
+    el.addEventListener('mousedown', function(ev){ ev.preventDefault(); });
+    el.addEventListener('click', function(ev){
+      var b = ev.target.closest ? ev.target.closest('.acr') : null;
+      if (!b) return;
+      acPick(Number(b.getAttribute('data-i')));
+    });
+  }
+
+  acPopBind('acPop');
+  acPopBind('kkPop');
+  acBind($('#inpTikTok'));
+  acBind($('#inpKakao'));
+  acBind($('#kkInput'));
+
+  document.addEventListener('click', function(ev){
+    if (!ev.target.closest || (!ev.target.closest('.acwrap') && !ev.target.closest('.kkwrap'))) acClose();
+  });
+  window.addEventListener('resize', function(){ acClose(); });
+
   $('#inpTikTok').addEventListener('input', function(){ syncChipSelection(); hideMsg('#inputMsg'); });
+  $('#inpKakao').addEventListener('input', function(){ syncChipSelection(); hideMsg('#inputMsg'); });
+  $('#inpTikTok').addEventListener('input', function(){ syncChipSelection(); hideMsg('#inputMsg'); acRun(); });
   $('#inpKakao').addEventListener('input', function(){ syncChipSelection(); hideMsg('#inputMsg'); });
   $('#inpNo').addEventListener('input', function(){ hideMsg('#inputMsg'); });
   $('#btnSubmit').addEventListener('click', submitEntry);
