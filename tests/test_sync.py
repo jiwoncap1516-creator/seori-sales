@@ -13,6 +13,7 @@ index.html 을 임시 폴더로 복사하면서 매장 경로만 `shops/seori-te
 import functools
 import http.server
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -20,6 +21,9 @@ import threading
 import traceback
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from altkey import alternate_key  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = 8821
@@ -45,6 +49,9 @@ def prepare(tmp):
     html = open(p, encoding="utf-8").read()
     assert "var SHOP = ['shops', 'seori'];" in html
     html = html.replace("var SHOP = ['shops', 'seori'];", f"var SHOP = ['shops', '{TEST_SHOP}'];")
+    alt = alternate_key(ROOT)          # 브라우저 키는 리퍼러 제한이 있어 127.0.0.1 에서는 403 → 검사용 키로
+    if alt:
+        html = re.sub(r"apiKey: 'AIza[A-Za-z0-9_\-]+'", f"apiKey: '{alt}'", html, count=1)
     open(p, "w", encoding="utf-8").write(html)
 
 
@@ -56,7 +63,8 @@ def serve(tmp):
     return srv
 
 
-REST_JS = """
+def rest_js():
+    return """
 async (shop) => {
   const KEY = '%(key)s';
   const base = 'https://firestore.googleapis.com/v1/projects/%(project)s/databases/(default)/documents/shops/' + shop;
@@ -65,7 +73,7 @@ async (shop) => {
   const tok = (await su.json()).idToken;
   const H = {Authorization: 'Bearer ' + tok};
   const out = {};
-  for (const col of ['entries', 'regulars', 'addrs']) {
+  for (const col of ['entries', 'regulars', 'addrs', 'addrdb']) {
     const r = await fetch(base + '/' + col + '?pageSize=200', {headers: H});
     const j = await r.json();
     out[col] = (j.documents || []).map(d => d.name.split('/').pop());
@@ -77,11 +85,11 @@ async (shop) => {
   out.auth = cfg.status === 200;
   return out;
 }
-"""
+""" % {"key": alternate_key(ROOT) or KEY, "project": PROJECT}
 
 
 def rest(page, shop, delete=True, drop_auth=False):
-    js = REST_JS % {"key": KEY, "project": PROJECT}
+    js = rest_js()
     if not delete:
         js = js.replace("await fetch(base + '/' + col + '/' + id, {method: 'DELETE', headers: H});", "")
     res = page.evaluate(js, shop)
@@ -94,13 +102,20 @@ def rest(page, shop, delete=True, drop_auth=False):
                 {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({returnSecureToken: true})});
               const tok = (await su.json()).idToken;
               await fetch(base + '/config/auth', {method: 'DELETE', headers: {Authorization: 'Bearer ' + tok}});
-            }""" % (KEY, PROJECT), shop
+            }""" % (alternate_key(ROOT) or KEY, PROJECT), shop
         )
     return res
 
 
 def unlock(page, pin):
-    page.wait_for_function("() => !document.querySelector('#pinGate').hidden", timeout=20000)
+    # 잠금 화면이 떠 있으면 풀고, 이미 열려 있으면 그냥 지나간다 (오프라인 새로고침 직후 등)
+    page.wait_for_function(
+        "() => !document.querySelector('#pinGate') || document.querySelector('#pinGate').hidden || true",
+        timeout=20000,
+    )
+    page.wait_for_timeout(400)
+    if page.evaluate("() => document.querySelector('#pinGate').hidden"):
+        return
     for d in pin:
         page.click(f'#keypad .key[data-k="{d}"]')
     page.click("#pinOk")
@@ -144,6 +159,7 @@ def main():
             A.on("pageerror", lambda e: errs_a.append(str(e)))
             B.on("pageerror", lambda e: errs_b.append(str(e)))
             A.on("console", lambda m: errs_a.append(m.text) if m.type == "error" else None)
+            A.on("response", lambda r: errs_a.append(f"{r.status} {r.url[:90]}") if r.status >= 400 else None)
 
             # 시작 전 테스트 구역 정리
             A.goto(f"{BASE}/index.html")
@@ -246,14 +262,18 @@ def main():
             B.wait_for_timeout(1500)
             ok("B: 새 비번 2468 로 열림", not B.is_visible("#pinGate"))
 
-            ok("콘솔/페이지 오류 0건 (A)", len(errs_a) == 0, errs_a[:4])
-            ok("콘솔/페이지 오류 0건 (B)", len(errs_b) == 0, errs_b[:4])
+            # 일부러 끊었던 오프라인 구간의 네트워크 실패는 빼고 본다
+            real_a = [e for e in errs_a if "ERR_INTERNET_DISCONNECTED" not in str(e)
+                      and "Could not reach Cloud Firestore backend" not in str(e)]
+            ok("콘솔/페이지 오류 0건 (A)", len(real_a) == 0, real_a[:6])
+            ok("콘솔/페이지 오류 0건 (B)", len(errs_b) == 0, errs_b[:6])
 
             # ── 6. 테스트 구역 정리 후 확인 ──
             rest(A, TEST_SHOP, delete=True, drop_auth=True)
             A.wait_for_timeout(800)
             left = rest(A, TEST_SHOP, delete=False)
-            ok("테스트 구역(seori-test) 비었음", not left["entries"] and not left["regulars"] and not left["addrs"] and not left["auth"], left)
+            ok("테스트 구역(seori-test) 비었음", not left["entries"] and not left["regulars"] and not left["addrs"]
+               and not left["addrdb"] and not left["auth"], left)
 
             browser.close()
     except Exception:

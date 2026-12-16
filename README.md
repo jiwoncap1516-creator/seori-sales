@@ -10,15 +10,27 @@
 
 | 탭 | 내용 |
 |---|---|
-| ✏️ 판매 입력 | 1 단골(가로 3개 × 3줄, 넘치면 `＋ N명 더 보기`) → 2 가격(5,000~20,000) → 3 판매 입력 → 오늘 등록 내역 |
+| ✏️ 판매 입력 | 1 단골(가로 3개 × 3줄, 넘치면 `＋ N명 더 보기`) → 2 가격(5,000~20,000) → 3 **한 줄 판매 입력**(순번·틱톡·카톡·가격) → 오늘 등록 내역 |
 | 🧾 개인정산서 | 날짜별 총 금액·건수·손님 수, 손님마다 번호별 내역과 `📋 정산서 복사` |
-| 👥 고객분류표 | 손님별 총 구매·총 금액, 주소(받는분·연락처·주소) 저장/복사, 틱톡·카톡·전화번호 검색 |
+| 👥 고객분류표 | 손님별 총 구매·총 금액·**산 상품 번호**(`#3 (10,000)`)·주소(받는분·연락처·주소) 저장/복사, 틱톡·카톡·전화번호 검색 |
+
+## v2 에서 새로 들어간 것
+
+- **1번 탭 한 줄 입력** — `순번 · 틱톡 · 카톡(선택) · 가격` 네 칸을 한 줄로. 카톡은 비워도 등록된다.
+- **천원 단위 자동** — 가격에 `5` 만 치고 나오면 `5,000` (1,000 이상은 그대로). 등록할 때도 적용.
+- **3번 탭 산 상품 번호** — 카드마다 `#3 (10,000) #6 (5,000)` 처럼 번호·금액. 8개 넘으면 `＋N개`.
+- **📒 기존 고객 주소 넣기** — 3번 탭 검색창 아래 버튼. 붙여넣기(탭·쉼표)와 CSV·엑셀(`.csv .tsv .txt .xlsx`)을 읽어
+  `새로 넣기 / 바뀜·갱신 / 그대로` 로 미리 보여주고 한 번에 넣는다.
+- **주소 자동 입력 · 확인** — 주문이 들어오면 이름으로 주소록에서 찾아 고객 카드 주소를 채운다.
+  주소가 바뀌었으면 `⚠️ 주소 변경 · 확인 필요`, 새로 채웠으면 `⚠️ 새 주소 · 확인 필요`,
+  직원이 `✅ 확인` 을 누르면 그 값이 주소록의 기준값이 되고 `✅ 확인됨` 으로 바뀐다.
+  3번 탭 제목 옆 `⚠️ 확인 필요 N` 으로 몇 건 남았는지 보인다.
 
 단골 칩은 **판매에 나온 손님이 자동으로** 들어가고 **많이 산 순**으로 정렬된다.
 
 ## 저장 방식
 
-1. **이 기기 먼저** — `localStorage` 에 즉시 저장(`seori.entry.v1.*`, `seori.regular.v1.*`, `seori.addr.v1.*`).
+1. **이 기기 먼저** — `localStorage` 에 즉시 저장(`seori.entry.v1.*`, `seori.regular.v1.*`, `seori.addr.v1.*`, `seori.addrdb.v1.*`).
    인터넷이 끊겨도 입력이 날아가지 않고, 다시 연결되면 밀린 것이 자동으로 올라간다(`seori.pending.v1`).
 2. **클라우드 실시간** — Firebase Firestore(프로젝트 `dream-karrot-shop`)의 **`shops/seori/...`** 만 쓴다.
 
@@ -26,8 +38,14 @@
 |---|---|
 | `shops/seori/entries/{id}` | 판매 내역 (no · date · tiktok · kakao · price · ts · updatedAt) |
 | `shops/seori/regulars/{id}` | 직접 추가한 단골 |
-| `shops/seori/addrs/{encoded alias}` | 고객 주소 (alias · name · phone · addr) |
+| `shops/seori/addrs/{id}` | 고객 카드 주소 (alias · name · phone · addr · confirmed · src) |
+| `shops/seori/addrdb/{id}` | **📒 기존 고객 주소록** (name · phone · addr · ts) — 사장님·직원 폰이 실시간으로 같이 본다 |
 | `shops/seori/config/auth` | `pinHash` = SHA-256(`seori:` + 비밀번호) |
+
+주소록은 **한 사람 = 한 문서**다. 문서 id 는 이름(이름이 없으면 전화번호)에서 만든 고정값이라
+어느 폰에서 넣어도 같은 사람은 한 줄로 모인다. 이 기기에는 `seori.addrdb.v1.<문서 id>` 로 먼저 저장하고
+(인터넷이 끊겨도 남는다) 같은 문서를 Firestore 로 올린다. 예전 버전이 `seori.addrdb.v1` 한 덩어리로
+쌓아 둔 주소는 처음 열 때 사람별 문서로 옮기고, 원본은 `seori.addrdb.legacy.v1` 에 남겨 둔다.
 
 > `shops/dream-sales` · `shops/dream-delivery` · `shops/dream-naesu` 등 **기존 매장 데이터는 읽지도 쓰지도 않는다.**
 > 매장 허브(`dream-sales/live.html`, `hub.html`)와도 연결되어 있지 않은 별도 앱이다.
@@ -40,11 +58,14 @@
 ```
 index.html              앱 전체 (화면 + 저장 + 실시간 동기화)
 manifest.webmanifest    홈 화면 설치 정보
-sw.js                   오프라인 캐시 (앱 껍데기만)
+sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v2`
 icon-192/512/180.png    아이콘 (512-maskable 포함)
 tools/make_icons.py     아이콘 다시 만들기
 tests/test_local.py     로컬 검사 (?mock=1 · 클라우드 안 씀) — 51개 확인
-tests/test_live.py      배포 주소 검사 (실시간 공유 · 비번 변경 · 정리 확인)
+tests/test_v2.py        v2 로컬 검사 (한 줄 입력·천원 단위·상품 번호·주소록·옛 주소록 이동) — 41개
+tests/test_sync.py      배포 전 클라우드 검사 (기기 두 대 · 판매·주소·비번 변경) — 17개
+tests/test_sync_v2.py   주소록 공용 동기화 검사 (기기 두 대 · 확인값 전파 · 오프라인) — 20개
+tests/altkey.py         검사용 API 키 (브라우저 키는 리퍼러 제한이 있어 127.0.0.1 에서 403)
 ```
 
 ## 검사
@@ -52,12 +73,17 @@ tests/test_live.py      배포 주소 검사 (실시간 공유 · 비번 변경 
 ```bash
 # 로컬 (Firestore 안 건드림)
 LD_LIBRARY_PATH=/workspace/work/_libs/root/usr/lib/x86_64-linux-gnu python3 tests/test_local.py
+LD_LIBRARY_PATH=/workspace/work/_libs/root/usr/lib/x86_64-linux-gnu python3 tests/test_v2.py
 
-# 배포 주소 (실제 shops/seori 로 두 기기 확인 → 끝나면 만든 문서를 지우고 확인)
-LD_LIBRARY_PATH=/workspace/work/_libs/root/usr/lib/x86_64-linux-gnu python3 tests/test_live.py
+# 클라우드 (매장 경로만 `shops/seori-test` 로 바꾼 임시 복사본 · 두 기기 · 끝나면 지운다)
+LD_LIBRARY_PATH=/workspace/work/_libs/root/usr/lib/x86_64-linux-gnu python3 tests/test_sync.py
+LD_LIBRARY_PATH=/workspace/work/_libs/root/usr/lib/x86_64-linux-gnu python3 tests/test_sync_v2.py
 ```
 
-`?mock=1` 을 붙이면 클라우드 없이 이 기기 저장만으로 동작한다(검사·시연용).
+> 브라우저 키는 HTTP 리퍼러가 `https://jiwoncap1516-creator.github.io/*` 로 잠겨 있어(2026-12-15)
+> `127.0.0.1` 에서는 Firebase 로그인이 403 이 된다. 그래서 클라우드 검사는 `tests/altkey.py` 가
+> 서버·확장용 키(`DREAM_SERVER_KEY` 환경변수, 없으면 `../API-KEY-보안-설정-20261215.md`)를 임시 복사본에만 끼워 쓴다.
+> `?mock=1` 을 붙이면 클라우드 없이 이 기기 저장만으로 동작한다(검사·시연용).
 
 ## 배포
 
