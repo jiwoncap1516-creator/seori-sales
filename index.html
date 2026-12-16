@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1C6B4C">
+<meta name="description" content="서리놀이터 매장 정산서 — 판매 입력 · 개인정산서 · 고객분류표, 여러 기기 실시간 공유">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="서리 정산서">
+<title>서리놀이터 정산서</title>
+<style>
+  :root{
+    --paper:#FBF4E3;
+    --card:#FFFDF6;
+    --ink:#1F2C25;
+    --sub:#67634F;
+    --line:#E6D8BB;
+    --line-2:#D3C29E;
+    --green:#1C6B4C;
+    --green-d:#0F4B34;
+    --green-soft:#E3F1E7;
+    --coral:#CF5330;
+    --coral-d:#9C3619;
+    --coral-soft:#FBE9E1;
+    --gold:#B47A12;
+    --gold-d:#7A5408;
+    --gold-soft:#FCF1D8;
+    --shadow:0 1px 0 rgba(40,30,10,.05), 0 10px 22px -16px rgba(80,55,20,.5);
+    --r:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  html{background:var(--paper);-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  body{
+    min-height:100vh;
+    min-height:100dvh;
+    color:var(--ink);
+    font-family:'Pretendard',-apple-system,BlinkMacSystemFont,sans-serif;
+    font-size:18px;line-height:1.35;font-weight:500;
+    background:
+      radial-gradient(560px 240px at 12% -60px, rgba(28,107,76,.12), transparent 70%),
+      radial-gradient(420px 220px at 100% 0%, rgba(207,83,48,.08), transparent 70%),
+      var(--paper);
+    padding-bottom:calc(104px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+    word-break:keep-all;
+    overflow-wrap:break-word;
+  }
+  button,input,textarea{font-family:inherit;color:inherit;}
+  button{cursor:pointer;border:none;background:none;padding:0;}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px;}
+  [hidden]{display:none !important;}
+
+  .app{max-width:560px;margin:0 auto;padding:0 14px;}
+
+  /* ── 상단 헤더 ─────────────────────────── */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 2px 8px;}
+  .brand{display:flex;align-items:center;gap:9px;min-width:0;}
+  .mark{
+    width:44px;height:44px;border-radius:14px;flex:0 0 auto;display:grid;place-items:center;font-size:22px;
+    background:linear-gradient(160deg,#238059,var(--green-d));
+    box-shadow:0 8px 14px -8px rgba(15,75,52,.8), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .brand-t{min-width:0;}
+  .brand-t h1{
+    margin:0;font-size:clamp(18px,5.5vw,22px);font-weight:900;letter-spacing:-.03em;line-height:1.1;
+    color:var(--green-d);white-space:nowrap;
+  }
+  .brand-t p{margin:3px 0 0;font-size:14px;font-weight:700;color:var(--sub);white-space:nowrap;}
+  .top-sum{
+    flex:0 0 auto;background:var(--card);border:2px solid var(--line);border-radius:16px;
+    padding:4px 11px;text-align:right;box-shadow:var(--shadow);
+  }
+  .top-sum span{display:block;font-size:12px;font-weight:800;color:var(--sub);letter-spacing:.02em;line-height:1.2;}
+  .top-sum b{display:block;font-size:clamp(16px,4.7vw,20px);font-weight:900;color:var(--green-d);line-height:1.2;white-space:nowrap;}
+
+  /* ── 섹션 공통 ─────────────────────────── */
+  .sec{margin-top:8px;}
+  .sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 4px;}
+  .sec-h h2{margin:0;font-size:19px;font-weight:900;letter-spacing:-.02em;display:flex;align-items:center;gap:7px;color:var(--ink);white-space:nowrap;}
+  .step{
+    display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;flex:0 0 auto;
+    background:var(--green);color:#fff;font-size:14px;font-weight:900;line-height:1;
+  }
+  .hint{font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .count{
+    font-size:15px;font-weight:800;color:var(--green-d);background:var(--green-soft);
+    padding:2px 9px;border-radius:999px;white-space:nowrap;flex:0 0 auto;
+  }
+
+  /* ── 탭 1: 단골 칩 ─────────────────────── */
+  .addreg{
+    flex:0 0 auto;height:44px;padding:0 12px;border-radius:12px;border:2px dashed var(--green);
+    color:var(--green-d);background:var(--green-soft);font-size:16px;font-weight:900;white-space:nowrap;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .chips-empty{font-size:16px;font-weight:700;color:var(--sub);line-height:1.5;padding:2px 2px;}
+  .chips-empty b{color:var(--green-d);font-weight:900;}
+  .chip{
+    flex:0 1 auto;min-width:0;max-width:100%;min-height:44px;padding:4px 10px;border-radius:12px;
+    background:var(--card);border:2px solid var(--line-2);
+    font-size:17px;font-weight:800;color:var(--ink);display:inline-flex;align-items:center;gap:4px;
+    box-shadow:0 1px 0 rgba(40,30,10,.05);transition:background .12s,border-color .12s,color .12s;
+  }
+  .chip .nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;}
+  .chip .cnt{
+    flex:0 0 auto;padding:1px 6px;border-radius:999px;background:var(--green-soft);color:var(--green-d);
+    font-size:12.5px;font-weight:800;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+  }
+  .chip .cnt.zero{background:transparent;color:var(--sub);padding:0 0 0 1px;font-weight:700;}
+  .chip.chip-hide{display:none;}
+  .chip.on{background:var(--green);border-color:var(--green-d);color:#fff;}
+  .chip.on .cnt{background:rgba(255,255,255,.18);color:#fff;}
+  .chip.on .cnt.zero{background:transparent;color:#CFE8D8;}
+  .chip:active{transform:translateY(1px);}
+  .chip-more{
+    display:flex;width:max-content;max-width:100%;align-items:center;justify-content:center;margin:6px auto 0;min-height:36px;padding:0 14px;
+    border-radius:10px;background:var(--green-soft);border:2px solid rgba(28,107,76,.25);
+    color:var(--green-d);font-size:14px;font-weight:900;white-space:nowrap;
+  }
+  .chip-more:active{transform:translateY(1px);}
+
+  .reg-form{
+    margin-top:8px;padding:12px;background:var(--card);border:2px solid var(--line);border-radius:16px;
+    display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);
+  }
+  .row2{display:flex;gap:8px;}
+  .row2 .btn{flex:1 1 0;height:54px;border-radius:14px;font-size:19px;font-weight:900;display:flex;align-items:center;justify-content:center;}
+  .btn.ghost{background:var(--card);border:2px solid var(--line-2);color:var(--sub);}
+  .btn.primary{background:var(--green);border:2px solid var(--green-d);color:#fff;}
+
+  /* ── 입력 공통 ─────────────────────────── */
+  .field{min-width:0;}
+  .field label{display:block;font-size:16px;font-weight:800;line-height:1.2;color:var(--ink);margin:0 0 3px 2px;}
+  .lab-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+  .lab-row label{margin:0 0 4px 2px;}
+  .lab-hint{font-size:13px;font-weight:700;color:var(--sub);margin:0 2px 5px 0;white-space:nowrap;}
+  .in{
+    display:block;width:100%;height:52px;border-radius:14px;border:2px solid var(--line-2);background:#fff;
+    padding:0 14px;font-size:21px;font-weight:700;color:var(--ink);outline:none;
+    box-shadow:inset 0 1px 2px rgba(60,45,20,.05);
+  }
+  .in::placeholder{color:#B4A88C;font-weight:600;}
+  .in:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(28,107,76,.16);}
+  .in.num{-moz-appearance:textfield;appearance:textfield;text-align:center;font-size:24px;font-weight:900;}
+  .in.num::-webkit-outer-spin-button,.in.num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .won-wrap{position:relative;}
+  .won-in{padding-right:44px;font-size:24px;font-weight:900;letter-spacing:-.01em;}
+  .won-u{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:20px;font-weight:800;color:var(--sub);pointer-events:none;}
+
+  .msg{margin-top:8px;padding:10px 12px;border-radius:12px;font-size:16px;font-weight:800;text-align:center;line-height:1.35;}
+  .msg.err{background:var(--coral-soft);color:var(--coral-d);}
+  .msg.ok{background:var(--green-soft);color:var(--green-d);}
+
+  /* ── 탭 1: 가격 빠른 버튼 ──────────────── */
+  .prices{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;}
+  .price{
+    grid-column:span 2;height:48px;border-radius:14px;background:var(--card);border:2px solid var(--line-2);
+    font-size:clamp(19px,5.3vw,22px);font-weight:900;color:var(--green-d);letter-spacing:-.02em;
+    box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;
+    transition:background .12s,border-color .12s,color .12s;font-variant-numeric:tabular-nums;
+  }
+  .price:nth-child(4),.price:nth-child(5){grid-column:span 3;}
+  .price.sel{background:var(--green);border-color:var(--green-d);color:#fff;}
+  .price:active{transform:translateY(1px);}
+
+  /* ── 탭 1: 판매 입력 폼 ────────────────── */
+  .form{display:flex;flex-direction:column;gap:6px;}
+  .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;}
+  .pair .in{padding:0 12px;font-size:20px;}
+  .btn.submit{
+    width:100%;height:64px;margin-top:0;border-radius:18px;
+    background:linear-gradient(180deg,#238059,var(--green));color:#fff;
+    font-size:25px;font-weight:900;letter-spacing:-.01em;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    box-shadow:0 10px 18px -10px rgba(15,75,52,.85), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .btn.submit:active{transform:translateY(1px);}
+
+  /* ── 탭 1: 오늘 등록 내역 ──────────────── */
+  .list{display:flex;flex-direction:column;gap:8px;}
+  .entry{
+    background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 8px 8px 10px;
+    display:flex;align-items:center;gap:8px;box-shadow:var(--shadow);
+  }
+  .entry.confirm{flex-wrap:wrap;border-color:var(--coral);background:#FFFAF5;}
+  .eno{
+    flex:0 0 auto;min-width:40px;height:40px;padding:0 6px;border-radius:12px;background:var(--green-soft);
+    color:var(--green-d);font-size:19px;font-weight:900;display:grid;place-items:center;line-height:1;
+  }
+  .einfo{flex:1 1 auto;min-width:0;}
+  .enames{font-size:19px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25;}
+  .esub{font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-top:1px;}
+  .eamt{flex:0 0 auto;font-size:20px;font-weight:900;color:var(--green-d);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .edel{
+    flex:0 0 auto;width:48px;height:48px;border-radius:12px;background:var(--coral-soft);color:var(--coral-d);
+    font-size:19px;display:grid;place-items:center;
+  }
+  .confirmbar{
+    flex:1 1 100%;display:flex;align-items:center;justify-content:flex-end;gap:8px;
+    padding:6px 2px 2px;font-size:15px;font-weight:800;color:var(--coral-d);
+  }
+  .confirmbar span{flex:1 1 auto;min-width:0;}
+  .cbtn{height:48px;padding:0 14px;border-radius:12px;font-size:16px;font-weight:900;flex:0 0 auto;}
+  .cbtn.yes{background:var(--coral);color:#fff;}
+  .cbtn.no{background:var(--green-soft);color:var(--green-d);}
+
+  .empty{
+    padding:22px 14px;border-radius:16px;border:2px dashed var(--line-2);
+    background:rgba(255,253,246,.6);text-align:center;color:var(--sub);font-size:16px;font-weight:700;line-height:1.55;
+  }
+  .empty b{display:block;font-size:30px;line-height:1.2;margin-bottom:4px;}
+
+  /* ── 탭 2: 개인정산서 ──────────────────── */
+  .datebar{
+    margin-top:14px;background:var(--card);border:2px solid var(--line);border-radius:16px;
+    padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow);
+  }
+  .datebar > label{font-size:16px;font-weight:800;color:var(--sub);margin-left:2px;}
+  .date-row{display:flex;align-items:center;gap:8px;}
+  .datein{
+    flex:1 1 auto;min-width:0;height:52px;border-radius:14px;border:2px solid var(--line-2);background:#fff;
+    padding:0 10px 0 12px;font-size:clamp(17px,5.2vw,20px);font-weight:800;color:var(--ink);outline:none;
+  }
+  .datein:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(28,107,76,.16);}
+  .datein::-webkit-calendar-picker-indicator{width:24px;height:24px;cursor:pointer;}
+  .btn.small{
+    flex:0 0 auto;height:52px;padding:0 16px;border-radius:14px;background:var(--green);color:#fff;
+    font-size:18px;font-weight:900;border:2px solid var(--green-d);white-space:nowrap;
+  }
+
+  .sumcard{
+    margin-top:12px;border-radius:22px;padding:16px 18px 14px;position:relative;overflow:hidden;
+    background:linear-gradient(155deg,#1F7554,var(--green-d) 78%);color:#FFF8E6;
+    box-shadow:0 14px 24px -16px rgba(15,60,42,.9), inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  .sumcard::after{
+    content:"";position:absolute;right:-34px;top:-46px;width:160px;height:160px;border-radius:50%;
+    background:radial-gradient(circle, rgba(255,238,190,.22), transparent 70%);pointer-events:none;
+  }
+  .sum-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-width:0;}
+  .sum-lab{font-size:15px;font-weight:800;color:#CFE8D8;letter-spacing:.02em;white-space:nowrap;}
+  .sum-date{font-size:15px;font-weight:800;color:#F2E2B4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .sum-amt{
+    font-size:clamp(32px,10.5vw,42px);font-weight:900;letter-spacing:-.03em;line-height:1.12;margin-top:2px;
+    white-space:nowrap;font-variant-numeric:tabular-nums;
+  }
+  .sum-row{display:flex;align-items:baseline;gap:10px;margin-top:10px;padding-top:10px;border-top:2px dashed rgba(255,248,230,.3);}
+  .sum-row > div{flex:1 1 0;min-width:0;display:flex;align-items:baseline;gap:8px;}
+  .sum-row span{font-size:15px;font-weight:700;color:#CFE8D8;white-space:nowrap;}
+  .sum-row b{font-size:22px;font-weight:900;white-space:nowrap;color:#FFF8E6;}
+
+  .sec-h.stmt-h{margin-top:16px;}
+  .cards{display:flex;flex-direction:column;gap:12px;}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:18px;box-shadow:var(--shadow);}
+  .stmt{padding:14px 14px 14px;}
+  .stmt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+  .stmt-head > div{min-width:0;}
+  .cust-name{margin:0;font-size:23px;font-weight:900;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere;}
+  .cust-sub{margin:4px 0 0;font-size:15px;font-weight:700;color:var(--sub);line-height:1.3;}
+  .pill-count{
+    flex:0 0 auto;background:var(--gold-soft);color:var(--gold-d);border-radius:999px;
+    padding:4px 11px;font-size:16px;font-weight:900;white-space:nowrap;border:2px solid rgba(180,122,18,.22);
+  }
+  .lines{list-style:none;margin:10px 0 0;padding:0;border-top:2px dashed var(--line);}
+  .lines li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px dashed var(--line);}
+  .ln-no{color:var(--sub);font-size:16px;font-weight:800;white-space:nowrap;}
+  .ln-amt{font-size:20px;font-weight:900;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .stmt-total{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 2px 0;}
+  .stmt-total span{font-size:17px;font-weight:800;color:var(--sub);}
+  .stmt-total b{font-size:27px;font-weight:900;color:var(--green-d);letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .btn.copy{
+    margin-top:10px;width:100%;height:56px;border-radius:16px;background:var(--green-soft);
+    border:2px solid var(--green);color:var(--green-d);font-size:20px;font-weight:900;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    transition:background .12s,color .12s;
+  }
+  .btn.copy.done{background:var(--green);color:#fff;border-color:var(--green-d);}
+  .btn.copy:active{transform:translateY(1px);}
+
+  /* ── 탭 3: 고객분류표 ──────────────────── */
+  .searchwrap{
+    margin-top:14px;display:flex;align-items:center;gap:8px;height:60px;padding:0 14px;border-radius:18px;
+    border:2px solid var(--green);background:#fff;box-shadow:var(--shadow);
+  }
+  .searchwrap:focus-within{box-shadow:0 0 0 3px rgba(28,107,76,.16);}
+  .searchwrap > span{font-size:20px;flex:0 0 auto;line-height:1;}
+  .searchin{
+    flex:1 1 auto;min-width:0;height:100%;border:none;outline:none;background:transparent;
+    font-size:20px;font-weight:700;color:var(--ink);
+  }
+  .searchin::placeholder{color:#B0A488;font-weight:600;}
+  .sec-h.cust-h{margin-top:14px;}
+  .cust{padding:14px;}
+  .cust-head{display:flex;flex-direction:column;gap:6px;min-width:0;}
+  .cust-tags{display:flex;flex-wrap:wrap;gap:6px;}
+  .tag{
+    display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;
+    font-size:15px;font-weight:800;line-height:1.35;max-width:100%;overflow-wrap:anywhere;
+  }
+  .tag.tik{background:var(--green-soft);color:var(--green-d);}
+  .tag.kak{background:var(--gold-soft);color:var(--gold-d);}
+  .cust-stats{
+    display:flex;margin-top:10px;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:8px 4px;
+  }
+  .cust-stats > div{flex:1 1 0;min-width:0;text-align:center;padding:0 4px;}
+  .cust-stats > div + div{border-left:2px solid var(--line);}
+  .cust-stats span{display:block;font-size:14px;font-weight:800;color:var(--sub);line-height:1.3;}
+  .cust-stats b{display:block;font-size:clamp(19px,5.4vw,22px);font-weight:900;color:var(--ink);letter-spacing:-.02em;white-space:nowrap;line-height:1.3;font-variant-numeric:tabular-nums;}
+
+  .addr{margin-top:12px;padding-top:10px;border-top:2px dashed var(--line);display:flex;flex-direction:column;gap:8px;}
+  .addr-t{font-size:16px;font-weight:900;color:var(--green-d);display:flex;align-items:center;gap:5px;line-height:1.2;}
+  .afield{display:flex;align-items:center;gap:8px;min-width:0;cursor:text;}
+  .afield.top{align-items:flex-start;}
+  .af-lab{flex:0 0 56px;font-size:16px;font-weight:800;color:var(--sub);white-space:nowrap;line-height:1.2;}
+  .afield.top .af-lab{padding-top:14px;}
+  .afield .in{flex:1 1 auto;min-width:0;width:auto;height:52px;font-size:19px;padding:0 12px;}
+  textarea.in{height:auto;min-height:70px;padding:10px 12px;line-height:1.32;resize:none;display:block;font-size:19px;}
+  .addr-btns{display:flex;gap:8px;margin-top:2px;}
+  .addr-btns .btn{
+    flex:1 1 0;min-width:0;min-height:54px;height:auto;padding:6px 6px;border-radius:14px;
+    font-size:clamp(16px,4.7vw,18px);font-weight:900;line-height:1.15;
+    display:flex;align-items:center;justify-content:center;gap:4px;text-align:center;
+    transition:background .12s,color .12s;
+  }
+  .btn.save{background:var(--green);color:#fff;border:2px solid var(--green-d);box-shadow:0 8px 14px -10px rgba(15,75,52,.8);}
+  .btn.save.done{background:var(--green-d);}
+  .btn.copyaddr{background:var(--card);border:2px solid var(--green);color:var(--green-d);}
+  .btn.copyaddr.done{background:var(--green-soft);}
+  .addr-btns .btn:active{transform:translateY(1px);}
+
+  /* ── 잠금 화면 (비밀번호 4자리) ─────────── */
+  .gate{
+    position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:20px 16px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;
+    background:
+      radial-gradient(560px 240px at 12% -60px, rgba(28,107,76,.14), transparent 70%),
+      radial-gradient(420px 220px at 100% 0%, rgba(207,83,48,.10), transparent 70%),
+      var(--paper);
+  }
+  .gate-in{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;}
+  .gate .mark{width:64px;height:64px;border-radius:20px;font-size:32px;}
+  .gate h1{margin:12px 0 0;font-size:26px;font-weight:900;letter-spacing:-.03em;line-height:1.15;color:var(--green-d);white-space:nowrap;}
+  .gate-sub{margin:4px 0 0;font-size:17px;font-weight:800;color:var(--sub);}
+  .pindots{display:flex;gap:12px;margin:16px 0 2px;}
+  .pindot{width:20px;height:20px;border-radius:50%;background:var(--card);border:2px solid var(--line-2);transition:background .1s,border-color .1s;}
+  .pindot.on{background:var(--green);border-color:var(--green-d);}
+  .gate-msg{min-height:24px;margin:6px 0 4px;font-size:16px;font-weight:800;color:var(--coral-d);text-align:center;line-height:1.35;}
+  .gate-msg.ok{color:var(--green-d);}
+  .keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;margin-top:4px;}
+  .key{
+    height:64px;border-radius:16px;background:var(--card);border:2px solid var(--line-2);
+    font-size:28px;font-weight:900;color:var(--ink);display:flex;align-items:center;justify-content:center;
+    box-shadow:var(--shadow);font-variant-numeric:tabular-nums;
+  }
+  .key:active{transform:translateY(1px);background:var(--green-soft);}
+  .key.fn{font-size:22px;color:var(--green-d);background:var(--green-soft);border-color:rgba(28,107,76,.3);}
+  .key.ok{background:linear-gradient(180deg,#238059,var(--green));color:#fff;border-color:var(--green-d);font-size:21px;box-shadow:0 8px 14px -10px rgba(15,75,52,.85);}
+  .key.ok:disabled{opacity:.45;box-shadow:none;}
+
+  /* ── 하단 탭바 ─────────────────────────── */
+  .tabbar{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;z-index:20;
+    display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+    background:rgba(255,250,238,.97);border-top:2px solid var(--line);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  }
+  .tb{
+    flex:1 1 0;min-width:0;min-height:62px;border-radius:16px;padding:4px 2px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-size:clamp(14px,4vw,16px);font-weight:900;color:var(--sub);letter-spacing:-.02em;line-height:1.2;
+    transition:background .12s,color .12s;
+  }
+  .tb .i{font-size:22px;line-height:1;}
+  .tb.on{background:var(--green);color:#fff;box-shadow:0 8px 14px -10px rgba(15,75,52,.9);}
+
+  /* ── 저장 상태 (평소에는 안 보이고 끊겼을 때만) ── */
+  .offbar{
+    position:fixed;left:50%;transform:translateX(-50%);top:0;z-index:50;width:100%;max-width:560px;
+    padding:calc(6px + env(safe-area-inset-top)) 12px 6px;text-align:center;
+    background:var(--coral);color:#fff;font-size:14px;font-weight:800;line-height:1.3;
+    box-shadow:0 6px 14px -10px rgba(0,0,0,.5);
+  }
+  .offbar.ok{background:var(--green-d);}
+
+  /* ── 탭 2 맨 아래: 비밀번호 변경 (작게) ── */
+  .settings{display:flex;flex-direction:column;align-items:center;gap:4px;margin:20px 0 4px;}
+  .pinchg{
+    min-height:40px;padding:0 14px;border-radius:999px;background:transparent;
+    color:var(--sub);font-size:14px;font-weight:800;letter-spacing:-.01em;
+  }
+  .pinchg:active{background:var(--green-soft);color:var(--green-d);}
+  .pin-note{font-size:12.5px;font-weight:700;color:var(--sub);opacity:.85;}
+
+  /* ── 비밀번호 변경 시트 ── */
+  .sheet-w{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;}
+  .sheet-bg{position:absolute;inset:0;background:rgba(24,20,10,.42);}
+  .sheet{
+    position:relative;width:100%;max-width:560px;background:var(--card);
+    border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));
+    box-shadow:0 -12px 30px -18px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:10px;
+    max-height:92vh;overflow-y:auto;
+  }
+  .sheet-h{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .sheet-h h2{margin:0;font-size:20px;font-weight:900;letter-spacing:-.02em;color:var(--green-d);}
+  .sheet-x{width:40px;height:40px;border-radius:12px;background:var(--paper);color:var(--sub);font-size:18px;font-weight:900;}
+  .sheet p.note{margin:0;font-size:14px;font-weight:700;color:var(--sub);line-height:1.4;}
+  .pin-in{
+    display:block;width:100%;height:54px;border-radius:14px;border:2px solid var(--line-2);background:#fff;
+    padding:0 14px;font-size:24px;font-weight:900;letter-spacing:.2em;text-align:center;color:var(--ink);outline:none;
+    font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield;
+  }
+  .pin-in::-webkit-outer-spin-button,.pin-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .pin-in:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(28,107,76,.16);}
+  .sheet-btns{display:flex;gap:8px;margin-top:2px;}
+  .sheet-btns .btn{flex:1 1 0;height:54px;border-radius:14px;font-size:18px;font-weight:900;display:flex;align-items:center;justify-content:center;}
+  .sheet .msg{margin-top:0;}
+
+  @media (min-width:600px){
+    .app{padding:0 18px;}
+  }
+  @media (max-width:340px){
+    .app{padding:0 12px;}
+    .pair{gap:8px;}
+    .pair .in{padding:0 10px;font-size:19px;}
+    .mark{width:40px;height:40px;font-size:20px;border-radius:12px;}
+    .in{height:50px;padding:0 12px;}
+    .price{height:46px;}
+    .addreg{height:42px;padding:0 10px;font-size:15px;}
+    .btn.submit{height:60px;font-size:23px;}
+    .af-lab{flex-basis:50px;font-size:15px;}
+    .eno{min-width:36px;height:38px;font-size:18px;}
+    .edel{width:48px;height:48px;}
+    .chip{padding:4px 8px;font-size:16px;gap:3px;}
+    .chip .cnt{font-size:12px;padding:1px 5px;}
+    .gate h1{font-size:23px;}
+    .gate .mark{width:58px;height:58px;border-radius:18px;font-size:29px;}
+    .key{height:58px;font-size:26px;border-radius:14px;}
+    .key.ok{font-size:19px;}
+    .keypad{gap:8px;}
+  }
+</style>
+</head>
+<body>
+<!-- ════════ 잠금 화면 (비밀번호 4자리) ════════ -->
+<div class="gate" id="pinGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-in">
+    <div class="mark" aria-hidden="true">🧾</div>
+    <h1 id="gateTitle">서리놀이터 정산서</h1>
+    <p class="gate-sub">비밀번호 4자리</p>
+    <div class="pindots" id="pinDots" aria-hidden="true">
+      <span class="pindot"></span><span class="pindot"></span><span class="pindot"></span><span class="pindot"></span>
+    </div>
+    <div class="gate-msg" id="pinMsg" role="status" aria-live="polite"></div>
+    <div class="keypad" id="keypad">
+      <button type="button" class="key" data-k="1">1</button>
+      <button type="button" class="key" data-k="2">2</button>
+      <button type="button" class="key" data-k="3">3</button>
+      <button type="button" class="key" data-k="4">4</button>
+      <button type="button" class="key" data-k="5">5</button>
+      <button type="button" class="key" data-k="6">6</button>
+      <button type="button" class="key" data-k="7">7</button>
+      <button type="button" class="key" data-k="8">8</button>
+      <button type="button" class="key" data-k="9">9</button>
+      <button type="button" class="key fn" data-k="back" aria-label="한 자리 지우기">⌫</button>
+      <button type="button" class="key" data-k="0">0</button>
+      <button type="button" class="key ok" id="pinOk" disabled>확인</button>
+    </div>
+  </div>
+</div>
+
+<div class="offbar" id="offBar" hidden role="status" aria-live="polite"></div>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">🧾</div>
+      <div class="brand-t">
+        <h1>서리놀이터 정산서</h1>
+        <p id="topDate"></p>
+      </div>
+    </div>
+    <div class="top-sum" aria-live="polite"><span>오늘</span><b id="topSum">0원</b></div>
+  </header>
+
+  <main>
+    <!-- ════════ 탭 1 : 판매 입력 ════════ -->
+    <section class="tab" id="tab-input" role="tabpanel" aria-label="판매 입력">
+      <div class="sec">
+        <div class="sec-h">
+          <h2><span class="step">1</span>단골</h2>
+          <button type="button" class="addreg" id="btnAddReg">＋ 단골 추가</button>
+        </div>
+        <div class="chips" id="regChips"></div>
+        <button type="button" class="chip-more" id="chipMore" hidden></button>
+        <div class="reg-form" id="regForm" hidden>
+          <div class="field">
+            <label for="regTikTok">틱톡 이름</label>
+            <input id="regTikTok" class="in" placeholder="예) 김영희" autocomplete="off" enterkeyhint="next">
+          </div>
+          <div class="field">
+            <label for="regKakao">카카오톡 이름</label>
+            <input id="regKakao" class="in" placeholder="예) 미소" autocomplete="off" enterkeyhint="done">
+          </div>
+          <div class="msg" id="regMsg" hidden></div>
+          <div class="row2">
+            <button type="button" class="btn ghost" id="btnRegCancel">취소</button>
+            <button type="button" class="btn primary" id="btnRegSave">단골 저장</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h">
+          <h2><span class="step">2</span>가격</h2>
+          <span class="hint">누르면 가격이 들어가요</span>
+        </div>
+        <div class="prices" id="priceBtns">
+          <button type="button" class="price" data-price="5000">5,000</button>
+          <button type="button" class="price" data-price="8000">8,000</button>
+          <button type="button" class="price" data-price="10000">10,000</button>
+          <button type="button" class="price" data-price="15000">15,000</button>
+          <button type="button" class="price" data-price="20000">20,000</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h"><h2><span class="step">3</span>판매 입력</h2></div>
+        <div class="form">
+          <div class="field">
+            <div class="lab-row"><label for="inpNo">순번</label><span class="lab-hint">자동으로 다음 번호</span></div>
+            <input id="inpNo" class="in num" type="number" inputmode="numeric" min="1" step="1" value="1">
+          </div>
+          <div class="pair">
+            <div class="field">
+              <label for="inpTikTok">틱톡</label>
+              <input id="inpTikTok" class="in" placeholder="틱톡 이름" autocomplete="off" autocapitalize="off" spellcheck="false">
+            </div>
+            <div class="field">
+              <label for="inpKakao">카카오톡</label>
+              <input id="inpKakao" class="in" placeholder="카톡 이름" autocomplete="off">
+            </div>
+          </div>
+          <div class="field">
+            <label for="inpPrice">가격</label>
+            <div class="won-wrap">
+              <input id="inpPrice" class="in won-in" inputmode="numeric" placeholder="0" autocomplete="off">
+              <span class="won-u" aria-hidden="true">원</span>
+            </div>
+          </div>
+          <div class="msg" id="inputMsg" hidden></div>
+          <button type="button" class="btn submit" id="btnSubmit">＋ 등록</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h"><h2>오늘 등록 내역</h2><span class="count" id="todayCount">0건</span></div>
+        <div class="list" id="todayList"></div>
+      </div>
+    </section>
+
+    <!-- ════════ 탭 2 : 개인정산서 ════════ -->
+    <section class="tab" id="tab-statement" role="tabpanel" aria-label="개인정산서" hidden>
+      <div class="datebar">
+        <label for="stmtDate">날짜</label>
+        <div class="date-row">
+          <input type="date" id="stmtDate" class="datein">
+          <button type="button" class="btn small" id="btnToday">오늘</button>
+        </div>
+      </div>
+
+      <div class="sumcard">
+        <div class="sum-top"><div class="sum-lab">총 금액</div><div class="sum-date" id="stmtDateLabel"></div></div>
+        <div class="sum-amt" id="stmtTotal">0원</div>
+        <div class="sum-row">
+          <div><span>총 건수</span><b id="stmtCount">0건</b></div>
+          <div><span>손님</span><b id="stmtPeople">0명</b></div>
+        </div>
+      </div>
+
+      <div class="sec-h stmt-h"><h2>손님별 정산서</h2><span class="hint">손님마다 복사 버튼</span></div>
+      <div class="cards" id="stmtList"></div>
+      <div class="settings">
+        <button type="button" class="pinchg" id="btnPinChange">🔒 비밀번호 변경</button>
+        <span class="pin-note" id="pinNote">초기 비밀번호는 1515예요</span>
+      </div>
+    </section>
+
+    <!-- ════════ 탭 3 : 고객분류표 ════════ -->
+    <section class="tab" id="tab-customers" role="tabpanel" aria-label="고객분류표" hidden>
+      <div class="searchwrap">
+        <span aria-hidden="true">🔍</span>
+        <input id="custSearch" class="searchin" type="search" placeholder="틱톡·카톡·전화번호 검색" autocomplete="off" enterkeyhint="search">
+      </div>
+      <div class="sec-h cust-h"><h2>고객분류표</h2><span class="count" id="custCount">0명</span></div>
+      <div class="cards" id="custList"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar" role="tablist" aria-label="화면 이동">
+    <button type="button" class="tb on" role="tab" data-tab="input" aria-selected="true"><span class="i" aria-hidden="true">✏️</span><span>판매 입력</span></button>
+    <button type="button" class="tb" role="tab" data-tab="statement" aria-selected="false"><span class="i" aria-hidden="true">🧾</span><span>개인정산서</span></button>
+    <button type="button" class="tb" role="tab" data-tab="customers" aria-selected="false"><span class="i" aria-hidden="true">👥</span><span>고객분류표</span></button>
+  </nav>
+</div>
+
+<!-- ════════ 비밀번호 변경 시트 ════════ -->
+<div class="sheet-w" id="pinSheet" role="dialog" aria-modal="true" aria-labelledby="pinSheetTitle" hidden>
+  <div class="sheet-bg" id="pinSheetBg"></div>
+  <div class="sheet">
+    <div class="sheet-h">
+      <h2 id="pinSheetTitle">🔒 비밀번호 변경</h2>
+      <button type="button" class="sheet-x" id="pinSheetX" aria-label="닫기">✕</button>
+    </div>
+    <p class="note">지금 쓰는 비밀번호를 넣고 새 4자리를 정해 주세요. 바꾸면 다른 기기에서도 새 비밀번호를 넣어야 열려요.</p>
+    <div class="field">
+      <label for="pinCur">지금 비밀번호</label>
+      <input id="pinCur" class="pin-in" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+    </div>
+    <div class="field">
+      <label for="pinNew">새 비밀번호 4자리</label>
+      <input id="pinNew" class="pin-in" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+    </div>
+    <div class="field">
+      <label for="pinNew2">새 비밀번호 한 번 더</label>
+      <input id="pinNew2" class="pin-in" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+    </div>
+    <div class="msg" id="pinSheetMsg" hidden></div>
+    <div class="sheet-btns">
+      <button type="button" class="btn ghost" id="pinSheetCancel">취소</button>
+      <button type="button" class="btn primary" id="pinSheetSave">바꾸기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ───────── 작은 도구들 ───────── */
+  var $ = function(sel, root){ return (root || document).querySelector(sel); };
+  var $$ = function(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var pad2 = function(n){ return String(n).padStart(2, '0'); };
+  var ymd = function(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+  var TODAY = function(){ return ymd(new Date()); };
+  var WD = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+  var ESC_MAP = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ESC_MAP[c]; }); };
+  var num = function(n){ return (Number(n) || 0).toLocaleString('ko-KR'); };
+  var won = function(n){ return num(n) + '원'; };
+  var digits = function(v){ return String(v == null ? '' : v).replace(/[^0-9]/g, ''); };
+  var newId = function(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); };
+  var prettyDate = function(s){
+    var p = String(s || '').split('-');
+    if (p.length !== 3) return s || '';
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    if (isNaN(d.getTime())) return s || '';
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WD[d.getDay()];
+  };
+
+  var prettyDatePeriod = function(s){
+    var p = String(s || '').split('-');
+    if (p.length !== 3) return s || '';
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    if (isNaN(d.getTime())) return s || '';
+    return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WD[d.getDay()];
+  };
+
+  /* ───────── 저장소 (항목별 키 = 항목별 저장) ───────── */
+  var K = {
+    entry: 'seori.entry.v1.',
+    reg:   'seori.regular.v1.',
+    addr:  'seori.addr.v1.'
+  };
+
+  function readObjects(prefix){
+    var out = [];
+    for (var i = 0; i < localStorage.length; i++){
+      var k = localStorage.key(i);
+      if (!k || k.indexOf(prefix) !== 0) continue;
+      try {
+        var v = JSON.parse(localStorage.getItem(k));
+        if (v && typeof v === 'object'){
+          v.__key = k.slice(prefix.length);
+          out.push(v);
+        }
+      } catch (e) {}
+    }
+    return out;
+  }
+
+  function loadState(){
+    var entries = readObjects(K.entry).map(function(e){
+      return {
+        id: String(e.id || e.__key || ''),
+        no: Number(e.no) || 0,
+        date: String(e.date || ''),
+        tiktok: String(e.tiktok || '').trim(),
+        kakao: String(e.kakao || '').trim(),
+        price: Number(e.price) || 0,
+        ts: String(e.ts || '')
+      };
+    }).filter(function(e){ return e.id && e.date && (e.tiktok || e.kakao) && e.price > 0; });
+
+    var regulars = readObjects(K.reg).map(function(r){
+      return {
+        id: String(r.id || r.__key || ''),
+        tiktok: String(r.tiktok || '').trim(),
+        kakao: String(r.kakao || '').trim(),
+        ts: String(r.ts || '')
+      };
+    }).filter(function(r){ return r.id && (r.tiktok || r.kakao); });
+    regulars.sort(function(a, b){
+      return (a.ts || '').localeCompare(b.ts || '') || a.id.localeCompare(b.id);
+    });
+
+    var addrs = {};
+    for (var i = 0; i < localStorage.length; i++){
+      var k = localStorage.key(i);
+      if (!k || k.indexOf(K.addr) !== 0) continue;
+      try {
+        var v = JSON.parse(localStorage.getItem(k));
+        if (!v || typeof v !== 'object') continue;
+        var alias = k.slice(K.addr.length);
+        try { alias = decodeURIComponent(alias); } catch (e2) {}
+        addrs[alias] = {
+          name: String(v.name || ''),
+          phone: String(v.phone || ''),
+          addr: String(v.addr || '')
+        };
+      } catch (e) {}
+    }
+
+    return { entries: entries, regulars: regulars, addrs: addrs };
+  }
+
+  var state = loadState();
+
+  /* ══════════════════════════════════════════════════════════════════
+     ☁️ 실시간 공유 — Firebase Firestore `shops/seori/...`
+     · 저장은 이 기기(localStorage)에 먼저 → 빠르고, 인터넷이 끊겨도 입력이 살아 있음
+     · 그 위에 Firestore 로 올리고 onSnapshot 으로 다른 기기(사장님·직원 폰)의
+       변경을 바로 받는다. 경로는 `shops/seori` 로 완전히 분리 — `shops/dream-*` 등
+       기존 매장 데이터는 읽지도 쓰지도 않는다.
+     ══════════════════════════════════════════════════════════════════ */
+  var FB_CONF = {
+    apiKey: 'AIzaSyBCHp7YWGhFD3lV7tHjDM5MMXDvDSv_nP4',
+    authDomain: 'dream-karrot-shop.firebaseapp.com',
+    projectId: 'dream-karrot-shop',
+    storageBucket: 'dream-karrot-shop.firebasestorage.app',
+    messagingSenderId: '388518468471',
+    appId: '1:388518468471:web:f8d5f901ca38d6f3369f72'
+  };
+  var SHOP = ['shops', 'seori'];
+  var MOCK = /[?&]mock=1(&|$)/.test(location.search);   /* ?mock=1 = 클라우드 없이 이 기기만 (검사용) */
+
+  var CL = {
+    fs: null, db: null, authMod: null, on: false, ready: false, uid: '',
+    state: 'boot', pinHash: '', authRef: null, unsubs: [],
+    synced: { entries: {}, regulars: {}, addrs: {} },
+    pending: { entries: {}, regulars: {}, addrs: {}, auth: {},
+               'entries:del': {}, 'regulars:del': {}, 'addrs:del': {} },
+    tomb: { entries: {}, regulars: {}, addrs: {} },
+    flushTimer: 0, retryTimer: 0, warned: false
+  };
+
+  var P = {
+    pending: 'seori.pending.v1',
+    tomb:    'seori.tomb.v1',
+    pin:     'seori.pin.v1',
+    pinOk:   'seori.pinok.v1',
+    dev:     'seori.dev.v1'
+  };
+
+  function lsGet(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k){ try { localStorage.removeItem(k); } catch (e) {} }
+  function lsJson(k, d){ try { var v = lsGet(k, ''); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+
+  function loadQueues(){
+    var p = lsJson(P.pending, null) || {};
+    var t = lsJson(P.tomb, null) || {};
+    ['entries','regulars','addrs','auth','entries:del','regulars:del','addrs:del'].forEach(function(k){
+      CL.pending[k] = p[k] || {};
+    });
+    ['entries','regulars','addrs'].forEach(function(k){ CL.tomb[k] = t[k] || {}; });
+    pruneTomb();
+  }
+  function savePending(){ lsSet(P.pending, JSON.stringify(CL.pending)); }
+  function saveTomb(){ lsSet(P.tomb, JSON.stringify(CL.tomb)); }
+  function pruneTomb(){
+    var cut = Date.now() - 7 * 864e5;
+    ['entries','regulars','addrs'].forEach(function(k){
+      Object.keys(CL.tomb[k]).forEach(function(id){ if (Number(CL.tomb[k][id]) < cut) delete CL.tomb[k][id]; });
+    });
+    saveTomb();
+  }
+
+  /* ── SHA-256 (crypto.subtle · 없으면 같은 값이 나오는 순수 JS) ── */
+  function sha256Fallback(str){
+    function rr(v, a){ return (v >>> a) | (v << (32 - a)); }
+    var maxWord = Math.pow(2, 32), result = '', words = [], asciiBitLength = str.length * 8;
+    var hash = sha256Fallback.h = sha256Fallback.h || [];
+    var k = sha256Fallback.k = sha256Fallback.k || [];
+    var primeCounter = k.length, isComposite = {};
+    for (var candidate = 2; primeCounter < 64; candidate++){
+      if (!isComposite[candidate]){
+        for (var i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+        hash[primeCounter] = (Math.pow(candidate, .5) * maxWord) | 0;
+        k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+      }
+    }
+    str += '\x80';
+    while (str.length % 64 - 56) str += '\x00';
+    for (i = 0; i < str.length; i++){
+      var j = str.charCodeAt(i);
+      if (j >> 8) return '';
+      words[i >> 2] |= j << ((3 - i % 4) * 8);
+    }
+    words[words.length] = (asciiBitLength / maxWord) | 0;
+    words[words.length] = asciiBitLength;
+    for (j = 0; j < words.length;){
+      var w = words.slice(j, j += 16), oldHash = hash.slice(0);
+      for (i = 0; i < 64; i++){
+        var w15 = w[i - 15], w2 = w[i - 2], a = hash[0], e = hash[4];
+        var temp1 = hash[7]
+          + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25))
+          + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i]
+          + (w[i] = (i < 16) ? w[i] : (
+              w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3))
+              + w[i - 7]
+              + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))
+            ) | 0);
+        var temp2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22))
+          + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash = [(temp1 + temp2) | 0].concat(hash);
+        hash[4] = (hash[4] + temp1) | 0;
+      }
+      for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+    }
+    for (i = 0; i < 8; i++){
+      for (j = 3; j + 1; j--){
+        var b = (hash[i] >> (j * 8)) & 255;
+        result += ((b < 16) ? 0 : '') + b.toString(16);
+      }
+    }
+    return result;
+  }
+  function sha256Hex(s){
+    if (window.crypto && crypto.subtle) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function(buf){
+        return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
+      });
+    }
+    return Promise.resolve(sha256Fallback(String(s)));
+  }
+  function pinHashOf(pin){ return sha256Hex('seori:' + String(pin)); }
+
+  /* ── 기기 키·문서 이름 ── */
+  function prefixOf(kind){ return kind === 'entries' ? K.entry : (kind === 'regulars' ? K.reg : K.addr); }
+  function localKeyOf(kind, id){ return prefixOf(kind) + id; }
+  function localIdList(kind){
+    var pre = prefixOf(kind), out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (k && k.indexOf(pre) === 0) out.push(k.slice(pre.length));
+      }
+    } catch (e) {}
+    return out;
+  }
+  function readLocal(kind, id){
+    var o = lsJson(localKeyOf(kind, id), null);
+    return (o && typeof o === 'object') ? o : null;
+  }
+  function cleanDoc(kind, id, r){
+    r = r || {};
+    if (kind === 'entries') return {
+      id: id, no: Number(r.no) || 0, date: String(r.date || ''),
+      tiktok: String(r.tiktok || ''), kakao: String(r.kakao || ''),
+      price: Number(r.price) || 0, ts: String(r.ts || ''), updatedAt: Number(r.updatedAt) || 0
+    };
+    if (kind === 'regulars') return {
+      id: id, tiktok: String(r.tiktok || ''), kakao: String(r.kakao || ''),
+      ts: String(r.ts || ''), updatedAt: Number(r.updatedAt) || 0
+    };
+    var alias = String(r.alias || '');
+    if (!alias) { try { alias = decodeURIComponent(id); } catch (e) {} }
+    return {
+      alias: alias, name: String(r.name || ''), phone: String(r.phone || ''),
+      addr: String(r.addr || ''), updatedAt: Number(r.updatedAt) || 0
+    };
+  }
+  function addrDocId(alias){ return encodeURIComponent(String(alias)); }
+
+  /* ── 이 기기에 저장 (그리고 클라우드로) ── */
+  function saveLocal(kind, id, rec){
+    var doc = cleanDoc(kind, id, rec);
+    doc.updatedAt = Date.now();
+    lsSet(localKeyOf(kind, id), JSON.stringify(doc));
+    pushDoc(kind, id, doc);
+    return doc;
+  }
+  function removeLocal(kind, id){
+    lsDel(localKeyOf(kind, id));
+    CL.tomb[kind][id] = Date.now();
+    saveTomb();
+    cloudDelete(kind, id);
+  }
+
+  /* ── 클라우드 쓰기 ── */
+  function docRef(kind, id){
+    var fs = CL.fs;
+    if (kind === 'auth') return fs.doc.apply(null, [CL.db].concat(SHOP, ['config', 'auth']));
+    return fs.doc.apply(null, [CL.db].concat(SHOP, [kind, id]));
+  }
+  function markPending(kind, id){ CL.pending[kind] = CL.pending[kind] || {}; CL.pending[kind][id] = true; savePending(); }
+  function clearPending(kind, id){ if (CL.pending[kind]) delete CL.pending[kind][id]; savePending(); }
+
+  function pushDoc(kind, id, doc){
+    if (!CL.on){
+      markPending(kind, id);
+      return;
+    }
+    var fs = CL.fs;
+    fs.setDoc(docRef(kind, id), doc, { merge: true }).then(function(){
+      clearPending(kind, id);
+      if (CL.synced[kind]) CL.synced[kind][id] = true;
+    }).catch(function(e){
+      markPending(kind, id);
+      warnOnce(e, 'write ' + kind);
+      setSyncState('local');
+    });
+  }
+  function cloudDelete(kind, id){
+    if (!CL.on) { markPending(kind + ':del', id); return; }
+    var fs = CL.fs;
+    fs.deleteDoc(docRef(kind, id)).then(function(){
+      clearPending(kind, id);
+      clearPending(kind + ':del', id);
+    }).catch(function(e){
+      markPending(kind + ':del', id);
+      warnOnce(e, 'delete ' + kind);
+      setSyncState('local');
+    });
+  }
+  function warnOnce(e, where){
+    if (CL.warned) return;
+    CL.warned = true;
+    console.warn('[cloud]', where, e && e.message);
+  }
+
+  /* ── 연결 ── */
+  function setSyncState(st){
+    CL.state = st;
+    var bar = $('#offBar');
+    if (!bar) return;
+    if (MOCK || st === 'live'){ bar.hidden = true; return; }
+    bar.className = 'offbar';
+    if (st === 'local'){
+      bar.textContent = navigator.onLine === false
+        ? '📴 오프라인 — 이 기기에 저장하고 있어요. 연결되면 자동으로 올라가요.'
+        : '⚠️ 클라우드 연결이 끊겨 이 기기에 저장 중이에요. 연결되면 자동으로 올라가요.';
+      bar.hidden = false;
+    } else {
+      bar.hidden = true;
+    }
+  }
+
+  function bootCloud(){
+    if (MOCK){ CL.state = 'local'; return Promise.resolve(); }
+    return Promise.all([
+      import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+      import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+    ]).then(function(m){
+      var appMod = m[0], authMod = m[1], fsMod = m[2];
+      var app = (appMod.getApps && appMod.getApps().length) ? appMod.getApp() : appMod.initializeApp(FB_CONF);
+      CL.fs = fsMod;
+      CL.authMod = authMod;
+      CL.db = fsMod.getFirestore(app);
+      var auth = authMod.getAuth(app);
+      var signed = auth.currentUser ? Promise.resolve(auth.currentUser)
+        : authMod.signInAnonymously(auth).then(function(c){ return c.user; });
+      return signed.then(function(u){
+        CL.uid = (u && u.uid) || '';
+        return ensureAuthDoc();
+      });
+    }).then(function(){
+      CL.ready = true;
+      CL.on = true;
+      startRealtime();
+      flushPending();
+      setSyncState('live');
+    }).catch(function(e){
+      warnOnce(e, 'boot');
+      CL.on = false;
+      setSyncState('local');
+      scheduleRetry();
+    });
+  }
+
+  function ensureAuthDoc(){
+    var fs = CL.fs;
+    CL.authRef = docRef('auth');
+    var getIt = (navigator.onLine === false || !fs.getDocFromServer)
+      ? fs.getDoc(CL.authRef)
+      : fs.getDocFromServer(CL.authRef).catch(function(){ return fs.getDoc(CL.authRef); });
+    return getIt.then(function(snap){
+      var cfg = (snap && snap.exists && snap.exists()) ? (snap.data() || {}) : null;
+      if (!cfg || !cfg.pinHash){
+        /* 처음 여는 매장 — 초기 비밀번호 1515 의 해시를 만들어 둘다 (오프라인이면 다음 연결에) */
+        if (navigator.onLine === false) { syncPinLocal(); return null; }
+        return pinHashOf('1515').then(function(h){
+          return fs.setDoc(CL.authRef, { pinHash: h, pinLen: 4, updatedAt: Date.now(), note: '서리놀이터 정산서 비밀번호' }, { merge: true })
+            .then(function(){ applyPinHash(h); })
+            .catch(function(){ syncPinLocal(); });
+        });
+      }
+      applyPinHash(String(cfg.pinHash || ''));
+      return null;
+    }).catch(function(e){
+      warnOnce(e, 'auth get');
+      syncPinLocal();
+    });
+  }
+
+  function syncPinLocal(){
+    var h = lsGet(P.pin, '');
+    if (h) CL.pinHash = h;
+    paintPinNote();
+  }
+
+  /* 비밀번호 해시를 반영한다. 다른 기기에서 비번을 바꿨어도 여기서 잠금이 다시 걸린다 */
+  function applyPinHash(h){
+    if (!h) return;
+    if (CL.pinHash === h) { paintPinNote(); return; }
+    CL.pinHash = h;
+    lsSet(P.pin, h);
+    if (lsGet(P.pinOk, '') && lsGet(P.pinOk, '') !== h){
+      /* 이 기기가 기억하는 비번과 매장 비번이 달라졌다 → 다시 잠근다 */
+      lsDel(P.pinOk);
+      if ($('#pinGate').hidden){ pinBuf = ''; setPinMsg(''); paintPin(); showGate(true); }
+    }
+    paintPinNote();
+  }
+
+  function startRealtime(){
+    if (!CL.fs || !CL.db) return;
+    ['entries','regulars','addrs'].forEach(watchColl);
+    var fs = CL.fs;
+    var un = fs.onSnapshot(CL.authRef, function(snap){
+      if (snap && snap.exists && snap.exists()){
+        var h = String((snap.data() || {}).pinHash || '');
+        if (h) applyPinHash(h);
+      }
+    }, function(e){ warnOnce(e, 'auth snap'); });
+    CL.unsubs.push(un);
+  }
+
+  function watchColl(kind){
+    var fs = CL.fs;
+    var col = fs.collection.apply(null, [CL.db].concat(SHOP, [kind]));
+    var un = fs.onSnapshot(fs.query(col), function(qs){
+      if (!qs) return;
+      var fromCache = !!(qs.metadata && qs.metadata.fromCache);
+      var remote = {};
+      qs.forEach(function(d){ remote[d.id] = d.data() || {}; });
+      applyRemote(kind, remote, fromCache);
+    }, function(e){
+      warnOnce(e, 'watch ' + kind);
+      setSyncState('local');
+    });
+    CL.unsubs.push(un);
+  }
+
+  function applyRemote(kind, remote, fromCache){
+    var sync = CL.synced[kind];
+    var changed = false;
+    var before = localIdList(kind);
+
+    /* ① 다른 기기에서 지운 것 → 여기에도 반영 (서버가 확인해 준 목록일 때만) */
+    if (!fromCache){
+      before.forEach(function(id){
+        if (remote[id]) return;
+        if (CL.pending[kind][id]) return;
+        if (CL.pending[kind + ':del'] && CL.pending[kind + ':del'][id]) return;
+        if (CL.tomb[kind][id]) return;
+        if (!sync[id]) return;
+        lsDel(localKeyOf(kind, id));
+        changed = true;
+      });
+    }
+
+    /* ② 새로 생기거나 바뀐 것 → 이 기기에 받아 둔다 */
+    Object.keys(remote).forEach(function(id){
+      var r = remote[id] || {};
+      if (CL.tomb[kind][id]){
+        /* 이 기기에서 지운 항목이 다시 살아나면 다시 지운다 */
+        if (!fromCache) cloudDelete(kind, id);
+        if (lsGet(localKeyOf(kind, id), null) !== null){ lsDel(localKeyOf(kind, id)); changed = true; }
+        return;
+      }
+      var cur = readLocal(kind, id);
+      var rUp = Number(r.updatedAt) || 0;
+      var lUp = cur ? (Number(cur.updatedAt) || 0) : -1;
+      if (!cur || lUp < rUp){
+        if (CL.pending[kind][id] && lUp >= rUp) return;
+        lsSet(localKeyOf(kind, id), JSON.stringify(cleanDoc(kind, id, r)));
+        changed = true;
+      }
+      sync[id] = true;
+    });
+
+    /* ③ 이 기기에만 있는 것 → 클라우드로 올린다 */
+    localIdList(kind).forEach(function(id){
+      if (remote[id]) return;
+      if (CL.tomb[kind][id]) return;
+      if (CL.pending[kind + ':del'] && CL.pending[kind + ':del'][id]) return;
+      var doc = readLocal(kind, id);
+      if (!doc) return;
+      markPending(kind, id);
+      pushDoc(kind, id, doc);
+    });
+    if (changed) afterRemoteChange();
+  }
+
+  function afterRemoteChange(){
+    state = loadState();
+    renderHeader();
+    renderChips();
+    renderToday();
+    markDirty();
+    if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+    if (currentTab === 'customers'){ renderCustomers(); dirty.customers = false; }
+  }
+
+  function flushPending(){
+    if (!CL.on) return;
+    var jobs = [];
+    ['entries','regulars','addrs'].forEach(function(kind){
+      Object.keys(CL.pending[kind] || {}).forEach(function(id){
+        var doc = readLocal(kind, id);
+        if (!doc) { clearPending(kind, id); return; }
+        if (CL.tomb[kind][id]) { cloudDelete(kind, id); return; }
+        jobs.push([kind, id, doc]);
+      });
+      /* 오프라인 중에 지운 것도 다시 지운다 */
+      Object.keys(CL.pending[kind + ':del'] || {}).forEach(function(id){
+        cloudDelete(kind, id);
+      });
+    });
+    jobs.forEach(function(j){ pushDoc(j[0], j[1], j[2]); });
+    Object.keys(CL.pending.auth || {}).forEach(function(k){
+      var h = lsGet(P.pin, '');
+      if (h) pushAuth(h);
+    });
+  }
+  function scheduleFlush(){
+    clearTimeout(CL.flushTimer);
+    CL.flushTimer = setTimeout(function(){ flushPending(); }, 1200);
+  }
+  function scheduleRetry(){
+    clearTimeout(CL.retryTimer);
+    CL.retryTimer = setTimeout(function(){
+      if (CL.on){ setSyncState('live'); return; }
+      bootCloud();
+    }, 15000);
+  }
+
+  window.addEventListener('online', function(){
+    setSyncState(CL.on ? 'live' : 'local');
+    if (!CL.on) bootCloud();
+    else { flushPending(); }
+    scheduleFlush();
+  });
+  window.addEventListener('offline', function(){ setSyncState('local'); });
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden && CL.on) scheduleFlush();
+  });
+
+  /* ───────── 고객 묶기 (틱톡·카톡 중 하나라도 같으면 같은 손님) ───────── */
+  function groupEntries(entries){
+    var sorted = entries.slice().sort(function(a, b){
+      return (a.ts || '').localeCompare(b.ts || '') || (a.no || 0) - (b.no || 0) || a.id.localeCompare(b.id);
+    });
+    var groups = [];
+    var byT = new Map();
+    var byK = new Map();
+
+    sorted.forEach(function(e){
+      var tk = e.tiktok.trim().toLowerCase();
+      var kk = e.kakao.trim().toLowerCase();
+      var gT = tk ? byT.get(tk) : null;
+      var gK = kk ? byK.get(kk) : null;
+      var g;
+
+      if (gT && gK && gT !== gK){
+        g = gT;
+        gK.entries.forEach(function(x){ g.entries.push(x); g.total += x.price; });
+        var gi = groups.indexOf(gK);
+        if (gi >= 0) groups.splice(gi, 1);
+        byT.forEach(function(v, k){ if (v === gK) byT.set(k, g); });
+        byK.forEach(function(v, k){ if (v === gK) byK.set(k, g); });
+      } else {
+        g = gT || gK || null;
+      }
+
+      if (!g){
+        g = { key: e.id, tiktok: '', kakao: '', entries: [], total: 0, firstNo: e.no };
+        groups.push(g);
+      }
+      g.entries.push(e);
+      g.total += e.price;
+      if (!g.tiktok && e.tiktok) g.tiktok = e.tiktok;
+      if (!g.kakao && e.kakao) g.kakao = e.kakao;
+      if (e.no < g.firstNo) g.firstNo = e.no;
+      if (tk) byT.set(tk, g);
+      if (kk) byK.set(kk, g);
+    });
+
+    groups.forEach(function(g){
+      g.name = g.tiktok || g.kakao || '이름 없음';
+      g.entries.sort(function(a, b){ return (a.no || 0) - (b.no || 0) || (a.ts || '').localeCompare(b.ts || ''); });
+      g.count = g.entries.length;
+    });
+    return groups;
+  }
+
+  function aliasKeys(g){
+    var out = [];
+    if (g.tiktok) out.push('t:' + g.tiktok.trim().toLowerCase());
+    if (g.kakao) out.push('k:' + g.kakao.trim().toLowerCase());
+    return out;
+  }
+  function findAddr(addrs, g){
+    var ks = aliasKeys(g);
+    for (var i = 0; i < ks.length; i++){
+      if (addrs[ks[i]]) return addrs[ks[i]];
+    }
+    return null;
+  }
+  function primaryAddrAlias(g){
+    var ks = aliasKeys(g);
+    return ks.length ? ks[0] : 'none';
+  }
+
+  /* ───────── 메시지 ←→ ───────── */
+  var msgTimers = {};
+  function showMsg(sel, text, kind){
+    var el = $(sel);
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'msg ' + (kind === 'ok' ? 'ok' : 'err');
+    el.hidden = false;
+    clearTimeout(msgTimers[sel]);
+    if (kind === 'ok'){
+      msgTimers[sel] = setTimeout(function(){ el.hidden = true; }, 2800);
+    }
+  }
+  function hideMsg(sel){
+    var el = $(sel);
+    if (el) el.hidden = true;
+  }
+
+  /* ───────── 클립보드 (외부 라이브러리 없이) ───────── */
+  function copyText(text){
+    function legacyCopy(){
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.left = '0';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { ta.setSelectionRange(0, text.length); } catch (e) {}
+        var ok = document.execCommand('copy');
+        ta.remove();
+        return !!ok;
+      } catch (e) {
+        return false;
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+      return navigator.clipboard.writeText(text).then(function(){ return true; }, legacyCopy);
+    }
+    return Promise.resolve(legacyCopy());
+  }
+
+  function flashCopy(btn, text, doneLabel){
+    if (btn._busy) return;
+    btn._busy = true;
+    var orig = btn.getAttribute('data-label') || btn.textContent;
+    btn.setAttribute('data-label', orig);
+    copyText(text).then(function(ok){
+      btn.textContent = ok ? doneLabel : '복사가 안 됐어요';
+      btn.classList.toggle('done', ok);
+      clearTimeout(btn._t);
+      btn._t = setTimeout(function(){
+        btn.textContent = orig;
+        btn.classList.remove('done');
+        btn._busy = false;
+      }, 1600);
+    });
+  }
+
+  /* ───────── 헤더 ───────── */
+  function renderHeader(){
+    var d = new Date();
+    $('#topDate').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WD[d.getDay()];
+    var t = TODAY();
+    var sum = state.entries.reduce(function(a, e){ return e.date === t ? a + e.price : a; }, 0);
+    $('#topSum').textContent = won(sum);
+  }
+
+  /* ───────── 탭 1 : 단골 칩 (판매 손님 자동 포함 · 많이 산 순) ───────── */
+  var selectedChipKey = null;
+  var chipItems = [];
+  var CHIP_MAX_ROWS = 3;     // 기본으로 3줄까지만 보여주고 나머지는 '더 보기'
+  var chipsExpanded = false; // '더 보기' 펼침 상태
+
+  function buildChipItems(){
+    var groups = groupEntries(state.entries);
+    var usedReg = {};
+    var items = [];
+
+    // 판매 내역에 한 번이라도 나온 손님 = 자동 단골
+    groups.forEach(function(g){
+      var gt = (g.tiktok || '').trim().toLowerCase();
+      var gk = (g.kakao || '').trim().toLowerCase();
+      var reg = null;
+      for (var i = 0; i < state.regulars.length; i++){
+        var r = state.regulars[i];
+        if (usedReg[r.id]) continue;
+        var rt = (r.tiktok || '').trim().toLowerCase();
+        var rk = (r.kakao || '').trim().toLowerCase();
+        if ((rt && gt && rt === gt) || (rk && gk && rk === gk)){ reg = r; break; }
+      }
+      if (reg) usedReg[reg.id] = true;
+      var lastTs = g.entries.reduce(function(m, e){ return (e.ts || '') > m ? (e.ts || '') : m; }, '');
+      items.push({
+        key: reg ? ('reg:' + reg.id) : ('grp:' + g.key),
+        tiktok: (reg && reg.tiktok) || g.tiktok || '',
+        kakao: (reg && reg.kakao) || g.kakao || '',
+        count: g.count,
+        total: g.total,
+        lastTs: lastTs,
+        ts: reg ? (reg.ts || '') : '',
+        buyer: true
+      });
+    });
+
+    // 직접 추가했지만 아직 산 적 없는 단골
+    state.regulars.forEach(function(r){
+      if (usedReg[r.id]) return;
+      items.push({
+        key: 'reg:' + r.id,
+        tiktok: r.tiktok || '',
+        kakao: r.kakao || '',
+        count: 0,
+        total: 0,
+        lastTs: '',
+        ts: r.ts || '',
+        buyer: false
+      });
+    });
+
+    items.sort(function(a, b){
+      if (a.buyer !== b.buyer) return a.buyer ? -1 : 1;
+      if (a.buyer){
+        return (b.total - a.total) || (b.count - a.count)
+          || (b.lastTs || '').localeCompare(a.lastTs || '') || a.key.localeCompare(b.key);
+      }
+      return (a.ts || '').localeCompare(b.ts || '') || a.key.localeCompare(b.key);
+    });
+    return items;
+  }
+
+  function renderChips(){
+    chipItems = buildChipItems();
+    if (selectedChipKey && !chipItems.some(function(c){ return c.key === selectedChipKey; })) selectedChipKey = null;
+    var box = $('#regChips');
+    if (!chipItems.length){
+      box.innerHTML = '<div class="chips-empty">아직 손님이 없어요. 판매를 등록하면 자동으로 단골에 들어가요. <b>＋ 단골 추가</b>로 먼저 넣을 수도 있어요.</div>';
+      return;
+    }
+    box.innerHTML = chipItems.map(function(c){
+      var main = c.tiktok || ('카톡 ' + c.kakao);
+      // 가로 2~3개씩 들어가도록 이름 + 건수만 아주 짧게 (금액·카톡 별칭 생략)
+      var badge = c.count > 0
+        ? '<span class="cnt">' + c.count + '건</span>'
+        : '<span class="cnt zero">0건</span>';
+      return '<button type="button" class="chip' + (selectedChipKey === c.key ? ' on' : '') + '" data-chip="' + esc(c.key) + '"'
+        + ' title="' + esc(main + (c.count > 0 ? ' · ' + c.count + '건 · ' + num(c.total) + '원' : ' · 0건')) + '">'
+        + '<span class="nm">' + esc(main) + '</span>' + badge
+        + '</button>';
+    }).join('');
+    fitChips();
+  }
+
+  // 칩을 실제 줄 수로 재서 3줄을 넘는 뒷줄은 접고, 넘칠 때만 '더 보기/접기' 버튼을 띄운다
+  function fitChips(){
+    var box = $('#regChips');
+    var more = $('#chipMore');
+    var all = $$('#regChips .chip');
+    if (!more) return;
+    if (!all.length){ more.hidden = true; return; }
+    all.forEach(function(el){ el.classList.remove('chip-hide'); });
+    var row = 1, lastTop = null;
+    all.forEach(function(el){
+      var top = el.offsetTop;
+      if (lastTop !== null && Math.abs(top - lastTop) > 2) row++;
+      lastTop = top;
+      el.setAttribute('data-row', row);
+    });
+    var totalRows = row;
+    var hiddenCount = 0;
+    if (!chipsExpanded && totalRows > CHIP_MAX_ROWS){
+      all.forEach(function(el){
+        if (Number(el.getAttribute('data-row')) > CHIP_MAX_ROWS){ el.classList.add('chip-hide'); hiddenCount++; }
+      });
+    }
+    var cutCount = hiddenCount;
+    if (chipsExpanded && totalRows > CHIP_MAX_ROWS){
+      all.forEach(function(el){ el.classList.remove('chip-hide'); });
+      cutCount = all.filter(function(el){ return Number(el.getAttribute('data-row')) > CHIP_MAX_ROWS; }).length;
+    }
+    if (cutCount > 0){
+      more.hidden = false;
+      more.textContent = chipsExpanded ? '접기 ▲' : ('＋ ' + cutCount + '명 더 보기');
+      more.setAttribute('aria-expanded', chipsExpanded ? 'true' : 'false');
+    } else {
+      more.hidden = true;
+      more.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  $('#chipMore').addEventListener('click', function(){
+    chipsExpanded = !chipsExpanded;
+    fitChips();
+  });
+  window.addEventListener('resize', function(){ fitChips(); });
+
+  function syncChipSelection(){
+    var t = $('#inpTikTok').value.trim();
+    var k = $('#inpKakao').value.trim();
+    var matched = null;
+    if (t || k){
+      for (var i = 0; i < chipItems.length; i++){
+        var c = chipItems[i];
+        if ((c.tiktok || '') === t && (c.kakao || '') === k){ matched = c; break; }
+      }
+    }
+    selectedChipKey = matched ? matched.key : null;
+    var needFit = false;
+    $$('#regChips .chip').forEach(function(el){
+      var on = el.getAttribute('data-chip') === selectedChipKey;
+      el.classList.toggle('on', on);
+      // 접혀서 안 보이는 단골이 선택되면 펼쳐서 보이게
+      if (on && el.classList.contains('chip-hide')){ chipsExpanded = true; needFit = true; }
+    });
+    if (needFit) fitChips();
+  }
+
+  $('#regChips').addEventListener('click', function(ev){
+    var el = ev.target.closest('.chip');
+    if (!el) return;
+    var key = el.getAttribute('data-chip');
+    var c = null;
+    for (var i = 0; i < chipItems.length; i++){ if (chipItems[i].key === key){ c = chipItems[i]; break; } }
+    if (!c) return;
+    $('#inpTikTok').value = c.tiktok || '';
+    $('#inpKakao').value = c.kakao || '';
+    selectedChipKey = c.key;
+    syncChipSelection();
+    hideMsg('#inputMsg');
+  });
+
+  function setRegForm(open){
+    $('#regForm').hidden = !open;
+    $('#btnAddReg').textContent = open ? '접기' : '＋ 단골 추가';
+    $('#regMsg').hidden = true;
+    if (open){
+      $('#regTikTok').value = '';
+      $('#regKakao').value = '';
+      $('#regTikTok').focus();
+    }
+  }
+  $('#btnAddReg').addEventListener('click', function(){ setRegForm($('#regForm').hidden); });
+  $('#btnRegCancel').addEventListener('click', function(){ setRegForm(false); });
+  $('#btnRegSave').addEventListener('click', function(){
+    var t = $('#regTikTok').value.trim();
+    var k = $('#regKakao').value.trim();
+    if (!t && !k){ showMsg('#regMsg', '틱톡이나 카카오톡 이름을 하나는 적어주세요', 'err'); return; }
+    var dup = state.regulars.some(function(r){
+      return (r.tiktok || '').toLowerCase() === t.toLowerCase() && (r.kakao || '').toLowerCase() === k.toLowerCase();
+    });
+    if (dup){ showMsg('#regMsg', '이미 있는 단골이에요', 'err'); return; }
+    var id = newId();
+    var rec = { id: id, tiktok: t, kakao: k, ts: new Date().toISOString() };
+    saveLocal('regulars', id, rec);
+    state = loadState();
+    setRegForm(false);
+    renderChips();
+    $('#inpTikTok').value = t;
+    $('#inpKakao').value = k;
+    syncChipSelection();
+    hideMsg('#inputMsg');
+  });
+
+  /* ───────── 탭 1 : 가격 빠른 버튼 ───────── */
+  function markPriceSel(){
+    var cur = digits($('#inpPrice').value);
+    $$('#priceBtns .price').forEach(function(el){
+      el.classList.toggle('sel', String(el.getAttribute('data-price')) === cur);
+    });
+  }
+  $('#priceBtns').addEventListener('click', function(ev){
+    var el = ev.target.closest('.price');
+    if (!el) return;
+    var p = Number(el.getAttribute('data-price')) || 0;
+    $('#inpPrice').value = num(p);
+    markPriceSel();
+    hideMsg('#inputMsg');
+  });
+  $('#inpPrice').addEventListener('input', function(){
+    var d = digits(this.value).slice(0, 9);
+    this.value = d ? num(Number(d)) : '';
+    markPriceSel();
+    hideMsg('#inputMsg');
+  });
+
+  /* ───────── 탭 1 : 순번·등록·내역 ───────── */
+  function nextNo(){
+    var t = TODAY();
+    var max = 0;
+    state.entries.forEach(function(e){
+      if (e.date === t && e.no > max) max = e.no;
+    });
+    return max + 1;
+  }
+  function setNextNo(){ $('#inpNo').value = nextNo(); }
+
+  function submitEntry(){
+    var t = TODAY();
+    var tiktok = $('#inpTikTok').value.trim();
+    var kakao = $('#inpKakao').value.trim();
+    var price = Number(digits($('#inpPrice').value));
+    var no = parseInt($('#inpNo').value, 10);
+
+    if (!tiktok && !kakao){
+      showMsg('#inputMsg', '틱톡이나 카카오톡 이름을 적어주세요', 'err');
+      $('#inpTikTok').focus();
+      return;
+    }
+    if (!price || price <= 0){
+      showMsg('#inputMsg', '가격을 눌러서 넣어주세요', 'err');
+      $('#inpPrice').focus();
+      return;
+    }
+    if (!no || no < 1) no = nextNo();
+
+    var id = newId();
+    var rec = { id: id, no: no, date: t, tiktok: tiktok, kakao: kakao, price: price, ts: new Date().toISOString() };
+    saveLocal('entries', id, rec);
+    state = loadState();
+
+    $('#inpTikTok').value = '';
+    $('#inpKakao').value = '';
+    $('#inpPrice').value = '';
+    selectedChipKey = null;
+    syncChipSelection();
+    markPriceSel();
+    setNextNo();
+
+    showMsg('#inputMsg', '등록됐어요! ' + no + '번 · ' + (tiktok || kakao) + ' · ' + won(price), 'ok');
+    renderAll();
+  }
+
+  var confirmId = null;
+  function renderToday(){
+    var t = TODAY();
+    var list = state.entries.filter(function(e){ return e.date === t; })
+      .sort(function(a, b){ return (b.ts || '').localeCompare(a.ts || '') || b.no - a.no; });
+
+    $('#todayCount').textContent = list.length + '건';
+    var box = $('#todayList');
+
+    if (!list.length){
+      box.innerHTML = '<div class="empty"><b>🧺</b>오늘 등록한 판매가 아직 없어요.<br>위에서 단골·가격을 누르고 <b>＋ 등록</b>을 눌러주세요.</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(function(e){
+      var names = e.tiktok || e.kakao;
+      var sub = (e.tiktok && e.kakao)
+        ? ('틱톡 ' + e.tiktok + ' · 카톡 ' + e.kakao)
+        : (e.tiktok ? '틱톡 ' + e.tiktok : '카톡 ' + e.kakao);
+      var conf = (confirmId === e.id);
+      return '<div class="entry' + (conf ? ' confirm' : '') + '" data-id="' + esc(e.id) + '">'
+        + '<span class="eno">' + esc(e.no) + '</span>'
+        + '<div class="einfo"><div class="enames">' + esc(names) + '</div><div class="esub">' + esc(sub) + '</div></div>'
+        + '<span class="eamt">' + won(e.price) + '</span>'
+        + (conf ? '' : '<button type="button" class="edel" data-act="del" aria-label="' + esc(e.no) + '번 삭제">🗑</button>')
+        + (conf ? '<div class="confirmbar"><span>' + esc(e.no) + '번을 지울까요?</span><button type="button" class="cbtn yes" data-act="del-yes">지우기</button><button type="button" class="cbtn no" data-act="del-no">취소</button></div>' : '')
+        + '</div>';
+    }).join('');
+  }
+
+  $('#todayList').addEventListener('click', function(ev){
+    var btn = ev.target.closest('[data-act]');
+    if (!btn) return;
+    var row = btn.closest('.entry');
+    if (!row) return;
+    var id = row.getAttribute('data-id');
+    var act = btn.getAttribute('data-act');
+
+    if (act === 'del'){
+      confirmId = id;
+      renderToday();
+    } else if (act === 'del-no'){
+      confirmId = null;
+      renderToday();
+    } else if (act === 'del-yes'){
+      removeLocal('entries', id);
+      confirmId = null;
+      state = loadState();
+      renderAll();
+      showMsg('#inputMsg', '내역을 지웠어요', 'ok');
+    }
+  });
+
+  /* ───────── 탭 2 : 개인정산서 ───────── */
+  var stmtGroups = [];
+
+  function statementText(g, date){
+    var d = String(date || '').split('-');
+    var head = '[' + g.name + ' 정산서] ' + (d.length === 3 ? (d[0] + '년 ' + Number(d[1]) + '월 ' + Number(d[2]) + '일') : date);
+    var lines = g.entries.map(function(e){ return '· ' + e.no + '번  ' + won(e.price); });
+    return head + '\n' + lines.join('\n') + '\n──────────\n합계 ' + won(g.total) + ' (' + g.count + '건)';
+  }
+
+  function renderStatement(){
+    var date = $('#stmtDate').value || TODAY();
+    var list = state.entries.filter(function(e){ return e.date === date; });
+    var groups = groupEntries(list).sort(function(a, b){
+      return a.firstNo - b.firstNo || (a.entries[0].ts || '').localeCompare(b.entries[0].ts || '');
+    });
+    stmtGroups = groups;
+
+    var total = groups.reduce(function(a, g){ return a + g.total; }, 0);
+    $('#stmtDateLabel').textContent = prettyDatePeriod(date);
+    $('#stmtTotal').textContent = won(total);
+    $('#stmtCount').textContent = list.length + '건';
+    $('#stmtPeople').textContent = groups.length + '명';
+
+    var box = $('#stmtList');
+    if (!groups.length){
+      box.innerHTML = '<div class="empty"><b>🧾</b>' + esc(prettyDate(date)) + '에는<br>판매 내역이 없어요.</div>';
+      return;
+    }
+
+    box.innerHTML = groups.map(function(g){
+      var lines = g.entries.map(function(e){
+        return '<li><span class="ln-no">' + esc(e.no) + '번</span><span class="ln-amt">' + won(e.price) + '</span></li>';
+      }).join('');
+      var subs = [];
+      if (g.tiktok) subs.push('틱톡 ' + g.tiktok);
+      if (g.kakao) subs.push('카톡 ' + g.kakao);
+      return '<article class="card stmt" data-key="' + esc(g.key) + '">'
+        + '<div class="stmt-head">'
+          + '<div><h3 class="cust-name">' + esc(g.name) + '</h3><p class="cust-sub">' + esc(subs.join(' · ')) + '</p></div>'
+          + '<span class="pill-count">' + g.count + '건</span>'
+        + '</div>'
+        + '<ul class="lines">' + lines + '</ul>'
+        + '<div class="stmt-total"><span>합계</span><b>' + won(g.total) + '</b></div>'
+        + '<button type="button" class="btn copy" data-act="copy-stmt">📋 정산서 복사</button>'
+        + '</article>';
+    }).join('');
+  }
+
+  $('#stmtList').addEventListener('click', function(ev){
+    var btn = ev.target.closest('[data-act="copy-stmt"]');
+    if (!btn) return;
+    var card = btn.closest('.stmt');
+    if (!card) return;
+    var key = card.getAttribute('data-key');
+    var g = null;
+    for (var i = 0; i < stmtGroups.length; i++){ if (stmtGroups[i].key === key){ g = stmtGroups[i]; break; } }
+    if (!g) return;
+    flashCopy(btn, statementText(g, $('#stmtDate').value || TODAY()), '✅ 복사됐어요');
+  });
+
+  $('#stmtDate').addEventListener('change', renderStatement);
+  $('#btnToday').addEventListener('click', function(){
+    $('#stmtDate').value = TODAY();
+    renderStatement();
+  });
+
+  /* ───────── 탭 3 : 고객분류표 + 주소 등록 ───────── */
+  var custGroups = [];
+  var custKeyMap = {};
+
+  function custSearchBlob(g, a){
+    return [g.tiktok, g.kakao, a && a.name, a && a.phone, a && a.addr].join(' ').toLowerCase();
+  }
+
+  function applyCustSearch(){
+    var q = ($('#custSearch').value || '').trim().toLowerCase();
+    var cards = $$('#custList .cust');
+    var shown = 0;
+    cards.forEach(function(c){
+      var hit = !q || (c.getAttribute('data-search') || '').indexOf(q) !== -1;
+      c.hidden = !hit;
+      if (hit) shown++;
+    });
+    if (!custGroups.length) return;
+
+    $('#custCount').textContent = q ? (shown + '명 찾음') : (custGroups.length + '명');
+
+    var nohit = $('#custNoHit');
+    if (q && shown === 0){
+      if (!nohit){
+        nohit = document.createElement('div');
+        nohit.id = 'custNoHit';
+        nohit.className = 'empty';
+        nohit.innerHTML = '<b>🔍</b>찾는 손님이 없어요.<br>틱톡·카톡 이름이나 전화번호를 다시 확인해 주세요.';
+        $('#custList').appendChild(nohit);
+      }
+    } else if (nohit){
+      nohit.remove();
+    }
+  }
+
+  function renderCustomers(){
+    var groups = groupEntries(state.entries).sort(function(a, b){
+      return b.total - a.total || a.firstNo - b.firstNo;
+    });
+    custGroups = groups;
+    custKeyMap = {};
+    groups.forEach(function(g){ custKeyMap[g.key] = g; });
+
+    $('#custCount').textContent = groups.length + '명';
+    var box = $('#custList');
+    if (!groups.length){
+      box.innerHTML = '<div class="empty"><b>👥</b>아직 손님이 없어요.<br>판매를 등록하면 여기에 손님이 모여요.</div>';
+      return;
+    }
+
+    box.innerHTML = groups.map(function(g){
+      var a = findAddr(state.addrs, g) || { name: '', phone: '', addr: '' };
+      var blob = custSearchBlob(g, a);
+      return '<article class="card cust" data-key="' + esc(g.key) + '" data-search="' + esc(blob) + '">'
+        + '<div class="cust-head">'
+          + '<h3 class="cust-name">' + esc(g.name) + '</h3>'
+          + '<div class="cust-tags">'
+            + (g.tiktok ? '<span class="tag tik">틱톡 ' + esc(g.tiktok) + '</span>' : '')
+            + (g.kakao ? '<span class="tag kak">카톡 ' + esc(g.kakao) + '</span>' : '')
+          + '</div>'
+        + '</div>'
+        + '<div class="cust-stats">'
+          + '<div><span>총 구매</span><b>' + g.count + '건</b></div>'
+          + '<div><span>총 금액</span><b>' + won(g.total) + '</b></div>'
+        + '</div>'
+        + '<div class="addr">'
+          + '<div class="addr-t"><span aria-hidden="true">📮</span>주소 등록</div>'
+          + '<label class="afield"><span class="af-lab">받는분</span><input class="in" data-f="name" value="' + esc(a.name) + '" placeholder="받는분 이름" autocomplete="off"></label>'
+          + '<label class="afield"><span class="af-lab">연락처</span><input class="in" data-f="phone" type="tel" inputmode="tel" value="' + esc(a.phone) + '" placeholder="010-0000-0000" autocomplete="off"></label>'
+          + '<label class="afield top"><span class="af-lab">주소</span><textarea class="in" data-f="addr" rows="2" placeholder="도로명 주소, 동·호수">' + esc(a.addr) + '</textarea></label>'
+          + '<div class="addr-btns">'
+            + '<button type="button" class="btn save" data-act="save-addr">💾 주소 저장</button>'
+            + '<button type="button" class="btn copyaddr" data-act="copy-addr">📋 주소 복사</button>'
+          + '</div>'
+        + '</div>'
+        + '</article>';
+    }).join('');
+
+    applyCustSearch();
+  }
+
+  function flashLabel(btn, text, ms){
+    var orig = btn.getAttribute('data-label') || btn.textContent;
+    btn.setAttribute('data-label', orig);
+    clearTimeout(btn._t);
+    btn.textContent = text;
+    btn._t = setTimeout(function(){
+      btn.textContent = orig;
+      btn.classList.remove('done');
+    }, ms || 1500);
+  }
+
+  $('#custList').addEventListener('click', function(ev){
+    var btn = ev.target.closest('[data-act]');
+    if (!btn) return;
+    var card = btn.closest('.cust');
+    if (!card) return;
+    var g = custKeyMap[card.getAttribute('data-key')];
+    if (!g) return;
+    var act = btn.getAttribute('data-act');
+
+    var val = function(f){
+      var el = card.querySelector('[data-f="' + f + '"]');
+      return el ? el.value.trim() : '';
+    };
+
+    if (act === 'save-addr'){
+      var rec = { name: val('name'), phone: val('phone'), addr: val('addr') };
+      if (!rec.name && !rec.phone && !rec.addr){
+        flashLabel(btn, '주소를 적어주세요', 1500);
+        return;
+      }
+      var alias = primaryAddrAlias(g);
+      var recSaved = saveLocal('addrs', addrDocId(alias), {
+        alias: alias, name: rec.name, phone: rec.phone, addr: rec.addr
+      });
+      state = loadState();
+      card.setAttribute('data-search', custSearchBlob(g, recSaved));
+      applyCustSearch();
+      btn.textContent = '✅ 저장됐어요';
+      btn.classList.add('done');
+      btn.setAttribute('data-label', '💾 주소 저장');
+      clearTimeout(btn._t);
+      btn._t = setTimeout(function(){
+        btn.textContent = '💾 주소 저장';
+        btn.classList.remove('done');
+      }, 1600);
+    } else if (act === 'copy-addr'){
+      var rec2 = { name: val('name'), phone: val('phone'), addr: val('addr') };
+      var text = [rec2.name, rec2.phone, rec2.addr].filter(function(x){ return x; }).join('\n');
+      if (!text){
+        flashLabel(btn, '주소를 적어주세요', 1500);
+        return;
+      }
+      flashCopy(btn, text, '✅ 복사됐어요');
+    }
+  });
+
+  $('#custSearch').addEventListener('input', applyCustSearch);
+
+  /* ───────── 잠금 화면 (비밀번호 4자리) ─────────
+     · 비번은 Firestore `shops/seori/config/auth` 의 pinHash(SHA-256)로 확인한다
+     · 처음이면 1515, 앱 안에서 바꾸면 다른 기기에서도 그 비번이 된다 */
+  var pinBuf = '';
+  var pinBusy = false;
+
+  function pinTarget(){ return CL.pinHash || lsGet(P.pin, ''); }
+
+  function pinUnlocked(){
+    var ok = lsGet(P.pinOk, '');
+    var t = pinTarget();
+    return !!(ok && t && ok === t);
+  }
+  function paintPin(){
+    $$('#pinDots .pindot').forEach(function(d, i){ d.classList.toggle('on', i < pinBuf.length); });
+    $('#pinOk').disabled = pinBuf.length !== 4 || pinBusy;
+  }
+  function setPinMsg(text, ok){
+    var m = $('#pinMsg');
+    m.textContent = text || '';
+    m.classList.toggle('ok', !!ok);
+  }
+  function showGate(show){
+    $('#pinGate').hidden = !show;
+    if (!show){ pinBuf = ''; setPinMsg(''); paintPin(); }
+  }
+  function pinPress(k){
+    if (pinBusy) return;
+    if (k === 'back'){ pinBuf = pinBuf.slice(0, -1); setPinMsg(''); }
+    else if (pinBuf.length < 4){ pinBuf += k; setPinMsg(''); }
+    paintPin();
+  }
+
+  function pinSubmit(){
+    if (pinBusy) return;
+    if (pinBuf.length !== 4){ setPinMsg('비밀번호 4자리를 모두 눌러주세요'); return; }
+    var pin = pinBuf;
+    pinBusy = true;
+    paintPin();
+    pinHashOf(pin).then(function(h){
+      var t = pinTarget();
+      var check = t
+        ? Promise.resolve(h === t ? 'ok' : 'no')
+        : pinHashOf('1515').then(function(dh){ return h === dh ? 'ok' : 'no'; });
+      return check.then(function(res){ return { res: res, hash: h }; });
+    }).then(function(o){
+      pinBusy = false;
+      if (o.res === 'ok'){
+        finishUnlock(pin, o.hash);
+      } else {
+        setPinMsg('비밀번호가 맞지 않아요. 다시 눌러주세요');
+        pinBuf = ''; paintPin();
+      }
+    }).catch(function(){
+      pinBusy = false;
+      setPinMsg('잠금을 확인할 수 없어요. 다시 눌러주세요');
+      pinBuf = ''; paintPin();
+    });
+  }
+
+  var pinOkHash = null;   /* 이 기기에서 열 때 확인한 비번·해시 (바꾸면 달라진다) */
+  function finishUnlock(pin, h){
+    pinOkHash = { pin: pin, hash: h };
+    lsSet(P.pinOk, h);
+    if (!CL.pinHash){ CL.pinHash = h; lsSet(P.pin, h); }
+    paintPinNote();
+    setPinMsg('열렸어요!', true);
+    pinBuf = ''; paintPin();
+    setTimeout(function(){ showGate(false); window.scrollTo(0, 0); }, 220);
+  }
+
+  $('#keypad').addEventListener('click', function(ev){
+    var b = ev.target.closest('.key');
+    if (!b) return;
+    if (b.id === 'pinOk'){ pinSubmit(); return; }
+    pinPress(b.getAttribute('data-k'));
+  });
+  document.addEventListener('keydown', function(ev){
+    if (!$('#pinGate') || $('#pinGate').hidden) return;
+    if (/^[0-9]$/.test(ev.key)) pinPress(ev.key);
+    else if (ev.key === 'Backspace') pinPress('back');
+    else if (ev.key === 'Enter') pinSubmit();
+  });
+
+  /* ───────── 비밀번호 변경 (개인정산서 맨 아래 작은 버튼) ───────── */
+  var PIN1515_HASH = '';
+  pinHashOf('1515').then(function(h){ PIN1515_HASH = h; paintPinNote(); });
+
+  function paintPinNote(){
+    var el = $('#pinNote');
+    if (!el) return;
+    var t = pinTarget();
+    el.textContent = (!t || (PIN1515_HASH && t === PIN1515_HASH)) ? '초기 비밀번호는 1515예요' : '비밀번호를 바꿔서 쓰고 있어요';
+  }
+
+  function openPinSheet(){
+    $('#pinCur').value = '';
+    $('#pinNew').value = '';
+    $('#pinNew2').value = '';
+    $('#pinSheetMsg').hidden = true;
+    $('#pinSheet').hidden = false;
+    setTimeout(function(){ try { $('#pinCur').focus(); } catch (e) {} }, 120);
+  }
+  function closePinSheet(){ $('#pinSheet').hidden = true; }
+  function sheetMsg(text, ok){
+    var el = $('#pinSheetMsg');
+    el.textContent = text;
+    el.className = 'msg ' + (ok ? 'ok' : 'err');
+    el.hidden = false;
+    if (ok){ setTimeout(function(){ el.hidden = true; }, 2200); }
+  }
+
+  function pushAuth(h){
+    var doc = { pinHash: h, pinLen: 4, updatedAt: Date.now() };
+    if (!CL.on || !CL.authRef){
+      CL.pending.auth.main = true;
+      savePending();
+      return Promise.resolve(false);
+    }
+    return CL.fs.setDoc(CL.authRef, doc, { merge: true }).then(function(){
+      clearPending('auth', 'main');
+      return true;
+    }).catch(function(e){
+      CL.pending.auth.main = true;
+      savePending();
+      warnOnce(e, 'pin');
+      return false;
+    });
+  }
+
+  function submitPinSheet(){
+    var cur = digits($('#pinCur').value);
+    var n1 = digits($('#pinNew').value);
+    var n2 = digits($('#pinNew2').value);
+    if (cur.length !== 4 || n1.length !== 4 || n2.length !== 4){ sheetMsg('비밀번호 4자리를 모두 넣어주세요'); return; }
+    if (n1 !== n2){ sheetMsg('새 비밀번호가 서로 달라요'); return; }
+
+    var btn = $('#pinSheetSave');
+    if (btn.disabled) return;
+    btn.disabled = true;
+
+    pinHashOf(cur).then(function(h){
+      var t = pinTarget();
+      if (!t) return pinHashOf('1515').then(function(dh){ return h === dh ? 'ok' : 'no'; });
+      return h === t ? 'ok' : 'no';
+    }).then(function(res){
+      if (res !== 'ok'){ sheetMsg('지금 비밀번호가 맞지 않아요'); return; }
+      return pinHashOf(n1).then(function(nh){
+        CL.pinHash = nh;
+        lsSet(P.pin, nh);
+        lsSet(P.pinOk, nh);
+        pinOkHash = { pin: n1, hash: nh };
+        paintPinNote();
+        return pushAuth(nh).then(function(ok){
+          sheetMsg(ok ? '✅ 비밀번호를 바꿨어요' : '✅ 이 기기에 저장했어요 · 연결되면 다른 기기에도 올라가요', true);
+          setTimeout(closePinSheet, 1100);
+        });
+      });
+    }).catch(function(){
+      sheetMsg('비밀번호를 바꾸지 못했어요. 다시 해주세요');
+    }).then(function(){ btn.disabled = false; });
+  }
+
+  $('#btnPinChange').addEventListener('click', openPinSheet);
+  $('#pinSheetX').addEventListener('click', closePinSheet);
+  $('#pinSheetCancel').addEventListener('click', closePinSheet);
+  $('#pinSheetBg').addEventListener('click', closePinSheet);
+  $('#pinSheetSave').addEventListener('click', submitPinSheet);
+  ['pinCur', 'pinNew', 'pinNew2'].forEach(function(id){
+    $('#' + id).addEventListener('input', function(){
+      this.value = digits(this.value).slice(0, 4);
+      $('#pinSheetMsg').hidden = true;
+    });
+    $('#' + id).addEventListener('keydown', function(ev){
+      if (ev.key === 'Enter'){ ev.preventDefault(); submitPinSheet(); }
+    });
+  });
+  document.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape' && !$('#pinSheet').hidden) closePinSheet();
+  });
+
+  /* ───────── 탭 이동 ───────── */
+  var TABS = ['input', 'statement', 'customers'];
+  var currentTab = 'input';
+  var dirty = { statement: true, customers: true };
+
+  function markDirty(){
+    dirty.statement = true;
+    dirty.customers = true;
+  }
+
+  function showTab(name){
+    if (TABS.indexOf(name) === -1) name = 'input';
+    currentTab = name;
+    TABS.forEach(function(t){
+      var sec = document.getElementById('tab-' + t);
+      if (sec) sec.hidden = (t !== name);
+    });
+    $$('.tabbar .tb').forEach(function(b){
+      var on = b.getAttribute('data-tab') === name;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (name === 'statement' && dirty.statement){ renderStatement(); dirty.statement = false; }
+    if (name === 'customers' && dirty.customers){ renderCustomers(); dirty.customers = false; }
+    window.scrollTo(0, 0);
+  }
+
+  $('.tabbar').addEventListener('click', function(ev){
+    var b = ev.target.closest('.tb');
+    if (!b) return;
+    showTab(b.getAttribute('data-tab'));
+  });
+
+  /* ───────── 첫 화면 ───────── */
+  function renderAll(){
+    renderHeader();
+    renderChips();
+    renderToday();
+    markDirty();
+  }
+
+  function init(){
+    loadQueues();
+    $('#stmtDate').value = TODAY();
+    showGate(!pinUnlocked());
+    renderHeader();
+    renderChips();
+    renderToday();
+    setNextNo();
+    renderStatement();
+    renderCustomers();
+    dirty.statement = false;
+    dirty.customers = false;
+    showTab('input');
+    paintPinNote();
+    bootCloud();
+  }
+
+  $('#inpTikTok').addEventListener('input', function(){ syncChipSelection(); hideMsg('#inputMsg'); });
+  $('#inpKakao').addEventListener('input', function(){ syncChipSelection(); hideMsg('#inputMsg'); });
+  $('#inpNo').addEventListener('input', function(){ hideMsg('#inputMsg'); });
+  $('#btnSubmit').addEventListener('click', submitEntry);
+
+  ['inpNo', 'inpTikTok', 'inpKakao', 'inpPrice'].forEach(function(id){
+    $('#' + id).addEventListener('keydown', function(ev){
+      if (ev.key === 'Enter'){ ev.preventDefault(); submitEntry(); }
+    });
+  });
+
+  ['regTikTok', 'regKakao'].forEach(function(id){
+    $('#' + id).addEventListener('keydown', function(ev){
+      if (ev.key === 'Enter'){ ev.preventDefault(); $('#btnRegSave').click(); }
+    });
+  });
+
+  init();
+
+  /* 앱 껍데기를 캐시해 홈 화면 앱으로도 열리게 (https 주소에서만) */
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./sw.js').catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>

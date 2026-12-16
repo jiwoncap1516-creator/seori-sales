@@ -1,0 +1,24 @@
+{
+  "name": "서리놀이터 정산서",
+  "short_name": "서리 정산서",
+  "description": "서리놀이터 매장 정산서 — 판매 입력 · 개인정산서 · 고객분류표, 여러 기기 실시간 공유",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "theme_color": "#1C6B4C",
+  "background_color": "#FBF4E3",
+  "categories": ["business", "productivity", "shopping"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "판매 입력", "short_name": "입력", "url": "./", "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}
