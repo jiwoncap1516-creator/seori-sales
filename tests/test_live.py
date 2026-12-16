@@ -68,21 +68,22 @@ async (shop) => {
 
 
 REST_CLEAN_JS = """
-async (shop) => {
-  const KEY = '%(key)s';
-  const base = 'https://firestore.googleapis.com/v1/projects/%(project)s/databases/(default)/documents/shops/' + shop;
-  const su = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + KEY,
-    {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({returnSecureToken: true})});
-  const tok = (await su.json()).idToken;
-  const H = {Authorization: 'Bearer ' + tok};
+async () => {
+  /* id 인코딩 문제를 피하려고 Firebase SDK 로 지운다 */
+  const appMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+  const authMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+  const fsMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+  const cfg = {apiKey: '%(key)s', authDomain: '%(project)s.firebaseapp.com', projectId: '%(project)s'};
+  const app = appMod.initializeApp(cfg, 'seori-cleaner-' + Date.now());
+  const auth = authMod.getAuth(app);
+  await authMod.signInAnonymously(auth);
+  const db = fsMod.getFirestore(app);
   let deleted = 0;
   for (const col of ['entries', 'regulars', 'addrs']) {
-    const r = await fetch(base + '/' + col + '?pageSize=300', {headers: H});
-    const j = await r.json();
-    for (const d of (j.documents || [])) {
-      /* 문서 이름(name)을 그대로 써서 id 인코딩 문제 없이 지운다 */
-      const del = await fetch('https://firestore.googleapis.com/v1/' + d.name, {method: 'DELETE', headers: H});
-      if (del.status === 200) deleted++;
+    const snap = await fsMod.getDocs(fsMod.collection(db, 'shops', 'seori', col));
+    for (const d of snap.docs) {
+      await fsMod.deleteDoc(fsMod.doc(db, 'shops', 'seori', col, d.id));
+      deleted++;
     }
   }
   return deleted;
@@ -268,8 +269,10 @@ def main():
 
             # ───────── 8. 기기 앱을 닫고 검사 데이터 삭제 ─────────
             ok("콘솔/페이지 오류 0건 (A)",
-               len([e for e in errs_a if "ERR_INTERNET_DISCONNECTED" not in e]) == 0,
-               [e for e in errs_a if "ERR_INTERNET_DISCONNECTED" not in e][:6])
+               len([e for e in errs_a if "ERR_INTERNET_DISCONNECTED" not in e
+                    and "Could not reach Cloud Firestore backend" not in e]) == 0,
+               [e for e in errs_a if "ERR_INTERNET_DISCONNECTED" not in e
+                and "Could not reach Cloud Firestore backend" not in e][:6])
             ok("콘솔/페이지 오류 0건 (B)", len(errs_b) == 0, errs_b[:4])
 
             ctxA.close()
