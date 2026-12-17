@@ -527,6 +527,28 @@ def main():
                True, "")   # 아래 정적 검사에서 확인
 
             # ══════════════════════════════════════════════════════════════
+            # H2. v6 에서 저장해 둔 스냅샷은 매출 목록으로 이어받는다
+            # ══════════════════════════════════════════════════════════════
+            page.evaluate("""() => {
+              localStorage.clear();
+              const d = new Date(); const p = (n) => (n < 10 ? '0' : '') + n;
+              const T = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+              localStorage.setItem('seori.dayclose.v1.last', JSON.stringify({
+                date: T, at: new Date().toISOString(), total: 3000, count: 1,
+                items: [{ no: 7, date: T, tiktok: '레거시', kakao: '', price: 3000, ts: T + 'T10:00:00' }]
+              }));
+            }""")
+            page.reload(wait_until="load")
+            page.wait_for_timeout(300)
+            unlock(page)
+            page.click(".tabbar .tb[data-tab='sales']")
+            page.wait_for_timeout(300)
+            mig = dc_state(page)
+            ok("v6 스냅샷(seori.dayclose.v1.last)만 있던 기기도 매출 목록으로 이어받는다",
+               mig["meta"] == "1회 · 1건" and mig["total"] == "3,000원"
+               and len(mig["recs"]) == 1, mig)
+
+            # ══════════════════════════════════════════════════════════════
             # I. 320 · 넘침 · 콘솔
             # ══════════════════════════════════════════════════════════════
             page.set_viewport_size({"width": 320, "height": 720})

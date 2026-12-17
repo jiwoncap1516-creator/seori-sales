@@ -71,7 +71,7 @@ tests/test_sync.py      배포 전 클라우드 검사 (기기 두 대 · 판매
 tests/test_sync_v2.py   주소록 공용 동기화 검사 (기기 두 대 · 확인값 전파 · 오프라인) — 20개
 tests/altkey.py         검사용 API 키 (브라우저 키는 리퍼러 제한이 있어 127.0.0.1 에서 403)
 tests/test_v6.py        v6 검사 (작은 제어 버튼 3종) — 82개
-tests/test_v7.py        v7 검사 (양자택일 · 📊 매출 탭 · 상세 · 선택삭제/복구) — 73개
+tests/test_v7.py        v7 검사 (양자택일 · 📊 매출 탭 · 상세 · v6 이어받기 · 선택삭제/복구) — 74개
 tests/test_cloud_v7.py  v7 클라우드 검사 (기기 두 대 · shops/seori-test · 마감 목록 실시간 공유) — 10개
 ```
 
