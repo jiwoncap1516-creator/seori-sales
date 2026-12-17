@@ -19,6 +19,7 @@
 import http.server
 import json
 import os
+import re as _rx
 import threading
 
 from playwright.sync_api import sync_playwright
@@ -372,7 +373,18 @@ def main():
                (len(st0["regulars"]), len(st0["addrdb"]), len(st0["entries"])))
 
             page.click("#btnCloseSave")
-            page.wait_for_timeout(300)
+            page.wait_for_timeout(250)
+            alt = page.evaluate("""() => ({
+              open: !document.querySelector('#closeAltBar').hidden,
+              msg: document.querySelector('#closeAltMsg').textContent,
+              count: document.querySelector('#todayCount').textContent,
+              snap: localStorage.getItem('seori.dayclose.v1.last')
+            })""")
+            ok("v7 — 💾 저장·초기화는 바로 비우지 않고 두 갈래 확인 줄을 띄운다",
+               alt["open"] and alt["count"] == "6건" and alt["snap"] is None
+               and "6건" in alt["msg"] and "57,000" in alt["msg"], alt)
+            page.click("#btnCloseSaveYes")            # v7 — [💾 저장 후 초기화]
+            page.wait_for_timeout(350)
             closed = page.evaluate("""() => ({
               count: document.querySelector('#todayCount').textContent,
               rows: document.querySelectorAll('#todayList .entry').length,
@@ -600,7 +612,9 @@ def main():
             ok("저장 키가 기존 저장소와 겹치지 않는다",
                "seori.dayclose.v1.last" in src and "seori.regular.bak.v1.last" in src and "seori.prices.v1" in src, "")
             sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
-            ok("sw.js 캐시 버전이 seori-sales-v6", "const CACHE = 'seori-sales-v6';" in sw, "")
+            ok("sw.js 캐시 버전이 v6 이상으로 올라가 있다",
+               bool(_rx.search(r"const CACHE = 'seori-sales-v(\d+)';", sw))
+               and int(_rx.search(r"const CACHE = 'seori-sales-v(\d+)';", sw).group(1)) >= 6, "")
 
             # ══════════════════════════════════════════════════════════════
             # I. 편집 모드 스크린샷 (시안 2번째 컷) — 새 기기로 깨끗하게

@@ -194,6 +194,78 @@
     .prices .price-in{font-size:16px;}
   }
 
+  /* ══ v7 양자택일 확인 줄 · 📊 매출 탭 (#21606 · #21611 · #21623) ═══════
+     · .altbar   : 💾 저장·초기화를 누르면 판매 입력 위에 얇게 뜨는 두 갈래 확인 줄
+                   [💾 저장 후 초기화] [🗑️ 그냥 초기화] [취소]
+     · .tb.mini  : 하단 탭바 맨 오른쪽 아주 작은 `📊 매출` 탭 (기존 3탭 균형은 그대로)
+     · .dcgroups : 매출 탭 — 날짜별 묶음 · 회차 한 줄(체크박스 · 시각 · 건수·금액 · 🗑️)
+     새 버튼은 모두 .tinypill(24px) 수준으로 작게, 기존 보드는 건드리지 않는다 */
+  .altbar{
+    margin:0 2px 6px;padding:7px 9px;border-radius:12px;
+    border:1.5px solid rgba(207,83,48,.35);background:#FFF4EE;
+  }
+  .altbar[hidden]{display:none;}
+  .altbar .alt-msg{
+    margin:0 1px 6px;font-size:13px;font-weight:900;color:var(--coral-d);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .altbar .alt-btns{display:flex;align-items:center;gap:5px;}
+  .altbar .cbtn{
+    height:30px;padding:0 9px;border-radius:9px;font-size:12.5px;font-weight:900;
+    letter-spacing:-.02em;white-space:nowrap;flex:1 1 auto;min-width:0;
+  }
+  .altbar .cbtn.save{background:var(--green);color:#fff;}
+  .altbar .cbtn.wipe{background:var(--coral);color:#fff;}
+  .altbar .cbtn.no{flex:0 0 auto;background:var(--card);border:1.5px solid var(--line-2);color:var(--sub);}
+  .altbar .cbtn:active{transform:translateY(1px);}
+  @media (max-width:340px){
+    .altbar .cbtn{padding:0 7px;font-size:11.5px;}
+    .altbar .alt-msg{font-size:12.5px;}
+  }
+
+  /* 하단 탭바 네 번째 — 아주 작은 📊 매출 탭 */
+  .tb.mini{flex:0 0 58px;border-radius:13px;gap:1px;}
+  .tb.mini .i{font-size:18px;}
+  .tb.mini > span:last-child{font-size:11.5px;font-weight:900;letter-spacing:-.03em;}
+  @media (max-width:340px){
+    .tb.mini{flex:0 0 50px;}
+    .tb.mini > span:last-child{font-size:10.5px;}
+  }
+
+  /* 📊 매출 탭 */
+  .dccard{margin-top:4px;}
+  .dccard .sum-row{gap:8px;}
+  .dccard .sum-row > div{flex-direction:column;align-items:flex-start;gap:1px;}
+  .dccard .sum-row span{font-size:12.5px;}
+  .dccard .sum-row b{font-size:clamp(16px,4.6vw,19px);}
+  .dctools{display:flex;align-items:center;gap:5px;margin:10px 2px 6px;}
+  .dcall{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;color:var(--sub);white-space:nowrap;}
+  .dcall input{width:16px;height:16px;margin:0;accent-color:var(--green);}
+  .dctools .tinypill.sm{margin-left:auto;}
+  .dctools .tinypill.sm + .tinypill.sm{margin-left:0;}
+  .dcgroups{display:flex;flex-direction:column;gap:10px;padding-bottom:6px;}
+  .dcg{border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:8px 9px 4px;}
+  .dcgh{display:flex;align-items:baseline;gap:6px;margin:0 1px 6px;min-width:0;}
+  .dcgh b{font-size:13.5px;font-weight:900;color:var(--ink);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .dcgh .dcgn{font-size:11.5px;font-weight:800;color:var(--sub);white-space:nowrap;}
+  .dcgh .dcga{margin-left:auto;font-size:13px;font-weight:900;color:var(--green-d);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .dcrow{display:flex;align-items:center;gap:7px;padding:5px 6px;border-radius:9px;background:#FFFBEF;margin-bottom:4px;}
+  .dcrow .dcpick{display:inline-flex;align-items:center;flex:0 0 auto;}
+  .dcrow .dcpick input{width:16px;height:16px;margin:0;accent-color:var(--green);}
+  .dcrow .dcmain{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:5px;}
+  .dcrow .dct{font-size:12px;font-weight:900;color:var(--green-d);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .dcrow .dcsub{font-size:11.5px;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .dcrow .dcamt{font-size:13px;font-weight:900;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;margin-left:auto;}
+  .dcrow .dcdel{height:22px;padding:0 6px;font-size:11.5px;border-radius:7px;}
+  .dcempty{font-size:13.5px;font-weight:700;color:var(--sub);line-height:1.6;padding:8px 4px 10px;text-align:center;}
+  .dcempty b{display:block;font-size:24px;margin-bottom:2px;}
+  @media (max-width:340px){
+    .dcrow .dct{font-size:11.5px;}
+    .dcrow .dcsub{font-size:11px;}
+    .dcrow .dcamt{font-size:12.5px;}
+    .dctools .tinypill.sm{padding:0 5px;font-size:10.5px;}
+  }
+
   /* ── 탭 1: 단골 칩 ─────────────────────── */
   .addreg{
     flex:0 0 auto;height:44px;padding:0 12px;border-radius:12px;border:2px dashed var(--green);
@@ -1281,8 +1353,16 @@
       <div class="sec">
         <div class="sec-h"><h2><span class="step">3</span>판매 입력</h2><span class="hint">번호는 자동 +1</span></div>
         <div class="minibar" id="closeBar">
-          <button type="button" class="tinypill bk" id="btnCloseSave" title="오늘 매출을 마감 저장하고 오늘 등록 내역을 비워요" aria-label="오늘 매출 저장하고 초기화">💾 저장·초기화</button>
+          <button type="button" class="tinypill bk" id="btnCloseSave" title="오늘 매출을 마감 저장하고 오늘 등록 내역을 비워요" aria-label="오늘 매출 저장하고 초기화" aria-controls="closeAltBar">💾 저장·초기화</button>
           <button type="button" class="tinypill" id="btnCloseRestore" title="복구할 마감 내역이 없어요" aria-label="오늘 마감 매출 복구" disabled>↩️ 복구</button>
+        </div>
+        <div class="altbar" id="closeAltBar" role="group" aria-label="오늘 매출 저장·초기화 선택" hidden>
+          <p class="alt-msg" id="closeAltMsg">오늘 0건(0원)을 어떻게 할까요?</p>
+          <div class="alt-btns">
+            <button type="button" class="cbtn save" id="btnCloseSaveYes" title="마감 매출 목록에 저장한 뒤 오늘 내역을 비워요">💾 저장 후 초기화</button>
+            <button type="button" class="cbtn wipe" id="btnCloseWipeYes" title="저장하지 않고 오늘 내역만 비워요">🗑️ 그냥 초기화</button>
+            <button type="button" class="cbtn no" id="btnCloseCancel">취소</button>
+          </div>
         </div>
         <div class="form">
           <div class="acwrap">
@@ -1441,6 +1521,29 @@
 
       <div class="cjtoast" id="cjToast" role="status" aria-live="polite"></div>
     </section>
+
+    <!-- ════════ 탭 4 : 매출 (저장한 일매출 · #21623) ════════ -->
+    <section class="tab" id="tab-sales" role="tabpanel" aria-label="매출" hidden>
+      <div class="sumcard dccard">
+        <div class="sum-top">
+          <div class="sum-lab">💾 저장된 매출</div>
+          <div class="sum-date" id="dcMeta">0회 · 0건</div>
+        </div>
+        <div class="sum-amt" id="dcTotal">0원</div>
+        <div class="sum-row">
+          <div><span>이번 달</span><b id="dcMonth">0원</b></div>
+          <div><span>오늘</span><b id="dcToday">0원</b></div>
+        </div>
+      </div>
+
+      <div class="dctools">
+        <label class="dcall"><input type="checkbox" id="dcAll" aria-label="저장된 일매출 전체 선택">전체 선택</label>
+        <button type="button" class="tinypill rd sm" id="btnDcDel" disabled title="삭제할 저장분을 먼저 골라 주세요">선택 삭제</button>
+        <button type="button" class="tinypill bk sm" id="btnDcRestore" disabled title="되살릴 삭제 기록이 없어요">↩️ 복구</button>
+      </div>
+
+      <div class="dcgroups" id="dcList"></div>
+    </section>
   </main>
 
   <!-- 복사 결과 알림 (화면 아래 잠깐) -->
@@ -1467,6 +1570,7 @@
     <button type="button" class="tb on" role="tab" data-tab="input" aria-selected="true"><span class="i" aria-hidden="true">✏️</span><span>판매 입력</span></button>
     <button type="button" class="tb" role="tab" data-tab="statement" aria-selected="false"><span class="i" aria-hidden="true">🧾</span><span>개인정산서</span></button>
     <button type="button" class="tb" role="tab" data-tab="customers" aria-selected="false"><span class="i" aria-hidden="true">👥</span><span>고객분류표</span></button>
+    <button type="button" class="tb mini" role="tab" data-tab="sales" aria-selected="false" aria-label="매출"><span class="i" aria-hidden="true">📊</span><span>매출</span></button>
   </nav>
 </div>
 
@@ -2137,6 +2241,7 @@
     CL.unsubs.push(un);
     infoWatch();                         /* 계좌 · 안내 설정도 다른 폰과 실시간으로 맞춘다 */
     priceWatch();                        /* 자주 쓰는 가격 6개도 다른 폰과 맞춘다 (v6) */
+    dcWatch();                           /* 저장된 일매출 목록도 다른 폰과 맞춘다 (v7) */
   }
 
   function watchColl(kind){
@@ -2239,9 +2344,8 @@
     });
     if (lsGet(INFO_PEND, '') === '1') infoPush();     /* 오프라인 중 저장한 계좌 · 안내 */
     if (lsGet(PRICE_PEND, '') === '1') pricePush();   /* 오프라인 중 저장한 자주 쓰는 가격 */
-    if (lsGet(CLOSE_PEND, '') === '1'){               /* 오프라인 중 저장한 오늘 마감 매출 */
-      var cs = closeSnapshot();
-      if (cs) closePush(cs); else lsDel(CLOSE_PEND);
+    if (lsGet(CLOSE_PEND, '') === '1'){               /* 오프라인 중 바뀐 마감 매출 목록 */
+      closePush(closeSavedSnapshot());
     }
   }
   function scheduleFlush(){
@@ -4088,7 +4192,7 @@
   });
 
   /* ───────── 탭 이동 ───────── */
-  var TABS = ['input', 'statement', 'customers'];
+  var TABS = ['input', 'statement', 'customers', 'sales'];
   var currentTab = 'input';
   var dirty = { statement: true, customers: true };
 
@@ -4111,6 +4215,7 @@
     });
     if (name === 'statement' && dirty.statement){ renderStatement(); dirty.statement = false; }
     if (name === 'customers' && dirty.customers){ renderCustomers(); dirty.customers = false; }
+    if (name === 'sales') paintDayClose();
     window.scrollTo(0, 0);
   }
 
@@ -4277,30 +4382,67 @@
     var b = lsJson(CLOSE_KEY, null);
     return (b && b.items && b.items.length) ? b : null;
   }
+  function closeSavedSnapshot(){            /* 클라우드 마감 문서에 남길 "저장한" 스냅샷만 */
+    var b = closeSnapshot();
+    return (b && b.saved !== false) ? b : null;
+  }
+  function closeTotalOf(){
+    return todayRows().reduce(function(a, x){ return a + (Number(x.price) || 0); }, 0);
+  }
   function paintCloseActs(){
     var n = todayRows().length;
     var bs = $('#btnCloseSave'), br = $('#btnCloseRestore');
     if (bs){
       bs.disabled = n === 0;
-      bs.setAttribute('title', n ? ('오늘 ' + n + '건을 마감 저장하고 비우기 · 복구로 되살릴 수 있어요') : '비울 내역이 없어요');
+      bs.setAttribute('title', n ? ('오늘 ' + n + '건(' + num(closeTotalOf()) + '원) 마감 저장 또는 그냥 비우기')
+                                  : '비울 내역이 없어요');
+      bs.setAttribute('aria-label', n ? ('오늘 ' + n + '건 저장·초기화') : '오늘 매출 저장·초기화');
     }
     var bak = closeSnapshot();
     if (br){
       br.disabled = !bak;
       br.setAttribute('title', bak ? ((bak.date || '') + ' · ' + bak.items.length + '건 · ' + won(bak.total || 0) + ' 되살리기') : '복구할 마감 내역이 없어요');
     }
+    paintCloseAlt(n);
   }
+
+  /* 💾 저장·초기화 → 바로 비우지 않고 두 갈래로 묻는다 (#21606) */
+  var closeAltOpen = false;
+  function openCloseAlt(){
+    if (!todayRows().length){ toast('비울 내역이 없어요'); return; }
+    closeAltOpen = true;
+    closeReset();                         /* 오늘 내역 쪽 확인 줄이 열려 있으면 닫는다 */
+    paintCloseActs();
+  }
+  function closeCloseAlt(){
+    closeAltOpen = false;
+    var bar = $('#closeAltBar');
+    if (bar) bar.hidden = true;
+  }
+  function paintCloseAlt(n){
+    var bar = $('#closeAltBar');
+    if (!bar) return;
+    if (n === 0) closeAltOpen = false;
+    bar.hidden = !closeAltOpen;
+    if (!closeAltOpen) return;
+    var msg = $('#closeAltMsg');
+    if (msg) msg.textContent = '오늘 ' + n + '건(' + num(closeTotalOf()) + '원)을 어떻게 할까요?';
+  }
+
   function closeDocRef(){
     var fs = CL.fs;
     return fs.doc.apply(null, [CL.db].concat(SHOP, ['config', 'dayclose']));
   }
   function closePush(snap){
     if (!CL.on || !CL.fs){ lsSet(CLOSE_PEND, '1'); return; }
-    CL.fs.setDoc(closeDocRef(), {
-      date: snap.date, at: snap.at, total: snap.total, count: snap.count,
-      items: snap.items.map(function(x){ return { no: x.no, tiktok: x.tiktok, kakao: x.kakao, price: x.price, ts: x.ts }; }),
-      updatedAt: Date.now(), note: '서리놀이터 오늘 마감 매출'
-    }, { merge: true }).then(function(){
+    var payload = dcCloudPayload();
+    payload.updatedAt = Date.now();
+    if (snap && snap.items && snap.items.length){       /* v6 호환 — 마지막 저장분 그대로 */
+      payload.date = snap.date; payload.at = snap.at; payload.total = snap.total; payload.count = snap.count;
+      payload.items = snap.items.map(function(x){ return { no: x.no, tiktok: x.tiktok, kakao: x.kakao, price: x.price, ts: x.ts }; });
+      payload.note = '서리놀이터 오늘 마감 매출';
+    }
+    CL.fs.setDoc(closeDocRef(), payload, { merge: true }).then(function(){
       lsDel(CLOSE_PEND);
     }).catch(function(e){
       lsSet(CLOSE_PEND, '1');
@@ -4310,15 +4452,20 @@
   }
   function doCloseSave(){
     var items = rawTodayEntries();
+    closeCloseAlt();
     if (!items.length){ toast('비울 내역이 없어요'); return; }
     var total = items.reduce(function(a, x){ return a + (Number(x.price) || 0); }, 0);
     var snap = {
-      date: TODAY(), at: new Date().toISOString(), total: total, count: items.length,
+      date: TODAY(), at: new Date().toISOString(), total: total, count: items.length, saved: true,
       items: items.map(function(x){ return { no: x.no, date: x.date, tiktok: x.tiktok, kakao: x.kakao, price: x.price, ts: x.ts }; })
     };
+    var rec = dcAdd(snap);                /* 매출 탭 목록에 한 회차 쌓기 */
+    snap.recId = rec.id;
     lsSet(CLOSE_KEY, JSON.stringify(snap));
     var back = lsJson(CLOSE_KEY, null);
-    if (!back || !back.items || back.items.length !== items.length){
+    if (!back || !back.items || back.items.length !== items.length || !dcFind(back.recId)){
+      if (back && back.recId) dcRemoveLocal(back.recId);
+      lsDel(CLOSE_KEY);
       toast('마감 저장을 하지 못해 비우지 않았어요');
       return;
     }
@@ -4327,13 +4474,38 @@
     state = loadState();
     renderAll();
     setNextNo();
-    closePush(snap);
-    showMsg('#inputMsg', items.length + '건 마감 저장했어요 · ' + won(total) + ' · 복구로 되살릴 수 있어요', 'ok');
+    closePush(back);
+    showMsg('#inputMsg', items.length + '건 마감 저장했어요 · ' + won(total) + ' · ↩️ 복구로 되살릴 수 있어요', 'ok');
     toast(items.length + '건 마감 저장했어요');
+  }
+  function doCloseWipe(){                 /* 🗑️ 그냥 초기화 — 저장 없이 오늘 내역만 비움 */
+    var items = rawTodayEntries();
+    closeCloseAlt();
+    if (!items.length){ toast('비울 내역이 없어요'); return; }
+    var total = items.reduce(function(a, x){ return a + (Number(x.price) || 0); }, 0);
+    var snap = {
+      date: TODAY(), at: new Date().toISOString(), total: total, count: items.length, saved: false,
+      items: items.map(function(x){ return { no: x.no, date: x.date, tiktok: x.tiktok, kakao: x.kakao, price: x.price, ts: x.ts }; })
+    };
+    lsSet(CLOSE_KEY, JSON.stringify(snap));
+    var back = lsJson(CLOSE_KEY, null);
+    if (!back || !back.items || back.items.length !== items.length){
+      lsDel(CLOSE_KEY);
+      toast('백업을 만들지 못해 비우지 않았어요');
+      return;
+    }
+    closeReset();
+    items.forEach(function(it){ removeLocal('entries', it.id); });
+    state = loadState();
+    renderAll();
+    setNextNo();
+    showMsg('#inputMsg', items.length + '건을 저장 없이 비웠어요 · ↩️ 복구로 되살릴 수 있어요', 'ok');
+    toast(items.length + '건을 비웠어요');
   }
   function doCloseRestore(){
     var bak = closeSnapshot();
     if (!bak){ toast('되살릴 마감 내역이 없어요'); return; }
+    closeCloseAlt();
     var n = 0;
     bak.items.forEach(function(it){
       if (!it || !(Number(it.price) > 0) || !(it.tiktok || it.kakao)) return;
@@ -4345,12 +4517,256 @@
       });
       n++;
     });
+    var undoRec = bak.recId && dcFind(bak.recId);   /* 저장했던 회차는 목록에서도 함께 되돌린다 */
+    if (undoRec) dcRemoveLocal(undoRec.id);
     lsDel(CLOSE_KEY);
     state = loadState();
     renderAll();
     setNextNo();
+    if (undoRec) closePush(null);
     showMsg('#inputMsg', n + '건을 되살렸어요' + (bak.total ? ' · ' + won(bak.total) : ''), 'ok');
     toast(n + '건 마감 내역을 되살렸어요');
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     📊 매출 탭 — 저장한 마감 매출을 날짜별로 (v7 · #21611 · #21623)
+     · 저장 목록은 `seori.dayclose.v1.recs` 한 줄 배열. 한 회차 = 한 기록.
+         { id, date, at, total, count, items[], del, delAt }
+     · 삭제(개별 🗑️ · 선택 삭제)는 기록을 지우지 않고 del=1 로 표시만 한다
+       → `↩️ 복구` 가 그대로 되살린다 (기기 + 클라우드 함께).
+     · 클라우드는 `shops/seori/config/dayclose` 한 문서에 recs 맵(문서 id → 기록)으로
+       통째로 올린다 (문서 하나 안의 배열 중첩을 피하려고 맵으로). listUpdatedAt 이 더 최신인
+       쪽을 따른다.
+     ══════════════════════════════════════════════════════════════════ */
+  var DC_KEY = 'seori.dayclose.v1.recs';
+  var DC_UPD = 'seori.dayclose.v1.recsUp';
+  var DC_MAX = 60;
+  var DC = { recs: [], sel: {}, upd: 0 };
+
+  function dcTimeLabel(at){
+    var d = new Date(String(at || ''));
+    if (!isNaN(d.getTime())) return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    var m = /(\d{2}):(\d{2})/.exec(String(at || ''));
+    return m ? (m[1] + ':' + m[2]) : '';
+  }
+  function dcNormalize(x){
+    var items = (x && x.items) || [];
+    return {
+      id: String(x.id || ('' + newId())), date: String((x && x.date) || ''), at: String((x && x.at) || ''),
+      total: Number(x && x.total) || 0, count: Number(x && x.count) || items.length,
+      items: items.map(function(it){
+        return { no: Number(it.no) || 0, date: String(it.date || (x && x.date) || ''),
+                 tiktok: String(it.tiktok || ''), kakao: String(it.kakao || ''),
+                 price: Number(it.price) || 0, ts: String(it.ts || '') };
+      }),
+      del: !!(x && x.del), delAt: String((x && x.delAt) || '')
+    };
+  }
+  function dcIsRec(x){
+    return !!(x && x.date && x.items && x.items.length);
+  }
+  function dcSave(){
+    lsSet(DC_KEY, JSON.stringify(DC.recs));
+    lsSet(DC_UPD, String(DC.upd || 0));
+  }
+  function dcSorted(){
+    return DC.recs.slice().sort(function(a, b){
+      return String(b.at).localeCompare(String(a.at)) || String(b.id).localeCompare(String(a.id));
+    });
+  }
+  function dcLive(){ return dcSorted().filter(function(r){ return !r.del; }); }
+  function dcTrash(){ return dcSorted().filter(function(r){ return r.del; }); }
+  function dcFind(id){
+    for (var i = 0; i < DC.recs.length; i++){ if (DC.recs[i].id === id) return DC.recs[i]; }
+    return null;
+  }
+  function dcLoad(){
+    var arr = lsJson(DC_KEY, []);
+    DC.recs = Array.isArray(arr) ? arr.filter(dcIsRec).map(dcNormalize) : [];
+    DC.upd = Number(lsGet(DC_UPD, '0')) || 0;
+    /* v6 에서 저장해 둔 스냅샷(seori.dayclose.v1.last)은 매출 목록으로 옮겨 둔다 */
+    var last = lsJson(CLOSE_KEY, null);
+    if (last && last.items && last.items.length && last.saved !== false && !last.recId){
+      var rec = dcNormalize({ id: 'dc' + newId(), date: last.date, at: last.at,
+                              total: last.total, count: last.count, items: last.items });
+      DC.recs.unshift(rec);
+      DC.upd = Date.now();
+      last.recId = rec.id;
+      lsSet(CLOSE_KEY, JSON.stringify(last));
+      dcSave();
+    }
+  }
+  function dcAdd(snap){
+    var rec = dcNormalize({ id: 'dc' + newId(), date: snap.date, at: snap.at,
+                            total: snap.total, count: snap.count, items: snap.items });
+    DC.recs.unshift(rec);
+    while (DC.recs.length > DC_MAX){        /* 많이 쌓이면 오래된 삭제분 → 오래된 저장분 순으로 정리 */
+      var tr = dcTrash();
+      var all = dcSorted();
+      var pick = tr.length ? tr[tr.length - 1] : all[all.length - 1];
+      var idx = DC.recs.indexOf(pick);
+      if (idx < 0) break;
+      DC.recs.splice(idx, 1);
+    }
+    DC.upd = Date.now();
+    dcSave();
+    paintDayClose();
+    return rec;
+  }
+  function dcRemoveLocal(id){
+    for (var i = 0; i < DC.recs.length; i++){
+      if (DC.recs[i].id === id){ DC.recs.splice(i, 1); break; }
+    }
+    delete DC.sel[id];
+    DC.upd = Date.now();
+    dcSave();
+    paintDayClose();
+  }
+  function dcCloudPayload(){
+    var recs = {};
+    DC.recs.forEach(function(r){
+      recs[r.id] = {
+        id: r.id, date: r.date, at: r.at, total: r.total, count: r.count,
+        del: r.del ? 1 : 0, delAt: r.delAt,
+        items: r.items.map(function(it){
+          return { no: it.no, date: it.date, tiktok: it.tiktok, kakao: it.kakao, price: it.price, ts: it.ts };
+        })
+      };
+    });
+    var out = { listUpdatedAt: Number(DC.upd) || Date.now(), note: '서리놀이터 저장된 일매출' };
+    if (Object.keys(recs).length) out.recs = recs;   /* 빈 목록으로 다른 기기 기록을 지우지 않게 */
+    return out;
+  }
+  function dcWatch(){
+    if (!CL.fs || !CL.db) return;
+    var fs = CL.fs;
+    var un = fs.onSnapshot(closeDocRef(), function(snap){
+      if (!snap || !snap.exists || !snap.exists()) return;
+      var r = snap.data() || {};
+      var up = Number(r.listUpdatedAt) || 0;
+      if (!up || up <= (DC.upd || 0)) return;
+      var map = r.recs;
+      if (!map || typeof map !== 'object') return;
+      var arr = [];
+      Object.keys(map).forEach(function(k){
+        var v = map[k];
+        if (!v) return;
+        v.id = v.id || k;
+        if (dcIsRec(v)) arr.push(dcNormalize(v));
+      });
+      DC.recs = arr;
+      DC.upd = up;
+      dcSave();
+      paintDayClose();
+    }, function(e){ warnOnce(e, 'dayclose snap'); });
+    CL.unsubs.push(un);
+  }
+
+  function paintDayClose(){
+    var live = dcLive(), trash = dcTrash();
+    var sum = live.reduce(function(a, r){ return a + (Number(r.total) || 0); }, 0);
+    var cnt = live.reduce(function(a, r){ return a + (Number(r.count) || 0); }, 0);
+    var t = TODAY(), mon = t.slice(0, 7);
+    var monthSum = live.reduce(function(a, r){
+      return String(r.date).slice(0, 7) === mon ? a + (Number(r.total) || 0) : a;
+    }, 0);
+    var todaySum = live.reduce(function(a, r){
+      return String(r.date) === t ? a + (Number(r.total) || 0) : a;
+    }, 0);
+    var set = function(sel, val){ var el = $(sel); if (el) el.textContent = val; };
+    set('#dcMeta', live.length + '회 · ' + cnt + '건');
+    set('#dcTotal', won(sum));
+    set('#dcMonth', won(monthSum));
+    set('#dcToday', won(todaySum));
+
+    var box = $('#dcList');
+    if (box){
+      if (!live.length){
+        box.innerHTML = '<div class="dcempty"><b>📊</b>아직 저장한 일매출이 없어요.<br>1번 탭에서 <b style="display:inline;font-size:13.5px">💾 저장·초기화</b> → <b style="display:inline;font-size:13.5px">💾 저장 후 초기화</b>를 누르면<br>날짜별로 여기에 쌓여요.</div>';
+      } else {
+        var groups = [];
+        var byDate = {};
+        live.forEach(function(r){
+          var d = String(r.date || '');
+          if (!byDate[d]){ byDate[d] = { date: d, recs: [], total: 0, count: 0 }; groups.push(byDate[d]); }
+          byDate[d].recs.push(r);
+          byDate[d].total += Number(r.total) || 0;
+          byDate[d].count += Number(r.count) || 0;
+        });
+        box.innerHTML = groups.map(function(g){
+          var rows = g.recs.map(function(r){
+            var tm = dcTimeLabel(r.at);
+            var when = prettyDate(r.date) + (tm ? ' ' + tm : '');
+            return '<div class="dcrow" data-id="' + esc(r.id) + '">'
+              + '<label class="dcpick"><input type="checkbox" class="dcchk" data-id="' + esc(r.id) + '"'
+                + (DC.sel[r.id] ? ' checked' : '') + ' aria-label="' + esc(when + ' ' + r.count + '건 ' + won(r.total)) + ' 선택"></label>'
+              + '<div class="dcmain">'
+                + '<span class="dct">' + esc(tm || '—') + '</span>'
+                + '<span class="dcsub">· ' + esc(r.count + '건') + '</span>'
+                + '<span class="dcamt">' + esc(won(r.total)) + '</span>'
+              + '</div>'
+              + '<button type="button" class="tinypill rd sm dcdel" data-act="dc-del" data-id="' + esc(r.id) + '"'
+                + ' aria-label="' + esc(when) + ' 저장분 삭제" title="이 회차 삭제 · ↩️ 복구로 되살릴 수 있어요">🗑️</button>'
+            + '</div>';
+          }).join('');
+          return '<div class="dcg" data-date="' + esc(g.date) + '">'
+            + '<div class="dcgh"><b>' + esc(prettyDate(g.date)) + '</b>'
+              + '<span class="dcgn">' + g.recs.length + '회 · ' + g.count + '건</span>'
+              + '<span class="dcga">' + esc(won(g.total)) + '</span></div>'
+            + rows + '</div>';
+        }).join('');
+      }
+    }
+
+    /* 체크박스·도구 상태 */
+    var selN = live.filter(function(r){ return DC.sel[r.id]; }).length;
+    var all = $('#dcAll');
+    if (all){
+      all.checked = live.length > 0 && selN === live.length;
+      all.indeterminate = selN > 0 && selN < live.length;
+      all.disabled = live.length === 0;
+    }
+    var del = $('#btnDcDel');
+    if (del){
+      del.disabled = selN === 0;
+      del.textContent = selN ? ('선택 삭제 ' + selN) : '선택 삭제';
+      del.setAttribute('title', selN ? (selN + '건 삭제 · ↩️ 복구로 되살릴 수 있어요') : '삭제할 저장분을 먼저 골라 주세요');
+    }
+    var rs = $('#btnDcRestore');
+    if (rs){
+      rs.disabled = trash.length === 0;
+      rs.setAttribute('aria-label', trash.length ? ('삭제한 일매출 ' + trash.length + '건 복구') : '복구할 삭제 기록이 없어요');
+      rs.setAttribute('title', trash.length ? ('삭제한 일매출 ' + trash.length + '건 되살리기') : '되살릴 삭제 기록이 없어요');
+    }
+    var keep = {};
+    live.forEach(function(r){ if (DC.sel[r.id]) keep[r.id] = true; });
+    DC.sel = keep;
+  }
+
+  function dcDelete(ids){
+    var n = 0, at = new Date().toISOString();
+    ids.forEach(function(id){
+      var r = dcFind(id);
+      if (!r || r.del) return;
+      r.del = true; r.delAt = at; n++;
+      delete DC.sel[id];
+    });
+    if (!n) return;
+    DC.upd = Date.now();
+    dcSave();
+    paintDayClose();
+    closePush(closeSavedSnapshot());
+    toast(n + '건 삭제했어요 · ↩️ 복구로 되살릴 수 있어요');
+  }
+  function dcRestoreTrash(){
+    var tr = dcTrash();
+    if (!tr.length){ toast('되살릴 삭제 기록이 없어요'); return; }
+    tr.forEach(function(r){ r.del = false; r.delAt = ''; });
+    DC.upd = Date.now();
+    dcSave();
+    paintDayClose();
+    closePush(closeSavedSnapshot());
+    toast(tr.length + '건을 되살렸어요');
   }
 
   /* ── ② 단골 수정 · 초기화 · 복구 ───────────────────────────── */
@@ -4608,8 +5024,37 @@
   }
 
   /* 이벤트 연결 */
-  $('#btnCloseSave').addEventListener('click', doCloseSave);
+  $('#btnCloseSave').addEventListener('click', function(){
+    if (closeAltOpen){ closeCloseAlt(); return; }   /* 한 번 더 누르면 그냥 닫기 */
+    openCloseAlt();
+  });
+  $('#btnCloseSaveYes').addEventListener('click', doCloseSave);
+  $('#btnCloseWipeYes').addEventListener('click', doCloseWipe);
+  $('#btnCloseCancel').addEventListener('click', closeCloseAlt);
   $('#btnCloseRestore').addEventListener('click', doCloseRestore);
+  $('#dcList').addEventListener('change', function(ev){
+    var cb = ev.target.closest ? ev.target.closest('.dcchk') : null;
+    if (!cb) return;
+    var id = cb.getAttribute('data-id');
+    if (cb.checked) DC.sel[id] = true; else delete DC.sel[id];
+    paintDayClose();
+  });
+  $('#dcList').addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('[data-act="dc-del"]') : null;
+    if (!b) return;
+    dcDelete([b.getAttribute('data-id')]);
+  });
+  $('#dcAll').addEventListener('change', function(){
+    DC.sel = {};
+    if (this.checked) dcLive().forEach(function(r){ DC.sel[r.id] = true; });
+    paintDayClose();
+  });
+  $('#btnDcDel').addEventListener('click', function(){
+    var ids = dcLive().filter(function(r){ return DC.sel[r.id]; }).map(function(r){ return r.id; });
+    if (!ids.length){ toast('삭제할 저장분을 먼저 골라 주세요'); return; }
+    dcDelete(ids);
+  });
+  $('#btnDcRestore').addEventListener('click', dcRestoreTrash);
   $('#btnRegEdit').addEventListener('click', function(){ setRegEdit(!REG_UI.edit); });
   $('#btnRegReset').addEventListener('click', doRegReset);
   $('#btnRegRestore').addEventListener('click', doRegRestore);
@@ -4859,12 +5304,14 @@
     paintRegActs();
     paintPriceActs();
     paintCloseActs();
+    paintDayClose();
     markDirty();
   }
 
   function init(){
     loadQueues();
     initFold();
+    dcLoad();
     infoLoad();
     initAddrDB();
     $('#stmtDate').value = TODAY();
@@ -4877,6 +5324,7 @@
     paintTodayActs();
     paintRegActs();
     paintCloseActs();
+    paintDayClose();
     setNextNo();
     renderStatement();
     renderCustomers();

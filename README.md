@@ -13,6 +13,7 @@
 | ✏️ 판매 입력 | 1 단골(가로 3개 × 3줄, 넘치면 `＋ N명 더 보기`) → 2 가격(5,000~20,000) → 3 **한 줄 판매 입력**(순번·틱톡·카톡·가격) → 오늘 등록 내역 |
 | 🧾 개인정산서 | 날짜별 총 금액·건수·손님 수, 손님마다 번호별 내역과 `📋 정산서 복사` |
 | 👥 고객분류표 | 손님별 총 구매·총 금액·**산 상품 번호**(`#3 (10,000)`)·주소(받는분·연락처·주소) 저장/복사, 틱톡·카톡·전화번호 검색 |
+| 📊 매출 | 하단 탭바 맨 오른쪽 **아주 작은 네 번째 탭** — `💾 저장 후 초기화`로 마감한 매출을 날짜별 합계·회차별 상세로. 그 자리에서 `전체 선택` · `선택 삭제` · 개별 `🗑️` · `↩️ 복구` |
 
 ## v2 에서 새로 들어간 것
 
@@ -41,6 +42,8 @@
 | `shops/seori/addrs/{id}` | 고객 카드 주소 (alias · name · phone · addr · confirmed · src) |
 | `shops/seori/addrdb/{id}` | **📒 기존 고객 주소록** (name · phone · addr · ts) — 사장님·직원 폰이 실시간으로 같이 본다 |
 | `shops/seori/config/auth` | `pinHash` = SHA-256(`seori:` + 비밀번호) |
+| `shops/seori/config/dayclose` | 마감 매출 — `recs`(문서 id → 회차: date · at · total · count · items[] · del) + `listUpdatedAt` (v7) |
+| `shops/seori/config/prices` · `config/shopinfo` | 자주 쓰는 가격 6개 · 계좌/안내 문구 |
 
 주소록은 **한 사람 = 한 문서**다. 문서 id 는 이름(이름이 없으면 전화번호)에서 만든 고정값이라
 어느 폰에서 넣어도 같은 사람은 한 줄로 모인다. 이 기기에는 `seori.addrdb.v1.<문서 id>` 로 먼저 저장하고
@@ -58,14 +61,18 @@
 ```
 index.html              앱 전체 (화면 + 저장 + 실시간 동기화)
 manifest.webmanifest    홈 화면 설치 정보
-sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v2`
+sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v7`
 icon-192/512/180.png    아이콘 (512-maskable 포함)
 tools/make_icons.py     아이콘 다시 만들기
+tests/test_local.py     로컬 검사 (?mock=1 · 클라우드 안 씀) — 51개 확인
 tests/test_local.py     로컬 검사 (?mock=1 · 클라우드 안 씀) — 51개 확인
 tests/test_v2.py        v2 로컬 검사 (한 줄 입력·천원 단위·상품 번호·주소록·옛 주소록 이동) — 41개
 tests/test_sync.py      배포 전 클라우드 검사 (기기 두 대 · 판매·주소·비번 변경) — 17개
 tests/test_sync_v2.py   주소록 공용 동기화 검사 (기기 두 대 · 확인값 전파 · 오프라인) — 20개
 tests/altkey.py         검사용 API 키 (브라우저 키는 리퍼러 제한이 있어 127.0.0.1 에서 403)
+tests/test_v6.py        v6 검사 (작은 제어 버튼 3종) — 82개
+tests/test_v7.py        v7 검사 (양자택일 · 📊 매출 탭 · 선택삭제/복구) — 70개
+tests/test_cloud_v7.py  v7 클라우드 검사 (기기 두 대 · shops/seori-test · 마감 목록 실시간 공유) — 10개
 ```
 
 ## 검사
