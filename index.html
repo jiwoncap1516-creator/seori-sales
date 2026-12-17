@@ -184,8 +184,12 @@
   }
   .reg-edit .re-in.kk{flex:.92 1 0;color:var(--sub);}
   .reg-edit .tinypill{height:28px;padding:0 8px;font-size:12px;}
+  .reg-edit .reg-del{flex:0 0 auto;padding:0 6px;font-size:13px;line-height:1;}
   @media (max-width:380px){
     .tinypill.sm{padding:0 5px;font-size:10.5px;}
+    .reg-edit{gap:3px;}
+    .reg-edit .tinypill{padding:0 5px;font-size:11px;}
+    .reg-edit .reg-del{padding:0 4px;}
     .sec-acts{gap:3px;}
     .sm-hide{display:none;}
     #secPrice .hint{display:none;}
@@ -1314,8 +1318,7 @@
           <div class="sec-acts">
             <button type="button" class="addreg" id="btnAddReg">＋ 단골 추가</button>
             <button type="button" class="tinypill sm" id="btnRegEdit" aria-pressed="false" title="단골 이름·카톡 수정" aria-label="단골 이름·카톡 수정">✏️ <span class="sm-hide">수정</span></button>
-            <button type="button" class="tinypill rd sm" id="btnRegReset" title="단골 비우기 · 복구로 되살릴 수 있어요" aria-label="단골 초기화">초기화</button>
-            <button type="button" class="tinypill bk sm" id="btnRegRestore" title="복구할 단골이 없어요" aria-label="단골 복구" disabled>복구</button>
+            <button type="button" class="tinypill rd sm" id="btnRegReset" title="단골 비우기 · 카톡 기억은 그대로" aria-label="단골 초기화">초기화</button>
             <button type="button" class="foldbtn" id="btnFoldReg" aria-expanded="true" aria-controls="regChips" aria-label="단골 접기" title="단골 접기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
           </div>
         </div>
@@ -1876,7 +1879,23 @@
 
   function nmKey(s){ return String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase(); }
   function naKey(s){ return String(s == null ? '' : s).replace(/[\s,()\-·.]/g, '').toLowerCase(); }
+  /* 📒 주소록에서 실제 주소를 아는 사람인지 — 이름+카톡만 기억하는 줄(단골 지우기 기억 · v8)은
+     주소 찾기·주소 확인·주소록 명수에서 빼고 본다. 주소나 전화가 채워지면 바로 진짜 고객 줄이 된다. */
+  function addrDBReal(x){
+    return !!(String((x && x.addr) || '').trim() || digits(x && x.phone));
+  }
   function dbByName(name){
+    var k = nmKey(name);
+    if (!k) return null;
+    for (var i = 0; i < addrDB.length; i++){
+      if (nmKey(addrDB[i].name) !== k) continue;
+      if (!addrDBReal(addrDB[i])) continue;
+      return addrDB[i];
+    }
+    return null;
+  }
+  /* 주소가 아직 없어도 같은 이름의 주소록 줄을 찾는다 (카톡 기억 보존용 · v8) */
+  function dbByNameAny(name){
     var k = nmKey(name);
     if (!k) return null;
     for (var i = 0; i < addrDB.length; i++){ if (nmKey(addrDB[i].name) === k) return addrDB[i]; }
@@ -1904,7 +1923,7 @@
   }
   function paintDBBadge(){
     var el = document.getElementById('dbCount');
-    if (el) el.textContent = addrDB.length + '명';
+    if (el) el.textContent = addrDB.filter(addrDBReal).length + '명';
   }
 
   /* ══════════════════════════════════════════════════════════════════
@@ -2250,6 +2269,8 @@
     infoWatch();                         /* 계좌 · 안내 설정도 다른 폰과 실시간으로 맞춘다 */
     priceWatch();                        /* 자주 쓰는 가격 6개도 다른 폰과 맞춘다 (v6) */
     dcWatch();                           /* 저장된 일매출 목록도 다른 폰과 맞춘다 (v7) */
+    hidWatch();                          /* 지운 단골 숨김 목록도 다른 폰과 맞춘다 (v8) */
+    if (lsGet(HID_PEND, '')) hidPush();  /* 못 올렸던 숨김 목록이 있으면 지금 올린다 */
   }
 
   function watchColl(kind){
@@ -2517,6 +2538,160 @@
     $('#topSum').textContent = won(sum);
   }
 
+  /* ══════════════════════════════════════════════════════════════════
+     🙈 단골 숨김 기억 (v8 · #22068)
+     · 단골 `초기화` · 슬롯별 `🗑️` 삭제로 지운 손님은 `seori.regular.hidden.v1` 에
+       틱톡↔카톡 이름 짝으로 남겨 두어, 판매 내역(entries)에 남은 손님이 단골 칩으로
+       다시 튀어나오지 않게 한다. 판매 내역·주소록(카톡 기억)은 절대 건드리지 않는다.
+     · 그 손님을 다시 `＋ 단골 추가` 하거나 그 손님으로 판매를 `＋ 등록` 하면
+       숨김이 풀려 다시 단골로 뜬다(unhide).
+     · 사장님·직원 폰이 같이 보도록 Firestore `shops/seori/config/reghidden`
+       한 문서로도 올린다 (hiddenUpdatedAt 이 더 최신인 쪽을 따른다).
+     ══════════════════════════════════════════════════════════════════ */
+  var HID_KEY = 'seori.regular.hidden.v1';
+  var HID_UPD = 'seori.regular.hidden.v1.up';
+  var HID_PEND = 'seori.regular.hidden.v1.pending';
+  var HID_MAX = 200;
+  var HID = { items: [], upd: 0 };
+
+  function hidLoad(){
+    var arr = lsJson(HID_KEY, []);
+    HID.items = Array.isArray(arr) ? arr.filter(function(x){ return x && (x.t || x.k); }).map(function(x){
+      return { t: acNorm(x.t), k: acNorm(x.k), at: Number(x.at) || 0 };
+    }) : [];
+    HID.upd = Number(lsGet(HID_UPD, '0')) || 0;
+  }
+  function hidSave(){
+    lsSet(HID_KEY, JSON.stringify(HID.items));
+    lsSet(HID_UPD, String(HID.upd || 0));
+  }
+  /* 이 이름 짝이 숨김 목록에 있나 — 단골·판매 손님을 같은 방식(틱톡 또는 카톡)으로 맞춘다 */
+  function hidIsHidden(t, k){
+    var T = acNorm(t), K = acNorm(k);
+    if (!T && !K) return false;
+    for (var i = 0; i < HID.items.length; i++){
+      var r = HID.items[i];
+      if (T && r.t && r.t === T) return true;
+      if (K && r.k && r.k === K) return true;
+    }
+    return false;
+  }
+  function hidAdd(t, k){
+    var T = acNorm(t), K = acNorm(k);
+    if (!T && !K) return false;
+    var has = HID.items.some(function(x){ return x.t === T && x.k === K; });
+    if (has) return false;
+    HID.items.push({ t: T, k: K, at: Date.now() });
+    while (HID.items.length > HID_MAX){
+      var old = HID.items.reduce(function(a, b){ return (a.at || 0) <= (b.at || 0) ? a : b; });
+      HID.items.splice(HID.items.indexOf(old), 1);
+    }
+    return true;
+  }
+  function hidRemove(t, k){
+    var T = acNorm(t), K = acNorm(k);
+    if (!T && !K) return false;
+    var before = HID.items.length;
+    HID.items = HID.items.filter(function(x){
+      if (T && x.t && x.t === T) return false;
+      if (K && x.k && x.k === K) return false;
+      return true;
+    });
+    return HID.items.length !== before;
+  }
+  function hidChanged(){
+    HID.upd = Date.now();
+    hidSave();
+    hidPush();
+  }
+  function hidDocRef(){
+    var fs = CL.fs;
+    return fs.doc.apply(null, [CL.db].concat(SHOP, ['config', 'reghidden']));
+  }
+  function hidDocId(t, k){
+    var s = 'h:' + acNorm(t) + '|' + acNorm(k);
+    try {
+      var b = btoa(unescape(encodeURIComponent(s)));
+      return 'h' + b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch (e) {
+      return 'h' + s.replace(/[^0-9A-Za-z_-]/g, '_');
+    }
+  }
+  function hidPayload(){
+    var keys = {};
+    HID.items.forEach(function(x){
+      keys[hidDocId(x.t, x.k)] = { t: x.t, k: x.k, at: x.at };
+    });
+    return { hiddenUpdatedAt: Number(HID.upd) || Date.now(), keys: keys, note: '서리놀이터 단골 숨김' };
+  }
+  function hidPush(){
+    if (!HID.upd) return;                    /* 숨긴 적 없는 기기는 다른 폰 목록을 지우지 않는다 */
+    if (!CL.on || !CL.fs){ lsSet(HID_PEND, '1'); return; }
+    CL.fs.setDoc(hidDocRef(), hidPayload()).then(function(){
+      lsDel(HID_PEND);
+    }).catch(function(e){
+      lsSet(HID_PEND, '1');
+      warnOnce(e, 'reghidden write');
+      setSyncState('local');
+    });
+  }
+  function hidWatch(){
+    if (!CL.fs || !CL.db) return;
+    var fs = CL.fs;
+    var un = fs.onSnapshot(hidDocRef(), function(snap){
+      if (!snap || !snap.exists || !snap.exists()) return;
+      var r = snap.data() || {};
+      var up = Number(r.hiddenUpdatedAt) || 0;
+      if (!up || up <= (HID.upd || 0)) return;
+      var map = r.keys;
+      if (!map || typeof map !== 'object') return;
+      var arr = [];
+      Object.keys(map).forEach(function(key){
+        var v = map[key];
+        if (!v) return;
+        var t = acNorm(v.t), k = acNorm(v.k);
+        if (!t && !k) return;
+        arr.push({ t: t, k: k, at: Number(v.at) || 0 });
+      });
+      HID.items = arr;
+      HID.upd = up;
+      hidSave();
+      renderAll();
+    }, function(e){ warnOnce(e, 'reghidden snap'); });
+    CL.unsubs.push(un);
+  }
+  /* 지우기 전에 틱톡↔카톡 짝을 📒 주소록(addrDB)에 남긴다 — 카톡 자동완성 기억 보존.
+     이미 주소록에 있는 사람이면 주소·전화·기억 카톡을 덮어쓰지 않고 카톡만 채운다. */
+  function keepKakaoMemory(items){
+    var n = 0;
+    (items || []).forEach(function(c){
+      var t = String(c.tiktok || '').trim(), k = String(c.kakao || '').trim();
+      if (!t || !k) return;
+      var prev = dbByNameAny(t);
+      if (prev && String(prev.kakao || '').trim() === k) return;
+      addrDBSave({
+        name: (prev && prev.name) || t,
+        phone: prev ? prev.phone : '',
+        addr: prev ? prev.addr : '',
+        kakao: k,
+        ts: (prev && prev.ts) || new Date().toISOString()
+      });
+      n++;
+    });
+    return n;
+  }
+  /* 이 이름(틱톡 또는 카톡)에 걸린 단골 줄 — 슬롯 하나를 지울 때 같이 정리한다 */
+  function regularsMatching(t, k){
+    var T = acNorm(t), K = acNorm(k);
+    if (!T && !K) return [];
+    return state.regulars.filter(function(r){
+      var rt = acNorm(r.tiktok), rk = acNorm(r.kakao);
+      if (T && rt && rt === T) return true;
+      if (K && rk && rk === K) return true;
+      return false;
+    });
+  }
+
   /* ───────── 탭 1 : 단골 칩 (판매 손님 자동 포함 · 많이 산 순) ───────── */
   var selectedChipKey = null;
   var chipItems = [];
@@ -2528,8 +2703,9 @@
     var usedReg = {};
     var items = [];
 
-    // 판매 내역에 한 번이라도 나온 손님 = 자동 단골
+    // 판매 내역에 한 번이라도 나온 손님 = 자동 단골 (지운 단골은 숨김 목록으로 걸러 낸다)
     groups.forEach(function(g){
+      if (hidIsHidden(g.tiktok, g.kakao)) return;   /* 초기화·삭제한 단골은 다시 뜨지 않는다 */
       var gt = (g.tiktok || '').trim().toLowerCase();
       var gk = (g.kakao || '').trim().toLowerCase();
       var reg = null;
@@ -2557,6 +2733,7 @@
     // 직접 추가했지만 아직 산 적 없는 단골
     state.regulars.forEach(function(r){
       if (usedReg[r.id]) return;
+      if (hidIsHidden(r.tiktok, r.kakao)) return;
       items.push({
         key: 'reg:' + r.id,
         tiktok: r.tiktok || '',
@@ -2597,12 +2774,16 @@
           + '<input class="re-in" data-f="tiktok" value="' + esc(c.tiktok || '') + '" placeholder="틱톡" aria-label="틱톡 이름" autocomplete="off" autocapitalize="off" spellcheck="false">'
           + '<input class="re-in kk" data-f="kakao" value="' + esc(c.kakao || '') + '" placeholder="카톡" aria-label="카톡 이름" autocomplete="off" autocapitalize="off" spellcheck="false">'
           + '<button type="button" class="tinypill bk" data-act="reg-row-save" aria-label="이 단골 저장">저장</button>'
+          + '<button type="button" class="tinypill rd reg-del" data-act="reg-row-del" aria-label="이 단골 삭제" title="이 단골 지우기 · 판매 내역·카톡 기억은 그대로">🗑️</button>'
           + '</div>';
       }).join('');
       return;
     }
     if (!chipItems.length){
-      box.innerHTML = '<div class="chips-empty">아직 손님이 없어요. 판매를 등록하면 자동으로 단골에 들어가요. <b>＋ 단골 추가</b>로 먼저 넣을 수도 있어요.</div>';
+      /* v8 — 비운 단골이 있으면 왜 비었는지·어떻게 다시 나오는지 짧게 알려 준다 */
+      box.innerHTML = HID.items.length
+        ? '<div class="chips-empty">단골을 모두 비웠어요. <b>＋ 단골 추가</b>로 넣거나, 그 손님으로 판매를 등록하면 다시 단골로 나와요. 판매 내역·카톡 기억은 그대로예요.</div>'
+        : '<div class="chips-empty">아직 손님이 없어요. 판매를 등록하면 자동으로 단골에 들어가요. <b>＋ 단골 추가</b>로 먼저 넣을 수도 있어요.</div>';
       return;
     }
     box.innerHTML = chipItems.map(function(c){
@@ -2723,6 +2904,7 @@
     var id = newId();
     var rec = { id: id, tiktok: t, kakao: k, ts: new Date().toISOString() };
     saveLocal('regulars', id, rec);
+    if (hidRemove(t, k)) hidChanged();    /* 지웠던 손님을 다시 추가하면 숨김에서 풀린다 (v8) */
     state = loadState();
     setRegForm(false);
     renderChips();
@@ -2848,6 +3030,7 @@
     var id = newId();
     var rec = { id: id, no: no, date: job.date || TODAY(), tiktok: tiktok, kakao: kakao, price: price, ts: new Date().toISOString() };
     saveLocal('entries', id, rec);
+    if (hidRemove(tiktok, kakao)) hidChanged();   /* 그 손님으로 새 판매를 등록하면 숨김이 풀린다 (v8) */
     state = loadState();
 
     acClose();
@@ -3273,6 +3456,7 @@
     });
     var rows = addrDB.filter(function(x){
       if (!String(x.name || x.phone).trim()) return false;
+      if (!addrDBReal(x)) return false;          /* 이름+카톡만 기억하는 줄은 주소 찾기에서 뺀다 (v8) */
       if (x.name && mine[nmKey(x.name)]) return false;
       var s = [x.name, x.phone, x.addr, x.kakao].join(' ').toLowerCase();
       return s.indexOf(q) !== -1;
@@ -4130,7 +4314,7 @@
     state = loadState();
     renderCustomers();
     closeDBSheet();
-    showMsg('#custMsg', '📒 주소록 ' + addrDB.length + '명 · 새로 ' + nAdd + '명 · 갱신 ' + nUpd + '명 넣었어요', 'ok');
+    showMsg('#custMsg', '📒 주소록 ' + addrDB.filter(addrDBReal).length + '명 · 새로 ' + nAdd + '명 · 갱신 ' + nUpd + '명 넣었어요', 'ok');
   }
 
   $('#btnAddrDB').addEventListener('click', openDBSheet);
@@ -4793,7 +4977,7 @@
     toast(tr.length + '건을 되살렸어요');
   }
 
-  /* ── ② 단골 수정 · 초기화 · 복구 ───────────────────────────── */
+  /* ── ② 단골 수정 · 초기화 (v8 — 복구 버튼 없이 숨김 기억으로) ───────── */
   var REG_BAK_KEY = 'seori.regular.bak.v1.last';
   var REG_UI = { edit: false };
 
@@ -4801,22 +4985,24 @@
     var b = lsJson(REG_BAK_KEY, null);
     return (b && b.items && b.items.length) ? b : null;
   }
+  /* 비우기 직전 단골 줄을 이 기기에 남겨 두는 안전망 (화면에는 복구 버튼이 없다 — v8) */
+  function regBackupWrite(items){
+    if (!items || !items.length) return null;
+    lsSet(REG_BAK_KEY, JSON.stringify({ at: new Date().toISOString(), items: items }));
+    return regBackup();
+  }
   function paintRegActs(){
-    var br = $('#btnRegReset'), bb = $('#btnRegRestore'), be = $('#btnRegEdit');
-    var n = state.regulars.length;
+    var br = $('#btnRegReset'), be = $('#btnRegEdit');
+    /* 화면에 실제로 뜽 단골 칩 기준 — 판매 내역에서 자동으로 온 손님도 포함한다 (v8) */
+    var n = chipItems.length;
     if (br){
       br.disabled = n === 0;
-      br.setAttribute('title', n ? ('단골 ' + n + '명 비우기 · 복구로 되살릴 수 있어요') : '비울 단골이 없어요');
-    }
-    var bak = regBackup();
-    if (bb){
-      bb.disabled = !bak;
-      bb.setAttribute('title', bak ? ('비운 단골 ' + bak.items.length + '명 되살리기') : '복구할 단골이 없어요');
+      br.setAttribute('title', n ? ('단골 ' + n + '명 비우기 · 판매 내역·카톡 기억은 그대로') : '비울 단골이 없어요');
     }
     if (be){
       be.classList.toggle('on', REG_UI.edit);
       be.setAttribute('aria-pressed', REG_UI.edit ? 'true' : 'false');
-      be.setAttribute('title', REG_UI.edit ? '단골 수정 마치기' : '단골 이름·카톡 고치기');
+      be.setAttribute('title', REG_UI.edit ? '단골 수정 마치기' : '단골 이름·카톡 고치기 · 🗑️ 한 명씩 지우기');
       be.innerHTML = REG_UI.edit ? '완료' : '✏️ <span class="sm-hide">수정</span>';
     }
   }
@@ -4892,39 +5078,47 @@
     renderAll();
     toast(res.same ? '바뀐 내용이 없어요' : '단골 수정 저장됨');
   }
+  /* 단골 초기화 (v8) — 화면에 뜽 단골 칩 전체를 비운다. 순서가 중요하다:
+     ① 지우기 전에 틱톡↔카톡 짝을 📒 주소록(addrDB)에 남긴다 → 카톡 자동완성 기억 보존
+     ② 그 이름들을 숨김 목록에 넣는다 → 판매 내역(entries)에서 단골이 다시 뜨지 않는다
+     ③ 단골 저장소(regulars)만 비운다 — 판매 내역·개인정산서(entries)와 주소록은 그대로 */
   function doRegReset(){
-    var items = rawRegulars();
+    var items = chipItems.slice();
     if (!items.length){ toast('비울 단골이 없어요'); return; }
-    lsSet(REG_BAK_KEY, JSON.stringify({ at: new Date().toISOString(), items: items }));
-    var back = lsJson(REG_BAK_KEY, null);
-    if (!back || !back.items || back.items.length !== items.length){
-      toast('백업을 만들지 못해 비우지 않았어요');
-      return;
-    }
-    items.forEach(function(it){ removeLocal('regulars', it.id); });
+    var kept = keepKakaoMemory(items);
+    var hidN = 0;
+    items.forEach(function(c){ if (hidAdd(c.tiktok, c.kakao)) hidN++; });
+
+    var backup = rawRegulars();
+    regBackupWrite(backup);           /* 되살릴 버튼은 없지만 만일을 위해 이 기기에만 남긴다 */
+    backup.forEach(function(it){ removeLocal('regulars', it.id); });
+    if (hidN) hidChanged();
+
     REG_UI.edit = false;
     state = loadState();
-    refreshAddrDB();                    /* 주소록(addrDB)의 카톡 기억은 그대로 둔다 */
+    refreshAddrDB();
     renderAll();
-    toast('단골을 비웠어요 · 복구로 되살릴 수 있어요');
+    var n = items.length;
+    toast('단골 ' + n + '명 비웠어요 · 판매 내역·카톡 기억(' + kept + '명)은 그대로');
   }
-  function doRegRestore(){
-    var bak = regBackup();
-    if (!bak){ toast('되살릴 단골이 없어요'); return; }
-    var n = 0;
-    bak.items.forEach(function(it){
-      if (!it || !(it.tiktok || it.kakao)) return;
-      var id = newId();
-      saveLocal('regulars', id, {
-        id: id, tiktok: String(it.tiktok || ''), kakao: String(it.kakao || ''),
-        ts: String(it.ts || new Date().toISOString())
-      });
-      n++;
-    });
-    lsDel(REG_BAK_KEY);
+
+  /* 단골 한 명만 지우기 (v8) — 
+     카톡 기억은 주소록에 남기고, 판매 내역은 건드리지 않고, 그 이름만 숨김 목록에 넣는다 */
+  function doRegDelete(item){
+    if (!item) return;
+    var name = String(item.tiktok || item.kakao || '').trim();
+    if (!name) return;
+    keepKakaoMemory([item]);
+    var hit = regularsMatching(item.tiktok, item.kakao);
+    var hidN = 0;
+    if (hidAdd(item.tiktok, item.kakao)) hidN++;
+    hit.forEach(function(r){ if (hidAdd(r.tiktok, r.kakao)) hidN++; });
+    hit.forEach(function(r){ removeLocal('regulars', r.id); });
+    if (hidN) hidChanged();
     state = loadState();
+    refreshAddrDB();
     renderAll();
-    toast(n + '명 단골을 되살렸어요');
+    toast(name + ' 단골에서 지웠어요 · 판매 내역·카톡 기억은 그대로');
   }
 
   /* ── ③ 자주 쓰는 가격 6개 (3열 × 2줄) — ✏️ 직접 편집 · 저장 ── */
@@ -5085,8 +5279,16 @@
   $('#btnDcRestore').addEventListener('click', dcRestoreTrash);
   $('#btnRegEdit').addEventListener('click', function(){ setRegEdit(!REG_UI.edit); });
   $('#btnRegReset').addEventListener('click', doRegReset);
-  $('#btnRegRestore').addEventListener('click', doRegRestore);
   $('#regChips').addEventListener('click', function(ev){
+    var del = ev.target.closest ? ev.target.closest('[data-act="reg-row-del"]') : null;
+    if (del){
+      var drow = del.closest('.reg-edit');
+      var dkey = drow ? drow.getAttribute('data-key') : null;
+      for (var di = 0; di < chipItems.length; di++){
+        if (chipItems[di].key === dkey){ doRegDelete(chipItems[di]); return; }
+      }
+      return;
+    }
     var b = ev.target.closest ? ev.target.closest('[data-act="reg-row-save"]') : null;
     if (!b) return;
     var row = b.closest('.reg-edit');
@@ -5340,6 +5542,7 @@
     loadQueues();
     initFold();
     dcLoad();
+    hidLoad();                             /* 지운 단골 숨김 목록 (v8) */
     infoLoad();
     initAddrDB();
     $('#stmtDate').value = TODAY();

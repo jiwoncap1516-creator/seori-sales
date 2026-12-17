@@ -15,6 +15,23 @@
 | 👥 고객분류표 | 손님별 총 구매·총 금액·**산 상품 번호**(`#3 (10,000)`)·주소(받는분·연락처·주소) 저장/복사, 틱톡·카톡·전화번호 검색 |
 | 📊 매출 | 하단 탭바 맨 오른쪽 **아주 작은 네 번째 탭** — `💾 저장 후 초기화`로 마감한 매출을 날짜별 합계·회차별 상세로. 그 자리에서 `전체 선택` · `선택 삭제` · 개별 `🗑️` · `↩️ 복구` |
 
+## v8 에서 바뀐 것 (2026-12-17)
+
+단골 섹션 정리 — **판매 내역에서 자동으로 온 단골만 있을 때 `초기화` 가 먹통이던 버그**를 고쳤다.
+
+- **`복구` 버튼 삭제** — 단골 제목 줄은 `＋ 단골 추가 · ✏️ 수정 · 초기화 · ⌃` 네 개만.
+- **`초기화` 가 화면에 뜬 단골 칩 기준으로 살아난다** — `state.regulars` 가 0이어도, 판매 내역에서 온
+  단골이 칩으로 떠 있으면 눌린다. 누르면 단골 칩이 **0개로 깔끔하게** 비워진다.
+- **카톡 기억 보존** — 지우기 전에 단골들의 `틱톡 ↔ 카톡` 짝을 📒 주소록(`addrdb`)에 먼저 남긴다.
+  그래서 단골에서 지워도 틱톡 칸에 닉네임을 치면 카톡이 그대로 자동완성된다.
+- **판매 내역은 절대 안 지운다** — `entries`(오늘 내역·개인정산서·매출 기록)는 그대로다.
+- **슬롯별 삭제** — `✏️ 수정` 안에서 줄마다 `🗑️` 로 단골 한 명만 지울 수 있다 (기억·판매 내역은 그대로).
+- **숨김 기억(`seori.regular.hidden.v1`)** — 지운 단골은 틱톡↔카톡 이름 짝으로 숨김 목록에 남아
+  판매 내역에서 다시 튀어나오지 않는다. 그 손님을 다시 `＋ 단골 추가` 하거나 그 손님으로 판매를 `＋ 등록` 하면
+  숨김이 풀려 다시 단골로 뜬다. 사장님·직원 폰이 같이 보도록 `config/reghidden` 한 문서로도 올린다.
+- 같은 사람의 `addrdb` 줄이 **이름+카톡만 기억하는 줄**(주소·전화 없음)이면 주소 찾기·주소 확인·주소록 명수에서
+  빼고 본다. 나중에 그 이름으로 주소를 넣으면 바로 진짜 고객 줄이 된다.
+
 ## v2 에서 새로 들어간 것
 
 - **1번 탭 한 줄 입력** — `순번 · 틱톡 · 카톡(선택) · 가격` 네 칸을 한 줄로. 카톡은 비워도 등록된다.
@@ -40,9 +57,10 @@
 | `shops/seori/entries/{id}` | 판매 내역 (no · date · tiktok · kakao · price · ts · updatedAt) |
 | `shops/seori/regulars/{id}` | 직접 추가한 단골 |
 | `shops/seori/addrs/{id}` | 고객 카드 주소 (alias · name · phone · addr · confirmed · src) |
-| `shops/seori/addrdb/{id}` | **📒 기존 고객 주소록** (name · phone · addr · ts) — 사장님·직원 폰이 실시간으로 같이 본다 |
+| `shops/seori/addrdb/{id}` | **📒 기존 고객 주소록** (name · phone · addr · kakao · ts) — 사장님·직원 폰이 실시간으로 같이 본다 |
 | `shops/seori/config/auth` | `pinHash` = SHA-256(`seori:` + 비밀번호) |
 | `shops/seori/config/dayclose` | 마감 매출 — `recs`(문서 id → 회차: date · at · total · count · items[] · del) + `listUpdatedAt` (v7) |
+| `shops/seori/config/reghidden` | 단골 숨김 — `keys`(맵: 틱톡↔카톡 짝) + `hiddenUpdatedAt` (v8) |
 | `shops/seori/config/prices` · `config/shopinfo` | 자주 쓰는 가격 6개 · 계좌/안내 문구 |
 
 주소록은 **한 사람 = 한 문서**다. 문서 id 는 이름(이름이 없으면 전화번호)에서 만든 고정값이라
@@ -61,18 +79,19 @@
 ```
 index.html              앱 전체 (화면 + 저장 + 실시간 동기화)
 manifest.webmanifest    홈 화면 설치 정보
-sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v7`
+sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v8`
 icon-192/512/180.png    아이콘 (512-maskable 포함)
 tools/make_icons.py     아이콘 다시 만들기
-tests/test_local.py     로컬 검사 (?mock=1 · 클라우드 안 씀) — 51개 확인
 tests/test_local.py     로컬 검사 (?mock=1 · 클라우드 안 씀) — 51개 확인
 tests/test_v2.py        v2 로컬 검사 (한 줄 입력·천원 단위·상품 번호·주소록·옛 주소록 이동) — 41개
 tests/test_sync.py      배포 전 클라우드 검사 (기기 두 대 · 판매·주소·비번 변경) — 17개
 tests/test_sync_v2.py   주소록 공용 동기화 검사 (기기 두 대 · 확인값 전파 · 오프라인) — 20개
 tests/altkey.py         검사용 API 키 (브라우저 키는 리퍼러 제한이 있어 127.0.0.1 에서 403)
-tests/test_v6.py        v6 검사 (작은 제어 버튼 3종) — 82개
+tests/test_v6.py        v6 검사 (작은 제어 버튼 3종 · v8 복구 버튼 없음/0개 초기화 반영) — 83개
 tests/test_v7.py        v7 검사 (양자택일 · 📊 매출 탭 · 상세 · v6 이어받기 · 선택삭제/복구) — 74개
 tests/test_cloud_v7.py  v7 클라우드 검사 (기기 두 대 · shops/seori-test · 마감 목록 실시간 공유) — 10개
+tests/test_v8.py        v8 검사 (초기화 정상화 · 복구 제거 · 슬롯 삭제 · 카톡 기억 보존) — 61개
+tests/test_cloud_v8.py  v8 클라우드 검사 (기기 두 대 · shops/seori-test · 단골 숨김 실시간 공유) — 11개
 ```
 
 ## 검사

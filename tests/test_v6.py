@@ -202,7 +202,7 @@ def main():
                         right: Math.round(b.right), bottom: Math.round(b.bottom)}; };
               return {
                 closeSave: r('#btnCloseSave'), closeRestore: r('#btnCloseRestore'),
-                regEdit: r('#btnRegEdit'), regReset: r('#btnRegReset'), regRestore: r('#btnRegRestore'),
+                regEdit: r('#btnRegEdit'), regReset: r('#btnRegReset'),
                 regAdd: r('#btnAddReg'), foldReg: r('#btnFoldReg'), regH: r('#secReg .sec-h'),
                 regTitle: r('#secReg .sec-h h2'),
                 priceEdit: r('#btnPriceEdit'), priceSave: r('#btnPriceSave'), foldPrice: r('#btnFoldPrice'),
@@ -212,23 +212,24 @@ def main():
                 appRight: Math.round(document.querySelector('.app').getBoundingClientRect().right) - 14
               };
             }""")
-            for k in ("closeSave", "closeRestore", "regEdit", "regReset", "regRestore", "priceEdit", "priceSave"):
+            for k in ("closeSave", "closeRestore", "regEdit", "regReset", "priceEdit", "priceSave"):
                 ok(f"v6 버튼 있다 · #{k}", g[k] is not None, g[k])
+            ok("v8 — 단골 줄에 복구 버튼이 없다 (#btnRegRestore)",
+               page.evaluate("() => !document.querySelector('#btnRegRestore')"), "")
             ok("v6 작은 버튼 모두 높이 22~30px (아주 작게)",
                all(g[k]["h"] <= 30 and g[k]["h"] >= 20 for k in
-                   ("closeSave", "closeRestore", "regEdit", "regReset", "regRestore",
+                   ("closeSave", "closeRestore", "regEdit", "regReset",
                     "priceEdit", "priceSave", "regAdd", "foldReg", "foldPrice")),
                {k: g[k]["h"] for k in ("closeSave", "closeRestore", "regEdit", "regReset",
-                                        "regRestore", "priceEdit", "priceSave")})
+                                        "priceEdit", "priceSave")})
             ok("제목 줄 높이 그대로 얇다 (단골·가격 ≤ 34px)",
                g["regH"]["h"] <= 34 and g["priceH"]["h"] <= 34, (g["regH"], g["priceH"]))
-            ok("단골 제목 줄 새 버튼 3개가 한 줄에 나란히 (접기와 y 차이 ≤ 2)",
-               all(abs(g[k]["y"] - g["foldReg"]["y"]) <= 2 for k in ("regEdit", "regReset", "regRestore")),
-               (g["regEdit"], g["regReset"], g["regRestore"], g["foldReg"]))
-            ok("단골 제목 줄 버튼이 겹치지 않고 오른쪽 끝 정렬 (＋ 단골 → 수정 → 초기화 → 복구 → ⌃)",
+            ok("단골 제목 줄 새 버튼 2개가 한 줄에 나란히 (접기와 y 차이 ≤ 2)",
+               all(abs(g[k]["y"] - g["foldReg"]["y"]) <= 2 for k in ("regEdit", "regReset")),
+               (g["regEdit"], g["regReset"], g["foldReg"]))
+            ok("단골 제목 줄 버튼이 겹치지 않고 오른쪽 끝 정렬 (＋ 단골 → 수정 → 초기화 → ⌃)",
                g["regAdd"]["right"] <= g["regEdit"]["x"] + 1 and g["regEdit"]["right"] <= g["regReset"]["x"] + 1
-               and g["regReset"]["right"] <= g["regRestore"]["x"] + 1
-               and g["regRestore"]["right"] <= g["foldReg"]["x"] + 1
+               and g["regReset"]["right"] <= g["foldReg"]["x"] + 1
                and g["foldReg"]["right"] >= g["regH"]["right"] - 4, g)
             ok("가격 제목 줄 ✏️·저장이 접기 옆 한 줄, 오른쪽 끝 정렬",
                abs(g["priceEdit"]["y"] - g["foldPrice"]["y"]) <= 2
@@ -515,58 +516,86 @@ def main():
                "왕자님" in chips and "왕자" not in chips and len(chips) == 7, chips)
 
             # ══════════════════════════════════════════════════════════════
-            # F. 단골 초기화 → 비움(백업) → 복구 (addrDB · 판매 내역 유지)
+            # F. 단골 초기화 (v8) — 0개로 비움 · 판매 내역·카톡 기억은 그대로 · 복구 버튼 없음
             # ══════════════════════════════════════════════════════════════
             st4 = store(page)
             ok("초기화 전 — 단골 6 · 판매 6 · 주소록 5",
                len(st4["regulars"]) == 6 and len(st4["entries"]) == 6 and len(st4["addrdb"]) == 5,
                (len(st4["regulars"]), len(st4["entries"]), len(st4["addrdb"])))
             page.click("#btnRegReset")
-            page.wait_for_timeout(260)
+            page.wait_for_timeout(300)
             st5 = store(page)
             regBak = page.evaluate("() => JSON.parse(localStorage.getItem('seori.regular.bak.v1.last') || 'null')")
             rf = page.evaluate("""() => ({
               resetDis: document.querySelector('#btnRegReset').disabled,
-              restoreDis: document.querySelector('#btnRegRestore').disabled,
+              restoreBtn: !!document.querySelector('#btnRegRestore'),
               chips: Array.from(document.querySelectorAll('#regChips .chip .nm')).map(e => e.textContent.trim()),
+              hidden: JSON.parse(localStorage.getItem('seori.regular.hidden.v1') || '[]'),
               toast: document.querySelector('#toast').textContent
             })""")
             ok("단골 초기화 → 단골 저장소(regulars)만 0명으로 비워진다",
                len(st5["regulars"]) == 0, list(st5["regulars"].keys()))
-            ok("비우기 전 단골 6명을 백업 (seori.regular.bak.v1.last)",
+            ok("비우기 전 단골 6명을 이 기기에 백업 (seori.regular.bak.v1.last)",
                regBak and len(regBak["items"]) == 6
                and any(x["tiktok"] == "왕자님" and x["kakao"] == "공주" for x in regBak["items"]), regBak)
             ok("단골 초기화는 판매 내역(6건)을 건드리지 않는다",
                len(st5["entries"]) == 6 and page.evaluate("() => document.querySelector('#todayCount').textContent") == "6건",
                len(st5["entries"]))
-            ok("단골 초기화해도 📒 주소록(addrdb 5)의 카톡 기억은 그대로",
-               len(st5["addrdb"]) == 5
-               and any(x["name"] == "왕자" and x["kakao"] == "공주" for x in st5["addrdb"].values()),
+            ok("단골 초기화해도 📒 주소록의 카톡 기억은 그대로 (원래 5명 + 이름·카톡만 기억하는 줄)",
+               any(x["name"] == "왕자" and x["kakao"] == "공주" and x["addr"] for x in st5["addrdb"].values())
+               and any(x["name"] == "남탄" and x["kakao"] == "남탄new" and not x["addr"] and not x["phone"]
+                       for x in st5["addrdb"].values()),
                len(st5["addrdb"]))
-            ok("초기화 후 초기화 버튼 비활성 · 복구 버튼 활성",
-               rf["resetDis"] and not rf["restoreDis"], rf)
-            ok("비운 뒤 칩은 판매 내역에서 나오는 손님 4명만 남는다 (단골 0건 손님은 사라짐)",
-               len(rf["chips"]) == 4 and "남탄" not in rf["chips"] and "왕자님" in rf["chips"], rf["chips"])
-            ok("'단골을 비웠어요 · 복구로 되살릴 수 있어요' 안내", "비웠어요" in rf["toast"], rf["toast"])
+            ok("v8 — 비운 뒤 단골 칩이 0개로 비워진다 (판매 내역에서도 다시 뜨지 않는다)",
+               rf["chips"] == [], rf["chips"])
+            ok("v8 — 초기화 뒤 초기화 버튼 잠김 · 복구 버튼은 없다",
+               rf["resetDis"] and not rf["restoreBtn"], rf)
+            ok("v8 — 지운 7명이 숨김 목록(seori.regular.hidden.v1)에 남는다",
+               len(rf["hidden"]) == 7, len(rf["hidden"]))
+            ok("'단골 7명 비웠어요 · 판매 내역·카톡 기억… 그대로' 안내",
+               "비웠어요" in rf["toast"] and "기억" in rf["toast"], rf["toast"])
 
-            page.click("#btnRegRestore")
-            page.wait_for_timeout(260)
+            # 비운 뒤에도 기억으로 자동완성 (주소록·판매 내역에 남아 있음 — v8 카톡 기억 유지)
+            page.click("#inpTikTok")
+            page.type("#inpTikTok", "왕자", delay=25)
+            page.wait_for_timeout(250)
+            acf = page.evaluate("""() => ({ open: !document.querySelector('#acPop').hidden,
+                rows: Array.from(document.querySelectorAll('#acPop .acr')).map(e => e.textContent.replace(/\\s+/g, ' ').trim()) })""")
+            ok("★ 비운 뒤에도 틱톡 '왕자' → 카톡 '공주' 자동완성 (기억 유지)",
+               acf["open"] and any("공주" in r and "왕자" in r for r in acf["rows"]), acf)
+            page.keyboard.press("Escape")
+            page.fill("#inpTikTok", "")
+            page.evaluate("() => document.activeElement && document.activeElement.blur()")
+            page.wait_for_timeout(150)
+
+            # v8 에는 복구 버튼이 없다 — 다음 절(G·I)을 위해 백업에서 단골 6명을 직접 되살려 둔다
+            page.evaluate("""() => {
+              const bak = JSON.parse(localStorage.getItem('seori.regular.bak.v1.last') || 'null');
+              if (bak && bak.items) bak.items.forEach((it, i) => {
+                const id = 'rb' + (i + 1);
+                localStorage.setItem('seori.regular.v1.' + id, JSON.stringify({
+                  id: id, tiktok: it.tiktok, kakao: it.kakao, ts: it.ts, updatedAt: 9 }));
+              });
+              localStorage.removeItem('seori.regular.hidden.v1');
+              localStorage.removeItem('seori.regular.hidden.v1.up');
+            }""")
+            page.reload(wait_until="load")
+            page.wait_for_timeout(250)
+            unlock(page)
+            page.wait_for_timeout(250)
             st6 = store(page)
             rr = page.evaluate("""() => ({
               resetDis: document.querySelector('#btnRegReset').disabled,
-              restoreDis: document.querySelector('#btnRegRestore').disabled,
-              bak: localStorage.getItem('seori.regular.bak.v1.last'),
               chips: Array.from(document.querySelectorAll('#regChips .chip .nm')).map(e => e.textContent.trim()),
-              toast: document.querySelector('#toast').textContent
+              hidden: JSON.parse(localStorage.getItem('seori.regular.hidden.v1') || '[]')
             })""")
-            ok("복구 → 단골 6명이 원래 이름·카톡 그대로 돌아온다",
+            ok("백업에서 되살린 단골 6명이 원래 이름·카톡 그대로 (왕자님/공주 · 남탄/남탄new)",
                len(st6["regulars"]) == 6
                and any(r["tiktok"] == "왕자님" and r["kakao"] == "공주" for r in st6["regulars"].values())
                and any(r["tiktok"] == "남탄" and r["kakao"] == "남탄new" for r in st6["regulars"].values()),
                [r["tiktok"] for r in st6["regulars"].values()])
-            ok("복구하면 백업 소진(복구 다시 비활성) · 초기화 활성 · 칩 7개로 돌아옴",
-               rr["bak"] is None and rr["restoreDis"] and not rr["resetDis"] and len(rr["chips"]) == 7, rr)
-            ok("'6명 단골을 되살렸어요' 안내", "되살렸어요" in rr["toast"], rr["toast"])
+            ok("숨김을 지우면 칩 7개로 돌아오고 초기화 버튼도 다시 살아난다",
+               len(rr["chips"]) == 7 and not rr["resetDis"] and rr["hidden"] == [], rr)
 
             # ══════════════════════════════════════════════════════════════
             # G. 320px — 기본 · 편집 모드 모두 가로 넘침 0
@@ -578,12 +607,12 @@ def main():
               const r = (s) => { const el = document.querySelector(s); if (!el) return null;
                 const b = el.getBoundingClientRect(); return {x: Math.round(b.x), right: Math.round(b.right), h: Math.round(b.height), y: Math.round(b.y)}; };
               return { regH: r('#secReg .sec-h'), priceH: r('#secPrice .sec-h'), foldReg: r('#btnFoldReg'),
-                       regRestore: r('#btnRegRestore'), regEdit: r('#btnRegEdit'), priceSave: r('#btnPriceSave'),
+                       regEdit: r('#btnRegEdit'), priceSave: r('#btnPriceSave'),
                        foldPrice: r('#btnFoldPrice'), closeRestore: r('#btnCloseRestore') };
             }""")
             ok("320 — 제목 줄이 한 줄(≤ 40px)로 유지되고 버튼 모두 화면 안",
                m320["regH"]["h"] <= 40 and m320["priceH"]["h"] <= 40
-               and max(m320[k]["right"] for k in ("foldReg", "regRestore", "regEdit", "priceSave", "foldPrice", "closeRestore")) <= 320,
+               and max(m320[k]["right"] for k in ("foldReg", "regEdit", "priceSave", "foldPrice", "closeRestore")) <= 320,
                m320)
             page.click("#btnRegEdit")
             page.click("#btnPriceEdit")
@@ -661,12 +690,12 @@ def main():
               closeSaveDis: document.querySelector('#btnCloseSave').disabled,
               closeRestoreDis: document.querySelector('#btnCloseRestore').disabled,
               regResetDis: document.querySelector('#btnRegReset').disabled,
-              regRestoreDis: document.querySelector('#btnRegRestore').disabled,
+              regRestoreBtn: !!document.querySelector('#btnRegRestore'),
               prices: Array.from(document.querySelectorAll('#priceBtns .price')).map(e => e.textContent.trim())
             })""")
-            ok("자료가 없으면 저장·초기화 · 단골 초기화 · 복구 모두 잠김",
+            ok("자료가 없으면 저장·초기화 · 단골 초기화 모두 잠김 (복구 버튼은 없음 — v8)",
                empty["closeSaveDis"] and empty["closeRestoreDis"] and empty["regResetDis"]
-               and empty["regRestoreDis"], empty)
+               and not empty["regRestoreBtn"], empty)
             ok("자료가 없어도 자주 쓰는 가격 기본 6개는 그대로",
                empty["prices"] == DEFAULT_LABELS, empty["prices"])
             ctx3.close()

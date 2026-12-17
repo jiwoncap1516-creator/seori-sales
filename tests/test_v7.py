@@ -587,7 +587,9 @@ def main():
             # ══════════════════════════════════════════════════════════════
             src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
             sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
-            ok("sw.js 캐시 버전이 seori-sales-v7", "const CACHE = 'seori-sales-v7';" in sw, "")
+            ok("sw.js 캐시 버전이 seori-sales-v7 이상 (v8 로 올림)",
+               bool(_rx.search(r"const CACHE = 'seori-sales-v(\d+)';", sw))
+               and int(_rx.search(r"const CACHE = 'seori-sales-v(\d+)';", sw).group(1)) >= 7, "")
             ok("저장 목록은 기기(seori.dayclose.v1.recs) + 클라우드(shops/seori/config/dayclose · recs)",
                "seori.dayclose.v1.recs" in src and "'config', 'dayclose'" in src and "listUpdatedAt" in src
                and "dcWatch()" in src, "")
