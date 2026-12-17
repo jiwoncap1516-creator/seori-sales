@@ -90,8 +90,9 @@ tests/altkey.py         검사용 API 키 (브라우저 키는 리퍼러 제한�
 tests/test_v6.py        v6 검사 (작은 제어 버튼 3종 · v8 복구 버튼 없음/0개 초기화 반영) — 83개
 tests/test_v7.py        v7 검사 (양자택일 · 📊 매출 탭 · 상세 · v6 이어받기 · 선택삭제/복구) — 74개
 tests/test_cloud_v7.py  v7 클라우드 검사 (기기 두 대 · shops/seori-test · 마감 목록 실시간 공유) — 10개
-tests/test_v8.py        v8 검사 (초기화 정상화 · 복구 제거 · 슬롯 삭제 · 카톡 기억 보존) — 61개
-tests/test_cloud_v8.py  v8 클라우드 검사 (기기 두 대 · shops/seori-test · 단골 숨김 실시간 공유) — 11개
+tests/test_v8.py        v8 검사 (초기화 정상화 · 복구 제거 · 슬롯 삭제 · 카톡 기억 보존) — 63개
+tests/test_cloud_v8.py  v8 클라우드 검사 (기기 두 대 · shops/seori-test · 단골 숨김 실시간 공유) — 12개
+tests/test_v8_live_readonly.py  배포 주소 읽기 전용 검사 (초기화는 누르지 않음 · 실제 매장 데이터 보호)
 ```
 
 ## 검사
