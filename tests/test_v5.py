@@ -290,7 +290,7 @@ def main():
               pageH: document.documentElement.scrollHeight,
               listTop: Math.round(document.querySelector('#todayList').getBoundingClientRect().top)
             })""")
-            ok("처음엔 단골 칩·가격 버튼이 다 보인다", before["chips"] > 0 and before["prices"] == 5, before)
+            ok("처음엔 단골 칩·가격 버튼이 다 보인다 (v6: 가격 6개)", before["chips"] > 0 and before["prices"] == 6, before)
 
             page.click("#btnFoldReg")
             page.wait_for_timeout(260)

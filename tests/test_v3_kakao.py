@@ -464,7 +464,7 @@ def main():
             page.click("#inpKakao")
             page.type("#inpKakao", "ploy.new", delay=30)
             page.keyboard.press("Escape")
-            page.click('#priceBtns .price[data-price="8000"]')
+            page.fill("#inpPrice", "8000")   # v6: 기본 가격 버튼에서 8,000 이 빠져 직접 입력
             page.click("#btnSubmit")
             page.wait_for_timeout(350)
             dup = page.evaluate("""() => {
@@ -568,7 +568,7 @@ def main():
             scroll_to_sec3(page)
             page.click("#inpTikTok"); page.type("#inpTikTok", "ployploy", delay=20); page.keyboard.press("Escape")
             page.click("#inpKakao"); page.type("#inpKakao", "ploy.new", delay=20); page.keyboard.press("Escape")
-            page.click('#priceBtns .price[data-price="8000"]')
+            page.fill("#inpPrice", "8000")   # v6: 기본 가격 버튼에서 8,000 이 빠져 직접 입력
             page.click("#btnSubmit"); page.wait_for_timeout(300)
             page.click("#dupCancel"); page.wait_for_timeout(250)
             ok("양자택일 취소 → 시트 닫히고 아무것도 안 바뀜 (오늘 4건 · 입력칸 유지)",
@@ -696,7 +696,7 @@ def main():
             page.fill("#inpKakao", "")
             page.click("#inpTikTok"); page.type("#inpTikTok", "ployploy", delay=20); page.keyboard.press("Escape")
             page.click("#inpKakao"); page.type("#inpKakao", "ploy.new", delay=20); page.keyboard.press("Escape")
-            page.click('#priceBtns .price[data-price="8000"]')
+            page.fill("#inpPrice", "8000")   # v6: 기본 가격 버튼에서 8,000 이 빠져 직접 입력
             page.click("#btnSubmit"); page.wait_for_timeout(350)
             no_overflow(page, "양자택일 시트 320")
             clip2 = page.evaluate("""() => {

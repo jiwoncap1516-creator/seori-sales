@@ -159,6 +159,41 @@
     .resetbar .cbtn{height:28px;padding:0 9px;font-size:12.5px;}
   }
 
+  /* ══ v6 아주 작은 제어 버튼 (#21530) ═════════════════════════════
+     · .tinypill.sm  : 제목 줄용 아주 작은 필 (높이 24px · 11.5px 글자)
+     · .minibar      : 판매 입력(틱톡·카톡·금액) 바로 위 오른쪽 정렬 줄
+                       💾 저장·초기화 + ↩️ 복구
+     · .price-in     : 가격 직접 편집 모드 입력칸 (버튼과 같은 칸 · 3열×2줄)
+     · .reg-edit     : 단골 수정 모드 한 줄 (틱톡 · 카톡 입력 + 저장) */
+  .tinypill.sm{height:24px;padding:0 6px;font-size:11.5px;border-radius:7px;letter-spacing:-.03em;}
+  .tinypill.ico.sm{padding:0 5px;}
+  .tinypill.on{background:var(--green);border-color:var(--green-d);color:#fff;}
+  .minibar{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin:-2px 2px 5px;min-height:24px;}
+  .minibar .tinypill{height:24px;padding:0 7px;font-size:11.5px;border-radius:7px;}
+  .prices .price-in{
+    grid-column:span 2;width:100%;min-width:0;height:48px;border-radius:14px;border:2px solid var(--green);
+    background:#fff;font-size:clamp(17px,4.7vw,20px);font-weight:900;color:var(--green-d);
+    text-align:center;letter-spacing:-.02em;padding:0 4px;font-variant-numeric:tabular-nums;
+    box-shadow:var(--shadow);outline:none;
+  }
+  .prices .price-in:focus{outline:3px solid var(--coral);outline-offset:1px;}
+  .reg-edit{display:flex;align-items:center;gap:4px;width:100%;min-width:0;}
+  .reg-edit .re-in{
+    flex:1 1 0;min-width:0;height:38px;border-radius:10px;border:1.5px solid var(--line-2);background:var(--card);
+    padding:0 8px;font-size:15px;font-weight:800;color:var(--ink);
+  }
+  .reg-edit .re-in.kk{flex:.92 1 0;color:var(--sub);}
+  .reg-edit .tinypill{height:28px;padding:0 8px;font-size:12px;}
+  @media (max-width:380px){
+    .tinypill.sm{padding:0 5px;font-size:10.5px;}
+    .sec-acts{gap:3px;}
+    .sm-hide{display:none;}
+    #secPrice .hint{display:none;}
+    .sec-h .addreg{padding:0 6px;font-size:11px;letter-spacing:-.03em;}
+    .minibar .tinypill{height:22px;padding:0 6px;font-size:10.5px;}
+    .prices .price-in{font-size:16px;}
+  }
+
   /* ── 탭 1: 단골 칩 ─────────────────────── */
   .addreg{
     flex:0 0 auto;height:44px;padding:0 12px;border-radius:12px;border:2px dashed var(--green);
@@ -231,7 +266,7 @@
     box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;
     transition:background .12s,border-color .12s,color .12s;font-variant-numeric:tabular-nums;
   }
-  .price:nth-child(4),.price:nth-child(5){grid-column:span 3;}
+  /* v6: 자주 쓰는 가격 6개 — 모두 6칸 중 2칸 = 3열 × 2줄 */
   .price.sel{background:var(--green);border-color:var(--green-d);color:#fff;}
   .price:active{transform:translateY(1px);}
 
@@ -1198,6 +1233,9 @@
           <h2><span class="step">1</span>단골</h2>
           <div class="sec-acts">
             <button type="button" class="addreg" id="btnAddReg">＋ 단골 추가</button>
+            <button type="button" class="tinypill sm" id="btnRegEdit" aria-pressed="false" title="단골 이름·카톡 수정" aria-label="단골 이름·카톡 수정">✏️ <span class="sm-hide">수정</span></button>
+            <button type="button" class="tinypill rd sm" id="btnRegReset" title="단골 비우기 · 복구로 되살릴 수 있어요" aria-label="단골 초기화">초기화</button>
+            <button type="button" class="tinypill bk sm" id="btnRegRestore" title="복구할 단골이 없어요" aria-label="단골 복구" disabled>복구</button>
             <button type="button" class="foldbtn" id="btnFoldReg" aria-expanded="true" aria-controls="regChips" aria-label="단골 접기" title="단골 접기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
           </div>
         </div>
@@ -1225,20 +1263,27 @@
           <h2><span class="step">2</span>가격</h2>
           <div class="sec-acts">
             <span class="hint">누르면 가격이 들어가요</span>
+            <button type="button" class="tinypill ico sm" id="btnPriceEdit" aria-pressed="false" aria-label="가격 수정" title="자주 쓰는 가격 수정">✏️</button>
+            <button type="button" class="tinypill bk sm" id="btnPriceSave" aria-label="가격 저장" title="✏️ 를 눌러 가격을 고치세요" disabled>저장</button>
             <button type="button" class="foldbtn" id="btnFoldPrice" aria-expanded="true" aria-controls="priceBtns" aria-label="가격 접기" title="가격 접기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
           </div>
         </div>
         <div class="prices" id="priceBtns">
           <button type="button" class="price" data-price="5000">5,000</button>
-          <button type="button" class="price" data-price="8000">8,000</button>
           <button type="button" class="price" data-price="10000">10,000</button>
           <button type="button" class="price" data-price="15000">15,000</button>
           <button type="button" class="price" data-price="20000">20,000</button>
+          <button type="button" class="price" data-price="25000">25,000</button>
+          <button type="button" class="price" data-price="30000">30,000</button>
         </div>
       </div>
 
       <div class="sec">
         <div class="sec-h"><h2><span class="step">3</span>판매 입력</h2><span class="hint">번호는 자동 +1</span></div>
+        <div class="minibar" id="closeBar">
+          <button type="button" class="tinypill bk" id="btnCloseSave" title="오늘 매출을 마감 저장하고 오늘 등록 내역을 비워요" aria-label="오늘 매출 저장하고 초기화">💾 저장·초기화</button>
+          <button type="button" class="tinypill" id="btnCloseRestore" title="복구할 마감 내역이 없어요" aria-label="오늘 마감 매출 복구" disabled>↩️ 복구</button>
+        </div>
         <div class="form">
           <div class="acwrap">
           <div class="oneline">
@@ -2091,6 +2136,7 @@
     }, function(e){ warnOnce(e, 'auth snap'); });
     CL.unsubs.push(un);
     infoWatch();                         /* 계좌 · 안내 설정도 다른 폰과 실시간으로 맞춘다 */
+    priceWatch();                        /* 자주 쓰는 가격 6개도 다른 폰과 맞춘다 (v6) */
   }
 
   function watchColl(kind){
@@ -2192,6 +2238,11 @@
       if (h) pushAuth(h);
     });
     if (lsGet(INFO_PEND, '') === '1') infoPush();     /* 오프라인 중 저장한 계좌 · 안내 */
+    if (lsGet(PRICE_PEND, '') === '1') pricePush();   /* 오프라인 중 저장한 자주 쓰는 가격 */
+    if (lsGet(CLOSE_PEND, '') === '1'){               /* 오프라인 중 저장한 오늘 마감 매출 */
+      var cs = closeSnapshot();
+      if (cs) closePush(cs); else lsDel(CLOSE_PEND);
+    }
   }
   function scheduleFlush(){
     clearTimeout(CL.flushTimer);
@@ -2421,6 +2472,23 @@
     chipItems = buildChipItems();
     if (selectedChipKey && !chipItems.some(function(c){ return c.key === selectedChipKey; })) selectedChipKey = null;
     var box = $('#regChips');
+    /* v6 단골 수정 모드 — 칩 대신 한 줄씩 이름·카톡을 고쳐 저장하는 입력칸 */
+    if (REG_UI.edit){
+      var more0 = $('#chipMore');
+      if (more0) more0.hidden = true;
+      if (!chipItems.length){
+        box.innerHTML = '<div class="chips-empty">수정할 단골이 없어요.</div>';
+        return;
+      }
+      box.innerHTML = chipItems.map(function(c){
+        return '<div class="reg-edit" data-key="' + esc(c.key) + '">'
+          + '<input class="re-in" data-f="tiktok" value="' + esc(c.tiktok || '') + '" placeholder="틱톡" aria-label="틱톡 이름" autocomplete="off" autocapitalize="off" spellcheck="false">'
+          + '<input class="re-in kk" data-f="kakao" value="' + esc(c.kakao || '') + '" placeholder="카톡" aria-label="카톡 이름" autocomplete="off" autocapitalize="off" spellcheck="false">'
+          + '<button type="button" class="tinypill bk" data-act="reg-row-save" aria-label="이 단골 저장">저장</button>'
+          + '</div>';
+      }).join('');
+      return;
+    }
     if (!chipItems.length){
       box.innerHTML = '<div class="chips-empty">아직 손님이 없어요. 판매를 등록하면 자동으로 단골에 들어가요. <b>＋ 단골 추가</b>로 먼저 넣을 수도 있어요.</div>';
       return;
@@ -4190,6 +4258,393 @@
   document.getElementById('btnTodayRestore').addEventListener('click', doRestore);
 
   /* ══════════════════════════════════════════════════════════════════
+     🧩 v6 — 아주 작은 제어 버튼 3종 (#21530)
+     ① 판매 입력 위쪽 : 💾 저장·초기화 · ↩️ 복구
+          오늘 내역을 마감 매출 스냅샷(seori.dayclose.v1.last)으로 저장한 뒤 오늘 등록 내역만 비운다.
+          regulars · addrdb 의 틱톡↔카톡 기억은 절대 건드리지 않는다 (entries 만 지운다).
+          ↩️ 복구는 스냅샷을 되살리고 소진. (기존 오늘 내역 초기화·복구와 저장 자리가 따로다)
+     ② 단골 : ✏️ 수정(칩 이름·카톡을 그 자리에서 고쳐 저장) · 초기화(백업 뒤 regulars 비움) · 복구
+          초기화해도 addrDB 주소록의 카톡 기억과 판매 내역은 그대로 남는다.
+     ③ 자주 쓰는 가격 : 기본 6개 3열×2줄 · ✏️ 로 엑셀치듯 직접 고쳐 저장
+          저장한 값은 이 기기(seori.prices.v1) + Firestore config/prices 에 남아 계속 유지된다.
+     ══════════════════════════════════════════════════════════════════ */
+
+  /* ── ① 오늘 마감 저장·초기화 · 복구 ─────────────────────────── */
+  var CLOSE_KEY = 'seori.dayclose.v1.last';
+  var CLOSE_PEND = 'seori.dayclose.v1.pending';
+
+  function closeSnapshot(){
+    var b = lsJson(CLOSE_KEY, null);
+    return (b && b.items && b.items.length) ? b : null;
+  }
+  function paintCloseActs(){
+    var n = todayRows().length;
+    var bs = $('#btnCloseSave'), br = $('#btnCloseRestore');
+    if (bs){
+      bs.disabled = n === 0;
+      bs.setAttribute('title', n ? ('오늘 ' + n + '건을 마감 저장하고 비우기 · 복구로 되살릴 수 있어요') : '비울 내역이 없어요');
+    }
+    var bak = closeSnapshot();
+    if (br){
+      br.disabled = !bak;
+      br.setAttribute('title', bak ? ((bak.date || '') + ' · ' + bak.items.length + '건 · ' + won(bak.total || 0) + ' 되살리기') : '복구할 마감 내역이 없어요');
+    }
+  }
+  function closeDocRef(){
+    var fs = CL.fs;
+    return fs.doc.apply(null, [CL.db].concat(SHOP, ['config', 'dayclose']));
+  }
+  function closePush(snap){
+    if (!CL.on || !CL.fs){ lsSet(CLOSE_PEND, '1'); return; }
+    CL.fs.setDoc(closeDocRef(), {
+      date: snap.date, at: snap.at, total: snap.total, count: snap.count,
+      items: snap.items.map(function(x){ return { no: x.no, tiktok: x.tiktok, kakao: x.kakao, price: x.price, ts: x.ts }; }),
+      updatedAt: Date.now(), note: '서리놀이터 오늘 마감 매출'
+    }, { merge: true }).then(function(){
+      lsDel(CLOSE_PEND);
+    }).catch(function(e){
+      lsSet(CLOSE_PEND, '1');
+      warnOnce(e, 'dayclose write');
+      setSyncState('local');
+    });
+  }
+  function doCloseSave(){
+    var items = rawTodayEntries();
+    if (!items.length){ toast('비울 내역이 없어요'); return; }
+    var total = items.reduce(function(a, x){ return a + (Number(x.price) || 0); }, 0);
+    var snap = {
+      date: TODAY(), at: new Date().toISOString(), total: total, count: items.length,
+      items: items.map(function(x){ return { no: x.no, date: x.date, tiktok: x.tiktok, kakao: x.kakao, price: x.price, ts: x.ts }; })
+    };
+    lsSet(CLOSE_KEY, JSON.stringify(snap));
+    var back = lsJson(CLOSE_KEY, null);
+    if (!back || !back.items || back.items.length !== items.length){
+      toast('마감 저장을 하지 못해 비우지 않았어요');
+      return;
+    }
+    closeReset();
+    items.forEach(function(it){ removeLocal('entries', it.id); });
+    state = loadState();
+    renderAll();
+    setNextNo();
+    closePush(snap);
+    showMsg('#inputMsg', items.length + '건 마감 저장했어요 · ' + won(total) + ' · 복구로 되살릴 수 있어요', 'ok');
+    toast(items.length + '건 마감 저장했어요');
+  }
+  function doCloseRestore(){
+    var bak = closeSnapshot();
+    if (!bak){ toast('되살릴 마감 내역이 없어요'); return; }
+    var n = 0;
+    bak.items.forEach(function(it){
+      if (!it || !(Number(it.price) > 0) || !(it.tiktok || it.kakao)) return;
+      var id = newId();
+      saveLocal('entries', id, {
+        id: id, no: Number(it.no) || 0, date: bak.date || TODAY(),
+        tiktok: String(it.tiktok || ''), kakao: String(it.kakao || ''),
+        price: Number(it.price) || 0, ts: String(it.ts || new Date().toISOString())
+      });
+      n++;
+    });
+    lsDel(CLOSE_KEY);
+    state = loadState();
+    renderAll();
+    setNextNo();
+    showMsg('#inputMsg', n + '건을 되살렸어요' + (bak.total ? ' · ' + won(bak.total) : ''), 'ok');
+    toast(n + '건 마감 내역을 되살렸어요');
+  }
+
+  /* ── ② 단골 수정 · 초기화 · 복구 ───────────────────────────── */
+  var REG_BAK_KEY = 'seori.regular.bak.v1.last';
+  var REG_UI = { edit: false };
+
+  function regBackup(){
+    var b = lsJson(REG_BAK_KEY, null);
+    return (b && b.items && b.items.length) ? b : null;
+  }
+  function paintRegActs(){
+    var br = $('#btnRegReset'), bb = $('#btnRegRestore'), be = $('#btnRegEdit');
+    var n = state.regulars.length;
+    if (br){
+      br.disabled = n === 0;
+      br.setAttribute('title', n ? ('단골 ' + n + '명 비우기 · 복구로 되살릴 수 있어요') : '비울 단골이 없어요');
+    }
+    var bak = regBackup();
+    if (bb){
+      bb.disabled = !bak;
+      bb.setAttribute('title', bak ? ('비운 단골 ' + bak.items.length + '명 되살리기') : '복구할 단골이 없어요');
+    }
+    if (be){
+      be.classList.toggle('on', REG_UI.edit);
+      be.setAttribute('aria-pressed', REG_UI.edit ? 'true' : 'false');
+      be.setAttribute('title', REG_UI.edit ? '단골 수정 마치기' : '단골 이름·카톡 고치기');
+      be.innerHTML = REG_UI.edit ? '완료' : '✏️ <span class="sm-hide">수정</span>';
+    }
+  }
+  function rawRegulars(){
+    var out = [];
+    localIdList('regulars').forEach(function(id){
+      var o = readLocal('regulars', id);
+      if (!o || !(o.tiktok || o.kakao)) return;
+      out.push({ id: String(id), tiktok: String(o.tiktok || ''), kakao: String(o.kakao || ''), ts: String(o.ts || '') });
+    });
+    return out;
+  }
+  function setRegEdit(on){
+    REG_UI.edit = !!on;
+    renderChips();
+    paintRegActs();
+  }
+  /* 단골 칩 하나의 이름·카톡을 고쳐 저장 — 판매 내역 · 단골 · 주소록의 카톡 기억에도 반영 */
+  function renameCustomer(item, newT, newK){
+    newT = String(newT || '').trim().slice(0, 40);
+    newK = String(newK || '').trim().slice(0, 40);
+    if (!newT && !newK) return { err: '이름을 하나는 적어주세요' };
+    var oldT = String(item.tiktok || '').trim();
+    var oldK = String(item.kakao || '').trim();
+    var oT = acNorm(oldT), oK = acNorm(oldK);
+    if (oT === acNorm(newT) && oldK === newK) return { same: true, n: 0 };
+    var changes = 0;
+    function hit(t, k){
+      if (oT) return acNorm(t) === oT;
+      return !!oK && acNorm(k) === oK;
+    }
+    state.entries.forEach(function(e){
+      if (!hit(e.tiktok, e.kakao)) return;
+      if ((e.tiktok || '') === newT && (e.kakao || '') === newK) return;
+      saveLocal('entries', e.id, { id: e.id, no: e.no, date: e.date, tiktok: newT, kakao: newK, price: e.price, ts: e.ts });
+      changes++;
+    });
+    state.regulars.forEach(function(r){
+      if (!hit(r.tiktok, r.kakao)) return;
+      if ((r.tiktok || '') === newT && (r.kakao || '') === newK) return;
+      saveLocal('regulars', r.id, { id: r.id, tiktok: newT, kakao: newK, ts: r.ts });
+      changes++;
+    });
+    /* 📒 주소록 — 틱톡 이름이 그대로일 때만 그 사람의 카톡 기억을 맞춘다 */
+    if (newT && acNorm(newT) === oT && addressesHasKakao(oT, newK)){
+      addrDB.forEach(function(x){
+        if (acNorm(x.name) === oT && (x.kakao || '') !== newK){
+          addrDBSave({ name: x.name, phone: x.phone, addr: x.addr, ts: x.ts, kakao: newK });
+          changes++;
+        }
+      });
+    }
+    if (changes){ state = loadState(); refreshAddrDB(); }
+    return { n: changes };
+  }
+  function addressesHasKakao(normName, kakao){
+    for (var i = 0; i < addrDB.length; i++){
+      if (acNorm(addrDB[i].name) === normName && (addrDB[i].kakao || '') !== kakao) return true;
+    }
+    return false;
+  }
+  function saveRegRow(row){
+    var key = row.getAttribute('data-key');
+    var item = null;
+    for (var i = 0; i < chipItems.length; i++){ if (chipItems[i].key === key){ item = chipItems[i]; break; } }
+    if (!item) return;
+    var ti = row.querySelector('[data-f="tiktok"]'), ki = row.querySelector('[data-f="kakao"]');
+    var newT = ti ? ti.value.trim() : '';
+    var newK = ki ? ki.value.trim() : '';
+    if (!newT && !newK){ toast('틱톡이나 카톡 이름을 하나는 적어주세요'); return; }
+    var res = renameCustomer(item, newT, newK);
+    if (res.err){ toast(res.err); return; }
+    renderAll();
+    toast(res.same ? '바뀐 내용이 없어요' : '단골 수정 저장됨');
+  }
+  function doRegReset(){
+    var items = rawRegulars();
+    if (!items.length){ toast('비울 단골이 없어요'); return; }
+    lsSet(REG_BAK_KEY, JSON.stringify({ at: new Date().toISOString(), items: items }));
+    var back = lsJson(REG_BAK_KEY, null);
+    if (!back || !back.items || back.items.length !== items.length){
+      toast('백업을 만들지 못해 비우지 않았어요');
+      return;
+    }
+    items.forEach(function(it){ removeLocal('regulars', it.id); });
+    REG_UI.edit = false;
+    state = loadState();
+    refreshAddrDB();                    /* 주소록(addrDB)의 카톡 기억은 그대로 둔다 */
+    renderAll();
+    toast('단골을 비웠어요 · 복구로 되살릴 수 있어요');
+  }
+  function doRegRestore(){
+    var bak = regBackup();
+    if (!bak){ toast('되살릴 단골이 없어요'); return; }
+    var n = 0;
+    bak.items.forEach(function(it){
+      if (!it || !(it.tiktok || it.kakao)) return;
+      var id = newId();
+      saveLocal('regulars', id, {
+        id: id, tiktok: String(it.tiktok || ''), kakao: String(it.kakao || ''),
+        ts: String(it.ts || new Date().toISOString())
+      });
+      n++;
+    });
+    lsDel(REG_BAK_KEY);
+    state = loadState();
+    renderAll();
+    toast(n + '명 단골을 되살렸어요');
+  }
+
+  /* ── ③ 자주 쓰는 가격 6개 (3열 × 2줄) — ✏️ 직접 편집 · 저장 ── */
+  var PRICE_KEY = 'seori.prices.v1';
+  var PRICE_PEND = 'seori.prices.v1.pending';
+  var PRICE_DEFAULT = [5000, 10000, 15000, 20000, 25000, 30000];
+
+  function normPriceItems(arr){
+    if (!arr || typeof arr.length !== 'number') return null;
+    var out = [];
+    for (var i = 0; i < arr.length && out.length < 6; i++){
+      var n = Number(String(arr[i]).replace(/[^0-9]/g, '')) || 0;
+      if (n > 0) out.push(n);
+    }
+    if (!out.length) return null;
+    while (out.length < 6) out.push(PRICE_DEFAULT[out.length]);
+    return out.slice(0, 6);
+  }
+  var PRICE = (function(){
+    var d = lsJson(PRICE_KEY, null);
+    var items = d && normPriceItems(d.items) ? normPriceItems(d.items) : PRICE_DEFAULT.slice();
+    return { items: items, updatedAt: (d && Number(d.updatedAt)) || 0, edit: false };
+  })();
+
+  function renderPrices(){
+    var box = $('#priceBtns');
+    if (!box) return;
+    if (PRICE.edit){
+      box.innerHTML = PRICE.items.map(function(p, i){
+        return '<input type="text" class="price-in" inputmode="numeric" data-idx="' + i + '" value="' + num(p)
+          + '" aria-label="가격 ' + (i + 1) + '" placeholder="가격">';
+      }).join('');
+    } else {
+      box.innerHTML = PRICE.items.map(function(p){
+        return '<button type="button" class="price" data-price="' + p + '">' + num(p) + '</button>';
+      }).join('');
+    }
+    markPriceSel();
+  }
+  function paintPriceActs(){
+    var be = $('#btnPriceEdit'), bs = $('#btnPriceSave');
+    if (be){
+      be.classList.toggle('on', PRICE.edit);
+      be.setAttribute('aria-pressed', PRICE.edit ? 'true' : 'false');
+      be.setAttribute('title', PRICE.edit ? '가격 수정 닫기 (저장 안 함)' : '자주 쓰는 가격 수정');
+      be.setAttribute('aria-label', PRICE.edit ? '가격 수정 닫기' : '가격 수정');
+    }
+    if (bs){
+      bs.disabled = !PRICE.edit;
+      bs.setAttribute('title', PRICE.edit ? '고친 가격을 저장' : '✏️ 를 눌러 가격을 고치세요');
+    }
+  }
+  function setPriceEdit(on){
+    if (!!on === PRICE.edit) return;
+    PRICE.edit = !!on;
+    if (PRICE.edit && FOLD.price) setFold('price', false, true);   /* 접혀 있으면 펴고 편집 */
+    renderPrices();
+    paintPriceActs();
+  }
+  function priceInputNorm(v){
+    var d = digits(v);
+    if (!d) return 0;
+    var n = Number(d);
+    if (!n) return 0;
+    if (n < 1000) n = n * 1000;         /* 5 → 5,000 (천원 단위 규칙과 같게) */
+    return n > 99999999 ? 0 : n;
+  }
+  function savePrices(){
+    if (!PRICE.edit) return;
+    var ins = $$('#priceBtns .price-in');
+    var items = [], bad = '';
+    ins.forEach(function(el, i){
+      var n = priceInputNorm(el.value);
+      if (!n && !bad) bad = (i + 1) + '번 가격';
+      items.push(n);
+    });
+    if (bad){ toast(bad + '을 숫자로 적어주세요'); return; }
+    PRICE.items = items;
+    PRICE.updatedAt = Date.now();
+    lsSet(PRICE_KEY, JSON.stringify({ items: PRICE.items, updatedAt: PRICE.updatedAt }));
+    PRICE.edit = false;
+    renderPrices();
+    paintPriceActs();
+    pricePush();
+    toast('자주 쓰는 가격 저장됨');
+  }
+  /* 클라우드 설정 문서 shops/seori/config/prices */
+  function priceDocRef(){
+    var fs = CL.fs;
+    return fs.doc.apply(null, [CL.db].concat(SHOP, ['config', 'prices']));
+  }
+  function pricePush(){
+    if (!CL.on || !CL.fs){ lsSet(PRICE_PEND, '1'); return; }
+    CL.fs.setDoc(priceDocRef(), {
+      items: PRICE.items.slice(), updatedAt: Number(PRICE.updatedAt) || Date.now(),
+      note: '서리놀이터 자주 쓰는 가격'
+    }, { merge: true }).then(function(){
+      lsDel(PRICE_PEND);
+    }).catch(function(e){
+      lsSet(PRICE_PEND, '1');
+      warnOnce(e, 'prices write');
+      setSyncState('local');
+    });
+  }
+  function priceWatch(){
+    if (!CL.fs || !CL.db) return;
+    var fs = CL.fs;
+    var un = fs.onSnapshot(priceDocRef(), function(snap){
+      if (!snap || !snap.exists || !snap.exists()) return;
+      var r = snap.data() || {};
+      var items = normPriceItems(r.items);
+      var up = Number(r.updatedAt) || 0;
+      if (!items || !up || up <= (PRICE.updatedAt || 0)) return;
+      PRICE.items = items;
+      PRICE.updatedAt = up;
+      lsSet(PRICE_KEY, JSON.stringify({ items: items, updatedAt: up }));
+      if (!PRICE.edit){ renderPrices(); paintPriceActs(); }
+      markDirty();
+    }, function(e){ warnOnce(e, 'prices snap'); });
+    CL.unsubs.push(un);
+  }
+
+  /* 이벤트 연결 */
+  $('#btnCloseSave').addEventListener('click', doCloseSave);
+  $('#btnCloseRestore').addEventListener('click', doCloseRestore);
+  $('#btnRegEdit').addEventListener('click', function(){ setRegEdit(!REG_UI.edit); });
+  $('#btnRegReset').addEventListener('click', doRegReset);
+  $('#btnRegRestore').addEventListener('click', doRegRestore);
+  $('#regChips').addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('[data-act="reg-row-save"]') : null;
+    if (!b) return;
+    var row = b.closest('.reg-edit');
+    if (row) saveRegRow(row);
+  });
+  $('#regChips').addEventListener('keydown', function(ev){
+    if (ev.key !== 'Enter' || ev.isComposing || ev.keyCode === 229) return;
+    var inp = ev.target.closest ? ev.target.closest('.re-in') : null;
+    if (!inp) return;
+    ev.preventDefault();
+    var row = inp.closest('.reg-edit');
+    if (row) saveRegRow(row);
+  });
+  $('#btnPriceEdit').addEventListener('click', function(){ setPriceEdit(!PRICE.edit); });
+  $('#btnPriceSave').addEventListener('click', savePrices);
+  $('#priceBtns').addEventListener('input', function(ev){
+    if (!PRICE.edit) return;
+    var el = ev.target.closest ? ev.target.closest('.price-in') : null;
+    if (!el) return;
+    var d = digits(el.value).slice(0, 8);
+    el.value = d ? num(Number(d)) : '';
+  });
+  $('#priceBtns').addEventListener('keydown', function(ev){
+    if (!PRICE.edit || ev.key !== 'Enter' || ev.isComposing || ev.keyCode === 229) return;
+    var el = ev.target.closest ? ev.target.closest('.price-in') : null;
+    if (!el) return;
+    ev.preventDefault();
+    savePrices();
+  });
+
+  /* ══════════════════════════════════════════════════════════════════
      🏦 계좌 · 안내 설정 + 📋 카톡 아이디 복사 (v5 시안 · #19773)
      · 설정은 이 기기(localStorage `seori.shopinfo.v1`)에 먼저 저장하고,
        클라우드 Firestore `shops/seori/config/shopinfo` 한 문서로 사장님·직원 폰이 같이 본다.
@@ -4401,6 +4856,9 @@
     renderChips();
     renderToday();
     paintTodayActs();
+    paintRegActs();
+    paintPriceActs();
+    paintCloseActs();
     markDirty();
   }
 
@@ -4412,9 +4870,13 @@
     $('#stmtDate').value = TODAY();
     showGate(!pinUnlocked());
     renderHeader();
+    renderPrices();
+    paintPriceActs();
     renderChips();
     renderToday();
     paintTodayActs();
+    paintRegActs();
+    paintCloseActs();
     setNextNo();
     renderStatement();
     renderCustomers();
