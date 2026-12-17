@@ -1,0 +1,20 @@
+{
+  "name": "드림 외부업체 허브",
+  "short_name": "외부업체 허브",
+  "description": "위탁·외부 셀러 전용 — 서리놀이터 정산서 · 드림 당근셀러",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./hub.html",
+  "start_url": "./hub.html",
+  "scope": "./hub.html",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "theme_color": "#071812",
+  "background_color": "#06130F",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "./hub-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./hub-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
