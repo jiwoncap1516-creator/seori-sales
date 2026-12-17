@@ -335,6 +335,21 @@ def main():
             ok("새 판매 등록 뒤 초기화 버튼 다시 살아남", not s3["resetDis"], s3)
             A.screenshot(path=os.path.join(PREVIEW, "shot3_unhide_by_sale_390.png"))
             no_overflow(A, "1번 탭 390 숨김 해제 뒤")
+
+            # 다시 비운 뒤 ＋ 단골 추가 — 초기화 버튼이 그 자리에서 살아나는지
+            A.click("#btnRegReset")
+            A.wait_for_timeout(350)
+            ok("다시 초기화 → 칩 0개 · 초기화 버튼 잠김", reg_state(A)["chips"] == 0 and reg_state(A)["resetDis"],
+               reg_state(A))
+            A.click("#btnAddReg")
+            A.wait_for_timeout(200)
+            A.fill("#regTikTok", "남탄")
+            A.fill("#regKakao", "남탄k")
+            A.click("#btnRegSave")
+            A.wait_for_timeout(300)
+            s4 = reg_state(A)
+            ok("＋ 단골 추가로 칩이 생기면 초기화 버튼도 그 자리에서 살아난다",
+               s4["chips"] == 1 and not s4["resetDis"], s4)
             ok("A 콘솔 오류 0", not [e for e in errs if "favicon" not in e], [e for e in errs if "favicon" not in e][:5])
             ctxA.close()
 

@@ -227,6 +227,9 @@ def main():
             pa.wait_for_timeout(2500)
             back = wait_until(lambda: chips_of(pb) == ["아이"], 25000)
             ok("A 에서 다시 ＋ 단골 추가 → B 화면에도 '아이' 가 다시 단골로 뜬다", back, chips_of(pb))
+            ok("B — 단골이 다시 뜨면 초기화 버튼도 같이 살아난다 (v8 칩 기준 상태 맞춤)",
+               not pb.evaluate("() => document.querySelector('#btnRegReset').disabled"),
+               pb.evaluate("() => document.querySelector('#btnRegReset').title"))
             ok("A 화면도 '아이' 한 명만 단골로 남는다", chips_of(pa) == ["아이"], chips_of(pa))
 
             # 정리

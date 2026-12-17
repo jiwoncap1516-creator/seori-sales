@@ -2345,6 +2345,7 @@
     refreshAddrDB();          /* 주소록도 다른 폰에서 들어온 것을 바로 반영 */
     renderHeader();
     renderChips();
+    paintRegActs();           /* 단골 초기화 버튼 상태도 칩과 함께 맞춘다 (v8) */
     renderToday();
     markDirty();
     if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
@@ -2376,6 +2377,7 @@
     if (lsGet(CLOSE_PEND, '') === '1'){               /* 오프라인 중 바뀐 마감 매출 목록 */
       closePush(closeSavedSnapshot());
     }
+    if (lsGet(HID_PEND, '') === '1') hidPush();        /* 오프라인 중 바뀐 단골 숨김 목록 (v8) */
   }
   function scheduleFlush(){
     clearTimeout(CL.flushTimer);
@@ -2908,6 +2910,7 @@
     state = loadState();
     setRegForm(false);
     renderChips();
+    paintRegActs();                      /* 단골을 하나 넣으면 초기화 버튼도 같이 살아난다 (v8) */
     $('#inpTikTok').value = t;
     $('#inpKakao').value = k;
     syncChipSelection();
@@ -5744,6 +5747,7 @@
   function afterKakaoChange(text, res){
     renderHeader();
     renderChips();
+    paintRegActs();
     renderToday();
     markDirty();
     if (currentTab === 'customers'){
