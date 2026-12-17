@@ -364,6 +364,29 @@ def main():
                and g1[0]["amt"] == "57,000원" and g1[0]["rows"] == 1, g1)
             ok("회차 줄 — 시각 · 6건 · 57,000원", len(r1) == 1 and re_time(r1[0]["time"])
                and r1[0]["sub"].strip() == "· 6건" and r1[0]["amt"] == "57,000원", r1)
+
+            # 회차 줄을 누르면 그날 상세(번호 · 이름 · 금액)가 펼쳐진다
+            page.click("#dcList .dcrow .dcmain")
+            page.wait_for_timeout(220)
+            det = page.evaluate("""() => ({
+              open: !!document.querySelector('#dcList .dcitems'),
+              items: Array.from(document.querySelectorAll('#dcList .dcitems .dcit')).map(x => ({
+                no: (x.querySelector('.dcino') || {}).textContent || '',
+                nm: (x.querySelector('.dcinm') || {}).textContent || '',
+                amt: (x.querySelector('b') || {}).textContent || ''})),
+              aria: document.querySelector('#dcList .dcrow .dcmain').getAttribute('aria-expanded')
+            })""")
+            ok("회차 줄을 누르면 상세 내역이 펼쳐진다 — 6건 번호·이름·금액",
+               det["open"] and len(det["items"]) == 6 and det["aria"] == "true"
+               and det["items"][0]["no"] == "10번"
+               and any("왕자" in x["nm"] and "공주" in x["nm"] for x in det["items"])
+               and sum(int(x["amt"].replace(",", "").replace("원", "")) for x in det["items"]) == 57000, det)
+            no_overflow(page, "📊 매출 390 상세 펼침")
+            page.screenshot(path=os.path.join(PREVIEW, "shot4b_sales_detail_390.png"))
+            page.click("#dcList .dcrow .dcmain")
+            page.wait_for_timeout(200)
+            ok("다시 누르면 상세가 접힌다",
+               not page.evaluate("() => !!document.querySelector('#dcList .dcitems')"), "")
             no_overflow(page, "📊 매출 390 1회차")
             page.screenshot(path=os.path.join(PREVIEW, "shot4_sales_one_390.png"))
 

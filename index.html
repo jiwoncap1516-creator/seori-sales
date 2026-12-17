@@ -252,7 +252,15 @@
   .dcrow{display:flex;align-items:center;gap:7px;padding:5px 6px;border-radius:9px;background:#FFFBEF;margin-bottom:4px;}
   .dcrow .dcpick{display:inline-flex;align-items:center;flex:0 0 auto;}
   .dcrow .dcpick input{width:16px;height:16px;margin:0;accent-color:var(--green);}
-  .dcrow .dcmain{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:5px;}
+  .dcrow .dcmain{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:5px;
+    background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;}
+  .dcrow .dcchev{flex:0 0 auto;font-size:10px;color:var(--sub);transition:transform .14s ease;}
+  .dcrow.open .dcchev{transform:rotate(180deg);}
+  .dcitems{margin:-1px 0 6px 25px;padding:3px 7px 5px;border-radius:9px;background:#fff;border:1.5px dashed var(--line);}
+  .dcit{display:flex;align-items:baseline;gap:6px;padding:2px 0;font-size:11.5px;font-weight:700;color:var(--sub);}
+  .dcit .dcino{flex:0 0 auto;min-width:32px;font-weight:900;color:var(--green-d);font-variant-numeric:tabular-nums;}
+  .dcit .dcinm{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .dcit b{flex:0 0 auto;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;}
   .dcrow .dct{font-size:12px;font-weight:900;color:var(--green-d);white-space:nowrap;font-variant-numeric:tabular-nums;}
   .dcrow .dcsub{font-size:11.5px;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
   .dcrow .dcamt{font-size:13px;font-weight:900;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;margin-left:auto;}
@@ -4541,7 +4549,7 @@
   var DC_KEY = 'seori.dayclose.v1.recs';
   var DC_UPD = 'seori.dayclose.v1.recsUp';
   var DC_MAX = 60;
-  var DC = { recs: [], sel: {}, upd: 0 };
+  var DC = { recs: [], sel: {}, open: {}, upd: 0 };
 
   function dcTimeLabel(at){
     var d = new Date(String(at || ''));
@@ -4618,6 +4626,7 @@
       if (DC.recs[i].id === id){ DC.recs.splice(i, 1); break; }
     }
     delete DC.sel[id];
+    delete DC.open[id];
     DC.upd = Date.now();
     dcSave();
     paintDayClose();
@@ -4697,17 +4706,28 @@
           var rows = g.recs.map(function(r){
             var tm = dcTimeLabel(r.at);
             var when = prettyDate(r.date) + (tm ? ' ' + tm : '');
-            return '<div class="dcrow" data-id="' + esc(r.id) + '">'
+            var open = !!DC.open[r.id];
+            var items = open ? ('<div class="dcitems">' + r.items.slice().sort(function(a, b){
+                return (Number(a.no) || 0) - (Number(b.no) || 0);
+              }).map(function(it){
+                var who = [String(it.tiktok || ''), String(it.kakao || '')].filter(function(x){ return x; }).join(' · ');
+                return '<div class="dcit"><span class="dcino">' + esc(num(it.no) + '번') + '</span>'
+                  + '<span class="dcinm">' + esc(who || '—') + '</span>'
+                  + '<b>' + esc(won(it.price)) + '</b></div>';
+              }).join('') + '</div>') : '';
+            return '<div class="dcrow' + (open ? ' open' : '') + '" data-id="' + esc(r.id) + '">'
               + '<label class="dcpick"><input type="checkbox" class="dcchk" data-id="' + esc(r.id) + '"'
                 + (DC.sel[r.id] ? ' checked' : '') + ' aria-label="' + esc(when + ' ' + r.count + '건 ' + won(r.total)) + ' 선택"></label>'
-              + '<div class="dcmain">'
+              + '<button type="button" class="dcmain" data-act="dc-open" data-id="' + esc(r.id) + '"'
+                + ' aria-expanded="' + (open ? 'true' : 'false') + '" title="' + esc(when + ' 내역 ' + (open ? '접기' : '보기')) + '">'
                 + '<span class="dct">' + esc(tm || '—') + '</span>'
                 + '<span class="dcsub">· ' + esc(r.count + '건') + '</span>'
                 + '<span class="dcamt">' + esc(won(r.total)) + '</span>'
-              + '</div>'
+                + '<span class="dcchev" aria-hidden="true">▾</span>'
+              + '</button>'
               + '<button type="button" class="tinypill rd sm dcdel" data-act="dc-del" data-id="' + esc(r.id) + '"'
                 + ' aria-label="' + esc(when) + ' 저장분 삭제" title="이 회차 삭제 · ↩️ 복구로 되살릴 수 있어요">🗑️</button>'
-            + '</div>';
+            + '</div>' + items;
           }).join('');
           return '<div class="dcg" data-date="' + esc(g.date) + '">'
             + '<div class="dcgh"><b>' + esc(prettyDate(g.date)) + '</b>'
@@ -4741,6 +4761,9 @@
     var keep = {};
     live.forEach(function(r){ if (DC.sel[r.id]) keep[r.id] = true; });
     DC.sel = keep;
+    var keepOpen = {};
+    live.forEach(function(r){ if (DC.open[r.id]) keepOpen[r.id] = true; });
+    DC.open = keepOpen;
   }
 
   function dcDelete(ids){
@@ -4750,6 +4773,7 @@
       if (!r || r.del) return;
       r.del = true; r.delAt = at; n++;
       delete DC.sel[id];
+      delete DC.open[id];
     });
     if (!n) return;
     DC.upd = Date.now();
@@ -5040,9 +5064,13 @@
     paintDayClose();
   });
   $('#dcList').addEventListener('click', function(ev){
-    var b = ev.target.closest ? ev.target.closest('[data-act="dc-del"]') : null;
-    if (!b) return;
-    dcDelete([b.getAttribute('data-id')]);
+    var del = ev.target.closest ? ev.target.closest('[data-act="dc-del"]') : null;
+    if (del){ dcDelete([del.getAttribute('data-id')]); return; }
+    var main = ev.target.closest ? ev.target.closest('[data-act="dc-open"]') : null;
+    if (!main) return;                        /* 회차 줄을 누르면 그날 상세 내역을 접고 편다 */
+    var id = main.getAttribute('data-id');
+    if (DC.open[id]) delete DC.open[id]; else DC.open[id] = true;
+    paintDayClose();
   });
   $('#dcAll').addEventListener('change', function(){
     DC.sel = {};
