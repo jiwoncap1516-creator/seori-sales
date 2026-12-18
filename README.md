@@ -15,6 +15,16 @@
 | 👥 고객분류표 | **정산 대상 날짜(2번 탭 날짜 · 기본 오늘)의 정산서 손님만** · 총 구매·총 금액·**산 상품 번호**(`#3 (10,000)`)·주소 요약, 틱톡·카톡·전화번호 검색 |
 | 📊 매출 | 하단 탭바 맨 오른쪽 **아주 작은 네 번째 탭** — 예전에 마감 저장해 둔 매출을 날짜별 합계·회차별 상세로. 그 자리에서 `전체 선택` · `선택 삭제` · 개별 `🗑️` · `↩️ 복구` |
 
+## v14 에서 바뀐 것 (2026-12-18) — 앱 아이콘 교체 (A안: 에메랄드 + 24K 골드 왕관 영수증)
+
+지원님이 아이콘 시안 중 **A안**(원본 `attachments/2026-12-18/seori_icon_a.png` · 1024×1024 · md5 `ee90ca4db05ac88d33233a18449a67aa`)을 최종 선택 · **기능·화면은 v13 그대로**.
+
+- **`icon-512.png` · `icon-192.png` · `icon-180.png`(apple-touch-icon)** — 풀블리드 정사각형 그대로 축소(둥근 모서리를 굽지 않는다 — iOS/Android 홈 화면이 알아서 마스킹 · 투명 모서리 없음).
+- **`icon-512-maskable.png`** — 배경은 풀블리드 유지, 원본 상하좌우 가장자리를 거울 반사(reflect) 여백으로 이어 붙여 약 **89%** 로 살짝 축소 → 왕관·영수증이 마스커블 안전원(지름 80% 원 · 반지름 204.8px) 안에 들어온다(내용 최대 반지름 **0.704** < 0.80).
+- **캐시 버스터 `?v=14`** — `index.html` head 링크(manifest · apple-touch-icon · icon) · `manifest.webmanifest` `icons`·`shortcuts` · `sw.js` `ASSETS` · `hub.html` 서리놀이터 타일 `./icon-192.png?v=14`.
+- **`sw.js` 캐시 `seori-sales-v14`** — 활성화 때 옛 `seori-sales-v13` 캐시 삭제 · `tools/make_icons.py` 는 원본 이미지에서 4종 아이콘을 다시 만든다(인자 없이 실행하면 `attachments/2026-12-18/seori_icon_a.png`).
+- 테스트: `tests/test_v14_live_readonly.py` (배포 주소 읽기 전용 — index/sw/manifest/아이콘 4종 md5 · HTTP 200 · 192/180 실제 로드 · maskable 안전원 · 운영 데이터 불변 · 390 스크린샷). v13 기능 검사 `tests/test_v13.py` 는 그대로 두었고, 캐시 이름 단언 1건만 v14와 다르다.
+
 ## v13 에서 바뀐 것 (2026-12-18) — 1번 탭 줄별 📷 → 정산서 사진 자동 등록 · 여러 장 → 🖼️ 한 장으로 합치기(콜라주) · 💾 저장 / 📤 공유
 
 지원님 최종 승인 **#25426** (시안 `work/_seori_v13_preview/`) + 추가 지시 **#25382 · #25397**.
@@ -238,12 +248,13 @@
 ```
 index.html              앱 전체 (화면 + 저장 + 실시간 동기화)
 manifest.webmanifest    홈 화면 설치 정보
-sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v12`
-icon-192/512/180.png    아이콘 (512-maskable 포함)
-tools/make_icons.py     아이콘 다시 만들기
+sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v14`
+icon-192/512/180.png    아이콘 (v14 A안 · 512-maskable 포함 · 풀블리드 정사각형)
+tools/make_icons.py     아이콘 다시 만들기 (v14 — 원본 이미지에서 4종 생성 · maskable 반사 여백)
 tests/test_local.py     로컬 검사 (?mock=1 · 클라우드 안 씀) — v11 에서는 옛 주소 입력 폼 때문에 일부 실패(대체됨)
 tests/test_v12.py       ★ v12 로컬 검사 (단골 칩 ✕ · 💾 저장/초기화/↩️ 복구 · 접는 사진/공유 mock · 고객분류표 오늘 정산만 · v11 회귀 · 390/320) — 94개
 tests/test_v12_live_readonly.py ★ 배포 주소 읽기 전용 검사 (md5 · 운영 데이터 불변 · 오늘 정산 손님 대조 · 390 스크린샷)
+tests/test_v14_live_readonly.py ★ v14 배포 주소 읽기 전용 검사 (index/sw/manifest/아이콘 4종 md5 · HTTP 200 · maskable 안전원 · 운영 데이터 불변)
 tests/test_v11.py       v11 로컬 검사 (인라인 수정·통합 안내문구·택배비·슬림 카드·주소록·보관/삭제/복구·CJ·번호 정리·안전 확인 창·회귀) — 154개 (v12 에서 일부 대체됨)
 tests/test_cloud_v11.py v11 클라우드 검사 (기기 두 대 · shops/seori-test · archives 공유 · entries 안전장치) — 25개
 tests/test_v11_live_readonly.py v11 배포 주소 읽기 전용 검사 (당시 기록)
