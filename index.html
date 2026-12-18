@@ -1603,6 +1603,117 @@
     .slim-nos .cn-lab{font-size:11.5px;}
     .ab-sheet .sheet-h h2{font-size:17.5px;}
   }
+
+  /* ══ v12 (#25073): 단골 칩 하나씩 ✕ 삭제 ═════════════════════════ */
+  .chipw{position:relative;display:inline-flex;flex:0 1 auto;min-width:0;max-width:100%;}
+  .chipw.chip-hide{display:none;}
+  .chipw .chip{padding:4px 21px 4px 8px;gap:2px;font-size:16px;}
+  .chipx{
+    position:absolute;top:50%;right:3px;transform:translateY(-50%);
+    width:17px;height:17px;border-radius:999px;padding:0;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--coral-soft);color:var(--coral-d);border:1.5px solid rgba(207,83,48,.40);
+    font-size:9.5px;font-weight:900;line-height:1;letter-spacing:0;
+  }
+  .chipx:active{transform:translateY(-50%) scale(.92);}
+  .chip.on + .chipx{background:rgba(255,255,255,.22);color:#fff;border-color:rgba(255,255,255,.55);}
+
+  /* ══ v12 (#25097 · #25102): 오늘 내역 3버튼 — 💾 저장 · 초기화 · ↩️ 복구 ══ */
+  .todayacts{display:flex;align-items:stretch;gap:6px;margin:3px 0 0;}
+  .ta-btn{
+    min-width:0;min-height:46px;border-radius:13px;border:2px solid transparent;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    font-size:16.5px;font-weight:900;letter-spacing:-.02em;line-height:1;white-space:nowrap;
+  }
+  .ta-btn:active{transform:translateY(1px);}
+  .ta-btn .ta-e{font-size:17px;line-height:1;}
+  .ta-btn.save{
+    flex:1.25 1 0;color:#fff;border-color:var(--green-d);
+    background:linear-gradient(160deg,#238059,var(--green-d));
+    box-shadow:0 8px 14px -10px rgba(15,75,52,.85), inset 0 1px 0 rgba(255,255,255,.22);
+  }
+  .ta-btn.reset{flex:1 1 0;color:var(--coral-d);border-color:rgba(207,83,48,.42);background:var(--coral-soft);}
+  .ta-btn.restore{flex:1 1 0;color:var(--green-d);border-color:rgba(28,107,76,.42);background:var(--green-soft);}
+  .ta-btn[disabled]{background:var(--card);border-color:var(--line-2);color:#B4A88C;opacity:.6;box-shadow:none;transform:none;}
+  .ta-meta{display:flex;align-items:baseline;margin:7px 3px 9px;min-width:0;font-size:12.5px;font-weight:800;color:var(--sub);letter-spacing:-.02em;line-height:1.3;white-space:nowrap;overflow:hidden;}
+  .ta-meta #taMetaTxt{flex:0 0 auto;}
+  .ta-meta #taMetaTxt b{font-weight:900;color:var(--green-d);font-variant-numeric:tabular-nums;}
+  .ta-meta #taMetaSub{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+  /* ══ v12 (#25127 · #25139 · #25234): 개인정산서 — 접었다 펴는 사진 첨부 + 📋 복사 · 📤 공유 ══ */
+  .photo-box{margin-top:12px;border-radius:14px;border:2px dashed var(--line-2);background:#FFFBF0;overflow:hidden;}
+  .photo-toggle{
+    width:100%;min-height:46px;padding:0 12px;display:flex;align-items:center;gap:7px;text-align:left;
+    font-size:15.5px;font-weight:900;color:var(--ink);letter-spacing:-.02em;line-height:1.15;
+  }
+  .photo-toggle .pt-lab{flex:0 0 auto;white-space:nowrap;}
+  .photo-toggle .pt-lab b{font-weight:900;color:var(--green-d);font-variant-numeric:tabular-nums;}
+  .photo-toggle .pt-meta{min-width:0;margin-left:auto;font-size:12.5px;font-weight:800;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .photo-toggle .pt-arrow{flex:0 0 auto;margin-left:auto;display:inline-block;font-size:13px;color:var(--sub);transition:transform .15s;}
+  .photo-toggle .pt-meta + .pt-arrow{margin-left:4px;}
+  .photo-toggle[aria-expanded="true"] .pt-arrow{transform:rotate(180deg);}
+  .photo-toggle:active{background:#FFF6E0;}
+  .photo-body{padding:9px 9px 10px;border-top:1.5px dashed var(--line);}
+  .photo-btns{display:flex;gap:6px;}
+  .pbtn{
+    flex:1 1 0;min-width:0;height:44px;border-radius:12px;padding:0 6px;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    font-size:14.5px;font-weight:900;letter-spacing:-.02em;line-height:1;white-space:nowrap;
+  }
+  .pbtn:active{transform:translateY(1px);}
+  .pbtn.cam{background:var(--green-soft);border:2px solid rgba(28,107,76,.45);color:var(--green-d);}
+  .pbtn.pick{background:#fff;border:2px solid var(--line-2);color:var(--ink);}
+  .photo-strip{display:flex;gap:6px;overflow-x:auto;margin-top:9px;padding:2px 1px 3px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  .photo-strip::-webkit-scrollbar{display:none;}
+  .pthumb{position:relative;flex:0 0 auto;width:72px;height:72px;border-radius:12px;overflow:hidden;border:2px solid var(--line-2);background:#EFE6D3;box-shadow:0 1px 0 rgba(40,30,10,.06);}
+  .pthumb img{display:block;width:100%;height:100%;object-fit:cover;}
+  .pthumb .px{
+    position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:999px;padding:0;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:rgba(31,44,37,.72);color:#fff;border:1.5px solid rgba(255,255,255,.85);
+    font-size:11px;font-weight:900;line-height:1;
+  }
+  .pthumb .px:active{transform:scale(.92);}
+  .padd{
+    flex:0 0 auto;width:72px;height:72px;border-radius:12px;border:2px dashed var(--line-2);background:#fff;
+    display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+    color:var(--sub);font-size:12px;font-weight:900;line-height:1.15;letter-spacing:-.02em;
+  }
+  .padd b{font-size:22px;font-weight:900;color:var(--green-d);line-height:1;margin-bottom:1px;}
+  .padd:active{transform:translateY(1px);}
+  .sendrow{display:flex;align-items:stretch;gap:7px;margin-top:11px;}
+  .sendrow .btn.copy{
+    flex:0 0 37%;width:auto;margin-top:0;height:54px;border-radius:15px;font-size:18.5px;gap:4px;white-space:nowrap;
+  }
+  .sendrow .btn.share{
+    flex:1 1 0;min-width:0;height:54px;border-radius:15px;padding:0 8px;
+    display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
+    background:linear-gradient(160deg,#238059,var(--green-d));border:2px solid var(--green-d);color:#fff;
+    font-size:19.5px;font-weight:900;letter-spacing:-.02em;
+    box-shadow:0 8px 14px -10px rgba(15,75,52,.85), inset 0 1px 0 rgba(255,255,255,.22);
+  }
+  .sendrow .btn.share .n{font-size:13.5px;font-weight:800;opacity:.92;letter-spacing:-.02em;}
+  .sendrow .btn.share:active{transform:translateY(1px);}
+
+  /* ══ v12 (#25253): 고객분류표 — 정산 대상 날짜(기본 오늘)만 보여주는 작은 날짜 알약 ══ */
+  .cust-date{
+    flex:0 0 auto;font-size:12.5px;font-weight:800;color:var(--green-d);background:var(--green-soft);
+    border:1.5px solid rgba(28,107,76,.25);border-radius:999px;padding:2px 8px;line-height:1.3;
+    letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums;
+  }
+
+  @media (max-width:340px){
+    .ta-btn{font-size:14.5px;min-height:44px;gap:4px;}
+    .ta-btn .ta-e{font-size:15px;}
+    .photo-toggle{font-size:14.5px;min-height:44px;padding:0 10px;gap:5px;}
+    .photo-toggle .pt-meta{font-size:11.5px;}
+    .pbtn{font-size:12.5px;gap:4px;height:42px;}
+    .pthumb,.padd{width:68px;height:68px;}
+    .sendrow .btn.copy{font-size:16.5px;height:50px;}
+    .sendrow .btn.share{font-size:17.5px;height:50px;}
+    .sendrow .btn.share .n{font-size:12px;}
+    .cust-date{font-size:11.5px;padding:2px 6px;}
+  }
 </style>
 </head>
 <body>
@@ -1656,7 +1767,7 @@
           <div class="sec-acts">
             <button type="button" class="addreg" id="btnAddReg">＋ 단골 추가</button>
             <button type="button" class="tinypill sm" id="btnRegEdit" aria-pressed="false" title="단골 이름·카톡 수정" aria-label="단골 이름·카톡 수정">✏️ <span class="sm-hide">수정</span></button>
-            <button type="button" class="tinypill rd sm" id="btnRegReset" title="단골 비우기 · 카톡 기억은 그대로" aria-label="단골 초기화">초기화</button>
+            <button type="button" class="tinypill rd sm" id="btnRegReset" title="단골 전체 비우기 · 판매 내역·카톡 기억은 그대로" aria-label="단골 비우기">비우기</button>
             <button type="button" class="foldbtn" id="btnFoldReg" aria-expanded="true" aria-controls="regChips" aria-label="단골 접기" title="단골 접기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
           </div>
         </div>
@@ -1701,18 +1812,13 @@
 
       <div class="sec">
         <div class="sec-h"><h2><span class="step">3</span>판매 입력</h2><span class="hint">번호는 자동 +1</span></div>
-        <div class="minibar" id="closeBar">
-          <button type="button" class="tinypill bk" id="btnCloseSave" title="오늘 매출을 마감 저장하고 오늘 등록 내역을 비워요" aria-label="오늘 매출 저장하고 초기화" aria-controls="closeAltBar">💾 저장·초기화</button>
-          <button type="button" class="tinypill" id="btnCloseRestore" title="복구할 마감 내역이 없어요" aria-label="오늘 마감 매출 복구" disabled>↩️ 복구</button>
+        <!-- ══ v12 (#25102 · #25097): 오늘 내역 3버튼 — 💾 저장(안 지움) · 초기화(새로 시작) · ↩️ 복구(되돌리기) ══ -->
+        <div class="todayacts" id="todayActs" role="group" aria-label="오늘 등록 내역 저장·초기화·복구">
+          <button type="button" class="ta-btn save" id="btnTodaySave" title="지금 오늘 내역을 안 지우고 안전하게 백업 저장해요"><span class="ta-e" aria-hidden="true">💾</span> 저장</button>
+          <button type="button" class="ta-btn reset" id="btnTodayReset" aria-controls="todayList" aria-label="오늘 등록 내역 초기화" title="확인 창을 거쳐 오늘 등록 내역을 비우고 새로 시작해요">초기화</button>
+          <button type="button" class="ta-btn restore" id="btnTodayRestore" aria-label="복구할 내역이 없어요" title="복구할 내역이 없어요" disabled><span class="ta-e" aria-hidden="true">↩️</span> 복구</button>
         </div>
-        <div class="altbar" id="closeAltBar" role="group" aria-label="오늘 매출 저장·초기화 선택" hidden>
-          <p class="alt-msg" id="closeAltMsg">오늘 0건(0원)을 어떻게 할까요?</p>
-          <div class="alt-btns">
-            <button type="button" class="cbtn save" id="btnCloseSaveYes" title="마감 매출 목록에 저장한 뒤 오늘 내역을 비워요">💾 저장 후 초기화</button>
-            <button type="button" class="cbtn wipe" id="btnCloseWipeYes" title="저장하지 않고 오늘 내역만 비워요">🗑️ 그냥 초기화</button>
-            <button type="button" class="cbtn no" id="btnCloseCancel">취소</button>
-          </div>
-        </div>
+        <p class="ta-meta none" id="taMeta"><span id="taMetaTxt">아직 저장 전</span><span id="taMetaSub"> · 💾 저장을 누르면 안 지우고 백업해 둬요</span></p>
         <div class="form">
           <div class="acwrap">
           <div class="oneline">
@@ -1746,10 +1852,6 @@
           <div class="sec-acts">
             <span class="count" id="todayCount">0건</span>
             <button type="button" class="tinypill sm nosort" id="btnNoSort" title="오늘 등록 내역 번호를 1부터 차례대로 다시 매겨요" aria-label="번호 정리"><span class="ns-long">🔢 번호 정리</span><span class="ns-short">🔢 정리</span></button>
-            <button type="button" class="tinypill rd" id="btnTodayReset" aria-controls="todayList"
-                    aria-label="오늘 등록 내역 초기화" title="오늘 등록 내역 비우기 · 복구로 되살릴 수 있어요">초기화</button>
-            <button type="button" class="tinypill bk" id="btnTodayRestore"
-                    aria-label="비운 내역 복구" title="복구할 내역이 없어요" disabled>복구</button>
           </div>
         </div>
         <p class="tbl-hint" id="tblHint">👆 <b>칸을 누르면</b> 그 자리에서 바로 고쳐요 · Enter 로 저장</p>
@@ -1804,7 +1906,7 @@
         </div>
       </div>
 
-      <div class="sec-h stmt-h"><h2>손님별 정산서</h2><span class="hint">손님마다 복사 버튼</span></div>
+      <div class="sec-h stmt-h"><h2>손님별 정산서</h2><span class="hint">사진 붙여 복사·공유</span></div>
       <div class="cards" id="stmtList"></div>
       <div class="settings">
         <button type="button" class="pinchg" id="btnPinChange">🔒 비밀번호 변경</button>
@@ -1829,7 +1931,7 @@
       </button>
 
       <div class="sec-h cust-h">
-        <h2>고객분류표</h2>
+        <h2>고객분류표 <span class="cust-date" id="custDateLab">오늘 정산</span></h2>
         <div class="hgrp"><span class="count" id="custCount">0명</span></div>
       </div>
       <div class="msg" id="custMsg" hidden></div>
@@ -3217,10 +3319,15 @@
       var badge = c.count > 0
         ? '<span class="cnt">' + c.count + '건</span>'
         : '<span class="cnt zero">0건</span>';
-      return '<button type="button" class="chip' + (selectedChipKey === c.key ? ' on' : '') + '" data-chip="' + esc(c.key) + '"'
+      /* v12 (#25073): 칩 하나씩 ✕ 삭제 — 칩 오른쪽 안쪽에 작은 ✕ (누르면 그 단골 하나만 지운다) */
+      return '<span class="chipw">'
+        + '<button type="button" class="chip' + (selectedChipKey === c.key ? ' on' : '') + '" data-chip="' + esc(c.key) + '"'
         + ' title="' + esc(main + (c.count > 0 ? ' · ' + c.count + '건 · ' + num(c.total) + '원' : ' · 0건')) + '">'
         + '<span class="nm">' + esc(main) + '</span>' + badge
-        + '</button>';
+        + '</button>'
+        + '<button type="button" class="chipx" data-act="reg-x" data-key="' + esc(c.key) + '"'
+        + ' aria-label="' + esc(main) + ' 단골 삭제" title="' + esc(main) + ' 단골 삭제 · 판매 내역·카톡 기억은 그대로">✕</button>'
+        + '</span>';
     }).join('');
     fitChips();
   }
@@ -3232,10 +3339,10 @@
     var all = $$('#regChips .chip');
     if (!more) return;
     if (!all.length){ more.hidden = true; return; }
-    all.forEach(function(el){ el.classList.remove('chip-hide'); });
+    all.forEach(function(el){ el.classList.remove('chip-hide'); if (el.parentElement) el.parentElement.classList.remove('chip-hide'); });
     var row = 1, lastTop = null;
     all.forEach(function(el){
-      var top = el.offsetTop;
+      var top = el.getBoundingClientRect().top;   /* v12: .chipw 래퍼 안에 있어 offsetTop 대신 화면 좌표 */
       if (lastTop !== null && Math.abs(top - lastTop) > 2) row++;
       lastTop = top;
       el.setAttribute('data-row', row);
@@ -3244,12 +3351,12 @@
     var hiddenCount = 0;
     if (!chipsExpanded && totalRows > CHIP_MAX_ROWS){
       all.forEach(function(el){
-        if (Number(el.getAttribute('data-row')) > CHIP_MAX_ROWS){ el.classList.add('chip-hide'); hiddenCount++; }
+        if (Number(el.getAttribute('data-row')) > CHIP_MAX_ROWS){ el.classList.add('chip-hide'); if (el.parentElement) el.parentElement.classList.add('chip-hide'); hiddenCount++; }
       });
     }
     var cutCount = hiddenCount;
     if (chipsExpanded && totalRows > CHIP_MAX_ROWS){
-      all.forEach(function(el){ el.classList.remove('chip-hide'); });
+      all.forEach(function(el){ el.classList.remove('chip-hide'); if (el.parentElement) el.parentElement.classList.remove('chip-hide'); });
       cutCount = all.filter(function(el){ return Number(el.getAttribute('data-row')) > CHIP_MAX_ROWS; }).length;
     }
     if (cutCount > 0){
@@ -3290,6 +3397,15 @@
   }
 
   $('#regChips').addEventListener('click', function(ev){
+    /* v12 (#25073): 칩 오른쪽 ✕ → 그 단골 하나만 삭제 (판매 내역·카톡 기억은 그대로) */
+    var xb = ev.target.closest ? ev.target.closest('[data-act="reg-x"]') : null;
+    if (xb){
+      var xkey = xb.getAttribute('data-key');
+      for (var xi = 0; xi < chipItems.length; xi++){
+        if (chipItems[xi].key === xkey){ doRegDelete(chipItems[xi]); break; }
+      }
+      return;
+    }
     var el = ev.target.closest('.chip');
     if (!el) return;
     var key = el.getAttribute('data-chip');
@@ -3740,6 +3856,132 @@
     return info ? (body + '\n\n' + info) : body;
   }
 
+  /* ════════════════════════════════════════════════════════════════════════
+     v12 (#25127 · #25139 · #25234) — 개인정산서 사진 다중 업로드 · 연속 촬영 · 한 번에 공유
+     · PHOTOS[photoKey] = [{ id, url, file }] — 손님 카드별 사진 목록 (이번 화면 동안 유지)
+     · PH_OPEN[photoKey] — 카드 안 사진 영역을 펴 둔 상태 (기본 접힘 · 누르면 펴고 다시 누르면 접힘)
+     · 📸 연속 찍기    : <input type=file accept=image/* capture=environment multiple>
+     · 🖼️ 여러 장 올리기: <input type=file accept=image/* multiple>
+     · 📋 복사        : 정산서 글만 클립보드로
+     · 📤 공유 (N장)  : navigator.share({ files, text }) — 파일 공유가 안 되면 글만 공유/복사로 대체
+     ════════════════════════════════════════════════════════════════════════ */
+  var PHOTOS = {};
+  var PH_OPEN = {};
+  var PH_SEQ = 0;
+  function photoKeyOf(g){
+    var d = ($('#stmtDate') && $('#stmtDate').value) || TODAY();
+    var t = String((g && g.tiktok) || '').trim().toLowerCase();
+    var k = String((g && g.kakao) || '').trim().toLowerCase();
+    return (t || k) ? (d + '|' + t + '|' + k) : (d + '|' + String((g && g.key) || ''));
+  }
+  function phList(g){
+    var pk = photoKeyOf(g);
+    if (!PHOTOS[pk]) PHOTOS[pk] = [];
+    return PHOTOS[pk];
+  }
+  function isImageFile(f){
+    if (!f) return false;
+    if (f.type) return /^image\//i.test(f.type);
+    return /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(String(f.name || ''));
+  }
+  function photoExtOf(f){
+    var t = String((f && f.type) || '').toLowerCase(), n = String((f && f.name) || '').toLowerCase();
+    if (t.indexOf('png') >= 0 || /\.png$/.test(n)) return 'png';
+    if (t.indexOf('webp') >= 0 || /\.webp$/.test(n)) return 'webp';
+    if (t.indexOf('heic') >= 0 || t.indexOf('heif') >= 0 || /\.hei[cf]$/.test(n)) return 'heic';
+    if (t.indexOf('gif') >= 0 || /\.gif$/.test(n)) return 'gif';
+    return 'jpg';
+  }
+  function photoBoxHtml(g){
+    var list = phList(g), n = list.length, pk = photoKeyOf(g);
+    var open = !!PH_OPEN[pk];
+    var bodyId = 'phbody-' + String(g.key || '').replace(/[^0-9A-Za-z_-]/g, '_');
+    var label = n ? ('📷 사진 <b>' + n + '</b>장') : '📷 사진 추가';
+    var thumbs = list.map(function(p, i){
+      return '<span class="pthumb" data-pid="' + esc(p.id) + '">'
+        + '<img src="' + esc(p.url) + '" alt="' + esc(g.name) + ' 사진 ' + (i + 1) + '">'
+        + '<button type="button" class="px" data-act="photo-del" data-pid="' + esc(p.id) + '"'
+        + ' aria-label="' + (i + 1) + '번째 사진 빼기" title="이 사진 빼기">✕</button>'
+        + '</span>';
+    }).join('');
+    var addTile = '<button type="button" class="padd" data-act="photo-add" aria-label="사진 더 추가" title="사진 더 추가"><b>＋</b>추가</button>';
+    return '<div class="photo-box" data-key="' + esc(g.key) + '">'
+      + '<button type="button" class="photo-toggle" data-act="photo-toggle" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="' + bodyId + '"'
+        + ' title="' + (open ? '사진 영역 접기' : '사진 영역 펴기') + '">'
+        + '<span class="pt-lab">' + label + '</span>'
+        + (n ? '' : '<span class="pt-meta">정산서와 함께 보내요</span>')
+        + '<span class="pt-arrow" aria-hidden="true">▾</span>'
+      + '</button>'
+      + '<div class="photo-body" id="' + bodyId + '"' + (open ? '' : ' hidden') + '>'
+        + '<div class="photo-btns">'
+          + '<button type="button" class="pbtn cam" data-act="photo-cam" title="폰 카메라로 연속 촬영 — 찍을 때마다 차례로 붙어요">📸 연속 찍기</button>'
+          + '<button type="button" class="pbtn pick" data-act="photo-pick" title="앨범에서 사진 여러 장을 한 번에 고르기">🖼️ 여러 장 올리기</button>'
+        + '</div>'
+        + (n ? ('<div class="photo-strip" role="list" aria-label="첨부한 사진 ' + n + '장">' + thumbs + addTile + '</div>') : '')
+        + '<input type="file" class="photo-in cam" accept="image/*" capture="environment" multiple hidden aria-hidden="true" tabindex="-1">'
+        + '<input type="file" class="photo-in pick" accept="image/*" multiple hidden aria-hidden="true" tabindex="-1">'
+      + '</div>'
+      + '</div>'
+      + '<div class="sendrow">'
+        + '<button type="button" class="btn copy" data-act="copy-stmt" title="정산서 글만 복사">📋 복사</button>'
+        + '<button type="button" class="btn share" data-act="share-stmt" title="정산서 글과 사진을 카톡 등으로 한 번에 보내기">📤 공유'
+          + (n ? ' <span class="n">(' + n + '장)</span>' : '') + '</button>'
+      + '</div>';
+  }
+  function statementFilesOf(g, list){
+    var out = [];
+    list.forEach(function(p, i){
+      var f = p && p.file;
+      if (!f) return;
+      var ext = photoExtOf(f);
+      var type = f.type || ('image/' + (ext === 'jpg' ? 'jpeg' : ext));
+      var safeName = String(g.name || '손님').replace(/[\\\/:*?"<>|]/g, '_');
+      var name = '정산서_' + safeName + '_' + (i + 1) + '.' + ext;
+      try { out.push(new File([f], name, { type: type })); }
+      catch (e) { try { out.push(f); } catch (e2) {} }
+    });
+    return out;
+  }
+  function shareStatement(g){
+    var list = phList(g).slice();
+    var txt = statementText(g, $('#stmtDate').value || TODAY());
+    var files = statementFilesOf(g, list);
+    var canShare = typeof navigator.share === 'function';
+    function copyOnly(why){
+      copyText(txt).then(function(ok){
+        if (!ok){ toast('공유를 열지 못했어요 · 📋 복사로 보내 주세요'); return; }
+        toast(why || '이 기기에서는 공유가 안 돼서 정산서 글만 복사했어요');
+      });
+    }
+    if (!canShare){ copyOnly(); return; }
+    var okFiles = true;
+    if (files.length){
+      try { okFiles = typeof navigator.canShare === 'function' && !!navigator.canShare({ files: files }); }
+      catch (e) { okFiles = false; }
+    }
+    if (files.length && !okFiles){
+      /* 사진 파일 공유를 못 하는 기기 → 정산서 글만 공유 시도, 그것도 안 되면 복사 안내 */
+      try {
+        navigator.share({ text: txt }).then(function(){
+          toast('이 기기에서는 사진 공유가 안 돼서 정산서 글만 공유했어요');
+        }, function(err){
+          if (err && err.name === 'AbortError') return;
+          copyOnly();
+        });
+      } catch (e) { copyOnly(); }
+      return;
+    }
+    var payload = files.length ? { files: files, text: txt } : { text: txt };
+    try {
+      navigator.share(payload).then(function(){
+        toast(files.length ? ('📤 정산서와 사진 ' + files.length + '장을 공유했어요') : '📤 정산서를 공유했어요');
+      }, function(err){
+        if (err && err.name === 'AbortError') return;
+        toast('공유를 열지 못했어요 · 📋 복사로 보내 주세요');
+      });
+    } catch (e) { toast('공유를 열지 못했어요 · 📋 복사로 보내 주세요'); }
+  }
+
   function renderStatement(){
     var date = $('#stmtDate').value || TODAY();
     var list = state.entries.filter(function(e){ return e.date === date; });
@@ -3782,32 +4024,90 @@
         + '<div class="stmt-ship' + (fee ? '' : ' free') + '"><span>📦 택배비</span><b>'
           + (fee ? ('+ ' + won(fee)) : '무료배송 (0원)') + '</b></div>'
         + '<div class="stmt-total final"><span>최종 입금액</span><b>' + won(depositOf(g.total)) + '</b></div>'
-        + '<button type="button" class="btn copy" data-act="copy-stmt">📋 정산서 복사</button>'
+        + photoBoxHtml(g)                           /* v12 (#25127 · #25139 · #25234): 접었다 펴는 사진 추가 + 📋 복사 | 📤 공유 */
         + '</article>';
     }).join('');
   }
 
+  function stmtGroupByKey(key){
+    for (var i = 0; i < stmtGroups.length; i++){ if (stmtGroups[i].key === key) return stmtGroups[i]; }
+    return null;
+  }
   $('#stmtList').addEventListener('click', function(ev){
-    var kb = ev.target.closest('[data-act="copy-kakao"]');
+    var kb = ev.target.closest ? ev.target.closest('[data-act="copy-kakao"]') : null;
     if (kb){                                             /* 카톡 아이디만 바로 복사 (#19773) */
       copyKakaoId(kb, kb.getAttribute('data-kakao'));
       return;
     }
-    var btn = ev.target.closest('[data-act="copy-stmt"]');
-    if (!btn) return;
-    var card = btn.closest('.stmt');
+    var el = ev.target.closest ? ev.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+    var card = el.closest('.stmt');
     if (!card) return;
     var key = card.getAttribute('data-key');
-    var g = null;
-    for (var i = 0; i < stmtGroups.length; i++){ if (stmtGroups[i].key === key){ g = stmtGroups[i]; break; } }
+    var g = stmtGroupByKey(key);
     if (!g) return;
-    flashCopy(btn, statementText(g, $('#stmtDate').value || TODAY()), '✅ 복사됐어요');
+    var pk = photoKeyOf(g);
+
+    /* ── v12 (#25234): 사진 영역 접기/펴기 (기본 접힘) ── */
+    if (act === 'photo-toggle'){
+      PH_OPEN[pk] = !PH_OPEN[pk];
+      renderStatement();
+      return;
+    }
+    /* ── v12: 사진 빼기 ── */
+    if (act === 'photo-del'){
+      var pid = el.getAttribute('data-pid');
+      var list = phList(g);
+      for (var j = list.length - 1; j >= 0; j--){
+        if (list[j].id === pid){
+          if (list[j].url && /^blob:/.test(list[j].url)){ try { URL.revokeObjectURL(list[j].url); } catch (e) {} }
+          list.splice(j, 1);
+        }
+      }
+      renderStatement();
+      toast('사진을 뺐어요 · ' + phList(g).length + '장 남았어요');
+      return;
+    }
+    /* ── v12: 사진 추가(연속 찍기 · 여러 장 올리기 · ＋ 추가) → 숨은 파일 선택칸 열기 ── */
+    if (act === 'photo-cam' || act === 'photo-pick' || act === 'photo-add'){
+      var inp = card.querySelector(act === 'photo-cam' ? '.photo-in.cam' : '.photo-in.pick');
+      if (inp){ inp.value = ''; inp.click(); }
+      return;
+    }
+    if (act === 'copy-stmt'){ flashCopy(el, statementText(g, $('#stmtDate').value || TODAY()), '✅ 복사됨'); return; }
+    if (act === 'share-stmt'){ shareStatement(g); return; }
+  });
+  /* 실제 파일 선택(카메라·앨범) → 그 카드 사진 목록에 차례로 붙이기 */
+  $('#stmtList').addEventListener('change', function(ev){
+    var inp = ev.target.closest ? ev.target.closest('.photo-in') : null;
+    if (!inp) return;
+    var card = inp.closest('.stmt');
+    if (!card) return;
+    var g = stmtGroupByKey(card.getAttribute('data-key'));
+    if (!g) return;
+    var files = Array.prototype.slice.call(inp.files || []).filter(isImageFile);
+    if (!files.length) return;
+    var list = phList(g);
+    files.forEach(function(f){
+      list.push({ id: 'ph' + Date.now() + '_' + (++PH_SEQ), url: URL.createObjectURL(f), file: f });
+    });
+    inp.value = '';
+    PH_OPEN[photoKeyOf(g)] = true;             /* 사진을 붙이면 썸네일이 보이게 펴 둔다 */
+    renderStatement();
+    toast(files.length + '장 붙였어요 · 📤 공유로 정산서와 함께 보내요');
   });
 
-  $('#stmtDate').addEventListener('change', renderStatement);
+  /* v12 (#25253): 2번 탭 정산 날짜가 바뀌면 3번 탭 고객분류표도 그 날짜 손님으로 맞춘다 */
+  function onStmtDateChanged(){
+    renderStatement();
+    dirty.customers = true;
+    if (currentTab === 'customers'){ renderCustomers(); dirty.customers = false; }
+  }
+  $('#stmtDate').addEventListener('change', onStmtDateChanged);
   $('#btnToday').addEventListener('click', function(){
     $('#stmtDate').value = TODAY();
-    renderStatement();
+    onStmtDateChanged();
   });
 
   /* ───────── 탭 3 : 고객분류표 + 주소 등록 ───────── */
@@ -4004,10 +4304,28 @@
     }
   }
 
+  /* v12 (#25253): 고객분류표는 '정산 대상 날짜'(2번 탭 날짜 · 기본 오늘)의 판매 내역만 묶어 보여준다.
+     과거 날짜에 남은 entries 는 고객분류표에 섞이지 않는다 (판매 내역 · 2번 탭 다른 날짜 정산서는 그대로). */
+  function custDate(){
+    var v = ($('#stmtDate') && $('#stmtDate').value) || '';
+    return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : TODAY();
+  }
+  function custDateLabel(d){
+    if (!d || d === TODAY()) return '오늘 정산';
+    var p = String(d).split('-');
+    return (p.length === 3) ? (Number(p[1]) + '월 ' + Number(p[2]) + '일 정산') : (d + ' 정산');
+  }
+  function custEntriesOn(d){
+    return state.entries.filter(function(e){ return String(e.date || '') === d; });
+  }
+
   function renderCustomers(){
     migrateAddrToDB();
     paintDBBadge();
-    var allGroups = groupEntries(state.entries).sort(function(a, b){
+    var cdate = custDate();
+    var cdateLab = $('#custDateLab');
+    if (cdateLab) cdateLab.textContent = custDateLabel(cdate);
+    var allGroups = groupEntries(custEntriesOn(cdate)).sort(function(a, b){
       return b.total - a.total || a.firstNo - b.firstNo;
     });
     /* v11: 💾 보관한 카드(archives)는 목록에서 빼고 📂 보관함에 모아 둔다 (새 판매가 와도 그대로) */
@@ -4053,7 +4371,8 @@
       var empt;
       if (hidN) empt = '<div class="empty"><b>👥</b>삭제한 고객 카드 ' + hidN + '명을 뺀 목록이에요.<br>아래 ↩️ 복구로 되돌릴 수 있어요.</div>';
       else if (arcN) empt = '<div class="empty"><b>📂</b>보관함에 ' + arcN + '명을 보관 중이에요.<br>📂 보관함에서 꺼낼 수 있어요.</div>';
-      else empt = '<div class="empty"><b>👥</b>아직 손님이 없어요.<br>판매를 등록하면 여기에 손님이 모여요.</div>';
+      else if (cdate === TODAY()) empt = '<div class="empty"><b>👥</b>오늘 정산서에 손님이 없어요.<br>판매를 등록하면 여기에 손님이 모여요.</div>';
+      else empt = '<div class="empty"><b>👥</b>' + esc(prettyDate(cdate)) + ' 정산서에 손님이 없어요.<br>2번 탭에서 날짜를 오늘로 바꾸면 오늘 손님이 보여요.</div>';
       box.innerHTML = empt;
       applyCustSearch();
       return;
@@ -4859,7 +5178,7 @@
 
   function linkedCustomerForDB(x){
     var xn = nmKey(x && x.name), xa = nmKey(x && x.kakao);
-    var all = groupEntries(state.entries);
+    var all = groupEntries(custEntriesOn(custDate()));   /* v12 (#25253): 지금 고객분류표에 뜬 날짜만 */
     for (var i = 0; i < all.length; i++){
       var g = all[i], kt = nmKey(g.tiktok), kk = nmKey(g.kakao);
       if ((kt && xn === kt) || (kk && xn === kk) || (xa && ((kt && xa === kt) || (kk && xa === kk)))) return g;
@@ -5185,9 +5504,9 @@
     if (!n){ toast('비울 내역이 없어요'); return; }
     openConfirm({
       icon: '⚠️',
-      title: '오늘 등록 내역을 정말 비울까요?',
-      body: '오늘 등록 내역 <b>' + n + '건(' + won(closeTotalOf()) + ')</b>을 비워요.<br>비운 내역은 ↩️ 복구로 되살릴 수 있어요.',
-      okLabel: '확인 — 비우기',
+      title: '오늘 등록 내역을 초기화할까요?',
+      body: '오늘 등록 내역 <b>' + n + '건(' + won(closeTotalOf()) + ')</b>을 비우고<br>새로 시작해요. ↩️ 복구로 되살릴 수 있어요.',
+      okLabel: '확인 — 초기화',
       onOk: doReset
     });
   }
@@ -5198,14 +5517,74 @@
     if (rb){
       rb.disabled = n === 0;
       rb.setAttribute('aria-label', n ? ('오늘 등록 내역 ' + n + '건 초기화') : '비울 내역이 없어요');
-      rb.setAttribute('title', n ? ('오늘 ' + n + '건 비우기 · 복구로 되살릴 수 있어요') : '비울 내역이 없어요');
+      rb.setAttribute('title', n ? ('확인 창을 거쳐 오늘 ' + n + '건(' + num(closeTotalOf()) + '원)을 비우고 새로 시작해요') : '비울 내역이 없어요');
     }
-    var bak = backupForToday();
+    var bak = backupForToday() || todaySnapshot();   /* v12: 직전에 비운 상태(BAK) 또는 저장해 둔 스냅샷 */
     var rbb = $('#btnTodayRestore');
     if (rbb){
       rbb.disabled = !bak;
-      rbb.setAttribute('aria-label', bak ? ('비운 ' + bak.items.length + '건 복구') : '복구할 내역이 없어요');
-      rbb.setAttribute('title', bak ? ('방금 비운 ' + bak.items.length + '건 되살리기') : '복구할 내역이 없어요');
+      rbb.setAttribute('aria-label', bak ? ('저장한 ' + bak.items.length + '건 복구') : '복구할 내역이 없어요');
+      rbb.setAttribute('title', bak ? ('직전에 비운 상태·저장 스냅샷 ' + bak.items.length + '건으로 되돌리기') : '복구할 내역이 없어요');
+    }
+    paintV12Acts();
+  }
+
+  function todaySnapshot(){
+    var b = closeSnapshot();
+    return (b && b.date === TODAY()) ? b : null;
+  }
+
+  /* ══ v12 (#25097 · #25102) — 💾 저장 · 초기화 · ↩️ 복구 ═══════════════════════
+     · 저장  : 지금 오늘 내역을 스냅샷(seori.dayclose.v1.last, saved:true)에 백업한다 — 아무것도 지우지 않는다.
+               이 기기 localStorage + 가능하면 클라우드(config/dayclose)에도 백업한다 (closePush).
+     · 초기화: 안전 확인 창(0.45초 잠김)을 거쳐 오늘 등록 내역을 비우고 1번부터 다시 시작한다
+               (비우기 직전 상태는 BAK_KEY 에 남는다).
+     · 복구  : 직전에 초기화로 비운 상태(BAK)가 있으면 그 시점으로, 없으면 저장해 둔 스냅샷 시점으로
+               오늘 내역을 '대체'한다 (같은 줄을 덧붙이지 않아 중복되지 않는다). */
+  function v12SaveNow(){
+    var items = rawTodayEntries();
+    if (!items.length){ toast('저장할 내역이 없어요'); return; }
+    var total = items.reduce(function(a, x){ return a + (Number(x.price) || 0); }, 0);
+    var snap = {
+      date: TODAY(), at: new Date().toISOString(), total: total, count: items.length, saved: true, v12: true,
+      items: items.map(function(x){ return { no: x.no, date: x.date, tiktok: x.tiktok, kakao: x.kakao, price: x.price, ts: x.ts }; })
+    };
+    lsSet(CLOSE_KEY, JSON.stringify(snap));
+    var back = lsJson(CLOSE_KEY, null);
+    if (!back || !back.items || back.items.length !== items.length){
+      lsDel(CLOSE_KEY);
+      showMsg('#inputMsg', '저장을 하지 못했어요', 'err');
+      return;
+    }
+    closePush(back);                     /* 가능하면 클라우드(config/dayclose)에도 백업 */
+    paintTodayActs();
+    showMsg('#inputMsg', items.length + '건을 저장했어요 · ' + won(total) + ' · 내역은 그대로예요 · ↩️ 복구로 되돌릴 수 있어요', 'ok');
+    toast('💾 저장했어요 · ' + items.length + '건 · ' + won(total));
+  }
+  function v12TimeOf(at){
+    var d = new Date(String(at || ''));
+    if (isNaN(d.getTime())) return '';
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function paintV12Acts(){
+    var n = todayRows().length;
+    var bs = $('#btnTodaySave');
+    if (bs){
+      bs.disabled = n === 0;
+      bs.setAttribute('aria-label', n ? ('오늘 ' + n + '건 안전 저장') : '저장할 내역이 없어요');
+      bs.setAttribute('title', n ? ('지금 오늘 ' + n + '건(' + num(closeTotalOf()) + '원)을 안 지우고 안전하게 백업 저장해요') : '저장할 내역이 없어요');
+    }
+    var meta = $('#taMeta'), tt = $('#taMetaTxt'), ts = $('#taMetaSub');
+    if (!meta || !tt || !ts) return;
+    var snap = todaySnapshot();
+    if (snap && snap.saved !== false){
+      meta.classList.remove('none');
+      tt.innerHTML = '최근 저장 <b>' + v12TimeOf(snap.at) + '</b> · ' + snap.items.length + '건 · ' + won(snap.total || 0);
+      ts.textContent = ' · ↩️ 복구로 되돌려요';
+    } else {
+      meta.classList.add('none');
+      tt.textContent = '아직 저장 전';
+      ts.textContent = ' · 💾 저장을 누르면 안 지우고 백업해 둬요';
     }
   }
 
@@ -5221,27 +5600,54 @@
     items.forEach(function(it){ removeLocal('entries', it.id, true); });
     state = loadState();
     renderAll();
-    showMsg('#inputMsg', back.items.length + '건을 비웠어요 · 복구로 되살릴 수 있어요', 'ok');
+    setNextNo();                                  /* v12: 초기화 뒤 1번부터 다시 시작 */
+    showMsg('#inputMsg', back.items.length + '건을 비웠어요 · ↩️ 복구로 되살릴 수 있어요', 'ok');
+  }
+
+  /* v12: 되돌리기 — 지금 오늘 내역을 백업 시점(src)으로 '대체'한다 (같은 줄을 덧붙여 중복되지 않게) */
+  function applyTodayBackup(src){
+    var cur = rawTodayEntries();
+    var used = {}, added = 0, kept = 0;
+    (src.items || []).forEach(function(it){
+      if (!it || !(Number(it.price) > 0) || !(it.tiktok || it.kakao)) return;
+      var hit = null;
+      for (var i = 0; i < cur.length; i++){
+        if (used[cur[i].id]) continue;
+        var c = cur[i];
+        if (Number(c.no) === Number(it.no) && c.tiktok === String(it.tiktok || '')
+            && c.kakao === String(it.kakao || '') && Number(c.price) === Number(it.price)){ hit = c; break; }
+      }
+      if (hit){ used[hit.id] = true; kept++; return; }
+      var id = newId();
+      saveLocal('entries', id, {
+        id: id, no: Number(it.no) || 0, date: TODAY(),
+        tiktok: String(it.tiktok || ''), kakao: String(it.kakao || ''),
+        price: Number(it.price) || 0, ts: String(it.ts || new Date().toISOString())
+      });
+      added++;
+    });
+    cur.forEach(function(c){ if (!used[c.id]) removeLocal('entries', c.id, true); });
+    return { added: added, kept: kept };
   }
 
   function doRestore(){
     var bak = backupForToday();
-    if (!bak){ showMsg('#inputMsg', '되살릴 내역이 없어요', 'err'); return; }
-    var n = 0;
-    bak.items.forEach(function(it){
-      if (!it || !(Number(it.price) > 0) || !(it.tiktok || it.kakao)) return;
-      var id = newId();                          /* 지운 기록(tomb)과 겹치지 않게 새 id */
-      saveLocal('entries', id, {
-        id: id, no: Number(it.no) || 0, date: bak.date || TODAY(),
-        tiktok: String(it.tiktok || ''), kakao: String(it.kakao || ''),
-        price: Number(it.price) || 0, ts: String(it.ts || new Date().toISOString())
-      });
-      n++;
-    });
-    lsDel(BAK_KEY);                              /* 한 번 되살리면 백업 소진 */
+    var snap = bak ? null : todaySnapshot();
+    var src = bak || snap;
+    if (!src){ showMsg('#inputMsg', '되살릴 내역이 없어요', 'err'); return; }
+    var res = applyTodayBackup(src);
+    if (bak) lsDel(BAK_KEY);                    /* 초기화 직전 백업은 한 번 되살리면 소진 */
     state = loadState();
     renderAll();
-    showMsg('#inputMsg', n + '건을 되살렸어요', 'ok');
+    setNextNo();
+    var n = res.added + res.kept;
+    if (bak){
+      showMsg('#inputMsg', n + '건을 되살렸어요', 'ok');
+      toast(n + '건을 되살렸어요');
+    } else {
+      showMsg('#inputMsg', n + '건을 저장 시점으로 되돌렸어요', 'ok');
+      toast('↩️ ' + n + '건을 저장 시점으로 되돌렸어요');
+    }
   }
 
   document.getElementById('btnFoldReg').addEventListener('click', function(){
@@ -5255,6 +5661,7 @@
     askResetToday();
   });
   document.getElementById('btnTodayRestore').addEventListener('click', doRestore);
+  document.getElementById('btnTodaySave').addEventListener('click', v12SaveNow);
   document.getElementById('btnNoSort').addEventListener('click', askRenumber);
 
   /* ══════════════════════════════════════════════════════════════════
@@ -5501,7 +5908,7 @@
     DC.upd = Number(lsGet(DC_UPD, '0')) || 0;
     /* v6 에서 저장해 둔 스냅샷(seori.dayclose.v1.last)은 매출 목록으로 옮겨 둔다 */
     var last = lsJson(CLOSE_KEY, null);
-    if (last && last.items && last.items.length && last.saved !== false && !last.recId){
+    if (last && last.items && last.items.length && last.saved !== false && !last.recId && !last.v12){
       var rec = dcNormalize({ id: 'dc' + newId(), date: last.date, at: last.at,
                               total: last.total, count: last.count, items: last.items });
       DC.recs.unshift(rec);
@@ -5598,7 +6005,7 @@
     var box = $('#dcList');
     if (box){
       if (!live.length){
-        box.innerHTML = '<div class="dcempty"><b>📊</b>아직 저장한 일매출이 없어요.<br>1번 탭에서 <b style="display:inline;font-size:13.5px">💾 저장·초기화</b> → <b style="display:inline;font-size:13.5px">💾 저장 후 초기화</b>를 누르면<br>날짜별로 여기에 쌓여요.</div>';
+        box.innerHTML = '<div class="dcempty"><b>📊</b>아직 저장한 일매출이 없어요.<br>예전에 마감 저장한 기록이 있으면 날짜별로 여기에 보여요.</div>';
       } else {
         var groups = [];
         var byDate = {};
@@ -5725,7 +6132,7 @@
     if (be){
       be.classList.toggle('on', REG_UI.edit);
       be.setAttribute('aria-pressed', REG_UI.edit ? 'true' : 'false');
-      be.setAttribute('title', REG_UI.edit ? '단골 수정 마치기' : '단골 이름·카톡 고치기 · 🗑️ 한 명씩 지우기');
+      be.setAttribute('title', REG_UI.edit ? '단골 수정 마치기' : '단골 이름·카톡 고치기 · 칩 ✕ 로 한 명씩 지우기');
       be.innerHTML = REG_UI.edit ? '완료' : '✏️ <span class="sm-hide">수정</span>';
     }
   }
@@ -5965,14 +6372,6 @@
   }
 
   /* 이벤트 연결 */
-  $('#btnCloseSave').addEventListener('click', function(){
-    if (closeAltOpen){ closeCloseAlt(); return; }   /* 한 번 더 누르면 그냥 닫기 */
-    openCloseAlt();
-  });
-  $('#btnCloseSaveYes').addEventListener('click', function(){ closeCloseAlt(); askCloseSave(); });
-  $('#btnCloseWipeYes').addEventListener('click', function(){ closeCloseAlt(); askCloseWipe(); });
-  $('#btnCloseCancel').addEventListener('click', closeCloseAlt);
-  $('#btnCloseRestore').addEventListener('click', doCloseRestore);
   $('#dcList').addEventListener('change', function(ev){
     var cb = ev.target.closest ? ev.target.closest('.dcchk') : null;
     if (!cb) return;
