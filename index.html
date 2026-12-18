@@ -669,9 +669,25 @@
     padding:4px 11px;font-size:16px;font-weight:900;white-space:nowrap;border:2px solid rgba(180,122,18,.22);
   }
   .lines{list-style:none;margin:10px 0 0;padding:0;border-top:2px dashed var(--line);}
-  .lines li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px dashed var(--line);}
-  .ln-no{color:var(--sub);font-size:16px;font-weight:800;white-space:nowrap;}
-  .ln-amt{font-size:20px;font-weight:900;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  /* #25993 시안 B 적용(v16): 상품 번호 연한 아이보리 배경(#FFF6DF) + 진한 골드 테두리(#D9A84E) + 진갈색 큰 글씨 (그림자 없음) */
+  .lines li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px dashed var(--line);}
+  .ln-no{
+    flex:0 0 auto;display:inline-flex;align-items:baseline;justify-content:center;
+    min-width:66px;height:44px;padding:0 12px 0 13px;border-radius:12px;
+    background:#FFF6DF;border:2px solid #D9A84E;color:#3A2A12;
+    font-size:25px;font-weight:900;letter-spacing:-.03em;line-height:1;white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+  .ln-no b{font-size:25px;font-weight:900;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;align-self:center;}
+  .ln-no i{font-style:normal;font-size:18px;font-weight:900;line-height:1;margin-left:2px;align-self:center;}
+  .ln-amt{font-size:22px;font-weight:900;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+  @media (max-width:340px){
+    .lines li{padding:8px 2px;gap:8px;}
+    .ln-no{min-width:58px;height:40px;padding:0 10px 0 11px;border-radius:11px;}
+    .ln-no b{font-size:21px;}
+    .ln-no i{font-size:15px;}
+    .ln-amt{font-size:20px;}
+  }
   .stmt-total{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 2px 0;}
   .stmt-total span{font-size:17px;font-weight:800;color:var(--sub);}
   .stmt-total b{font-size:27px;font-weight:900;color:var(--green-d);letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums;}
@@ -4531,7 +4547,7 @@
 
     box.innerHTML = groups.map(function(g){
       var lines = g.entries.map(function(e){
-        return '<li><span class="ln-no">' + esc(e.no) + '번</span><span class="ln-amt">' + won(e.price) + '</span></li>';
+        return '<li><span class="ln-no"><b>' + esc(e.no) + '</b><i>번</i></span><span class="ln-amt">' + won(e.price) + '</span></li>';
       }).join('');
       var who = '';
       if (g.tiktok) who += '<span class="who-t tik"><span class="who-k">틱톡</span><b>' + esc(g.tiktok) + '</b></span>';
