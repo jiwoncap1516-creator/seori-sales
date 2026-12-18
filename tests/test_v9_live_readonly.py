@@ -110,6 +110,7 @@ def main():
                 undo: !!undo, undoTxt: undo ? undo.textContent.trim() : '', undoDis: undo ? undo.disabled : null,
                 carddel: !!carddel, carddelTxt: carddel ? carddel.textContent.replace(/\\s+/g, ' ').trim() : '',
                 addrDelTxt: q('#cjAddrDel').textContent.replace(/\\s+/g, ' ').trim(),
+                addrDelDis: q('#cjAddrDel').disabled,
                 cardUndoTxt: q('#cjCardUndo').textContent.replace(/\\s+/g, ' ').trim(),
                 cardUndoDis: q('#cjCardUndo').disabled,
                 row: rect(t), tt: rect(tt), acts: rect(acts),

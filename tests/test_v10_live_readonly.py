@@ -4,8 +4,9 @@
 하는 일
   · 라이브 index.html / sw.js 가 v10 인지 (캐시 seori-sales-v10 · 카드 삭제·복구 · 선택 카드 삭제 · 주소만 비우기)
   · 비밀번호 1515 로 열어 고객분류표 화면을 읽기만 한다 (아무것도 누르지 않는다)
-  · 카드가 0명(운영 데이터 무변경)인지 · 하단 바 버튼 4개(선택 카드 삭제 · 카드 복구 · 주소만 비우기 · 주소 복구)가
-    모두 잠겨 있는지 · 복구 배너가 숨겨져 있는지 확인
+  · 현재 운영 데이터(오늘 실제 매출 카드)는 건드리지 않고 그대로 보인다 — 카드 수·이름은 안내용으로 기록
+  · 체크 안 한 첫 화면: 선택 카드 삭제 · 주소만 비우기 · CJ · 일괄 복구 버튼 잠김 · 복구 배너 숨김(숨김이 없을 때)
+  · 카드가 있으면 첫 카드에 `🗑️ 카드 삭제` · `주소 비우기` · `↩️ 복구` 버튼이 있고 제목 줄이 넘치지 않음
   · 가로 넘침 0 · 콘솔 오류 0 · 390 스크린샷 저장
 
 실행:
@@ -102,13 +103,15 @@ def main():
               const cardDel = first ? first.querySelector('[data-act="del-card"]') : null;
               const addrDel = first ? first.querySelector('[data-act="del-addr"]') : null;
               const addrUndo = first ? first.querySelector('[data-act="undo-addr"]') : null;
+              const trow = first ? first.querySelector('.cust-titlerow') : null;
               const full = document.documentElement.scrollWidth, iw = window.innerWidth;
               return {
                 cards: cards.length,
                 first: first ? first.querySelector('.cust-name').textContent.trim() : '',
                 cardDel: cardDel ? txt(cardDel) : '',
-                addrDelTxt: addrDel ? txt(addrDel) : '',
-                addrUndoTxt: addrUndo ? txt(addrUndo) : '',
+                cardAddrDelTxt: addrDel ? txt(addrDel) : '',
+                cardAddrUndoTxt: addrUndo ? txt(addrUndo) : '',
+                rowOverflow: trow ? (trow.scrollWidth - trow.clientWidth) : 0,
                 count: txt(q('#custCount')),
                 dbCount: txt(q('#dbCount')),
                 topSum: txt(q('#topSum')),
@@ -123,17 +126,20 @@ def main():
                 sw: full, iw: iw
               };
             }""")
-            ok("고객분류표 0명 유지 (운영 데이터 무변경 · 아무것도 누르지 않음)",
-               st["cards"] == 0 and st["count"] == "0명", st)
-            ok("복구 배너 숨김 · 하단 버튼 4개 모두 잠김 (선택 카드 삭제 · 카드 복구 · 주소만 비우기 · 주소 복구)",
-               st["duHidden"] is True and st["selDis"] is True and st["cardUndoDis"] is True
-               and st["addrDelDis"] is True and st["batchUndoDis"] is True and st["goDis"] is True
-               and "선택 카드 삭제 (0명)" in st["selTxt"] and st["cardUndoTxt"] == "↩️ 카드 복구"
-               and st["addrDelTxt"] == "주소만 비우기 (0명)" and st["batchUndoTxt"] == "↩️ 주소 복구", st)
-            ok("전체 선택 라벨 '전체 선택' · CJ (0건)",
-               st["allTxt"].endswith("전체 선택") and "(0건)" in st["goTxt"], (st["allTxt"], st["goTxt"]))
-            ok("카드 없음 — 주소록 배지 0명 · 오늘 0원",
-               st["dbCount"] == "0명" and st["topSum"] == "0원", (st["dbCount"], st["topSum"]))
+            ok("고객분류표 — 현재 운영 데이터 그대로 보인다 (읽기만 · 아무것도 누르지 않음)",
+               st["count"] == ("0명" if st["cards"] == 0 else f"{st['cards']}명"), st)
+            ok("체크 전 첫 화면 — 선택 카드 삭제 · 주소만 비우기 · CJ 잠김 · 전체 선택 라벨 '전체 선택'",
+               st["selDis"] is True and "선택 카드 삭제 (0명)" in st["selTxt"]
+               and st["addrDelDis"] is True and st["addrDelTxt"] == "주소만 비우기 (0명)"
+               and st["goDis"] is True and "(0건)" in st["goTxt"]
+               and st["allTxt"].endswith("전체 선택"), st)
+            ok("숨긴 카드가 없으면 복구 배너 숨김 · 카드 복구·주소 복구 잠김",
+               st["duHidden"] is True and st["cardUndoDis"] is True
+               and st["cardUndoTxt"] == "↩️ 카드 복구" and st["batchUndoDis"] is True
+               and st["batchUndoTxt"] == "↩️ 주소 복구", st)
+            ok("카드가 있으면 첫 카드에 '🗑️ 카드 삭제' · '주소 비우기' · '↩️ 복구' 버튼 · 제목 줄 넘침 0",
+               st["cards"] == 0 or (st["cardDel"] == "🗑️ 카드 삭제" and st["cardAddrDelTxt"] == "주소 비우기"
+                                     and st["cardAddrUndoTxt"] == "↩️ 복구" and st["rowOverflow"] <= 1), st)
             ok("가로 넘침 0 (390)", st["sw"] <= st["iw"] + 1, {"sw": st["sw"], "iw": st["iw"]})
             shot = os.path.join(PREVIEW, "live_v10_390.png")
             page.screenshot(path=shot)
