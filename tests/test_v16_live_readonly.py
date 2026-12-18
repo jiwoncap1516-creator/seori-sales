@@ -529,6 +529,13 @@ def main():
                 page.screenshot(path=shot2)
                 print("SHOT", shot2)
 
+            # v16: 2번 탭 날짜를 읽기용으로 바꿨다면 '오늘' 버튼으로 되돌린다 (화면 상태만 · 저장/쓰기 없음)
+            if st.get("tab2_date"):
+                page.click("#btnToday")
+                page.wait_for_timeout(500)
+                ok("2번 탭 날짜를 오늘로 되돌림(화면 상태만 · 읽기 전용) — 3번 탭은 오늘 정산 기준",
+                   page.evaluate("() => document.querySelector('#stmtDate').value") == TODAY, "")
+
             # ── 3번 탭 (읽기만) — 오늘 정산서 손님만 ──────────────────────
             page.click(".tabbar .tb[data-tab='customers']")
             page.wait_for_timeout(900)
