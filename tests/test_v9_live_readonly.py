@@ -66,15 +66,19 @@ def main():
             const r = await fetch('./index.html?livecheck=' + Date.now(), {cache: 'no-store'});
             return r.ok ? await r.text() : ('HTTP ' + r.status);
         }""")
-        ok("라이브 index.html 이 v9 — 주소 삭제·복구 · 선택 일괄 버튼 포함",
+        ok("라이브 index.html 이 v9 이상(v10) — 주소 비우기·복구 · 카드 삭제·복구 · 일괄 버튼 포함",
            'data-act="del-addr"' in (src or "") and 'data-act="undo-addr"' in (src or "")
-           and 'id="cjSelDel"' in (src or "") and 'id="cjBatchUndo"' in (src or "")
+           and 'data-act="del-card"' in (src or "")
+           and 'id="cjSelDel"' in (src or "") and 'id="cjCardUndo"' in (src or "")
+           and 'id="cjAddrDel"' in (src or "") and 'id="cjBatchUndo"' in (src or "")
            and "cleared: true" in (src or ""), (src or "")[:120])
         sw_txt = page.evaluate("""async () => {
             const r = await fetch('./sw.js?livecheck=' + Date.now(), {cache: 'no-store'});
             return r.ok ? await r.text() : ('HTTP ' + r.status);
         }""")
-        ok("라이브 sw.js 캐시 이름이 seori-sales-v9", "const CACHE = 'seori-sales-v9';" in (sw_txt or ""),
+        ok("라이브 sw.js 캐시 이름이 seori-sales-v9 이상",
+           bool(__import__("re").search(r"const CACHE = 'seori-sales-v(\d+)';", sw_txt or ""))
+           and int(__import__("re").search(r"const CACHE = 'seori-sales-v(\d+)';", sw_txt or "").group(1)) >= 9,
            (sw_txt or "")[:120])
 
         opened = unlock(page)
@@ -93,6 +97,7 @@ def main():
               const first = cards[0] || null;
               const del = first ? first.querySelector('[data-act="del-addr"]') : null;
               const undo = first ? first.querySelector('[data-act="undo-addr"]') : null;
+              const carddel = first ? first.querySelector('[data-act="del-card"]') : null;
               const t = first ? first.querySelector('.addr-t') : null;
               const tt = first ? first.querySelector('.addr-tt') : null;
               const acts = first ? first.querySelector('.addr-acts') : null;
@@ -103,6 +108,10 @@ def main():
                 first: first ? first.querySelector('.cust-name').textContent.trim() : '',
                 del: !!del, delTxt: del ? del.textContent.trim() : '', delDis: del ? del.disabled : null,
                 undo: !!undo, undoTxt: undo ? undo.textContent.trim() : '', undoDis: undo ? undo.disabled : null,
+                carddel: !!carddel, carddelTxt: carddel ? carddel.textContent.replace(/\\s+/g, ' ').trim() : '',
+                addrDelTxt: q('#cjAddrDel').textContent.replace(/\\s+/g, ' ').trim(),
+                cardUndoTxt: q('#cjCardUndo').textContent.replace(/\\s+/g, ' ').trim(),
+                cardUndoDis: q('#cjCardUndo').disabled,
                 row: rect(t), tt: rect(tt), acts: rect(acts),
                 rowOverflow: t ? (t.scrollWidth - t.clientWidth) : 0,
                 allTxt: q('#cjAll').textContent.replace(/\\s+/g, ' ').trim(),
@@ -113,17 +122,20 @@ def main():
                 sw: document.documentElement.scrollWidth, iw: window.innerWidth
               };
             }""")
-            ok("고객 카드에 🗑️ 삭제 · ↩️ 복구 알약 버튼이 있다",
-               st["cards"] == 0 or (st["del"] and st["delTxt"] == "🗑️ 삭제"
+            ok("고객 카드에 🗑️ 카드 삭제 · 주소 비우기 · ↩️ 복구 버튼이 있다",
+               st["cards"] == 0 or (st["carddel"] and st["carddelTxt"] == "🗑️ 카드 삭제"
+                                     and st["del"] and st["delTxt"] == "주소 비우기"
                                      and st["undo"] and st["undoTxt"] == "↩️ 복구"), st)
-            ok("첫 카드 제목 줄이 한 줄 안에 (삭제·복구 버튼이 화면 안)",
-               st["cards"] == 0 or (st["row"]["h"] <= 32 and st["rowOverflow"] <= 1
+            ok("첫 카드 제목 줄이 한 줄 안에 (카드 삭제·주소 비우기 버튼이 화면 안)",
+               st["cards"] == 0 or (st["row"]["h"] <= 34 and st["rowOverflow"] <= 1
                                     and st["tt"]["right"] <= st["acts"]["x"] + 1), st)
-            ok("하단 바 — 전체 선택 · 선택 주소 삭제 · 주소 복구 버튼이 있다",
-               st["allTxt"].endswith("전체 선택") and st["selDel"] and "선택 주소 삭제" in st["selDelTxt"]
+            ok("하단 바 — 전체 선택 · 선택 카드 삭제 · 카드 복구 · 주소만 비우기 · 주소 복구 버튼이 있다",
+               st["allTxt"].endswith("전체 선택") and st["selDel"] and "선택 카드 삭제" in st["selDelTxt"]
+               and "카드 복구" in st["cardUndoTxt"] and "주소만 비우기" in st["addrDelTxt"]
                and st["batchUndo"] and "주소 복구" in st["batchUndoTxt"], st)
-            ok("아무것도 누르지 않은 첫 화면 — 선택 삭제 잠김 · 일괄 복구 잠김 (실제 데이터 무변경)",
-               st["selDelDis"] is True and st["batchUndoDis"] is True, st)
+            ok("아무것도 누르지 않은 첫 화면 — 선택 카드 삭제·카드 복구·주소만 비우기·주소 복구 모두 잠김 (실제 데이터 무변경)",
+               st["selDelDis"] is True and st["cardUndoDis"] is True
+               and st["addrDelDis"] is True and st["batchUndoDis"] is True, st)
             ok("가로 넘침 0 (390)", st["sw"] <= st["iw"] + 1, {"sw": st["sw"], "iw": st["iw"]})
             shot = os.path.join(PREVIEW, "live_v9_390.png")
             page.screenshot(path=shot)

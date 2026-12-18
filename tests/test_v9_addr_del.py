@@ -212,7 +212,7 @@ def bar(page):
       const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect();
         return {x: Math.round(b.x), right: Math.round(b.right), y: Math.round(b.y), h: Math.round(b.height),
                 w: Math.round(b.width), sw: el.scrollWidth, cw: el.clientWidth}; };
-      const del = q('#cjSelDel'), undo = q('#cjBatchUndo'), all = q('#cjAll'), go = q('#cjGo'), bar = q('#cjBar');
+      const del = q('#cjAddrDel'), undo = q('#cjBatchUndo'), all = q('#cjAll'), go = q('#cjGo'), bar = q('#cjBar');
       return {
         bar: r(bar), allTxt: all.textContent.replace(/\s+/g, ' ').trim(),
         pressed: all.getAttribute('aria-pressed'),
@@ -305,12 +305,14 @@ def main():
             # ══════════════════════════════════════════════════════════════
             src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
             sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
-            ok("정적 — sw.js 캐시 버전이 seori-sales-v9", "const CACHE = 'seori-sales-v9';" in sw, "")
+            ok("정적 — sw.js 캐시 버전이 seori-sales-v9 이상 (v10 로 올림)",
+               bool(__import__("re").search(r"const CACHE = 'seori-sales-v(\d+)';", sw))
+               and int(__import__("re").search(r"const CACHE = 'seori-sales-v(\d+)';", sw).group(1)) >= 9, "")
             ok("정적 — 카드 주소 삭제·복구(data-act del-addr · undo-addr · cleared)",
                'data-act="del-addr"' in src and 'data-act="undo-addr"' in src
                and "cleared: true" in src and "cleared: !!v.cleared" in src, "")
-            ok("정적 — 선택 일괄 삭제·복구 버튼(#cjSelDel · #cjBatchUndo · batchAddrUndo)",
-               'id="cjSelDel"' in src and 'id="cjBatchUndo"' in src and "batchAddrUndo" in src, "")
+            ok("정적 — 선택 일괄 주소 삭제·복구 버튼(#cjAddrDel · #cjBatchUndo · batchAddrUndo)",
+               'id="cjAddrDel"' in src and 'id="cjBatchUndo"' in src and "batchAddrUndo" in src, "")
             ok("정적 — 전체 선택 라벨이 '전체 선택'", "<span>전체 선택</span>" in src, "")
 
             # ══════════════════════════════════════════════════════════════
@@ -331,7 +333,7 @@ def main():
                [c["name"] for c in c0] == ["왕자", "ชมพู", "แตงโม", "kanya.n"], [c["name"] for c in c0])
             ok("주소 있는 왕자 — 🗑️ 삭제 활성(코랄) · ↩️ 복구 비활성 · ✅ 확인됨",
                by0["왕자"]["delDis"] is False and by0["왕자"]["undoDis"] is True
-               and by0["왕자"]["tag"] == "✅ 확인됨" and by0["왕자"]["delTxt"] == "🗑️ 삭제"
+               and by0["왕자"]["tag"] == "✅ 확인됨" and by0["왕자"]["delTxt"] == "주소 비우기"
                and by0["왕자"]["undoTxt"] == "↩️ 복구", by0["왕자"])
             ok("덜 찬 주소 kanya.n — 삭제 활성 · 체크 가능(has=1) · CJ 완성 아님(full=0)",
                by0["kanya.n"]["delDis"] is False and by0["kanya.n"]["has"] == "1"
@@ -344,8 +346,8 @@ def main():
             ok("삭제 버튼은 작은 알약(.tinypill.sm 높이 24)", by0["왕자"]["delH"] == 24, by0["왕자"]["delH"])
 
             b0 = bar(A)
-            ok("하단 바 — 전체 선택 라벨 · 선택 주소 삭제 (0명) 잠김 · 주소 복구 잠김 · CJ (0건) 잠김",
-               b0["allTxt"].endswith("전체 선택") and b0["delDis"] and "선택 주소 삭제 (0명)" in b0["delTxt"]
+            ok("하단 바 — 전체 선택 라벨 · 주소만 비우기 (0명) 잠김 · 주소 복구 잠김 · CJ (0건) 잠김",
+               b0["allTxt"].endswith("전체 선택") and b0["delDis"] and "주소만 비우기 (0명)" in b0["delTxt"]
                and b0["undoDis"] and b0["undoTxt"] == "↩️ 주소 복구" and b0["goDis"]
                and "(0건)" in b0["goTxt"], b0)
             st0 = store(A)
@@ -451,27 +453,27 @@ def main():
             ok("★ 전체 선택 → 주소 칸이 있는 4명 모두 체크 (kanya.n 포함)",
                sum(1 for c in cs if c["ck"]) == 4 and all(c["ck"] for c in cs)
                and bsel["pressed"] == "true" and "4명 선택했어요" in bsel["toast"], (bsel, cs))
-            ok("선택 일괄 삭제 버튼 활성 '🗑️ 선택 주소 삭제 (4명)'",
-               bsel["delDis"] is False and "선택 주소 삭제 (4명)" in bsel["delTxt"], bsel)
+            ok("선택 일괄 주소 삭제 버튼 활성 '주소만 비우기 (4명)'",
+               bsel["delDis"] is False and "주소만 비우기 (4명)" in bsel["delTxt"], bsel)
             ok("CJ 송장 버튼은 완성 주소 3명만 '(3건)' (덜 찬 kanya.n 은 제외)",
                bsel["goDis"] is False and "(3건)" in bsel["goTxt"], bsel["goTxt"])
             no_overflow(A, "390 전체 선택")
             A.screenshot(path=os.path.join(PREVIEW, "v9_390_03_all_selected.png"))
 
-            A.click("#cjSelDel")
+            A.click("#cjAddrDel")
             A.wait_for_timeout(360)
             cs2 = cards(A)
             bdel = bar(A)
             ok("★ 선택 주소 삭제 → 4명 카드 주소가 모두 빈칸 · cleared 표시",
                all(c["nameVal"] == "" and c["phoneVal"] == "" and c["addrVal"] == "" and c["cleared"] == "1" for c in cs2),
                cs2)
-            ok("일괄 삭제 뒤 — 선택 삭제 (0명) 잠김 · ↩️ 주소 복구 (4명) 초록 활성 · CJ (0건) 잠김",
-               bdel["delDis"] is True and "선택 주소 삭제 (0명)" in bdel["delTxt"]
+            ok("일괄 비우기 뒤 — 주소만 비우기 (0명) 잠김 · ↩️ 주소 복구 (4명) 활성 · CJ (0건) 잠김",
+               bdel["delDis"] is True and "주소만 비우기 (0명)" in bdel["delTxt"]
                and bdel["undoDis"] is False and "4명" in bdel["undoTxt"]
-               and bdel["undoBg"] == "rgb(28, 107, 76)" and bdel["goDis"] and "(0건)" in bdel["goTxt"], bdel)
+               and bdel["goDis"] and "(0건)" in bdel["goTxt"], bdel)
             ts2 = toast_state(A)
-            ok("일괄 삭제 토스트 '주소 4명을 지웠어요 · ↩️ 주소 복구로 되돌릴 수 있어요'",
-               ts2["on"] and "4명을 지웠어요" in ts2["text"] and "주소 복구로 되돌릴 수 있어요" in ts2["text"], ts2)
+            ok("일괄 비우기 토스트 '주소 4명을 비웠어요 · ↩️ 주소 복구로 되돌릴 수 있어요'",
+               ts2["on"] and "4명을 비웠어요" in ts2["text"] and "주소 복구로 되돌릴 수 있어요" in ts2["text"], ts2)
             st2 = store(A)
             ok("저장소 — 4명 주소 문서 모두 cleared:true · 배치 스냅샷 4명 저장",
                all((st2["addrs"].get("t:" + k) or {}).get("cleared") is True
@@ -526,9 +528,9 @@ def main():
             click_card_check(A, "kanya.n")
             bp = bar(A)
             ok("부분 선택 2명 — 선택 삭제 (2명) 활성 · CJ 는 완성 1명만 (1건)",
-               bp["delDis"] is False and "선택 주소 삭제 (2명)" in bp["delTxt"]
+               bp["delDis"] is False and "주소만 비우기 (2명)" in bp["delTxt"]
                and bp["goDis"] is False and "(1건)" in bp["goTxt"], bp)
-            A.click("#cjSelDel")
+            A.click("#cjAddrDel")
             A.wait_for_timeout(340)
             by5 = {c["name"]: c for c in cards(A)}
             ok("★ 부분 일괄 삭제 → ชมพู · kanya.n 만 빈칸, 왕자 · แตงโม 주소는 그대로",
@@ -599,13 +601,13 @@ def main():
             ok("320 — 선택 일괄 버튼 두 개가 바 안에 한 줄로 (넘침 0)",
                b320["del"]["sw"] <= b320["del"]["cw"] + 1 and b320["undo"]["sw"] <= b320["undo"]["cw"] + 1
                and b320["del"]["right"] <= b320["bar"]["right"] and b320["undo"]["right"] <= b320["bar"]["right"]
-               and b320["del"]["right"] <= 320 and "선택 주소 삭제 (4명)" in b320["delTxt"], b320)
+               and b320["del"]["right"] <= 320 and "주소만 비우기 (4명)" in b320["delTxt"], b320)
             no_overflow(B, "320 전체 선택")
             B.screenshot(path=os.path.join(PREVIEW, "v9_320_02_all_selected.png"))
 
-            B.click("#cjSelDel")
+            B.click("#cjAddrDel")
             B.wait_for_timeout(340)
-            ok("320 — 선택 주소 삭제 뒤 4명 빈칸 · 복구 버튼 활성 · 토스트가 화면 안",
+            ok("320 — 주소만 비우기 뒤 4명 빈칸 · 복구 버튼 활성 · 토스트가 화면 안",
                all(c["addrVal"] == "" and c["cleared"] == "1" for c in cards(B))
                and bar(B)["undoDis"] is False, bar(B))
             ts320 = toast_state(B)

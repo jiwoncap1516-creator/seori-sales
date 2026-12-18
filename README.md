@@ -15,6 +15,30 @@
 | 👥 고객분류표 | 손님별 총 구매·총 금액·**산 상품 번호**(`#3 (10,000)`)·주소(받는분·연락처·주소) 저장/복사, 틱톡·카톡·전화번호 검색 |
 | 📊 매출 | 하단 탭바 맨 오른쪽 **아주 작은 네 번째 탭** — `💾 저장 후 초기화`로 마감한 매출을 날짜별 합계·회차별 상세로. 그 자리에서 `전체 선택` · `선택 삭제` · 개별 `🗑️` · `↩️ 복구` |
 
+## v10 에서 바뀐 것 (2026-12-18)
+
+3번 탭 고객분류표의 **고객 카드 삭제 · 복구** — 테스트 카드나 지금은 안 볼 고객 카드를 치울 때.
+(시안 `work/_seori_cust_del_preview/` 그대로 · 지원님 컨펌 #24683)
+
+- **카드 상단 `🗑️ 카드 삭제`** (`data-act="del-card"`) — 카드 제목 줄 오른쪽 작은 코랄 알약.
+  - 누르면 그 고객 카드가 고객분류표에서 즉시 숨겨진다. **판매 내역(`entries`)·매출 합계·공용 주소록(`addrDB`)은 그대로**라
+    정산서·매출 탭은 달라지지 않는다.
+  - 숨김 상태는 `seori.hiddenCards.v1.<문서id>` + Firestore `shops/seori/hiddenCards/{id}` 로 저장되어
+    **새로고침·다른 폰에서도 유지**된다 (`{t, k, name, ids[], at}` — 숨긴 순간 그 카드의 판매 id 목록을 기억).
+  - **숨긴 뒤 같은 고객으로 새 판매가 들어오면** 그 카드는 다시 보이고 숨김 기록은 자동으로 지워진다.
+- **복구 배너** `#custDelUndo` — 목록 맨 위 `방금 지운 고객: {이름}` (여러 명이면 `{이름} 외 N명`) + `↩️ 복구`.
+  누르면 지워 둔 카드를 한 번에 되살린다 (테스트 카드 삭제 직후 토스트 `{이름} 고객 카드를 지웠어요 · ↩️ 복구로 되돌릴 수 있어요`).
+- **하단 일괄 바** — 카드 / 주소를 2·3줄로 분리
+  - 1줄(그대로): `전체 선택` · `📥 CJ 송장 엑셀 (N건)` — `전체 선택` 이 **주소 글자가 없는 고객 카드까지** 체크한다.
+    단 CJ 송장 엑셀은 기존처럼 받는분·연락처·주소가 다 찬 완성 주소만 센다.
+  - 2줄: **`🗑️ 선택 카드 삭제 (N명)`** (`#cjSelDel`) | **`↩️ 카드 복구 (N명)`** (`#cjCardUndo`, 지운 카드 전체 복구)
+  - 3줄(보조): **`주소만 비우기 (N명)`** (`#cjAddrDel`) | **`↩️ 주소 복구`** (`#cjBatchUndo`) — v9 주소 삭제 기능을 작은 점선 알약으로 내림
+  - 카드 안 주소 줄 버튼 라벨: `🗑️ 삭제` → **`주소 비우기`**, `↩️ 복구` 그대로.
+- **동기화 수정 (재발 방지)** — 서버에서 지운 문서가 폰 `localStorage` 에 남아 다시 Firestore 로 올라가던 문제를 고쳤다.
+  - `pushDoc` 은 올리는 중인 문서를 pending 으로 표시하고, 서버 스냅샷(`!fromCache`)에 없는 로컬 문서는
+    pending/tomb 이 아니면 로컬에서 삭제한다(예전에는 앱을 새로 연 폰에 `CL.synced` 가 비어 있어 이 삭제를 건너뛰고 다시 업로드했다).
+  - `applyRemote` ③ 은 **pending 인 로컬 문서만** 올린다. `saveLocal` 은 같은 문서 id 를 다시 저장할 때 예전 tomb/삭제 대기를 풀어 준다.
+
 ## v9 에서 바뀐 것 (2026-12-18)
 
 3번 탭 고객 카드의 **주소 삭제 · 복구** — 주소가 잘못 들어왔거나 오늘 출고에서 빼려고 편집할 때.
@@ -80,6 +104,7 @@
 | `shops/seori/config/auth` | `pinHash` = SHA-256(`seori:` + 비밀번호) |
 | `shops/seori/config/dayclose` | 마감 매출 — `recs`(문서 id → 회차: date · at · total · count · items[] · del) + `listUpdatedAt` (v7) |
 | `shops/seori/config/reghidden` | 단골 숨김 — `keys`(맵: 틱톡↔카톡 짝) + `hiddenUpdatedAt` (v8) |
+| `shops/seori/hiddenCards/{id}` | 고객 카드 숨김 — `t · k · name · ids[] · at` (v10) — 새로고침·다른 폰에서도 같은 카드가 숨겨진다 |
 | `shops/seori/config/prices` · `config/shopinfo` | 자주 쓰는 가격 6개 · 계좌/안내 문구 |
 
 주소록은 **한 사람 = 한 문서**다. 문서 id 는 이름(이름이 없으면 전화번호)에서 만든 고정값이라
@@ -98,7 +123,7 @@
 ```
 index.html              앱 전체 (화면 + 저장 + 실시간 동기화)
 manifest.webmanifest    홈 화면 설치 정보
-sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v8`
+sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v10`
 icon-192/512/180.png    아이콘 (512-maskable 포함)
 tools/make_icons.py     아이콘 다시 만들기
 tests/test_local.py     로컬 검사 (?mock=1 · 클라우드 안 씀) — 51개 확인
@@ -112,6 +137,10 @@ tests/test_cloud_v7.py  v7 클라우드 검사 (기기 두 대 · shops/seori-te
 tests/test_v8.py        v8 검사 (초기화 정상화 · 복구 제거 · 슬롯 삭제 · 카톡 기억 보존) — 63개
 tests/test_cloud_v8.py  v8 클라우드 검사 (기기 두 대 · shops/seori-test · 단골 숨김 실시간 공유) — 12개
 tests/test_v8_live_readonly.py  배포 주소 읽기 전용 검사 (초기화는 누르지 않음 · 실제 매장 데이터 보호)
+tests/test_v9_addr_del.py       v9 회귀 검사 (주소 비우기·복구 · 선택 일괄 주소 비우기·복구 · CJ 완성 주소만) — 73개
+tests/test_v10_card_del.py      v10 검사 (카드 삭제·복구 배너·선택 카드 삭제·새 판매 재등장·v9 회귀·320/390) — 77개
+tests/test_cloud_v10.py         v10 클라우드 검사 (기기 두 대 · shops/seori-test · hiddenCards 공유 · 서버 삭제 전파/재업로드 방지) — 18개
+tests/test_v10_live_readonly.py 배포 주소 v10 읽기 전용 검사 (아무것도 누르지 않음 · 0명 유지 확인)
 ```
 
 ## 검사

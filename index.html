@@ -1069,7 +1069,7 @@
 
   /* 결과 알림 (내려받았어요 · 저장했어요) */
   .cjtoast{
-    position:fixed;left:20px;right:20px;bottom:calc(184px + env(safe-area-inset-bottom));
+    position:fixed;left:20px;right:20px;bottom:calc(272px + env(safe-area-inset-bottom));
     z-index:60;padding:11px 15px;border-radius:14px;
     background:rgba(31,44,37,.96);color:#FFF8E6;font-size:14px;font-weight:800;line-height:1.35;
     text-align:center;box-shadow:0 14px 26px -14px rgba(0,0,0,.65);word-break:normal;
@@ -1294,6 +1294,88 @@
     .key{height:58px;font-size:26px;border-radius:14px;}
     .key.ok{font-size:19px;}
     .keypad{gap:8px;}
+  }
+
+  /* ══ v10: 고객 카드 자체 삭제 · 복구 ══════════════════════
+     · .carddel : 카드 제목 줄 오른쪽 `🗑️ 카드 삭제` 작은 알약 (코랄)
+     · .delundo : 목록 맨 위 복구 배너 `방금 지운 고객: 왕자 · ↩️ 복구`
+     · .cjrow2  : 하단 바 — `🗑️ 선택 카드 삭제 (N명)` (코랄 꽉 참) + `↩️ 카드 복구 (N명)` (초록)
+     · .cjrow3  : 보조 줄 — `주소만 비우기 (N명)` + `↩️ 주소 복구` (점선 회색, 작게) */
+  .carddel{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:30px;padding:0 10px;border-radius:999px;
+    background:var(--coral-soft);border:1.5px solid rgba(207,83,48,.4);color:var(--coral-d);
+    font-size:12.5px;font-weight:900;letter-spacing:-.03em;line-height:1;white-space:nowrap;
+    transition:transform .1s,background .12s;
+  }
+  .carddel:active{transform:translateY(1px);background:#F8DDD2;}
+
+  .delundo{
+    display:flex;align-items:center;gap:10px;min-width:0;
+    margin:2px 0 10px;padding:9px 9px 9px 12px;border-radius:16px;
+    background:linear-gradient(180deg,#EDF7F0,#DFF1E5);border:2px solid var(--green);
+    box-shadow:0 12px 20px -16px rgba(15,75,52,.85);
+  }
+  .delundo-t{flex:1 1 auto;min-width:0;}
+  .delundo-t b{
+    display:block;font-size:15.5px;font-weight:900;color:var(--green-d);letter-spacing:-.02em;line-height:1.25;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .delundo-t span{display:block;margin-top:2px;font-size:11.5px;font-weight:800;color:#3D6E58;line-height:1.3;}
+  .delundo-go{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:3px;
+    height:40px;padding:0 14px;border-radius:12px;
+    background:linear-gradient(180deg,#238059,var(--green));border:2px solid var(--green-d);color:#fff;
+    font-size:14.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;
+    box-shadow:0 8px 14px -10px rgba(15,75,52,.9);
+  }
+  .delundo-go:active{transform:translateY(1px);}
+
+  .cjrow2{display:flex;align-items:center;gap:6px;min-width:0;}
+  .cjrow2 .cjdel{
+    flex:1.4 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    height:36px;padding:0 6px;border-radius:11px;white-space:nowrap;overflow:hidden;
+    font-size:13px;font-weight:900;letter-spacing:-.03em;line-height:1;
+    background:linear-gradient(180deg,#D9603C,var(--coral));border:2px solid var(--coral-d);color:#fff;
+    box-shadow:0 8px 14px -10px rgba(156,54,25,.9);
+    transition:transform .1s,background .12s,color .12s,border-color .12s;
+  }
+  .cjrow2 .cjdel:active{transform:translateY(1px);}
+  .cjrow2 .cjdel:disabled{
+    background:var(--coral-soft);border-color:rgba(207,83,48,.3);color:var(--coral-d);opacity:.55;box-shadow:none;
+  }
+  .cjrow2 .cjundo{
+    flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    height:36px;padding:0 6px;border-radius:11px;white-space:nowrap;overflow:hidden;
+    font-size:13px;font-weight:900;letter-spacing:-.03em;line-height:1;
+    background:var(--card);border:2px solid var(--line-2);color:#B4A88C;opacity:.8;
+    transition:transform .1s,background .12s,color .12s,border-color .12s;
+  }
+  .cjrow2 .cjundo:not([disabled]){
+    background:linear-gradient(180deg,#238059,var(--green));border-color:var(--green-d);color:#fff;opacity:1;
+    box-shadow:0 8px 14px -10px rgba(15,75,52,.9);
+  }
+  .cjrow2 .cjundo:active{transform:translateY(1px);}
+  .cjrow3{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;}
+  .cjrow3 .cjmini{
+    flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:3px;
+    height:24px;padding:0 9px;border-radius:8px;white-space:nowrap;
+    font-size:11.5px;font-weight:900;letter-spacing:-.03em;line-height:1;
+    background:transparent;border:1.5px dashed var(--line-2);color:var(--sub);
+  }
+  .cjrow3 .cjmini.undo:not([disabled]){
+    background:var(--green-soft);border:1.5px solid rgba(28,107,76,.4);color:var(--green-d);
+  }
+  .cjrow3 .cjmini:disabled{opacity:.55;}
+  .cjrow3 .cjmini:active{transform:translateY(1px);}
+  @media (max-width:340px){
+    .carddel{height:28px;padding:0 8px;font-size:11.5px;}
+    .delundo{padding:8px 8px 8px 10px;gap:8px;}
+    .delundo-t b{font-size:14.5px;}
+    .delundo-go{height:38px;padding:0 11px;font-size:13.5px;}
+    .cjrow2{gap:4px;}
+    .cjrow2 .cjdel,.cjrow2 .cjundo{height:34px;font-size:11.5px;padding:0 4px;border-radius:10px;}
+    .cjrow3{gap:4px;}
+    .cjrow3 .cjmini{font-size:10.5px;padding:0 6px;height:22px;}
   }
 </style>
 </head>
@@ -1547,21 +1629,36 @@
         <div class="hgrp"><span class="warnpill" id="custWarn" hidden>⚠️ 확인 필요 0</span><span class="count" id="custCount">0명</span></div>
       </div>
       <div class="msg" id="custMsg" hidden></div>
+
+      <!-- v10: 방금 지운 고객 카드 복구 배너 — 실수로 지워도 1초 만에 되살린다 -->
+      <div class="delundo" id="custDelUndo" hidden>
+        <div class="delundo-t">
+          <b id="custDelTxt">방금 지운 고객: 왕자</b>
+          <span>고객분류표에서만 치워요 ·</span>
+          <span>매출 합계·공용 주소록은 그대로</span>
+        </div>
+        <button type="button" class="delundo-go" id="custDelUndoBtn" aria-label="방금 지운 고객 카드 복구">↩️ 복구</button>
+      </div>
+
       <div class="cards" id="custList"></div>
 
       <!-- 📥 CJ 송장 엑셀 만들기 — 화면 아래에 떠 있는 바 -->
       <div class="cjbar" id="cjBar">
         <div class="cjrow">
-          <button type="button" class="cjall" id="cjAll" aria-pressed="false" aria-label="주소 있는 고객 전체 선택" title="받는분·연락처·주소 중 하나라도 있는 고객 전체 선택">
+          <button type="button" class="cjall" id="cjAll" aria-pressed="false" aria-label="고객 전체 선택" title="고객 카드 전체 선택 (주소가 없는 고객도 선택돼요)">
             <span class="ckbox" aria-hidden="true">✓</span><span>전체 선택</span>
           </button>
           <button type="button" class="cjgo" id="cjGo" disabled>📥 CJ 송장 엑셀 <b>(0건)</b></button>
         </div>
         <div class="cjrow2">
-          <button type="button" class="tinypill rd sm" id="cjSelDel" disabled title="주소가 있는 고객을 먼저 체크해 주세요">🗑️ 선택 주소 삭제 (0명)</button>
-          <button type="button" class="tinypill sm undo" id="cjBatchUndo" disabled title="되살릴 일괄 삭제 기록이 없어요">↩️ 주소 복구</button>
+          <button type="button" class="cjdel" id="cjSelDel" disabled title="전체 선택하거나 지울 고객을 먼저 체크해 주세요">🗑️ 선택 카드 삭제 (0명)</button>
+          <button type="button" class="cjundo" id="cjCardUndo" disabled title="되살릴 고객 카드가 없어요">↩️ 카드 복구</button>
         </div>
-        <p class="cjnote" id="cjNote">체크한 고객 주소로 CJ 로이스 32열 엑셀을 만들어요 · 주소가 덜 찬 고객은 엑셀에서 빼요</p>
+        <div class="cjrow3">
+          <button type="button" class="cjmini" id="cjAddrDel" disabled title="주소를 비울 고객을 먼저 체크해 주세요">주소만 비우기 (0명)</button>
+          <button type="button" class="cjmini undo" id="cjBatchUndo" disabled title="되살릴 주소가 없어요">↩️ 주소 복구</button>
+        </div>
+        <p class="cjnote" id="cjNote">체크한 고객 → 📥 CJ 송장 엑셀 · 🗑️ 카드 삭제 · 주소가 덜 찬 고객은 엑셀에서 빼요</p>
       </div>
 
       <div class="cjtoast" id="cjToast" role="status" aria-live="polite"></div>
@@ -1773,7 +1870,8 @@
     entry:  'seori.entry.v1.',
     reg:    'seori.regular.v1.',
     addr:   'seori.addr.v1.',
-    addrdb: 'seori.addrdb.v1.'      /* 기존 고객 주소록 — 한 사람 = 한 문서 */
+    addrdb: 'seori.addrdb.v1.',     /* 기존 고객 주소록 — 한 사람 = 한 문서 */
+    hiddenCards: 'seori.hiddenCards.v1.'   /* v10: 고객분류표에서 숨긴 고객 카드 — 한 사람 = 한 문서 */
   };
 
   function readObjects(prefix){
@@ -1982,10 +2080,10 @@
   var CL = {
     fs: null, db: null, authMod: null, on: false, ready: false, uid: '',
     state: 'boot', pinHash: '', authRef: null, unsubs: [],
-    synced: { entries: {}, regulars: {}, addrs: {}, addrdb: {} },
-    pending: { entries: {}, regulars: {}, addrs: {}, addrdb: {}, auth: {},
-               'entries:del': {}, 'regulars:del': {}, 'addrs:del': {}, 'addrdb:del': {} },
-    tomb: { entries: {}, regulars: {}, addrs: {}, addrdb: {} },
+    synced: { entries: {}, regulars: {}, addrs: {}, addrdb: {}, hiddenCards: {} },
+    pending: { entries: {}, regulars: {}, addrs: {}, addrdb: {}, hiddenCards: {}, auth: {},
+               'entries:del': {}, 'regulars:del': {}, 'addrs:del': {}, 'addrdb:del': {}, 'hiddenCards:del': {} },
+    tomb: { entries: {}, regulars: {}, addrs: {}, addrdb: {}, hiddenCards: {} },
     flushTimer: 0, retryTimer: 0, warned: false
   };
 
@@ -2005,17 +2103,17 @@
   function loadQueues(){
     var p = lsJson(P.pending, null) || {};
     var t = lsJson(P.tomb, null) || {};
-    ['entries','regulars','addrs','addrdb','auth','entries:del','regulars:del','addrs:del','addrdb:del'].forEach(function(k){
+    ['entries','regulars','addrs','addrdb','hiddenCards','auth','entries:del','regulars:del','addrs:del','addrdb:del','hiddenCards:del'].forEach(function(k){
       CL.pending[k] = p[k] || {};
     });
-    ['entries','regulars','addrs','addrdb'].forEach(function(k){ CL.tomb[k] = t[k] || {}; });
+    ['entries','regulars','addrs','addrdb','hiddenCards'].forEach(function(k){ CL.tomb[k] = t[k] || {}; });
     pruneTomb();
   }
   function savePending(){ lsSet(P.pending, JSON.stringify(CL.pending)); }
   function saveTomb(){ lsSet(P.tomb, JSON.stringify(CL.tomb)); }
   function pruneTomb(){
     var cut = Date.now() - 7 * 864e5;
-    ['entries','regulars','addrs','addrdb'].forEach(function(k){
+    ['entries','regulars','addrs','addrdb','hiddenCards'].forEach(function(k){
       Object.keys(CL.tomb[k]).forEach(function(id){ if (Number(CL.tomb[k][id]) < cut) delete CL.tomb[k][id]; });
     });
     saveTomb();
@@ -2086,6 +2184,7 @@
     if (kind === 'entries') return K.entry;
     if (kind === 'regulars') return K.reg;
     if (kind === 'addrdb') return K.addrdb;
+    if (kind === 'hiddenCards') return K.hiddenCards;
     return K.addr;
   }
   function localKeyOf(kind, id){ return prefixOf(kind) + id; }
@@ -2118,6 +2217,11 @@
       id: id, name: String(r.name || ''), phone: String(r.phone || ''),
       addr: String(r.addr || ''), kakao: String(r.kakao || ''), ts: String(r.ts || ''), updatedAt: Number(r.updatedAt) || 0
     };
+    if (kind === 'hiddenCards') return {
+      id: id, t: String(r.t || ''), k: String(r.k || ''), name: String(r.name || ''),
+      ids: Array.isArray(r.ids) ? r.ids.map(function(x){ return String(x); }).filter(function(x){ return !!x; }) : [],
+      at: Number(r.at) || 0, updatedAt: Number(r.updatedAt) || 0
+    };
     var alias = String(r.alias || '');
     if (!alias) { try { alias = decodeURIComponent(id); } catch (e) {} }
     return {
@@ -2143,6 +2247,12 @@
   function saveLocal(kind, id, rec){
     var doc = cleanDoc(kind, id, rec);
     doc.updatedAt = Date.now();
+    /* v10: 같은 문서 id 를 다시 만들 때(예: 숨김 → 복구 → 다시 숨김) 예전 삭제 기억(tomb)이
+       남아 있으면 방금 올린 문서가 곧바로 지워진다 → 새로 저장할 때 tomb·삭제 대기를 풀어 준다 */
+    if (CL.tomb[kind] && CL.tomb[kind][id]){ delete CL.tomb[kind][id]; saveTomb(); }
+    if (CL.pending[kind + ':del'] && CL.pending[kind + ':del'][id]){
+      delete CL.pending[kind + ':del'][id]; savePending();
+    }
     lsSet(localKeyOf(kind, id), JSON.stringify(doc));
     pushDoc(kind, id, doc);
     return doc;
@@ -2164,10 +2274,10 @@
   function clearPending(kind, id){ if (CL.pending[kind]) delete CL.pending[kind][id]; savePending(); }
 
   function pushDoc(kind, id, doc){
-    if (!CL.on){
-      markPending(kind, id);
-      return;
-    }
+    /* v10: 올리는 중인 문서는 pending 으로 표시 — 전송이 끝나기 전에 들어온 스냅샷에서
+       `서버에 없는 로컬 문서` 로 오해받아 지워지지 않게 한다 */
+    markPending(kind, id);
+    if (!CL.on) return;
     var fs = CL.fs;
     fs.setDoc(docRef(kind, id), doc, { merge: true }).then(function(){
       clearPending(kind, id);
@@ -2293,7 +2403,7 @@
 
   function startRealtime(){
     if (!CL.fs || !CL.db) return;
-    ['entries','regulars','addrs','addrdb'].forEach(watchColl);
+    ['entries','regulars','addrs','addrdb','hiddenCards'].forEach(watchColl);
     var fs = CL.fs;
     var un = fs.onSnapshot(CL.authRef, function(snap){
       if (snap && snap.exists && snap.exists()){
@@ -2330,14 +2440,15 @@
     var changed = false;
     var before = localIdList(kind);
 
-    /* ① 다른 기기에서 지운 것 → 여기에도 반영 (서버가 확인해 준 목록일 때만) */
+    /* ① 다른 기기에서 지운 것 → 여기에도 반영 (서버가 확인해 준 목록일 때만)
+       v10: 앱을 새로 연 폰은 sync[id] 가 비어 있어, 예전에는 서버에서 지운 문서를 그대로 두고
+       ③에서 다시 업로드(=부활)했다. 이제 pending/tomb 이 아닌 로컬 문서는 서버에서 지워진 것으로 본다. */
     if (!fromCache){
       before.forEach(function(id){
         if (remote[id]) return;
         if (CL.pending[kind][id]) return;
         if (CL.pending[kind + ':del'] && CL.pending[kind + ':del'][id]) return;
         if (CL.tomb[kind][id]) return;
-        if (!sync[id]) return;
         lsDel(localKeyOf(kind, id));
         changed = true;
       });
@@ -2366,14 +2477,16 @@
       sync[id] = true;
     });
 
-    /* ③ 이 기기에만 있는 것 → 클라우드로 올린다 */
+    /* ③ 이 기기에만 있는 것 → 클라우드로 올린다
+       v10: 오프라인에서 저장해 pending 인 문서만 올린다. pending 이 아닌데 서버에 없는 문서는
+       서버에서 지워진 것이므로 다시 올리지 않는다 (예전 동기화에서 되살아나던 문제). */
     localIdList(kind).forEach(function(id){
       if (remote[id]) return;
       if (CL.tomb[kind][id]) return;
       if (CL.pending[kind + ':del'] && CL.pending[kind + ':del'][id]) return;
+      if (!CL.pending[kind][id]) return;
       var doc = readLocal(kind, id);
       if (!doc) return;
-      markPending(kind, id);
       pushDoc(kind, id, doc);
     });
     if (changed) afterRemoteChange();
@@ -2394,7 +2507,7 @@
   function flushPending(){
     if (!CL.on) return;
     var jobs = [];
-    ['entries','regulars','addrs','addrdb'].forEach(function(kind){
+    ['entries','regulars','addrs','addrdb','hiddenCards'].forEach(function(kind){
       Object.keys(CL.pending[kind] || {}).forEach(function(id){
         var doc = readLocal(kind, id);
         if (!doc) { clearPending(kind, id); return; }
@@ -3315,6 +3428,86 @@
   }
   loadAddrUndo();
 
+  /* ── v10: 고객 카드 삭제(숨김) · 복구 ───────────────────────────────
+     · 카드(고객분류표 항목)만 숨긴다 — 판매 내역(entries)·매출 합계·공용 주소록(addrDB)은 그대로.
+     · 숨김 기록은 이 기기(seori.hiddenCards.v1.<문서id>) + Firestore
+       `shops/seori/hiddenCards/{id}` 로 저장되어 새로고침·다른 폰에서도 같은 카드가 숨겨진다.
+     · 숨긴 뒤 같은 고객으로 새 판매가 들어오면(숨겼을 때 없던 판매 id 가 생기면)
+       그 카드는 다시 보이고 숨김 기록은 자동으로 지워진다. */
+  var hiddenCardList = [];        /* 지금 숨겨진 카드 중 현재 목록에 걸린 숨김 기록 (at 오름차순) */
+
+  function hcDocId(t, k){
+    var s = 'c:' + acNorm(t) + '|' + acNorm(k);
+    try {
+      var b = btoa(unescape(encodeURIComponent(s)));
+      return 'c' + b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch (e) {
+      return 'c' + s.replace(/[^0-9A-Za-z_-]/g, '_');
+    }
+  }
+  function hcList(){
+    return readObjects(K.hiddenCards).map(function(r){
+      return {
+        id: String(r.id || r.__key || ''),
+        t: String(r.t || ''), k: String(r.k || ''), name: String(r.name || ''),
+        ids: Array.isArray(r.ids) ? r.ids.map(function(x){ return String(x); }) : [],
+        at: Number(r.at) || 0, updatedAt: Number(r.updatedAt) || 0
+      };
+    }).filter(function(r){ return r.id && (acNorm(r.t) || acNorm(r.k)); })
+      .sort(function(a, b){ return (a.at - b.at) || a.id.localeCompare(b.id); });
+  }
+  function hcMatches(rec, g){
+    var T = acNorm(g.tiktok), K = acNorm(g.kakao), rt = acNorm(rec.t), rk = acNorm(rec.k);
+    if (T && rt && T === rt) return true;
+    if (K && rk && K === rk) return true;
+    return false;
+  }
+  function hcHidesGroup(rec, g){
+    /* 숨김 기록에 없는 새 판매 id 가 생겼으면 → 카드가 다시 보인다 */
+    if (!g.entries.length) return false;
+    for (var i = 0; i < g.entries.length; i++){
+      if (rec.ids.indexOf(g.entries[i].id) === -1) return false;
+    }
+    return true;
+  }
+  function hcHideKeys(keys, baseAt){
+    var base = Number(baseAt) || Date.now(), n = 0;
+    (keys || []).forEach(function(k, idx){
+      var g = custKeyMap[k];
+      if (!g) return;
+      saveLocal('hiddenCards', hcDocId(g.tiktok, g.kakao), {
+        t: g.tiktok || '', k: g.kakao || '', name: g.name || '',
+        ids: g.entries.map(function(e){ return e.id; }),
+        at: base + idx
+      });
+      delete cjSel[k];
+      n++;
+    });
+    if (n){ state = loadState(); renderCustomers(); }
+    return n;
+  }
+  function hcRestoreAll(list){
+    var rows = Array.isArray(list) ? list : hcList();
+    var n = 0;
+    rows.forEach(function(r){
+      if (!r || !r.id) return;
+      removeLocal('hiddenCards', r.id);
+      n++;
+    });
+    if (n){ state = loadState(); renderCustomers(); }
+    return n;
+  }
+  function paintDelUndo(){
+    var box = $('#custDelUndo');
+    if (!box) return;
+    var n = hiddenCardList.length;
+    box.hidden = !n;
+    if (!n) return;
+    var last = hiddenCardList[n - 1];
+    var nm = last.name || last.t || last.k || '이름 없음';
+    $('#custDelTxt').textContent = '방금 지운 고객: ' + nm + (n > 1 ? ' 외 ' + (n - 1) + '명' : '');
+  }
+
   function custSearchBlob(g, a){
     return [g.tiktok, g.kakao, a && a.name, a && a.phone, a && a.addr].join(' ').toLowerCase();
   }
@@ -3377,9 +3570,32 @@
   function renderCustomers(){
     addrFillFromDB();
     paintDBBadge();
-    var groups = groupEntries(state.entries).sort(function(a, b){
+    var allGroups = groupEntries(state.entries).sort(function(a, b){
       return b.total - a.total || a.firstNo - b.firstNo;
     });
+    /* v10: 지운 고객 카드(hiddenCards)는 고객분류표에서만 뺀다 — state.entries·addrDB 는 그대로 */
+    var hcs = hcList();
+    var liveHc = [];
+    var groups = allGroups.filter(function(g){
+      for (var i = 0; i < hcs.length; i++){
+        var r = hcs[i];
+        if (!r || !hcMatches(r, g)) continue;
+        if (hcHidesGroup(r, g)){ liveHc.push(r); return false; }
+        /* 같은 고객으로 새 판매가 들어왔다 → 숨김 자동 해제 */
+        removeLocal('hiddenCards', r.id);
+        hcs[i] = null;
+      }
+      return true;
+    });
+    hiddenCardList = [];
+    var seenHc = {};
+    liveHc.sort(function(a, b){ return (a.at - b.at) || a.id.localeCompare(b.id); }).forEach(function(r){
+      if (seenHc[r.id]) return;
+      seenHc[r.id] = 1;
+      hiddenCardList.push(r);
+    });
+    paintDelUndo();
+
     custGroups = groups;
     custKeyMap = {};
     groups.forEach(function(g){ custKeyMap[g.key] = g; });
@@ -3387,7 +3603,10 @@
     $('#custCount').textContent = groups.length + '명';
     var box = $('#custList');
     if (!groups.length){
-      box.innerHTML = '<div class="empty"><b>👥</b>아직 손님이 없어요.<br>판매를 등록하면 여기에 손님이 모여요.</div>';
+      var hidN = hiddenCardList.length;
+      box.innerHTML = hidN
+        ? '<div class="empty"><b>👥</b>지운 고객 카드 ' + hidN + '명을 뺀 목록이에요.<br>위 ↩️ 복구로 되돌릴 수 있어요.</div>'
+        : '<div class="empty"><b>👥</b>아직 손님이 없어요.<br>판매를 등록하면 여기에 손님이 모여요.</div>';
       var w0 = $('#custWarn');
       if (w0) w0.hidden = true;
       applyCustSearch();
@@ -3404,14 +3623,13 @@
       var aliasKey = primaryAddrAlias(g);
       var canUndo = !!addrUndo[aliasKey];
 
-      /* CJ 송장에 넣을 수 있는 완성 주소인지 / 체크는 주소 칸에 글자가 하나라도 있으면 가능 */
+      /* CJ 송장에 넣을 수 있는 완성 주소인지 / 체크는 v10 부터 주소와 상관없이 모든 고객 카드 가능 */
       var canPick = addrComplete(a);
       var hasAddrText = hasAnyAddr(a);
-      var canCheck = hasAddrText;
-      var picked = !!cjSel[g.key] && canCheck;
-      var pick = '<label class="pick" title="체크해서 CJ 송장 · 주소 삭제에 사용">'
+      var picked = !!cjSel[g.key];
+      var pick = '<label class="pick" title="체크해서 CJ 송장 · 카드 삭제 · 주소 비우기에 사용">'
         + '<input type="checkbox" class="ckin" data-pick="' + esc(g.key) + '" aria-label="' + esc(g.name) + ' 선택"'
-        + (canCheck ? '' : ' disabled') + (picked ? ' checked' : '') + '>'
+        + (picked ? ' checked' : '') + '>'
         + '<span class="ckbox" aria-hidden="true">✓</span></label>';
 
       /* 산 상품 번호 — `#1 5,000 · #4 10,000` (많으면 앞 8개 + N개) */
@@ -3447,6 +3665,7 @@
           + '<div class="cust-titlerow">' + pick
             + '<h3 class="cust-name">' + esc(g.name) + '</h3>'
             + (canPick ? '' : '<span class="ckneed">주소 필요</span>')
+            + '<button type="button" class="carddel" data-act="del-card" title="이 고객 카드를 고객분류표에서 치워요 · ↩️ 복구로 되돌릴 수 있어요" aria-label="' + esc(g.name) + ' 고객 카드 삭제"><span aria-hidden="true">🗑️</span> 카드 삭제</button>'
           + '</div>'
           + '<div class="cust-tags">'
             + (g.tiktok ? '<span class="tag tik">틱톡 ' + esc(g.tiktok) + '</span>' : '')
@@ -3467,8 +3686,8 @@
           + '<div class="addr-t">'
             + '<span class="addr-tt"><span aria-hidden="true">📮</span>주소 등록' + adTag + '</span>'
             + '<span class="addr-acts">'
-              + '<button type="button" class="tinypill rd sm" data-act="del-addr" title="이 주소 지우기 · ↩️ 복구로 되돌릴 수 있어요" aria-label="' + esc(g.name) + ' 주소 삭제"' + (hasAddrText ? '' : ' disabled') + '>🗑️ 삭제</button>'
-              + '<button type="button" class="tinypill sm undo" data-act="undo-addr" title="방금 지운 주소 되돌리기" aria-label="' + esc(g.name) + ' 주소 복구"' + (canUndo ? '' : ' disabled') + '>↩️ 복구</button>'
+              + '<button type="button" class="tinypill rd sm" data-act="del-addr" title="이 카드의 주소만 비우기 · 카드·매출·주소록은 그대로" aria-label="' + esc(g.name) + ' 주소 비우기"' + (hasAddrText ? '' : ' disabled') + '>주소 비우기</button>'
+              + '<button type="button" class="tinypill sm undo" data-act="undo-addr" title="방금 비운 주소 되돌리기" aria-label="' + esc(g.name) + ' 주소 복구"' + (canUndo ? '' : ' disabled') + '>↩️ 복구</button>'
             + '</span>'
           + '</div>'
           + warn
@@ -3629,11 +3848,13 @@
       return hasAnyAddr(findAddr(state.addrs, custKeyMap[k]));
     });
   }
+  function selCardKeys(){
+    /* 체크된 고객 카드 전부 (v10 — 주소 글자가 없어도 선택 가능) */
+    return Object.keys(cjSel).filter(function(k){ return cjSel[k] && custKeyMap[k]; });
+  }
   function paintCjBar(){
-    /* 주소가 비워진 카드는 선택에서도 뺀다 */
-    Object.keys(cjSel).forEach(function(k){
-      if (!custKeyMap[k] || !hasAnyAddr(findAddr(state.addrs, custKeyMap[k]))) delete cjSel[k];
-    });
+    /* 목록에 없는(지운 카드·사라진 카드) 선택은 정리한다. 주소가 비어도 선택은 유지 (v10) */
+    Object.keys(cjSel).forEach(function(k){ if (!custKeyMap[k]) delete cjSel[k]; });
     var btn = $('#cjGo');
     if (!btn) return;
     var n = cjSelCount();
@@ -3641,24 +3862,40 @@
     btn.innerHTML = '📥 CJ 송장 엑셀 <b>(' + n + '건)</b>';
     var delBtn = $('#cjSelDel');
     if (delBtn){
-      var m = selAddrKeys().length;
+      var m = selCardKeys().length;
       delBtn.disabled = !m;
-      delBtn.textContent = '🗑️ 선택 주소 삭제 (' + m + '명)';
-      delBtn.title = m ? '체크한 ' + m + '명의 주소만 지워요 · 판매 내역·주소록은 그대로'
-                       : '주소가 있는 고객을 먼저 체크해 주세요';
+      delBtn.textContent = '🗑️ 선택 카드 삭제 (' + m + '명)';
+      delBtn.title = m ? '체크한 ' + m + '명의 고객 카드를 고객분류표에서 치워요 · 매출 합계·주소록은 그대로'
+                       : '전체 선택하거나 지울 고객을 먼저 체크해 주세요';
+    }
+    var cardUndoBtn = $('#cjCardUndo');
+    if (cardUndoBtn){
+      var cn = hiddenCardList.length;
+      cardUndoBtn.disabled = !cn;
+      cardUndoBtn.textContent = cn ? '↩️ 카드 복구 (' + cn + '명)' : '↩️ 카드 복구';
+      cardUndoBtn.title = cn ? '방금 지운 고객 카드 ' + cn + '명 되살리기'
+                             : '되살릴 고객 카드가 없어요';
+    }
+    var addrDelBtn = $('#cjAddrDel');
+    if (addrDelBtn){
+      var am = selAddrKeys().length;
+      addrDelBtn.disabled = !am;
+      addrDelBtn.textContent = '주소만 비우기 (' + am + '명)';
+      addrDelBtn.title = am ? '체크한 ' + am + '명의 주소만 비워요 · 고객 카드·매출 내역·주소록은 그대로'
+                            : '주소를 비울 고객을 먼저 체크해 주세요';
     }
     var undoBtn = $('#cjBatchUndo');
     if (undoBtn){
       var bn = batchAddrUndo.length;
       undoBtn.disabled = !bn;
       undoBtn.textContent = bn ? '↩️ 주소 복구 (' + bn + '명)' : '↩️ 주소 복구';
-      undoBtn.title = bn ? '방금 일괄 삭제한 ' + bn + '명의 주소 되돌리기'
-                         : '되살릴 일괄 삭제 기록이 없어요';
+      undoBtn.title = bn ? '방금 비운 ' + bn + '명의 주소 되돌리기'
+                         : '되살릴 주소가 없어요';
     }
     var all = $('#cjAll');
     if (all){
-      /* 전체 선택 = 목록에서 체크 가능한(주소 칸에 글자가 있는) 고객 전부 */
-      var pick = $$('#custList .cust').filter(function(c){ return c.getAttribute('data-has') === '1'; });
+      /* 전체 선택 = 목록의 모든 고객 카드 (v10 — 주소 글자 없는 고객도 포함) */
+      var pick = $$('#custList .cust');
       var on = pick.length > 0 && pick.every(function(c){ return cjSel[c.getAttribute('data-key')]; });
       all.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
@@ -3666,11 +3903,11 @@
 
   $('#cjAll').addEventListener('click', function(){
     var pressed = this.getAttribute('aria-pressed') === 'true';
-    var pick = $$('#custList .cust').filter(function(c){ return c.getAttribute('data-has') === '1'; });
+    var pick = $$('#custList .cust');
     if (!pick.length){
       cjToast($('#custSearch').value.trim()
-        ? '찾은 고객 중에 주소가 있는 사람이 없어요'
-        : '주소(받는분·연락처·주소)를 넣은 고객이 아직 없어요');
+        ? '찾은 고객이 없어요'
+        : '지울 고객 카드가 아직 없어요');
       return;
     }
     pick.forEach(function(c){
@@ -3683,10 +3920,32 @@
     cjToast(pressed ? '선택을 풀었어요' : pick.length + '명 선택했어요');
   });
 
-  /* ── v9: 선택한 고객 주소만 한 번에 삭제 · 되돌리기 ───────────── */
+  /* ── v10: 선택한 고객 카드를 한 번에 삭제 · 되돌리기 ──
+     · 전체 선택 → `🗑️ 선택 카드 삭제 (N명)` → 고객분류표에서만 치운다
+     · 실수로 지워도 목록 위 `방금 지운 고객: 왕자 · ↩️ 복구` 배너 · `↩️ 카드 복구 (N명)` 로 1초 만에 원복 */
   $('#cjSelDel').addEventListener('click', function(){
+    var keys = selCardKeys();
+    if (!keys.length){ cjToast('전체 선택하거나 지울 고객을 먼저 체크해 주세요'); return; }
+    var n = hcHideKeys(keys, Date.now());
+    if (n) toast('고객 카드 ' + n + '명을 지웠어요 · ↩️ 복구로 되돌릴 수 있어요');
+  });
+
+  $('#cjCardUndo').addEventListener('click', function(){
+    if (!hiddenCardList.length){ cjToast('되살릴 고객 카드가 없어요'); return; }
+    var n = hcRestoreAll(hiddenCardList.slice());
+    if (n) toast('고객 카드 ' + n + '명을 되살렸어요');
+  });
+
+  $('#custDelUndoBtn').addEventListener('click', function(){
+    if (!hiddenCardList.length) return;
+    var n = hcRestoreAll(hiddenCardList.slice());
+    if (n) toast('고객 카드 ' + n + '명을 되살렸어요');
+  });
+
+  /* ── v9: 선택한 고객 주소만 한 번에 비우기 · 되돌리기 ───────────── */
+  $('#cjAddrDel').addEventListener('click', function(){
     var keys = selAddrKeys();
-    if (!keys.length){ cjToast('주소가 있는 고객을 먼저 체크해 주세요'); return; }
+    if (!keys.length){ cjToast('주소를 비울 고객을 먼저 체크해 주세요'); return; }
     var snaps = [];
     keys.forEach(function(k){
       var g = custKeyMap[k];
@@ -3700,7 +3959,7 @@
                 src: a.src || 'manual', confirmed: !!a.confirmed }
       });
     });
-    if (!snaps.length){ cjToast('지울 주소가 없어요'); return; }
+    if (!snaps.length){ cjToast('비울 주소가 없어요'); return; }
     /* 선택 일괄 삭제 스냅샷 — 바로 전에 지운 묶음 하나만 기억한다 */
     batchAddrUndo = snaps;
     saveBatchUndo();
@@ -3710,7 +3969,7 @@
     });
     state = loadState();
     renderCustomers();
-    toast('주소 ' + snaps.length + '명을 지웠어요 · ↩️ 주소 복구로 되돌릴 수 있어요');
+    toast('주소 ' + snaps.length + '명을 비웠어요 · ↩️ 주소 복구로 되돌릴 수 있어요');
   });
 
   $('#cjBatchUndo').addEventListener('click', function(){
@@ -3993,6 +4252,12 @@
 
     if (act === 'kakao'){
       openKakaoSheet(g.tiktok);
+      return;
+    }
+
+    if (act === 'del-card'){
+      /* v10: 이 고객 카드 하나만 고객분류표에서 치운다 — 매출 내역·공용 주소록은 그대로 */
+      if (hcHideKeys([g.key], Date.now())) toast(g.name + ' 고객 카드를 지웠어요 · ↩️ 복구로 되돌릴 수 있어요');
       return;
     }
 
