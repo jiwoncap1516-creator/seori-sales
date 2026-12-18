@@ -650,6 +650,7 @@
     opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease;
   }
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast.wrap{white-space:normal;border-radius:18px;line-height:1.35;width:max-content;max-width:calc(100vw - 36px);}
   @media (prefers-reduced-motion:reduce){ .toast{transition:none;} }
 
   /* ══ 클립보드가 막혔을 때 — 선택 복사 시트 ══════════════════════ */
@@ -704,7 +705,26 @@
   .cust-stats b{display:block;font-size:clamp(19px,5.4vw,22px);font-weight:900;color:var(--ink);letter-spacing:-.02em;white-space:nowrap;line-height:1.3;font-variant-numeric:tabular-nums;}
 
   .addr{margin-top:12px;padding-top:10px;border-top:2px dashed var(--line);display:flex;flex-direction:column;gap:8px;}
-  .addr-t{font-size:16px;font-weight:900;color:var(--green-d);display:flex;align-items:center;gap:5px;line-height:1.2;}
+  .addr-t{font-size:16px;font-weight:900;color:var(--green-d);display:flex;align-items:center;justify-content:space-between;gap:6px;line-height:1.2;}
+  /* ── v9: 📮 주소 등록 제목 줄 오른쪽 🗑️ 삭제 · ↩️ 복구 미니 알약 버튼 ──
+     · .addr-tt   : 왼쪽 제목 묶음 (📮 주소 등록 + ✅ 확인됨 / 📒 주소록 태그)
+     · .addr-acts : 오른쪽 미니 버튼 묶음 (.tinypill.sm 높이 24px 그대로)
+     · 삭제 = 코랄(.rd) · 복구 = 평소엔 비활성(회색) → 되돌릴 주소가 생기면 초록(.undo:not([disabled])) */
+  .addr-tt{display:inline-flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;}
+  .addr-tt .ad-tag{margin-left:0;}
+  .addr-acts{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;}
+  .addr-acts .tinypill{height:24px;padding:0 7px;font-size:11.5px;border-radius:7px;letter-spacing:-.03em;}
+  .addr-acts .tinypill.undo:not([disabled]){
+    background:var(--green);border-color:var(--green-d);color:#fff;
+    box-shadow:0 5px 10px -7px rgba(15,75,52,.85);
+  }
+  .addr-acts .tinypill:active{transform:translateY(1px);}
+  @media (max-width:340px){
+    .addr-t{gap:4px;font-size:14.5px;}
+    .addr-tt{gap:4px;}
+    .addr-acts{gap:3px;}
+    .addr-acts .tinypill{height:23px;padding:0 5px;font-size:10.5px;border-radius:6px;}
+  }
   .afield{display:flex;align-items:center;gap:8px;min-width:0;cursor:text;}
   .afield.top{align-items:flex-start;}
   .af-lab{flex:0 0 56px;font-size:16px;font-weight:800;color:var(--sub);white-space:nowrap;line-height:1.2;}
@@ -1035,6 +1055,14 @@
   .cjgo b{font-variant-numeric:tabular-nums;}
   .cjgo:disabled{background:var(--paper);color:#A79B80;border-color:var(--line-2);box-shadow:none;}
   .cjgo:not(:disabled):active{transform:translateY(1px);}
+  /* v9: 선택한 고객 주소만 한 번에 삭제 · 되돌리기 (CJ 바 두 번째 작은 줄) */
+  .cjrow2{display:flex;align-items:center;gap:6px;}
+  .cjrow2 .tinypill{flex:1 1 0;min-width:0;height:28px;padding:0 6px;font-size:11.5px;border-radius:9px;letter-spacing:-.03em;gap:3px;}
+  .cjrow2 .tinypill.undo:not([disabled]){
+    background:var(--green);border-color:var(--green-d);color:#fff;
+    box-shadow:0 5px 10px -7px rgba(15,75,52,.85);
+  }
+  .cjrow2 .tinypill:active{transform:translateY(1px);}
   .cjnote{
     margin:0;font-size:11.5px;font-weight:800;color:var(--sub);line-height:1.25;text-align:center;
   }
@@ -1056,6 +1084,8 @@
     .cjall{font-size:11.5px;gap:5px;padding-right:6px;}
     .cjall .ckbox{width:21px;height:21px;border-radius:6px;font-size:12px;}
     .cjgo{font-size:13.5px;min-height:44px;}
+    .cjrow2{gap:4px;}
+    .cjrow2 .tinypill{height:26px;padding:0 4px;font-size:10.5px;border-radius:8px;}
     .cjnote{font-size:11px;}
     .ckbox{width:27px;height:27px;border-radius:8px;font-size:15px;}
   }
@@ -1522,12 +1552,16 @@
       <!-- 📥 CJ 송장 엑셀 만들기 — 화면 아래에 떠 있는 바 -->
       <div class="cjbar" id="cjBar">
         <div class="cjrow">
-          <button type="button" class="cjall" id="cjAll" aria-pressed="false">
-            <span class="ckbox" aria-hidden="true">✓</span><span>주소 있는 고객 모두</span>
+          <button type="button" class="cjall" id="cjAll" aria-pressed="false" aria-label="주소 있는 고객 전체 선택" title="받는분·연락처·주소 중 하나라도 있는 고객 전체 선택">
+            <span class="ckbox" aria-hidden="true">✓</span><span>전체 선택</span>
           </button>
           <button type="button" class="cjgo" id="cjGo" disabled>📥 CJ 송장 엑셀 <b>(0건)</b></button>
         </div>
-        <p class="cjnote" id="cjNote">체크한 고객 주소로 CJ 로이스 32열 엑셀을 만들어요</p>
+        <div class="cjrow2">
+          <button type="button" class="tinypill rd sm" id="cjSelDel" disabled title="주소가 있는 고객을 먼저 체크해 주세요">🗑️ 선택 주소 삭제 (0명)</button>
+          <button type="button" class="tinypill sm undo" id="cjBatchUndo" disabled title="되살릴 일괄 삭제 기록이 없어요">↩️ 주소 복구</button>
+        </div>
+        <p class="cjnote" id="cjNote">체크한 고객 주소로 CJ 로이스 32열 엑셀을 만들어요 · 주소가 덜 찬 고객은 엑셀에서 빼요</p>
       </div>
 
       <div class="cjtoast" id="cjToast" role="status" aria-live="polite"></div>
@@ -1801,7 +1835,8 @@
           phone: String(v.phone || ''),
           addr: String(v.addr || ''),
           confirmed: !!v.confirmed,
-          src: String(v.src || '')
+          src: String(v.src || ''),
+          cleared: !!v.cleared
         };
       } catch (e) {}
     }
@@ -2088,6 +2123,7 @@
     return {
       alias: alias, name: String(r.name || ''), phone: String(r.phone || ''),
       addr: String(r.addr || ''), confirmed: !!r.confirmed, src: String(r.src || ''),
+      cleared: !!r.cleared,
       updatedAt: Number(r.updatedAt) || 0
     };
   }
@@ -2319,8 +2355,11 @@
       var cur = readLocal(kind, id);
       var rUp = Number(r.updatedAt) || 0;
       var lUp = cur ? (Number(cur.updatedAt) || 0) : -1;
-      if (!cur || lUp < rUp){
-        if (CL.pending[kind][id] && lUp >= rUp) return;
+      /* v9: 다른 폰에서 주소를 지워 둔(cleared) 기록은, 이 폰이 주소록에서 자동으로 다시 채운
+         확인 전(db·미확인) 기록보다 항상 이긴다 — 지운 상태가 다른 폰에도 유지된다 */
+      var remoteClearedWins = !!(r.cleared && cur && cur.src === 'db' && !cur.confirmed);
+      if (!cur || lUp < rUp || remoteClearedWins){
+        if (!remoteClearedWins && CL.pending[kind][id] && lUp >= rUp) return;
         lsSet(localKeyOf(kind, id), JSON.stringify(cleanDoc(kind, id, r)));
         changed = true;
       }
@@ -3227,6 +3266,55 @@
   var custGroups = [];
   var custKeyMap = {};
 
+  /* ── v9: 주소 삭제 · 복구 (오늘 카드 주소만, 공용 주소록 addrDB 는 그대로) ──
+     · 지운 카드에는 addrs 문서에 `cleared:true` 를 남긴다 → 새로고침·다른 폰 동기화 뒤에도
+       addrFillFromDB 가 공용 주소록에서 같은 이름의 주소를 자동으로 다시 채우지 않는다.
+     · 방금 지운 값은 이 기기에도 남겨(새로고침 뒤에도 ↩️ 복구 가능) 되돌릴 수 있다.
+     · `💾 주소 저장` · `✅ 확인` 또는 복구를 하면 cleared 와 스냅샷을 함께 지운다. */
+  var AU_KEY = 'seori.addru.v1';         /* alias → {name, phone, addr, src, confirmed} */
+  var BAU_KEY = 'seori.addru.batch.v1';   /* 선택 일괄 삭제 스냅샷: [{key, alias, snap}] */
+  var addrUndo = {};
+  var batchAddrUndo = [];
+  function loadAddrUndo(){
+    var m = lsJson(AU_KEY, null);
+    addrUndo = (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+    var b = lsJson(BAU_KEY, null);
+    batchAddrUndo = Array.isArray(b)
+      ? b.filter(function(x){ return x && x.alias && x.snap && typeof x.snap === 'object'; }) : [];
+  }
+  function saveAddrUndo(){ lsSet(AU_KEY, JSON.stringify(addrUndo)); }
+  function saveBatchUndo(){ lsSet(BAU_KEY, JSON.stringify(batchAddrUndo)); }
+  function hasAnyAddr(a){
+    return !!(a && (String(a.name || '').trim() || String(a.phone || '').trim() || String(a.addr || '').trim()));
+  }
+  function dropBatchUndo(alias){
+    var before = batchAddrUndo.length;
+    batchAddrUndo = batchAddrUndo.filter(function(x){ return !x || x.alias !== alias; });
+    if (batchAddrUndo.length !== before) saveBatchUndo();
+  }
+  /* 오늘 카드 주소 하나를 비운다 — 공용 주소록(addrDB) · 카톡 기억은 건드리지 않는다.
+     addrs 문서에 cleared:true 로 저장해 새로고침·다른 폰 동기화에도 지워진 상태가 유지된다. */
+  function clearAddrOfAlias(alias, snap){
+    if (snap) { addrUndo[alias] = snap; saveAddrUndo(); }
+    return saveLocal('addrs', addrDocId(alias), {
+      alias: alias, name: '', phone: '', addr: '',
+      src: '', confirmed: false, cleared: true
+    });
+  }
+  /* 방금 지운 주소를 그대로 되살린다 — cleared 해제 · 확인됨 태그도 원래대로 */
+  function restoreAddrOfAlias(alias, snap){
+    var rec = saveLocal('addrs', addrDocId(alias), {
+      alias: alias, name: String(snap.name || ''), phone: String(snap.phone || ''),
+      addr: String(snap.addr || ''), src: snap.src || 'manual',
+      confirmed: !!snap.confirmed, cleared: false
+    });
+    delete addrUndo[alias];
+    saveAddrUndo();
+    dropBatchUndo(alias);
+    return rec;
+  }
+  loadAddrUndo();
+
   function custSearchBlob(g, a){
     return [g.tiktok, g.kakao, a && a.name, a && a.phone, a && a.addr].join(' ').toLowerCase();
   }
@@ -3272,6 +3360,7 @@
     var filled = false;
     groupEntries(state.entries).forEach(function(g){
       var a = findAddr(state.addrs, g);
+      if (a && a.cleared) return;    /* v9: 지운 주소 — 주소록에서 다시 채우지 않는다 */
       if (a && (a.addr || a.phone)) return;
       var db = dbFind(g);
       if (!db) return;
@@ -3307,17 +3396,22 @@
     var needN = 0;
 
     box.innerHTML = groups.map(function(g){
-      var a = findAddr(state.addrs, g) || { name: '', phone: '', addr: '' };
+      var a = findAddr(state.addrs, g) || { name: '', phone: '', addr: '', cleared: false };
       var blob = custSearchBlob(g, a);
-      var st = addrStatus(g, a);
+      var isCleared = !!a.cleared;
+      var st = isCleared ? { kind: 'none', db: null } : addrStatus(g, a);
       if (st.kind === 'new' || st.kind === 'changed') needN++;
+      var aliasKey = primaryAddrAlias(g);
+      var canUndo = !!addrUndo[aliasKey];
 
-      /* 송장에 넣을 수 있는 주소인지 — 다 있으면 체크할 수 있다 */
+      /* CJ 송장에 넣을 수 있는 완성 주소인지 / 체크는 주소 칸에 글자가 하나라도 있으면 가능 */
       var canPick = addrComplete(a);
-      var picked = !!cjSel[g.key];
-      var pick = '<label class="pick" title="CJ 송장에 넣기">'
-        + '<input type="checkbox" class="ckin" data-pick="' + esc(g.key) + '" aria-label="' + esc(g.name) + ' 송장에 넣기"'
-        + (canPick ? '' : ' disabled') + (picked ? ' checked' : '') + '>'
+      var hasAddrText = hasAnyAddr(a);
+      var canCheck = hasAddrText;
+      var picked = !!cjSel[g.key] && canCheck;
+      var pick = '<label class="pick" title="체크해서 CJ 송장 · 주소 삭제에 사용">'
+        + '<input type="checkbox" class="ckin" data-pick="' + esc(g.key) + '" aria-label="' + esc(g.name) + ' 선택"'
+        + (canCheck ? '' : ' disabled') + (picked ? ' checked' : '') + '>'
         + '<span class="ckbox" aria-hidden="true">✓</span></label>';
 
       /* 산 상품 번호 — `#1 5,000 · #4 10,000` (많으면 앞 8개 + N개) */
@@ -3348,7 +3442,7 @@
           + '</div>';
       }
 
-      return '<article class="card cust" data-key="' + esc(g.key) + '" data-search="' + esc(blob) + '" data-full="' + (canPick ? '1' : '0') + '">'
+      return '<article class="card cust" data-key="' + esc(g.key) + '" data-search="' + esc(blob) + '" data-full="' + (canPick ? '1' : '0') + '" data-has="' + (hasAddrText ? '1' : '0') + '"' + (isCleared ? ' data-cleared="1"' : '') + '>'
         + '<div class="cust-head">'
           + '<div class="cust-titlerow">' + pick
             + '<h3 class="cust-name">' + esc(g.name) + '</h3>'
@@ -3370,7 +3464,13 @@
         + '</div>'
         + '<div class="cust-nos"><span class="cn-lab">산 상품</span>' + nos + '</div>'
         + '<div class="addr">'
-          + '<div class="addr-t"><span aria-hidden="true">📮</span>주소 등록' + adTag + '</div>'
+          + '<div class="addr-t">'
+            + '<span class="addr-tt"><span aria-hidden="true">📮</span>주소 등록' + adTag + '</span>'
+            + '<span class="addr-acts">'
+              + '<button type="button" class="tinypill rd sm" data-act="del-addr" title="이 주소 지우기 · ↩️ 복구로 되돌릴 수 있어요" aria-label="' + esc(g.name) + ' 주소 삭제"' + (hasAddrText ? '' : ' disabled') + '>🗑️ 삭제</button>'
+              + '<button type="button" class="tinypill sm undo" data-act="undo-addr" title="방금 지운 주소 되돌리기" aria-label="' + esc(g.name) + ' 주소 복구"' + (canUndo ? '' : ' disabled') + '>↩️ 복구</button>'
+            + '</span>'
+          + '</div>'
           + warn
           + '<label class="afield"><span class="af-lab">받는분</span><input class="in" data-f="name" value="' + esc(a.name) + '" placeholder="받는분 이름" autocomplete="off"></label>'
           + '<label class="afield"><span class="af-lab">연락처</span><input class="in" data-f="phone" type="tel" inputmode="tel" value="' + esc(a.phone) + '" placeholder="010-0000-0000" autocomplete="off"></label>'
@@ -3514,20 +3614,51 @@
 
   /* ── 체크 · 하단 송장 바 ────────────────────────────────────── */
   function cjSelCount(){
+    /* CJ 송장에 실제로 나갈 수 있는 완성 주소(addrComplete)만 센다 */
     var n = 0;
-    Object.keys(cjSel).forEach(function(k){ if (cjSel[k] && custKeyMap[k]) n++; });
+    Object.keys(cjSel).forEach(function(k){
+      if (!cjSel[k] || !custKeyMap[k]) return;
+      if (addrComplete(findAddr(state.addrs, custKeyMap[k]))) n++;
+    });
     return n;
   }
+  function selAddrKeys(){
+    /* 체크된 고객 중 주소 칸(받는분·연락처·주소)에 글자가 하나라도 있는 사람 */
+    return Object.keys(cjSel).filter(function(k){
+      if (!cjSel[k] || !custKeyMap[k]) return false;
+      return hasAnyAddr(findAddr(state.addrs, custKeyMap[k]));
+    });
+  }
   function paintCjBar(){
+    /* 주소가 비워진 카드는 선택에서도 뺀다 */
+    Object.keys(cjSel).forEach(function(k){
+      if (!custKeyMap[k] || !hasAnyAddr(findAddr(state.addrs, custKeyMap[k]))) delete cjSel[k];
+    });
     var btn = $('#cjGo');
     if (!btn) return;
     var n = cjSelCount();
     btn.disabled = !n;
     btn.innerHTML = '📥 CJ 송장 엑셀 <b>(' + n + '건)</b>';
+    var delBtn = $('#cjSelDel');
+    if (delBtn){
+      var m = selAddrKeys().length;
+      delBtn.disabled = !m;
+      delBtn.textContent = '🗑️ 선택 주소 삭제 (' + m + '명)';
+      delBtn.title = m ? '체크한 ' + m + '명의 주소만 지워요 · 판매 내역·주소록은 그대로'
+                       : '주소가 있는 고객을 먼저 체크해 주세요';
+    }
+    var undoBtn = $('#cjBatchUndo');
+    if (undoBtn){
+      var bn = batchAddrUndo.length;
+      undoBtn.disabled = !bn;
+      undoBtn.textContent = bn ? '↩️ 주소 복구 (' + bn + '명)' : '↩️ 주소 복구';
+      undoBtn.title = bn ? '방금 일괄 삭제한 ' + bn + '명의 주소 되돌리기'
+                         : '되살릴 일괄 삭제 기록이 없어요';
+    }
     var all = $('#cjAll');
     if (all){
-      /* `주소 있는 고객 모두` = 목록에 있는(체크 가능한) 고객 전부가 다 찍혔을 때만 켜진다 */
-      var pick = $$('#custList .cust').filter(function(c){ return c.getAttribute('data-full') === '1'; });
+      /* 전체 선택 = 목록에서 체크 가능한(주소 칸에 글자가 있는) 고객 전부 */
+      var pick = $$('#custList .cust').filter(function(c){ return c.getAttribute('data-has') === '1'; });
       var on = pick.length > 0 && pick.every(function(c){ return cjSel[c.getAttribute('data-key')]; });
       all.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
@@ -3535,7 +3666,7 @@
 
   $('#cjAll').addEventListener('click', function(){
     var pressed = this.getAttribute('aria-pressed') === 'true';
-    var pick = $$('#custList .cust').filter(function(c){ return c.getAttribute('data-full') === '1'; });
+    var pick = $$('#custList .cust').filter(function(c){ return c.getAttribute('data-has') === '1'; });
     if (!pick.length){
       cjToast($('#custSearch').value.trim()
         ? '찾은 고객 중에 주소가 있는 사람이 없어요'
@@ -3550,6 +3681,56 @@
     });
     paintCjBar();
     cjToast(pressed ? '선택을 풀었어요' : pick.length + '명 선택했어요');
+  });
+
+  /* ── v9: 선택한 고객 주소만 한 번에 삭제 · 되돌리기 ───────────── */
+  $('#cjSelDel').addEventListener('click', function(){
+    var keys = selAddrKeys();
+    if (!keys.length){ cjToast('주소가 있는 고객을 먼저 체크해 주세요'); return; }
+    var snaps = [];
+    keys.forEach(function(k){
+      var g = custKeyMap[k];
+      if (!g) return;
+      var a = findAddr(state.addrs, g);
+      if (!a || a.cleared || !hasAnyAddr(a)) return;
+      var alias = primaryAddrAlias(g);
+      snaps.push({
+        key: k, alias: alias,
+        snap: { name: a.name || '', phone: a.phone || '', addr: a.addr || '',
+                src: a.src || 'manual', confirmed: !!a.confirmed }
+      });
+    });
+    if (!snaps.length){ cjToast('지울 주소가 없어요'); return; }
+    /* 선택 일괄 삭제 스냅샷 — 바로 전에 지운 묶음 하나만 기억한다 */
+    batchAddrUndo = snaps;
+    saveBatchUndo();
+    snaps.forEach(function(s){
+      clearAddrOfAlias(s.alias, s.snap);
+      delete cjSel[s.key];
+    });
+    state = loadState();
+    renderCustomers();
+    toast('주소 ' + snaps.length + '명을 지웠어요 · ↩️ 주소 복구로 되돌릴 수 있어요');
+  });
+
+  $('#cjBatchUndo').addEventListener('click', function(){
+    if (!batchAddrUndo.length){ cjToast('되살릴 주소가 없어요'); return; }
+    var list = batchAddrUndo.slice();
+    var restored = 0;
+    list.forEach(function(s){
+      if (!s || !s.alias || !s.snap) return;
+      var cur = state.addrs[s.alias] || null;
+      /* 그 사이 새 주소를 직접 저장한 카드는 덮어쓰지 않는다 */
+      if (cur && !cur.cleared && hasAnyAddr(cur)) return;
+      restoreAddrOfAlias(s.alias, s.snap);
+      restored++;
+    });
+    batchAddrUndo = [];
+    saveBatchUndo();
+    state = loadState();
+    renderCustomers();
+    if (restored) toast('주소 ' + restored + '명을 되살렸어요');
+    else cjToast('되살릴 주소가 없어요');
   });
 
   $('#custList').addEventListener('change', function(ev){
@@ -3775,12 +3956,15 @@
       return (B && A) ? (B.total - A.total || A.firstNo - B.firstNo) : 0;
     });
     var out = cjRowsNow(keys);
-    if (!out.n){ cjToast('체크한 고객에 주소가 없어요'); return; }
+    if (!out.n){
+      cjToast(out.skipped ? '체크한 고객 중 받는분·연락처·주소가 다 찬 사람이 없어요' : '체크한 고객에 주소가 없어요');
+      return;
+    }
     var d = new Date();
     var file = '서리CJ송장_' + ymd(d).replace(/-/g, '') + '_' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.xlsx';
     try {
       cjDownload(cjXlsx(out.rows, CJ_WIDTHS, '송장'), file);
-      cjToast('📄 CJ 송장 ' + out.n + '장 내려받았어요', 3000);
+      cjToast('📄 CJ 송장 ' + out.n + '장 내려받았어요' + (out.skipped ? ' · 주소 덜 찬 ' + out.skipped + '명은 빼고' : ''), 3000);
     } catch (e) {
       cjToast('엑셀을 만들지 못했어요 — 다시 눌러 주세요');
     }
@@ -3831,6 +4015,8 @@
         return;
       }
       saveLocal('addrs', addrDocId(rec.alias), rec);
+      /* v9: 확인으로 새 주소가 들어왔으니 지움 표시 · 되돌리기 스냅샷 정리 */
+      delete addrUndo[rec.alias]; saveAddrUndo(); dropBatchUndo(rec.alias);
       /* 주소록(공용)도 같이 갱신 — `✅ 확인` 한 값이 모든 폰의 기준값이 된다 */
       var dbUp = dbFindFor(g, a0);
       if (dbUp){
@@ -3860,6 +4046,8 @@
         alias: alias, name: rec.name, phone: rec.phone, addr: rec.addr,
         src: 'manual', confirmed: true
       });
+      /* v9: 새 주소를 저장했으니 지움 표시 · 되돌리기 스냅샷 정리 */
+      delete addrUndo[alias]; saveAddrUndo(); dropBatchUndo(alias);
       var db0 = dbFindFor(g, findAddr(state.addrs, g));
       if (db0){
         addrDBSave({
@@ -3882,6 +4070,35 @@
         btn.textContent = '💾 주소 저장';
         btn.classList.remove('done');
       }, 1600);
+    } else if (act === 'del-addr'){
+      /* v9: 오늘 카드 주소만 지운다 — 방금 값은 복구 스냅샷에 남기고 공용 주소록은 그대로 둔다 */
+      var curA = findAddr(state.addrs, g);
+      var snap = {
+        name: val('name'), phone: val('phone'), addr: val('addr'),
+        src: curA ? (curA.src || 'manual') : 'manual',
+        confirmed: curA ? !!curA.confirmed : false
+      };
+      if (!snap.name && !snap.phone && !snap.addr){
+        flashLabel(btn, '지울 주소가 없어요', 1400);
+        return;
+      }
+      clearAddrOfAlias(primaryAddrAlias(g), snap);
+      delete cjSel[g.key];
+      state = loadState();
+      renderCustomers();
+      toast('주소를 지웠어요 · ↩️ 복구로 되돌릴 수 있어요');
+    } else if (act === 'undo-addr'){
+      /* v9: 방금 지운 주소 한 번에 되돌리기 */
+      var aliasU = primaryAddrAlias(g);
+      var snapU = addrUndo[aliasU];
+      if (!snapU){
+        flashLabel(btn, '되돌릴 주소가 없어요', 1400);
+        return;
+      }
+      restoreAddrOfAlias(aliasU, snapU);
+      state = loadState();
+      renderCustomers();
+      toast('주소를 되살렸어요');
     } else if (act === 'copy-addr'){
       var rec2 = { name: val('name'), phone: val('phone'), addr: val('addr') };
       var text = [rec2.name, rec2.phone, rec2.addr].filter(function(x){ return x; }).join('\n');
@@ -3891,6 +4108,19 @@
       }
       flashCopy(btn, text, '✅ 복사됐어요');
     }
+  });
+
+  /* v9: 주소 칸에 글자가 있으면 🗑️ 삭제를 살리고, 세 칸이 다 비면 잠근다 */
+  $('#custList').addEventListener('input', function(ev){
+    var card = ev.target.closest ? ev.target.closest('.cust') : null;
+    if (!card) return;
+    var delBtn = card.querySelector('[data-act="del-addr"]');
+    if (!delBtn) return;
+    var has = ['name', 'phone', 'addr'].some(function(f){
+      var el = card.querySelector('[data-f="' + f + '"]');
+      return el && String(el.value || '').trim();
+    });
+    delBtn.disabled = !has;
   });
 
   $('#custSearch').addEventListener('input', applyCustSearch);
@@ -5474,10 +5704,13 @@
   function toast(text){
     var el = $('#toast');
     if (!el) return;
+    var ct = $('#cjToast');
+    if (ct) ct.classList.remove('on');    /* CJ 바 안내 토스트와 겹쳐 보이지 않게 */
     el.textContent = text;
+    el.classList.toggle('wrap', String(text || '').length > 22);
     el.classList.add('on');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ el.classList.remove('on'); }, 1900);
+    toastTimer = setTimeout(function(){ el.classList.remove('on'); }, 2200);
   }
 
   /* ── 📋 카톡 아이디 복사 ──────────────────────────────────── */

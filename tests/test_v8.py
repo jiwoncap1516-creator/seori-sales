@@ -247,7 +247,9 @@ def main():
                "btnRegRestore" not in src and "doRegRestore" not in src, "")
             ok("정적 — 숨김 목록은 seori.regular.hidden.v1 + config/reghidden (기기·클라우드)",
                "seori.regular.hidden.v1" in src and "'config', 'reghidden'" in src and "hidWatch()" in src, "")
-            ok("정적 — sw.js 캐시 버전이 seori-sales-v8", "const CACHE = 'seori-sales-v8';" in sw, "")
+            ok("정적 — sw.js 캐시 버전이 seori-sales-v8 이상 (v9 로 올림)",
+               bool(__import__("re").search(r"const CACHE = 'seori-sales-v(\d+)';", sw))
+               and int(__import__("re").search(r"const CACHE = 'seori-sales-v(\d+)';", sw).group(1)) >= 8, "")
 
             s0 = reg_state(A)
             c0 = chips(A)
