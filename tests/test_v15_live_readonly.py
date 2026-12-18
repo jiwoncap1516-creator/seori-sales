@@ -121,6 +121,7 @@ def rest_entries_dates():
                 "tiktok": (f.get("tiktok", {}) or {}).get("stringValue", ""),
                 "kakao": (f.get("kakao", {}) or {}).get("stringValue", ""),
                 "price": int((f.get("price", {}) or {}).get("integerValue", 0) or 0),
+                "ts": (f.get("ts", {}) or {}).get("stringValue", ""),
             })
         return out
     except Exception as e:  # noqa: BLE001
@@ -142,6 +143,11 @@ def rest_dayclose():
         out = []
         for k, v in mp.items():
             vf = (v or {}).get("mapValue", {}).get("fields", {}) or {}
+            its = []
+            for iv in ((vf.get("items", {}) or {}).get("arrayValue", {}) or {}).get("values", []) or []:
+                inf = (iv or {}).get("mapValue", {}).get("fields", {}) or {}
+                its.append({"ts": (inf.get("ts", {}) or {}).get("stringValue", ""),
+                            "price": int((inf.get("price", {}) or {}).get("integerValue", 0) or 0)})
             out.append({
                 "id": k,
                 "date": (vf.get("date", {}) or {}).get("stringValue", ""),
@@ -149,6 +155,7 @@ def rest_dayclose():
                 "count": int((vf.get("count", {}) or {}).get("integerValue", 0) or 0),
                 "del": (int((vf.get("del", {}) or {}).get("integerValue", 0) or 0)
                         or (1 if (vf.get("del", {}) or {}).get("booleanValue", False) else 0)),
+                "items": its,
             })
         return out
     except Exception as e:  # noqa: BLE001
@@ -532,19 +539,36 @@ def main():
             if isinstance(entries_dates, list):
                 # 운영 entries + config/dayclose(recs) 로 오늘 매출을 GET 만으로 계산해 화면과 대조
                 try:
-                    today_entries_sum = sum(int(e.get("price") or 0) for e in entries_dates if e.get("date") == TODAY)
+                    today_entries = [e for e in entries_dates if e.get("date") == TODAY]
+                    today_entries_sum = sum(int(e.get("price") or 0) for e in today_entries)
+                    seen_ts = set(e.get("ts", "") for e in today_entries if e.get("ts"))
                     dc_recs = rest_dayclose()
                     recs_today = []
                     if isinstance(dc_recs, list):
                         recs_today = [r for r in dc_recs if r.get("date") == TODAY and not r.get("del")]
-                    exp_today = today_entries_sum + sum(int(r.get("total") or 0) for r in recs_today)
-                    ok("★ 4번 탭 오늘 매출 = 운영 entries(오늘) + config/dayclose(오늘 · del 아님) 합계 (GET 대조)",
+                    # 앱과 같은 이중 집계 방지: 입력 내역과 같은 판매(ts)를 담은 마감 회차는 다시 더하지 않는다
+                    exp_today = today_entries_sum
+                    recs_info = []
+                    for r in recs_today:
+                        its = r.get("items") or []
+                        if its and all(it.get("ts") in seen_ts for it in its):
+                            add = 0
+                            recs_info.append((r.get("id"), r.get("total"), len(its), "중복 스냅샷 — 안 더함"))
+                        elif its and any(it.get("ts") in seen_ts for it in its):
+                            add = sum(int(it.get("price") or 0) for it in its if it.get("ts") not in seen_ts)
+                            seen_ts.update(it.get("ts") for it in its if it.get("ts") not in seen_ts)
+                            recs_info.append((r.get("id"), r.get("total"), len(its), f"겹친 품목 빼고 {add}"))
+                        else:
+                            add = int(r.get("total") or 0)
+                            seen_ts.update(it.get("ts") for it in its if it.get("ts"))
+                            recs_info.append((r.get("id"), r.get("total"), len(its), "전부 더함"))
+                        exp_today += add
+                    ok("★ 4번 탭 오늘 매출 = 운영 entries(오늘) + config/dayclose(오늘 · del 아님) 합계 (중복 스냅샷은 한 번만 · GET 대조)",
                        t4["todayAmt"] == f"{exp_today:,}원",
                        {"screen": t4["todayAmt"], "entries_today": today_entries_sum,
-                        "recs_today": [(r.get("id"), r.get("total")) for r in recs_today], "expected": exp_today})
+                        "recs_today": recs_info, "expected": exp_today})
                     st["tab4_rest"] = {"entries_today_sum": today_entries_sum,
-                                       "recs_today": [(r.get("id"), r.get("total")) for r in recs_today],
-                                       "exp_today": exp_today}
+                                       "recs_today": recs_info, "exp_today": exp_today}
                 except Exception as e:  # noqa: BLE001
                     print("NOTE today rest compare skipped", e)
             page.screenshot(path=os.path.join(PREVIEW, "live_v15_390_tab4_sales_today.png"), full_page=True)
