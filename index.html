@@ -202,7 +202,7 @@
      · .altbar   : 💾 저장·초기화를 누르면 판매 입력 위에 얇게 뜨는 두 갈래 확인 줄
                    [💾 저장 후 초기화] [🗑️ 그냥 초기화] [취소]
      · .tb.mini  : 하단 탭바 맨 오른쪽 아주 작은 `📊 매출` 탭 (기존 3탭 균형은 그대로)
-     · .dcgroups : 매출 탭 — 날짜별 묶음 · 회차 한 줄(체크박스 · 시각 · 건수·금액 · 🗑️)
+     · .dcgroups : 매출 탭 v15 저장 회차 한 줄(체크박스 · 시각 · 건수·금액 · 🗑️) — 상세 카드 안
      새 버튼은 모두 .tinypill(24px) 수준으로 작게, 기존 보드는 건드리지 않는다 */
   .altbar{
     margin:0 2px 6px;padding:7px 9px;border-radius:12px;
@@ -236,24 +236,116 @@
     .tb.mini > span:last-child{font-size:10.5px;}
   }
 
-  /* 📊 매출 탭 */
-  .dccard{margin-top:4px;}
-  .dccard .sum-row{gap:8px;}
-  .dccard .sum-row > div{flex-direction:column;align-items:flex-start;gap:1px;}
-  .dccard .sum-row span{font-size:12.5px;}
-  .dccard .sum-row b{font-size:clamp(16px,4.6vw,19px);}
-  .dctools{display:flex;align-items:center;gap:5px;margin:10px 2px 6px;}
-  .dcall{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;color:var(--sub);white-space:nowrap;}
+  /* ══ 📊 매출 탭 — v15: 오늘 매출 상단 고정 · 큰 달력(월~일) · 기간 · 주별(1~5주차)/월 매출 ══
+     드림 정산 매출 시안(`work/_dream_sales_preview/`)과 같은 구조 · 서리놀이터 단일 매장(셀러 없음) */
+  #tab-sales{display:flex;flex-direction:column;gap:8px;padding-bottom:6px;}
+  #tab-sales .card{border-width:1.5px;border-radius:16px;}
+
+  /* ── ① 오늘(당일) 매출 — 맨 위 상단 고정 ── */
+  .today-card{
+    position:-webkit-sticky;position:sticky;top:0;z-index:30;
+    margin-top:4px;padding:8px 14px 9px;
+    box-shadow:0 1px 2px rgba(40,30,10,.05), 0 14px 28px -18px rgba(60,45,20,.62);
+  }
+  .today-top{display:flex;align-items:center;gap:8px;min-width:0;}
+  .today-lb{font-size:13px;font-weight:800;color:var(--sub);display:flex;align-items:center;gap:5px;white-space:nowrap;}
+  .today-lb .dt{font-weight:800;opacity:.85;}
+  .today-amt{
+    margin-top:1px;font-size:34px;line-height:1.05;font-weight:900;letter-spacing:-1px;
+    color:var(--green-d);font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .today-amt small{font-size:15px;font-weight:900;letter-spacing:0;margin-left:2px;color:var(--green);}
+  .today-sub{margin-top:1px;font-size:12.5px;font-weight:800;color:var(--sub);white-space:nowrap;}
+  .today-sub b{color:var(--ink);font-weight:900;}
+
+  /* ── ② 큰 달력 ── */
+  .cal-card{padding:6px 10px 5px;}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .cal-title{font-size:18px;font-weight:900;letter-spacing:-.4px;white-space:nowrap;}
+  .cal-nav{
+    width:40px;height:34px;border-radius:11px;border:1.5px solid var(--line);background:#F6EFDD;
+    font-size:15px;font-weight:900;color:var(--ink);display:grid;place-items:center;
+  }
+  .cal-nav:active{transform:translateY(1px);}
+  .cal-wd{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:2px;}
+  .cal-wd span{text-align:center;font-size:11px;font-weight:800;color:var(--sub);padding:1px 0;}
+  .cal-wd .sun{color:var(--coral);}
+  .cal-wd .sat{color:#1F56A8;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:1px;}
+  .cell{
+    position:relative;border:0;background:transparent;border-radius:10px;height:42px;padding:1px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;
+  }
+  .cell.blank{pointer-events:none;}
+  .cell .dn{font-size:13px;font-weight:800;line-height:15px;color:var(--ink);padding:0 4px;}
+  .cell.sun .dn{color:var(--coral);}
+  .cell.sat .dn{color:#1F56A8;}
+  .cell .da{
+    font-size:11px;line-height:14px;font-weight:800;color:var(--green-d);
+    white-space:nowrap;letter-spacing:-.3px;font-variant-numeric:tabular-nums;
+  }
+  .cell.today .dn{background:var(--green-soft);color:var(--green-d);border-radius:7px;}
+  .cell.inrange{background:var(--green-soft);}
+  .cell.sel{background:var(--green);}
+  .cell.sel .dn,.cell.sel .da{color:#fff;}
+  .cell.sel.today .dn{background:rgba(255,255,255,.22);color:#fff;}
+  .cal-hint{margin-top:2px;text-align:center;font-size:11px;font-weight:700;color:var(--sub);}
+
+  /* ── ③ 선택 날짜 상세 ── */
+  .detail{padding:8px 12px 9px;}
+  .d-head{display:flex;align-items:center;gap:6px;min-width:0;}
+  .d-date{font-size:15.5px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;}
+  .d-tag{
+    flex:0 0 auto;font-size:10.5px;font-weight:800;color:var(--green-d);
+    background:var(--green-soft);border:1px solid rgba(28,107,76,.24);border-radius:999px;padding:2px 8px;
+  }
+  .d-tag.gold{color:var(--gold-d);background:var(--gold-soft);border-color:rgba(180,122,18,.3);}
+  .d-clear{
+    margin-left:auto;flex:0 0 auto;font-size:11.5px;font-weight:800;color:var(--sub);background:#F6EFDD;
+    border:1.5px solid var(--line);border-radius:999px;padding:4px 9px;white-space:nowrap;
+  }
+  .d-amt{
+    margin-top:1px;font-size:30px;line-height:1.08;font-weight:900;letter-spacing:-.9px;
+    color:var(--green-d);font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .d-amt small{font-size:14px;font-weight:900;letter-spacing:0;margin-left:2px;color:var(--green);}
+  .d-sub{margin-top:1px;font-size:12px;font-weight:800;color:var(--sub);white-space:nowrap;}
+  .d-sub b{color:var(--ink);font-weight:900;}
+  .d-empty{padding:16px 2px 10px;font-size:13px;font-weight:800;color:var(--sub);text-align:center;}
+  .d-tcap{margin-top:8px;display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:900;color:var(--sub);}
+  .d-tcap span{margin-left:auto;font-weight:800;}
+  .d-tbl{margin-top:2px;width:100%;border-collapse:collapse;table-layout:fixed;}
+  .d-tbl th{
+    font-size:10.5px;font-weight:800;color:var(--sub);text-align:left;
+    padding:3px 2px;border-bottom:1px solid var(--line);
+  }
+  .d-tbl td{
+    font-size:12px;font-weight:800;padding:3.5px 2px;border-bottom:1px solid rgba(230,216,187,.72);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;
+  }
+  .d-tbl .r{text-align:right;font-variant-numeric:tabular-nums;}
+  .d-tbl td.amt{font-size:12.5px;font-weight:900;letter-spacing:-.2px;}
+  .d-tbl td.tm{color:var(--sub);font-weight:800;font-variant-numeric:tabular-nums;}
+  .d-tbl .no{color:var(--sub);font-weight:800;text-align:center;}
+  .d-tbl tfoot td{border-bottom:0;padding-top:5px;font-size:12px;font-weight:900;}
+  .d-tbl tfoot td.amt{font-size:13.5px;color:var(--green-d);}
+  .d-none{margin-top:4px;font-size:12px;font-weight:700;color:var(--sub);padding:6px 2px 2px;}
+  .rng-rows{margin-top:4px;display:flex;flex-direction:column;}
+  .rng-row{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid rgba(230,216,187,.72);font-size:12.5px;font-weight:800;}
+  .rng-row:first-child{border-top:0;}
+  .rng-row .rd{width:80px;flex:0 0 auto;font-weight:900;white-space:nowrap;}
+  .rng-row .rc{font-size:11px;color:var(--sub);font-weight:800;white-space:nowrap;}
+  .rng-row .ra{margin-left:auto;font-size:13.5px;font-weight:900;color:var(--green-d);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .rng-row.total{border-top:1.5px solid var(--line);margin-top:1px;padding-top:6px;}
+
+  /* ── 저장 내역(마감별 회차) — v7 그대로: 체크 · 선택 삭제 · ↩️ 복구 ── */
+  .dctools{display:flex;align-items:center;gap:5px;margin:6px 0 5px;}
+  .dcall{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--sub);white-space:nowrap;}
   .dcall input{width:16px;height:16px;margin:0;accent-color:var(--green);}
   .dctools .tinypill.sm{margin-left:auto;}
   .dctools .tinypill.sm + .tinypill.sm{margin-left:0;}
-  .dcgroups{display:flex;flex-direction:column;gap:10px;padding-bottom:6px;}
-  .dcg{border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:8px 9px 4px;}
-  .dcgh{display:flex;align-items:baseline;gap:6px;margin:0 1px 6px;min-width:0;}
-  .dcgh b{font-size:13.5px;font-weight:900;color:var(--ink);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .dcgh .dcgn{font-size:11.5px;font-weight:800;color:var(--sub);white-space:nowrap;}
-  .dcgh .dcga{margin-left:auto;font-size:13px;font-weight:900;color:var(--green-d);white-space:nowrap;font-variant-numeric:tabular-nums;}
-  .dcrow{display:flex;align-items:center;gap:7px;padding:5px 6px;border-radius:9px;background:#FFFBEF;margin-bottom:4px;}
+  .dcgroups{display:flex;flex-direction:column;gap:4px;}
+  .dcrow{display:flex;align-items:center;gap:7px;padding:5px 6px;border-radius:9px;background:#FFFBEF;border:1px solid rgba(230,216,187,.7);}
   .dcrow .dcpick{display:inline-flex;align-items:center;flex:0 0 auto;}
   .dcrow .dcpick input{width:16px;height:16px;margin:0;accent-color:var(--green);}
   .dcrow .dcmain{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:5px;
@@ -269,9 +361,44 @@
   .dcrow .dcsub{font-size:11.5px;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
   .dcrow .dcamt{font-size:13px;font-weight:900;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;margin-left:auto;}
   .dcrow .dcdel{height:22px;padding:0 6px;font-size:11.5px;border-radius:7px;}
-  .dcempty{font-size:13.5px;font-weight:700;color:var(--sub);line-height:1.6;padding:8px 4px 10px;text-align:center;}
-  .dcempty b{display:block;font-size:24px;margin-bottom:2px;}
+
+  /* ── ④ 주별(월~일 1~5주차) · 월 매출 ── */
+  .wk-card{padding:9px 13px 5px;}
+  .wk-top{display:flex;align-items:center;gap:6px;}
+  .wk-ttl{font-size:13.5px;font-weight:900;letter-spacing:-.1px;}
+  .wk-tag{
+    margin-left:auto;font-size:10px;font-weight:800;color:var(--green-d);background:var(--green-soft);
+    border:1px solid rgba(28,107,76,.24);border-radius:999px;padding:1px 7px;white-space:nowrap;
+  }
+  .wk-total{
+    margin-top:1px;font-size:27px;line-height:1.08;font-weight:900;letter-spacing:-.7px;
+    color:var(--green-d);font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .wk-total small{font-size:13px;font-weight:900;letter-spacing:0;margin-left:2px;color:var(--green);}
+  .wk-list{margin-top:3px;display:flex;flex-direction:column;}
+  .wk-row{
+    width:100%;display:flex;align-items:center;gap:6px;padding:3px 4px;
+    background:transparent;border:0;border-top:1px solid rgba(230,216,187,.8);text-align:left;
+  }
+  .wk-row:active{transform:translateY(1px);}
+  .wk-n{flex:0 0 auto;width:38px;font-size:12px;font-weight:900;}
+  .wk-r{flex:0 0 auto;width:78px;font-size:10.5px;font-weight:700;color:var(--sub);white-space:nowrap;}
+  .wk-now{flex:0 0 auto;font-size:9.5px;font-weight:800;color:var(--green-d);background:var(--green-soft);border-radius:999px;padding:1px 6px;white-space:nowrap;}
+  .wk-a{margin-left:auto;font-size:13px;font-weight:900;letter-spacing:-.2px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .wk-row.zero .wk-a{color:var(--sub);opacity:.65;}
+  .wk-row.on{background:var(--gold-soft);border-radius:9px;border-top-color:transparent;}
+  .wk-row.on .wk-n,.wk-row.on .wk-a{color:var(--gold-d);}
+  .wk-row.on .wk-now{color:var(--gold-d);background:rgba(180,122,18,.16);}
+
   @media (max-width:340px){
+    .today-amt{font-size:30px;}
+    .cell{height:39px;}
+    .cell .dn{font-size:12px;}
+    .cell .da{font-size:9.5px;letter-spacing:-.4px;}
+    .cal-title{font-size:16.5px;}
+    .d-amt{font-size:26px;}
+    .wk-total{font-size:24px;}
+    .wk-r{width:70px;}
     .dcrow .dct{font-size:11.5px;}
     .dcrow .dcsub{font-size:11px;}
     .dcrow .dcamt{font-size:12.5px;}
@@ -2039,26 +2166,40 @@
     </section>
 
     <!-- ════════ 탭 4 : 매출 (저장한 일매출 · #21623) ════════ -->
+    <!-- ════════ 탭 4 : 📊 매출 (v15 — 오늘 매출 상단 고정 · 큰 달력(월~일) · 기간 · 주별/월 매출) ════════ -->
     <section class="tab" id="tab-sales" role="tabpanel" aria-label="매출" hidden>
-      <div class="sumcard dccard">
-        <div class="sum-top">
-          <div class="sum-lab">💾 저장된 매출</div>
-          <div class="sum-date" id="dcMeta">0회 · 0건</div>
+      <!-- ① 오늘(당일) 매출 — 맨 위 상단 고정 -->
+      <section class="card today-card" id="todayCard" aria-label="오늘 매출">
+        <div class="today-top">
+          <div class="today-lb">오늘 매출 <span class="dt" id="todayDate"></span></div>
         </div>
-        <div class="sum-amt" id="dcTotal">0원</div>
-        <div class="sum-row">
-          <div><span>이번 달</span><b id="dcMonth">0원</b></div>
-          <div><span>오늘</span><b id="dcToday">0원</b></div>
+        <div class="today-amt" id="todayAmt">0<small>원</small></div>
+        <div class="today-sub" id="todaySub"><b>0건</b> · <b>0회</b> · 손님 <b>0명</b></div>
+      </section>
+
+      <!-- ② 큰 달력 (월~일 · ◀ ▶ 전달·다음달) -->
+      <section class="card cal-card" id="calCard" aria-label="매출 달력">
+        <div class="cal-head">
+          <button type="button" class="cal-nav" id="prevM" aria-label="전달" title="전달">◀</button>
+          <div class="cal-title" id="calTitle">2026년 12월</div>
+          <button type="button" class="cal-nav" id="nextM" aria-label="다음달" title="다음달">▶</button>
         </div>
-      </div>
+        <div class="cal-wd" aria-hidden="true">
+          <span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span><span class="sun">일</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-hint">날짜를 누르면 정산표 · 날짜 두 번 누르면 기간 매출</div>
+      </section>
 
-      <div class="dctools">
-        <label class="dcall"><input type="checkbox" id="dcAll" aria-label="저장된 일매출 전체 선택">전체 선택</label>
-        <button type="button" class="tinypill rd sm" id="btnDcDel" disabled title="삭제할 저장분을 먼저 골라 주세요">선택 삭제</button>
-        <button type="button" class="tinypill bk sm" id="btnDcRestore" disabled title="되살릴 삭제 기록이 없어요">↩️ 복구</button>
-      </div>
+      <!-- ③ 선택한 날짜(또는 기간) 상세 — 입력 내역(시간별) + 저장 내역(마감별 회차 · 체크/선택 삭제/↩️ 복구) -->
+      <section class="card detail" id="detailCard" aria-live="polite"></section>
 
-      <div class="dcgroups" id="dcList"></div>
+      <!-- ④ 주별(월~일 1~5주차) · 월 매출 -->
+      <section class="card wk-card" id="wkCard" aria-label="주별 월 매출">
+        <div class="wk-top"><span class="wk-ttl" id="wkTtl">12월 매출</span><span class="wk-tag">월~일 주별</span></div>
+        <div class="wk-total" id="wkTotal">0<small>원</small></div>
+        <div class="wk-list" id="wkList"></div>
+      </section>
     </section>
   </main>
 
@@ -6279,7 +6420,9 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════
-     📊 매출 탭 — 저장한 마감 매출을 날짜별로 (v7 · #21611 · #21623)
+     📊 매출 탭 — 저장한 마감 매출 (v7 · #21611 · #21623)
+     · v15(#25744): 매출 탭 화면은 오늘 카드 + 큰 달력 + 기간 + 주별/월 로 개편 (아래 paintDayClose)
+       저장소·삭제(del)/복구 구조는 v7 그대로 — 날짜 칸 매출은 entries(라이브 입력) + 살아 있는 마감 회차 합산
      · 저장 목록은 `seori.dayclose.v1.recs` 한 줄 배열. 한 회차 = 한 기록.
          { id, date, at, total, count, items[], del, delAt }
      · 삭제(개별 🗑️ · 선택 삭제)는 기록을 지우지 않고 del=1 로 표시만 한다
@@ -6413,99 +6556,341 @@
     CL.unsubs.push(un);
   }
 
-  function paintDayClose(){
-    var live = dcLive(), trash = dcTrash();
-    var sum = live.reduce(function(a, r){ return a + (Number(r.total) || 0); }, 0);
-    var cnt = live.reduce(function(a, r){ return a + (Number(r.count) || 0); }, 0);
-    var t = TODAY(), mon = t.slice(0, 7);
-    var monthSum = live.reduce(function(a, r){
-      return String(r.date).slice(0, 7) === mon ? a + (Number(r.total) || 0) : a;
-    }, 0);
-    var todaySum = live.reduce(function(a, r){
-      return String(r.date) === t ? a + (Number(r.total) || 0) : a;
-    }, 0);
-    var set = function(sel, val){ var el = $(sel); if (el) el.textContent = val; };
-    set('#dcMeta', live.length + '회 · ' + cnt + '건');
-    set('#dcTotal', won(sum));
-    set('#dcMonth', won(monthSum));
-    set('#dcToday', won(todaySum));
+  /* ══════════════════════════════════════════════════════════════════
+     📊 매출 탭 v15 — 오늘 매출 상단 고정 · 큰 달력(월~일) · 기간 · 주별(1~5주차)/월 매출
+     (드림 정산 매출 시안 `work/_dream_sales_preview/` 과 같은 구조 · 서리놀이터 단일 매장)
+     · 날짜 칸 매출 = 그 날 entries(라이브 입력 내역) + 살아 있는 dayclose 회차 합계
+     · 날짜 1번 클릭 = 그 날 상세(입력 내역 + 저장 내역) · 다른 날 1번 더 = 기간 매출
+     · 저장 회차 삭제/복구는 v7 그대로 (del 플래그 + ↩️ 복구)
+     ══════════════════════════════════════════════════════════════════ */
+  var SALE_WD = ['월', '화', '수', '목', '금', '토', '일'];
+  var SALE_UI = { month: String(TODAY()).slice(0, 7), selStart: TODAY(), selEnd: null, auto: true };
 
-    var box = $('#dcList');
-    if (box){
-      if (!live.length){
-        box.innerHTML = '<div class="dcempty"><b>📊</b>아직 저장한 일매출이 없어요.<br>예전에 마감 저장한 기록이 있으면 날짜별로 여기에 보여요.</div>';
-      } else {
-        var groups = [];
-        var byDate = {};
-        live.forEach(function(r){
-          var d = String(r.date || '');
-          if (!byDate[d]){ byDate[d] = { date: d, recs: [], total: 0, count: 0 }; groups.push(byDate[d]); }
-          byDate[d].recs.push(r);
-          byDate[d].total += Number(r.total) || 0;
-          byDate[d].count += Number(r.count) || 0;
+  function saleParts(ds){ var p = String(ds || '').split('-').map(Number); return { y: p[0], m: p[1], d: p[2] }; }
+  function saleWdIdx(ds){ var p = saleParts(ds); var t = new Date(Date.UTC(p.y, p.m - 1, p.d)); return (t.getUTCDay() + 6) % 7; }
+  function saleNextDate(ds){
+    var p = saleParts(ds);
+    var t = new Date(Date.UTC(p.y, p.m - 1, p.d + 1));
+    return t.getUTCFullYear() + '-' + pad2(t.getUTCMonth() + 1) + '-' + pad2(t.getUTCDate());
+  }
+  function saleMmdd(ds){ var p = saleParts(ds); return p.m + '/' + p.d; }
+  function saleMdKo(ds){ var p = saleParts(ds); return p.m + '월 ' + p.d + '일'; }
+  function saleAddMonth(ym, delta){
+    var p = String(ym).split('-').map(Number);
+    var t = new Date(Date.UTC(p[0], p[1] - 1 + delta, 1));
+    return t.getUTCFullYear() + '-' + pad2(t.getUTCMonth() + 1);
+  }
+  function saleMonthLabel(ym){ var p = String(ym).split('-').map(Number); return p[0] + '년 ' + p[1] + '월'; }
+  function saleShortAmt(n){
+    n = Number(n) || 0;
+    if (!n) return '';
+    if (n >= 100000000) return (Math.round(n / 1000000) / 100) + '억';
+    if (n >= 10000000) return Math.round(n / 10000) + '만';
+    return (Math.round(n / 1000) / 10) + '만';
+  }
+  /* 그 달의 주(월~일) 목록 — 달력 줄과 같은 기준 · 1주차 = 그 달 첫 월~일 (그 달에 속한 날만) */
+  function saleWeeksOf(ym){
+    var p = String(ym).split('-').map(Number);
+    var first = new Date(Date.UTC(p[0], p[1] - 1, 1));
+    var firstIdx = (first.getUTCDay() + 6) % 7;
+    var dim = new Date(Date.UTC(p[0], p[1], 0)).getUTCDate();
+    var cells = [];
+    for (var i = 0; i < firstIdx; i++) cells.push(null);
+    for (var d = 1; d <= dim; d++) cells.push(ym + '-' + pad2(d));
+    while (cells.length % 7) cells.push(null);
+    var weeks = [];
+    for (var j = 0; j < cells.length; j += 7){
+      var row = cells.slice(j, j + 7);
+      var real = row.filter(Boolean);
+      weeks.push({ cells: row, from: real[0], to: real[real.length - 1] });
+    }
+    return weeks;
+  }
+  function saleEntriesOf(ds){
+    return state.entries.filter(function(e){ return e.date === ds; }).sort(function(a, b){
+      return (a.no || 0) - (b.no || 0) || String(a.ts || '').localeCompare(String(b.ts || ''));
+    });
+  }
+  function saleRecsOf(ds){
+    return dcLive().filter(function(r){ return r.date === ds; });
+  }
+  function saleRecItems(r){
+    return (r.items || []).slice().sort(function(a, b){ return (Number(a.no) || 0) - (Number(b.no) || 0); });
+  }
+  /* 손님 수 — 틱톡·카톡 중 하나라도 같으면 같은 손님 (groupEntries 와 같은 기준) */
+  function saleCustNames(items){
+    var rows = [];
+    items.forEach(function(it, i){
+      var tk = String(it.tiktok || '').trim(), kk = String(it.kakao || '').trim();
+      if (!tk && !kk) return;
+      rows.push({ id: 'c' + i, no: Number(it.no) || 0, date: '', tiktok: tk, kakao: kk, price: 0, ts: String(it.ts || '') });
+    });
+    return groupEntries(rows).length;
+  }
+  function saleDayStat(ds){
+    var es = saleEntriesOf(ds), rs = saleRecsOf(ds);
+    var total = 0, recCount = 0, items = [];
+    es.forEach(function(e){ total += Number(e.price) || 0; items.push(e); });
+    rs.forEach(function(r){
+      total += Number(r.total) || 0;
+      recCount += Number(r.count) || 0;
+      (r.items || []).forEach(function(it){ items.push(it); });
+    });
+    return {
+      date: ds, total: total,
+      count: es.length + recCount,
+      rounds: rs.length + (es.length ? 1 : 0),      /* 회수 = 마감 저장 회차 + 라이브 입력(있으면 1회) */
+      cust: saleCustNames(items),
+      entries: es, recs: rs, eCount: es.length, rCount: rs.length, recItems: recCount
+    };
+  }
+  function saleRangeStat(lo, hi){
+    var total = 0, count = 0, rounds = 0, items = [], days = [], cur = lo, guard = 0;
+    while (cur <= hi && guard++ < 62){
+      var st = saleDayStat(cur);
+      total += st.total; count += st.count; rounds += st.rounds;
+      st.entries.forEach(function(e){ items.push(e); });
+      st.recs.forEach(function(r){ (r.items || []).forEach(function(it){ items.push(it); }); });
+      days.push({ date: cur, total: st.total, count: st.count, rounds: st.rounds });
+      cur = saleNextDate(cur);
+    }
+    return { lo: lo, hi: hi, days: days, total: total, count: count, rounds: rounds, cust: saleCustNames(items) };
+  }
+  function saleMonthDays(ym){
+    var p = String(ym).split('-').map(Number);
+    var dim = new Date(Date.UTC(p[0], p[1], 0)).getUTCDate();
+    var out = [];
+    for (var d = 1; d <= dim; d++) out.push(ym + '-' + pad2(d));
+    return out;
+  }
+  function saleMonthTotal(ym){
+    var sum = 0;
+    saleMonthDays(ym).forEach(function(ds){ sum += saleDayStat(ds).total; });
+    return sum;
+  }
+  function saleSelLoHi(){
+    var lo = SALE_UI.selStart, hi = SALE_UI.selEnd || SALE_UI.selStart;
+    if (lo && hi && hi < lo){ var t = lo; lo = hi; hi = t; }
+    return { lo: lo, hi: hi };
+  }
+  function salePickDate(ds){
+    /* 처음 열었을 때는 오늘(today)이 도장처럼 선택된 상태(auto) — 첫 클릭은 그 날 하루만 고른다 */
+    if (SALE_UI.auto || !SALE_UI.selStart || SALE_UI.selEnd){
+      SALE_UI.selStart = ds; SALE_UI.selEnd = null; SALE_UI.auto = false;   /* 새로 한 날 선택 */
+    } else if (SALE_UI.selStart === ds){
+      SALE_UI.selEnd = null;                             /* 같은 날 다시 → 하루 */
+    } else if (ds < SALE_UI.selStart){
+      SALE_UI.selEnd = SALE_UI.selStart; SALE_UI.selStart = ds;   /* 다른 날 한 번 더 → 기간 */
+    } else {
+      SALE_UI.selEnd = ds;
+    }
+    paintDayClose();
+  }
+  function saleMoveMonth(delta){
+    SALE_UI.month = saleAddMonth(SALE_UI.month, delta);
+    SALE_UI.selStart = null; SALE_UI.selEnd = null; SALE_UI.auto = false;
+    paintDayClose();
+  }
+
+  /* ① 오늘(당일) 매출 — 맨 위 상단 고정 카드 */
+  function paintTodayCard(){
+    var t = TODAY(), st = saleDayStat(t), p = saleParts(t);
+    var dEl = $('#todayDate'); if (dEl) dEl.textContent = p.m + '/' + p.d + ' (' + SALE_WD[saleWdIdx(t)] + ')';
+    var amt = $('#todayAmt'); if (amt) amt.innerHTML = num(st.total) + '<small>원</small>';
+    var sub = $('#todaySub');
+    if (sub) sub.innerHTML = '<b>' + st.count + '건</b> · <b>' + st.rounds + '회</b> · 손님 <b>' + st.cust + '명</b>';
+  }
+
+  /* ② 큰 달력 (월~일) — 날짜 칸마다 그 날 매출 */
+  function paintCal(){
+    var title = $('#calTitle'); if (title) title.textContent = saleMonthLabel(SALE_UI.month);
+    var grid = $('#calGrid'); if (!grid) return;
+    var ws = saleWeeksOf(SALE_UI.month), t = TODAY();
+    var sel = saleSelLoHi(), lo = sel.lo, hi = sel.hi;
+    var html = '';
+    ws.forEach(function(w){
+      w.cells.forEach(function(ds){
+        if (!ds){ html += '<div class="cell blank" aria-hidden="true"></div>'; return; }
+        var p = saleParts(ds), k = saleWdIdx(ds);
+        var cls = 'cell';
+        if (k === 5) cls += ' sat';
+        if (k === 6) cls += ' sun';
+        if (ds === t) cls += ' today';
+        if (lo && ds >= lo && ds <= hi) cls += ' inrange';
+        if (lo && (ds === lo || ds === hi)) cls += ' sel';
+        var a = saleDayStat(ds).total;
+        html += '<button type="button" class="' + cls + '" data-date="' + ds + '"'
+          + ' aria-label="' + esc(saleMdKo(ds) + ' (' + SALE_WD[k] + ') ' + (a ? won(a) : '매출 없음')) + '"'
+          + ' aria-pressed="' + (lo && ds >= lo && ds <= hi ? 'true' : 'false') + '">'
+          + '<span class="dn">' + p.d + '</span>'
+          + '<span class="da">' + (a ? saleShortAmt(a) : '') + '</span>'
+          + '</button>';
+      });
+    });
+    grid.innerHTML = html;
+  }
+
+  /* 저장 회차 한 줄 (v7 그대로 — 체크 · 펼침 · 🗑️) */
+  function saleRecRow(r){
+    var tm = dcTimeLabel(r.at);
+    var open = !!DC.open[r.id];
+    var items = open ? ('<div class="dcitems">' + saleRecItems(r).map(function(it){
+        var who = [String(it.tiktok || ''), String(it.kakao || '')].filter(function(x){ return x; }).join(' · ');
+        return '<div class="dcit"><span class="dcino">' + esc(num(it.no) + '번') + '</span>'
+          + '<span class="dcinm">' + esc(who || '—') + '</span>'
+          + '<b>' + esc(won(it.price)) + '</b></div>';
+      }).join('') + '</div>') : '';
+    var when = saleMdKo(r.date) + (tm ? ' ' + tm : '');
+    return '<div class="dcrow' + (open ? ' open' : '') + '" data-id="' + esc(r.id) + '">'
+      + '<label class="dcpick"><input type="checkbox" class="dcchk" data-id="' + esc(r.id) + '"'
+        + (DC.sel[r.id] ? ' checked' : '') + ' aria-label="' + esc(when + ' ' + r.count + '건 ' + won(r.total)) + ' 선택"></label>'
+      + '<button type="button" class="dcmain" data-act="dc-open" data-id="' + esc(r.id) + '"'
+        + ' aria-expanded="' + (open ? 'true' : 'false') + '" title="' + esc(when + ' 내역 ' + (open ? '접기' : '보기')) + '">'
+        + '<span class="dct">' + esc(tm || '—') + '</span>'
+        + '<span class="dcsub">· ' + esc(r.count + '건') + '</span>'
+        + '<span class="dcamt">' + esc(won(r.total)) + '</span>'
+        + '<span class="dcchev" aria-hidden="true">▾</span>'
+      + '</button>'
+      + '<button type="button" class="tinypill rd sm dcdel" data-act="dc-del" data-id="' + esc(r.id) + '"'
+        + ' aria-label="' + esc(when) + ' 저장분 삭제" title="이 회차 삭제 · ↩️ 복구로 되살릴 수 있어요">🗑️</button>'
+    + '</div>' + items;
+  }
+
+  /* ③ 선택한 날짜(또는 기간) 상세 */
+  function paintDetail(){
+    var box = $('#detailCard'); if (!box) return;
+    var sel = saleSelLoHi();
+    if (!sel.lo){
+      box.innerHTML = '<div class="d-empty">달력에서 날짜를 누르면 그날 매출과 정산표가 보여요</div>';
+      return;
+    }
+    var lo = sel.lo, hi = sel.hi;
+    var isRange = lo !== hi;
+    var t = TODAY();
+    var html = '';
+
+    if (!isRange){
+      var st = saleDayStat(lo);
+      html += '<div class="d-head"><span class="d-date">' + esc(saleMdKo(lo) + ' (' + SALE_WD[saleWdIdx(lo)] + ')') + '</span>'
+            + (lo === t ? '<span class="d-tag">오늘</span>' : '')
+            + '</div>';
+      html += '<div class="d-amt">' + num(st.total) + '<small>원</small></div>';
+      html += '<div class="d-sub"><b>' + st.count + '건</b> · <b>' + st.rounds + '회</b> · 손님 <b>' + st.cust + '명</b></div>';
+
+      /* 입력 내역 — 시간별 */
+      html += '<div class="d-tcap">📝 입력 내역<span>' + st.entries.length + '건</span></div>';
+      if (st.entries.length){
+        var eSum = 0;
+        html += '<table class="d-tbl"><colgroup><col style="width:40px"><col style="width:30px"><col><col style="width:78px"></colgroup>'
+          + '<thead><tr><th>시간</th><th style="text-align:center">번호</th><th>손님</th><th class="r">금액</th></tr></thead><tbody>';
+        st.entries.forEach(function(e){
+          eSum += Number(e.price) || 0;
+          var tm = dcTimeLabel(e.ts);
+          var who = String(e.tiktok || '').trim() || String(e.kakao || '').trim() || '—';
+          html += '<tr><td class="tm">' + esc(tm || '—') + '</td><td class="no">' + esc(String(e.no || '')) + '</td>'
+               + '<td>' + esc(who) + '</td><td class="r amt">' + esc(num(e.price)) + '</td></tr>';
         });
-        box.innerHTML = groups.map(function(g){
-          var rows = g.recs.map(function(r){
-            var tm = dcTimeLabel(r.at);
-            var when = prettyDate(r.date) + (tm ? ' ' + tm : '');
-            var open = !!DC.open[r.id];
-            var items = open ? ('<div class="dcitems">' + r.items.slice().sort(function(a, b){
-                return (Number(a.no) || 0) - (Number(b.no) || 0);
-              }).map(function(it){
-                var who = [String(it.tiktok || ''), String(it.kakao || '')].filter(function(x){ return x; }).join(' · ');
-                return '<div class="dcit"><span class="dcino">' + esc(num(it.no) + '번') + '</span>'
-                  + '<span class="dcinm">' + esc(who || '—') + '</span>'
-                  + '<b>' + esc(won(it.price)) + '</b></div>';
-              }).join('') + '</div>') : '';
-            return '<div class="dcrow' + (open ? ' open' : '') + '" data-id="' + esc(r.id) + '">'
-              + '<label class="dcpick"><input type="checkbox" class="dcchk" data-id="' + esc(r.id) + '"'
-                + (DC.sel[r.id] ? ' checked' : '') + ' aria-label="' + esc(when + ' ' + r.count + '건 ' + won(r.total)) + ' 선택"></label>'
-              + '<button type="button" class="dcmain" data-act="dc-open" data-id="' + esc(r.id) + '"'
-                + ' aria-expanded="' + (open ? 'true' : 'false') + '" title="' + esc(when + ' 내역 ' + (open ? '접기' : '보기')) + '">'
-                + '<span class="dct">' + esc(tm || '—') + '</span>'
-                + '<span class="dcsub">· ' + esc(r.count + '건') + '</span>'
-                + '<span class="dcamt">' + esc(won(r.total)) + '</span>'
-                + '<span class="dcchev" aria-hidden="true">▾</span>'
-              + '</button>'
-              + '<button type="button" class="tinypill rd sm dcdel" data-act="dc-del" data-id="' + esc(r.id) + '"'
-                + ' aria-label="' + esc(when) + ' 저장분 삭제" title="이 회차 삭제 · ↩️ 복구로 되살릴 수 있어요">🗑️</button>'
-            + '</div>' + items;
-          }).join('');
-          return '<div class="dcg" data-date="' + esc(g.date) + '">'
-            + '<div class="dcgh"><b>' + esc(prettyDate(g.date)) + '</b>'
-              + '<span class="dcgn">' + g.recs.length + '회 · ' + g.count + '건</span>'
-              + '<span class="dcga">' + esc(won(g.total)) + '</span></div>'
-            + rows + '</div>';
-        }).join('');
+        html += '</tbody><tfoot><tr><td colspan="3">합계 ' + st.entries.length + '건</td><td class="r amt">' + esc(num(eSum)) + '</td></tr></tfoot></table>';
+      } else {
+        html += '<div class="d-none">이 날 입력 내역은 없어요</div>';
+      }
+
+      /* 저장 내역 — 마감별 회차 (체크 · 선택 삭제 · ↩️ 복구 — v7 그대로) */
+      var trash = dcTrash();
+      html += '<div class="d-tcap">💾 저장 내역 (마감별)<span>' + st.recs.length + '회 · ' + st.recItems + '건</span></div>';
+      if (st.recs.length || trash.length){
+        var selN = st.recs.filter(function(r){ return DC.sel[r.id]; }).length;
+        html += '<div class="dctools">'
+          + '<label class="dcall"><input type="checkbox" id="dcAll" aria-label="이 날 저장 내역 전체 선택"' + (st.recs.length && selN === st.recs.length ? ' checked' : '') + '>전체 선택</label>'
+          + '<button type="button" class="tinypill rd sm" id="btnDcDel"' + (selN ? '' : ' disabled')
+            + ' title="' + esc(selN ? (selN + '건 삭제 · ↩️ 복구로 되살릴 수 있어요') : '삭제할 저장분을 먼저 골라 주세요') + '">'
+            + (selN ? '선택 삭제 ' + selN : '선택 삭제') + '</button>'
+          + '<button type="button" class="tinypill bk sm" id="btnDcRestore"' + (trash.length ? '' : ' disabled')
+            + ' title="' + esc(trash.length ? ('삭제한 저장 내역 ' + trash.length + '회 되살리기') : '되살릴 삭제 기록이 없어요') + '"'
+            + ' aria-label="' + esc(trash.length ? ('삭제한 일매출 ' + trash.length + '건 복구') : '복구할 삭제 기록이 없어요') + '">'
+            + '↩️ 복구' + (trash.length ? ' ' + trash.length : '') + '</button>'
+          + '</div>';
+        if (st.recs.length){
+          html += '<div class="dcgroups" id="dcList">' + st.recs.map(saleRecRow).join('') + '</div>';
+        } else {
+          html += '<div class="d-none">이 날 저장된 마감 내역은 없어요' + (trash.length ? ' · 삭제한 저장 내역 ' + trash.length + '회는 ↩️ 복구로 되살릴 수 있어요' : '') + '</div>';
+        }
+      } else {
+        html += '<div class="d-none">이 날 저장된 마감 내역은 없어요</div>';
+      }
+    } else {
+      /* 기간 — 시작일 ~ 종료일 */
+      var rg = saleRangeStat(lo, hi);
+      var pc = saleParts(lo), pe = saleParts(hi);
+      var dLabel = (pc.m === pe.m ? pc.m + '월 ' + pc.d + '일 ~ ' + pe.d + '일' : pc.m + '월 ' + pc.d + '일 ~ ' + pe.m + '월 ' + pe.d + '일');
+      html += '<div class="d-head"><span class="d-date">' + esc(dLabel) + '</span><span class="d-tag gold">기간</span>'
+            + '<button type="button" class="d-clear" id="clearRange">✕ 기간 해제</button></div>';
+      html += '<div class="d-amt">' + num(rg.total) + '<small>원</small></div>';
+      html += '<div class="d-sub"><b>' + rg.days.length + '일</b> · <b>' + rg.count + '건</b> · <b>' + rg.rounds + '회</b> · 손님 <b>' + rg.cust + '명</b></div>';
+      html += '<div class="d-tcap">일자별 내역<span>' + rg.days.length + '일</span></div>';
+      html += '<div class="rng-rows">' + rg.days.map(function(d){
+        return '<div class="rng-row"><span class="rd">' + saleMmdd(d.date) + ' (' + SALE_WD[saleWdIdx(d.date)] + ')</span>'
+          + '<span class="rc">' + d.count + '건</span><span class="ra">' + num(d.total) + '원</span></div>';
+      }).join('')
+      + '<div class="rng-row total"><span class="rd">합계</span><span class="rc">' + rg.count + '건</span>'
+      + '<span class="ra">' + num(rg.total) + '원</span></div></div>';
+    }
+    box.innerHTML = html;
+
+    /* 전체 선택 체크박스 상태 (보이는 날짜의 저장 회차 기준) */
+    var all = $('#dcAll');
+    if (all && all.type === 'checkbox'){
+      var sc = saleRecsOf(lo);
+      var sN = sc.filter(function(r){ return DC.sel[r.id]; }).length;
+      all.checked = sc.length > 0 && sN === sc.length;
+      all.indeterminate = sN > 0 && sN < sc.length;
+      all.disabled = sc.length === 0;
+    }
+  }
+
+  /* ④ 주별(월~일 1~5주차) · 월 매출 */
+  function paintWeekCard(){
+    var p = String(SALE_UI.month).split('-').map(Number);
+    var ttl = $('#wkTtl'); if (ttl) ttl.textContent = p[1] + '월 매출';
+    var tot = $('#wkTotal'); if (tot) tot.innerHTML = num(saleMonthTotal(SALE_UI.month)) + '<small>원</small>';
+    var list = $('#wkList'); if (!list) return;
+    var ws = saleWeeksOf(SALE_UI.month), t = TODAY();
+    var sel = saleSelLoHi(), onIdx = -1;
+    if (sel.lo){
+      for (var i = 0; i < ws.length; i++){
+        if (ws[i].cells.indexOf(sel.lo) >= 0 && ws[i].cells.indexOf(sel.hi) >= 0){ onIdx = i; break; }
       }
     }
+    var html = '';
+    ws.forEach(function(w, i){
+      var v = 0;
+      w.cells.forEach(function(ds){ if (ds) v += saleDayStat(ds).total; });
+      var range = saleMmdd(w.from) + (w.from !== w.to ? '~' + saleMmdd(w.to) : '');
+      var isNow = w.cells.indexOf(t) >= 0;
+      var cls = 'wk-row' + (i === onIdx ? ' on' : '') + (v ? '' : ' zero');
+      html += '<button type="button" class="' + cls + '" data-wk="' + i + '" aria-pressed="' + (i === onIdx ? 'true' : 'false') + '"'
+        + ' aria-label="' + esc((i + 1) + '주차 ' + range + ' ' + (v ? won(v) : '매출 없음')) + '">'
+        + '<span class="wk-n">' + (i + 1) + '주차</span>'
+        + '<span class="wk-r">' + range + '</span>'
+        + (isNow ? '<span class="wk-now">이번 주</span>' : '')
+        + '<span class="wk-a">' + (v ? num(v) + '원' : '—') + '</span>'
+        + '</button>';
+    });
+    list.innerHTML = html;
+  }
 
-    /* 체크박스·도구 상태 */
-    var selN = live.filter(function(r){ return DC.sel[r.id]; }).length;
-    var all = $('#dcAll');
-    if (all){
-      all.checked = live.length > 0 && selN === live.length;
-      all.indeterminate = selN > 0 && selN < live.length;
-      all.disabled = live.length === 0;
-    }
-    var del = $('#btnDcDel');
-    if (del){
-      del.disabled = selN === 0;
-      del.textContent = selN ? ('선택 삭제 ' + selN) : '선택 삭제';
-      del.setAttribute('title', selN ? (selN + '건 삭제 · ↩️ 복구로 되살릴 수 있어요') : '삭제할 저장분을 먼저 골라 주세요');
-    }
-    var rs = $('#btnDcRestore');
-    if (rs){
-      rs.disabled = trash.length === 0;
-      rs.setAttribute('aria-label', trash.length ? ('삭제한 일매출 ' + trash.length + '건 복구') : '복구할 삭제 기록이 없어요');
-      rs.setAttribute('title', trash.length ? ('삭제한 일매출 ' + trash.length + '건 되살리기') : '되살릴 삭제 기록이 없어요');
-    }
-    var keep = {};
-    live.forEach(function(r){ if (DC.sel[r.id]) keep[r.id] = true; });
-    DC.sel = keep;
-    var keepOpen = {};
-    live.forEach(function(r){ if (DC.open[r.id]) keepOpen[r.id] = true; });
-    DC.open = keepOpen;
+  function paintDayClose(){
+    /* v15 매출 탭 — 보이지 않는(지워진) 선택·펼침은 먼저 정리 */
+    var live = dcLive(), keep = {}, keepOpen = {};
+    live.forEach(function(r){
+      if (DC.sel[r.id]) keep[r.id] = true;
+      if (DC.open[r.id]) keepOpen[r.id] = true;
+    });
+    DC.sel = keep; DC.open = keepOpen;
+    paintTodayCard();
+    paintCal();
+    paintDetail();
+    paintWeekCard();
   }
 
   function dcDelete(ids){
@@ -6799,34 +7184,71 @@
     CL.unsubs.push(un);
   }
 
-  /* 이벤트 연결 */
-  $('#dcList').addEventListener('change', function(ev){
-    var cb = ev.target.closest ? ev.target.closest('.dcchk') : null;
-    if (!cb) return;
-    var id = cb.getAttribute('data-id');
-    if (cb.checked) DC.sel[id] = true; else delete DC.sel[id];
-    paintDayClose();
-  });
-  $('#dcList').addEventListener('click', function(ev){
-    var del = ev.target.closest ? ev.target.closest('[data-act="dc-del"]') : null;
-    if (del){ dcDelete([del.getAttribute('data-id')]); return; }
-    var main = ev.target.closest ? ev.target.closest('[data-act="dc-open"]') : null;
-    if (!main) return;                        /* 회차 줄을 누르면 그날 상세 내역을 접고 편다 */
-    var id = main.getAttribute('data-id');
-    if (DC.open[id]) delete DC.open[id]; else DC.open[id] = true;
-    paintDayClose();
-  });
-  $('#dcAll').addEventListener('change', function(){
-    DC.sel = {};
-    if (this.checked) dcLive().forEach(function(r){ DC.sel[r.id] = true; });
-    paintDayClose();
-  });
-  $('#btnDcDel').addEventListener('click', function(){
-    var ids = dcLive().filter(function(r){ return DC.sel[r.id]; }).map(function(r){ return r.id; });
-    if (!ids.length){ toast('삭제할 저장분을 먼저 골라 주세요'); return; }
-    dcDelete(ids);
-  });
-  $('#btnDcRestore').addEventListener('click', dcRestoreTrash);
+  /* 이벤트 연결 — 📊 매출 탭 v15 (상세 카드는 다시 그려지므로 탭 전체에 위임) */
+  (function(){
+    var tab = $('#tab-sales');
+    if (!tab) return;
+    tab.addEventListener('change', function(ev){
+      var t = ev.target;
+      if (!t) return;
+      if (t.classList && t.classList.contains('dcchk')){
+        var id = t.getAttribute('data-id');
+        if (t.checked) DC.sel[id] = true; else delete DC.sel[id];
+        paintDayClose();
+        return;
+      }
+      if (t.id === 'dcAll'){
+        var sel = saleSelLoHi();
+        DC.sel = {};
+        if (t.checked) saleRecsOf(sel.lo).forEach(function(r){ DC.sel[r.id] = true; });
+        paintDayClose();
+      }
+    });
+    tab.addEventListener('click', function(ev){
+      var tg = ev.target;
+      if (!tg || !tg.closest) return;
+      var del = tg.closest('[data-act="dc-del"]');
+      if (del){ dcDelete([del.getAttribute('data-id')]); return; }
+      var main = tg.closest('[data-act="dc-open"]');
+      if (main){
+        var id = main.getAttribute('data-id');
+        if (DC.open[id]) delete DC.open[id]; else DC.open[id] = true;   /* 회차 줄을 누르면 내역을 접고 편다 */
+        paintDayClose();
+        return;
+      }
+      if (tg.closest('#btnDcDel')){
+        var s = saleSelLoHi();
+        var ids = saleRecsOf(s.lo).filter(function(r){ return DC.sel[r.id]; }).map(function(r){ return r.id; });
+        if (!ids.length){ toast('삭제할 저장분을 먼저 골라 주세요'); return; }
+        dcDelete(ids);
+        return;
+      }
+      if (tg.closest('#btnDcRestore')){ dcRestoreTrash(); return; }
+      if (tg.closest('#clearRange')){ SALE_UI.selEnd = null; SALE_UI.auto = false; paintDayClose(); return; }
+      if (tg.closest('#prevM')){ saleMoveMonth(-1); return; }
+      if (tg.closest('#nextM')){ saleMoveMonth(1); return; }
+      var wk = tg.closest('.wk-row');
+      if (wk){
+        var idx = Number(wk.getAttribute('data-wk'));
+        var w = saleWeeksOf(SALE_UI.month)[idx];
+        if (w){
+          SALE_UI.selStart = w.from;
+          SALE_UI.selEnd = (w.from !== w.to) ? w.to : null;   /* 주차 줄을 누르면 그 주가 기간 선택 */
+          SALE_UI.auto = false;
+          paintDayClose();
+          var dcard = $('#detailCard'), tcard = $('#todayCard');
+          if (dcard && currentTab === 'sales'){
+            var top = dcard.getBoundingClientRect().top + (window.pageYOffset || 0)
+                    - ((tcard && tcard.offsetHeight) || 0) - 6;
+            try { window.scrollTo(0, Math.max(0, top)); } catch (e) {}
+          }
+        }
+        return;
+      }
+      var cell = tg.closest('.cell[data-date]');
+      if (cell){ salePickDate(cell.getAttribute('data-date')); return; }
+    });
+  })();
   $('#btnRegEdit').addEventListener('click', function(){ setRegEdit(!REG_UI.edit); });
   $('#btnRegReset').addEventListener('click', doRegReset);
   $('#regChips').addEventListener('click', function(ev){
