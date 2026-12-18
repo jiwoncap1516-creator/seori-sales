@@ -655,6 +655,26 @@ def main():
                and A.input_value("#inpNo") == "27",
                ([r["no"] for r in e7], A.input_value("#inpNo")))
 
+            # ★ 번호 정렬 (#25000) — 표는 always 번호 내림차순: #14 를 99 로 고치면 맨 위로
+            tab1_cell_click(A, "14", "no")
+            A.keyboard.type("99")
+            A.keyboard.press("Enter")
+            A.wait_for_timeout(320)
+            e7b = rows_of(A)
+            ok("★ 번호를 99 로 고치면 번호 내림차순으로 맨 위에 제자리 정렬 (제일 오래된 등록이어도)",
+               e7b[0]["no"] == "99" and [r["no"] for r in e7b][1:] == ["26", "24", "23", "22", "21", "20", "19", "18", "17", "16", "15"],
+               [r["no"] for r in e7b])
+            ok("번호 99 로 바꿔도 오늘 합계 그대로 (363,000원) · 저장소 반영",
+               "363,000원" in A.text_content("#topSum") and store(A)["entries"].get("e14", {}).get("no") == 99,
+               (A.text_content("#topSum"), store(A)["entries"].get("e14")))
+            tab1_cell_click(A, "99", "no")
+            A.keyboard.type("14")
+            A.keyboard.press("Enter")
+            A.wait_for_timeout(320)
+            ok("번호 99 → 14 로 되돌리면 다시 원래 자리(맨 아래)",
+               [r["no"] for r in rows_of(A)] == ["26", "24", "23", "22", "21", "20", "19", "18", "17", "16", "15", "14"],
+               [r["no"] for r in rows_of(A)])
+
             # 다른 칸 탭 → 먼저 저장
             tab1_cell_click(A, "24", "price")
             A.keyboard.type("130000")
@@ -708,6 +728,14 @@ def main():
                and all(r["rowSW"] <= r["rowCW"] + 1 for r in r320),
                [(r["no"], r["pr"], r["priceSW"], r["priceCW"]) for r in r320 if r["priceSW"] > r["priceCW"] + 1])
             no_overflow(A2, "320 1번 탭")
+            ok("320 — '오늘 등록 내역' 제목 줄에 🔢 번호 정리 버튼이 넘침 없이 들어간다",
+               A2.evaluate("""() => { const h = document.querySelector('#secToday .sec-h');
+                 const b = document.querySelector('#btnNoSort');
+                 return h.scrollWidth <= h.clientWidth + 1 && b && b.textContent.trim().indexOf('🔢') === 0
+                   && b.getBoundingClientRect().right <= 320; }""")
+               and [r["no"] for r in rows_of(A2)][0] == "25"
+               and [r["no"] for r in rows_of(A2)][-1] == "14",
+               A2.evaluate("""() => { const h = document.querySelector('#secToday .sec-h'); return {sw:h.scrollWidth, cw:h.clientWidth}; }"""))
             A2.screenshot(path=os.path.join(PREVIEW, "v11_320_tab1.png"))
             tab1_cell_click(A2, "24", "price")
             e320 = next(r for r in rows_of(A2) if r["no"] == "24")
@@ -1373,6 +1401,50 @@ def main():
             goto_tab(G, "input", 200)
             ok("★ 새로고침·탭 이동 여러 번에도 entries 9건 그대로",
                len(store(G)["entries"]) == 9 and len(rows_of(G)) == 9, len(store(G)["entries"]))
+
+            # ── 🔢 번호 정리 (#25000) — 확인 창 → 1..N 재정렬 ─────────────────
+            nos_before = [r["no"] for r in rows_of(G)]
+            ok("G — 씨앗 번호는 내림차순 자동 정렬 (18 → 10 · 중간 빠진 번호 그대로)",
+               nos_before == ["18", "17", "16", "15", "14", "13", "12", "11", "10"], nos_before)
+            G.click("#btnNoSort")
+            G.wait_for_timeout(160)
+            cfr = G.evaluate("""() => ({hidden: document.querySelector('#confirmSheet').hidden,
+              title: document.querySelector('#cfTitle').textContent,
+              body: document.querySelector('#cfBody').textContent,
+              okTxt: document.querySelector('#cfOk').textContent,
+              okDis: document.querySelector('#cfOk').disabled})""")
+            ok("★ 🔢 번호 정리 → 안전 확인 창('번호를 1부터 차례대로 다시 매길까요?') · 확인 전에는 번호 그대로",
+               cfr["hidden"] is False and "번호를 1부터 차례대로" in cfr["title"]
+               and "9건" in cfr["body"] and "1, 2, 3 … 9" in cfr["body"]
+               and cfr["okTxt"] == "확인 — 번호 정리" and cfr["okDis"] is True
+               and [r["no"] for r in rows_of(G)] == nos_before, cfr)
+            G.screenshot(path=os.path.join(PREVIEW, "v11_390_confirm_renumber.png"))
+            G.click("#cfCancel")
+            G.wait_for_timeout(220)
+            ok("번호 정리 취소 → 번호 그대로 (18→10)",
+               G.evaluate("() => document.querySelector('#confirmSheet').hidden")
+               and [r["no"] for r in rows_of(G)] == nos_before, [r["no"] for r in rows_of(G)])
+            G.click("#btnNoSort")
+            G.wait_for_timeout(520)
+            G.evaluate("() => document.querySelector('#cfOk').click()")
+            G.wait_for_timeout(420)
+            re_rows = rows_of(G)
+            stR = store(G)
+            re_pairs = sorted((v.get("no"), v.get("tiktok"), v.get("price")) for v in stR["entries"].values())
+            ok("★ 확인 → 번호가 1~9 로 차례대로 재정렬 (원래 번호 순서대로: 10→1 … 18→9) · 표는 9→1 자동 정렬",
+               [r["no"] for r in re_rows] == ["9", "8", "7", "6", "5", "4", "3", "2", "1"]
+               and re_pairs == [(1, "왕자", 5000), (2, "ชมพู", 25000), (3, "แตงโม", 12000), (4, "왕자", 8000),
+                                (5, "왕자", 5000), (6, "ชมพู", 30000), (7, "정확", 20000), (8, "정확", 30000), (9, "경계", 49000)],
+               (re_rows, re_pairs))
+            ok("번호 정리 뒤 — 다음 순번 10 · 오늘 합계 184,000원 그대로 · 안내 메시지",
+               G.input_value("#inpNo") == "10" and "184,000원" in G.text_content("#topSum")
+               and "1~9" in G.text_content("#inputMsg"),
+               (G.input_value("#inpNo"), G.text_content("#topSum"), G.text_content("#inputMsg")))
+            G.click("#btnNoSort")
+            G.wait_for_timeout(260)
+            ok("이미 1부터 차례대로면 확인 창 없이 '이미 1부터 차례대로' 안내",
+               G.evaluate("() => document.querySelector('#confirmSheet').hidden")
+               and "이미 1부터" in tab_toast(G)["text"], tab_toast(G))
 
             # 오늘 등록 내역 초기화 → 안전 확인 창을 띄운다 (바로 안 비워진다)
             G.click("#btnTodayReset")

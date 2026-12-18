@@ -248,9 +248,18 @@ def main():
 
     after_rest = rest_counts()
     if before_rest and after_rest and "error" not in before_rest and "error" not in after_rest:
-        ok("★ 운영 shops/seori 는 검사 전후 그대로 (읽기만 — 개수·id 동일)",
-           before_rest == after_rest,
-           {k: (before_rest.get(k), after_rest.get(k)) for k in COLS})
+        missing = {}
+        for col in COLS:
+            miss = sorted(set(before_rest.get(col + "_ids", [])) - set(after_rest.get(col + "_ids", [])))
+            if miss:
+                missing[col] = miss
+        ok("★ 운영 shops/seori 는 읽기만 — 검사 전에 있던 문서가 하나도 사라지지 않았다 (사용자 입력으로 새로 생기는 것은 허용)",
+           not missing,
+           {"missing": missing,
+            "before": {c: before_rest.get(c) for c in COLS}, "after": {c: after_rest.get(c) for c in COLS}})
+        if any(before_rest.get(c) != after_rest.get(c) for c in COLS):
+            print("NOTE 운영 데이터 개수가 바뀜 (사용자 입력 등 — 삭제는 없음):",
+                  {c: (before_rest.get(c), after_rest.get(c)) for c in COLS})
     else:
         print("NOTE rest counts unavailable", before_rest, after_rest)
 

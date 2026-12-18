@@ -1565,6 +1565,21 @@
   .arc-back{flex:0 0 auto;height:32px;padding:0 10px;border-radius:10px;background:var(--green-soft);border:1.5px solid rgba(28,107,76,.36);color:var(--green-d);font-size:12px;font-weight:900;white-space:nowrap;}
   .arc-back:active{transform:translateY(1px);}
 
+  /* 🔢 번호 정리 버튼 (#25000) — 좁은 화면에서는 '🔢 정리' 로 줄여 제목 줄이 넘치지 않게 */
+  #btnNoSort .ns-short{display:none;}
+  @media (max-width:380px){
+    #secToday .sec-h h2{font-size:17px;gap:5px;}
+    #secToday .sec-acts{gap:3px;}
+    #btnNoSort .ns-long{display:none;}
+    #btnNoSort .ns-short{display:inline;}
+    #secToday .tinypill{padding:0 6px;font-size:11px;}
+  }
+  @media (max-width:340px){
+    #secToday .sec-h h2{font-size:16px;}
+    #secToday .tinypill{padding:0 5px;font-size:10.5px;}
+    #secToday .count{font-size:13px;padding:2px 7px;}
+  }
+
   /* ══ v11 안전 확인 창 (#24949) — 초기화는 이 창에서 '확인'을 눌러야만 비워진다 ══ */
   #confirmSheet{align-items:center;padding:0 18px;}
   #confirmSheet .sheet-bg{background:rgba(24,20,10,.52);}
@@ -1730,6 +1745,7 @@
           <h2>오늘 등록 내역</h2>
           <div class="sec-acts">
             <span class="count" id="todayCount">0건</span>
+            <button type="button" class="tinypill sm nosort" id="btnNoSort" title="오늘 등록 내역 번호를 1부터 차례대로 다시 매겨요" aria-label="번호 정리"><span class="ns-long">🔢 번호 정리</span><span class="ns-short">🔢 정리</span></button>
             <button type="button" class="tinypill rd" id="btnTodayReset" aria-controls="todayList"
                     aria-label="오늘 등록 내역 초기화" title="오늘 등록 내역 비우기 · 복구로 되살릴 수 있어요">초기화</button>
             <button type="button" class="tinypill bk" id="btnTodayRestore"
@@ -3550,8 +3566,9 @@
 
   function renderToday(){
     var t = TODAY();
+    /* v11 (#25000): 표는 항상 번호(no) 내림차순 — 중간에 빠진 번호를 나중에 넣어도 제자리에 들어간다 */
     var list = state.entries.filter(function(e){ return e.date === t; })
-      .sort(function(a, b){ return (b.ts || '').localeCompare(a.ts || '') || b.no - a.no; });
+      .sort(function(a, b){ return (b.no - a.no) || (b.ts || '').localeCompare(a.ts || '') || a.id.localeCompare(b.id); });
 
     $('#todayCount').textContent = list.length + '건';
     var box = $('#todayList');
@@ -5122,6 +5139,47 @@
     if (ev.key === 'Escape' && CF.open) closeConfirm();
   });
 
+  /* 🔢 번호 정리 (#25000) — 오늘 등록 내역의 번호를 지금 번호 순서대로 1..N 으로 다시 매긴다.
+     번호가 바뀌는 일이라 실수 방지를 위해 같은 안전 확인 창을 거친다. */
+  function todayByNoAsc(){
+    return todayRows().sort(function(a, b){
+      return (a.no || 0) - (b.no || 0) || (a.ts || '').localeCompare(b.ts || '') || a.id.localeCompare(b.id);
+    });
+  }
+  function doRenumber(){
+    var rows = todayByNoAsc();
+    if (!rows.length){ toast('오늘 등록 내역이 없어요'); return; }
+    var changed = 0;
+    rows.forEach(function(e, i){
+      var n = i + 1;
+      if (Number(e.no) === n) return;
+      saveLocal('entries', e.id, {
+        id: e.id, no: n, date: e.date, tiktok: e.tiktok, kakao: e.kakao, price: e.price, ts: e.ts
+      });
+      changed++;
+    });
+    state = loadState();
+    setNextNo();
+    renderAll();
+    showMsg('#inputMsg', '🔢 번호를 1~' + rows.length + ' 으로 정리했어요', 'ok');
+    toast(changed ? ('🔢 번호를 1~' + rows.length + ' 으로 정리했어요') : '번호가 이미 1부터 차례대로예요');
+  }
+  function askRenumber(){
+    var rows = todayByNoAsc();
+    if (!rows.length){ toast('오늘 등록 내역이 없어요'); return; }
+    var already = rows.every(function(e, i){ return Number(e.no) === i + 1; });
+    if (already){ toast('번호가 이미 1부터 차례대로예요'); return; }
+    var gap = rows.length ? (rows[rows.length - 1].no - rows.length) : 0;
+    openConfirm({
+      icon: '🔢',
+      title: '번호를 1부터 차례대로 다시 매길까요?',
+      body: '오늘 등록 내역 <b>' + rows.length + '건</b>의 번호를 지금 번호 순서대로<br><b>1, 2, 3 … ' + rows.length + '</b> 으로 다시 매겨요.'
+        + (gap > 0 ? '<br>지금 번호는 ' + rows[0].no + '~' + rows[rows.length - 1].no + ' 이에요.' : ''),
+      okLabel: '확인 — 번호 정리',
+      onOk: doRenumber
+    });
+  }
+
   function askResetToday(){
     var n = todayRows().length;
     if (!n){ toast('비울 내역이 없어요'); return; }
@@ -5197,6 +5255,7 @@
     askResetToday();
   });
   document.getElementById('btnTodayRestore').addEventListener('click', doRestore);
+  document.getElementById('btnNoSort').addEventListener('click', askRenumber);
 
   /* ══════════════════════════════════════════════════════════════════
      🧩 v6 — 아주 작은 제어 버튼 3종 (#21530)
