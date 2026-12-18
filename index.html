@@ -6627,19 +6627,41 @@
     });
     return groupEntries(rows).length;
   }
+  /* 품목 하나의 서명 — 판매 입력의 ts(만든 시각)가 회차 저장 뒤에도 그대로 남아 있어 같은 판매를 알아본다 */
+  function saleItemKey(it){
+    var ts = String(it.ts || '').trim();
+    if (ts) return 'ts:' + ts;
+    return 'n:' + (Number(it.no) || 0) + '|' + String(it.tiktok || '') + '|' + String(it.kakao || '') + '|' + (Number(it.price) || 0);
+  }
   function saleDayStat(ds){
     var es = saleEntriesOf(ds), rs = saleRecsOf(ds);
-    var total = 0, recCount = 0, items = [];
-    es.forEach(function(e){ total += Number(e.price) || 0; items.push(e); });
+    var total = 0, count = es.length, recCount = 0, rounds = es.length ? 1 : 0, items = [], seen = {};
+    es.forEach(function(e){ seen[saleItemKey(e)] = 1; total += Number(e.price) || 0; items.push(e); });
     rs.forEach(function(r){
-      total += Number(r.total) || 0;
-      recCount += Number(r.count) || 0;
-      (r.items || []).forEach(function(it){ items.push(it); });
+      var its = r.items || [];
+      recCount += Number(r.count) || 0;             /* 저장 내역 목록에 보이는 회차 건수 (기록 그대로) */
+      if (!its.length){
+        total += Number(r.total) || 0; count += Number(r.count) || 0; rounds++;
+        return;
+      }
+      var dupAll = true, anyDup = false, fresh = [], freshSum = 0;
+      its.forEach(function(it){
+        if (seen[saleItemKey(it)]){ anyDup = true; }
+        else { dupAll = false; fresh.push(it); freshSum += Number(it.price) || 0; }
+      });
+      if (dupAll) return;        /* 이 날 입력 내역에 이미 있는 판매를 그대로 저장해 둔 회차 — 두 번 세지 않는다 */
+      rounds++;
+      if (!anyDup){
+        total += Number(r.total) || 0; count += Number(r.count) || its.length;
+        its.forEach(function(it){ seen[saleItemKey(it)] = 1; items.push(it); });
+      } else {
+        total += freshSum; count += fresh.length;
+        fresh.forEach(function(it){ seen[saleItemKey(it)] = 1; items.push(it); });
+      }
     });
     return {
-      date: ds, total: total,
-      count: es.length + recCount,
-      rounds: rs.length + (es.length ? 1 : 0),      /* 회수 = 마감 저장 회차 + 라이브 입력(있으면 1회) */
+      date: ds, total: total, count: count,
+      rounds: rounds,                              /* 회수 = 라이브 입력(있으면 1회) + 겹치지 않는 마감 저장 회차 */
       cust: saleCustNames(items),
       entries: es, recs: rs, eCount: es.length, rCount: rs.length, recItems: recCount
     };

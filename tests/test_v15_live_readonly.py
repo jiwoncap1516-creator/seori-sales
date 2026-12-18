@@ -147,7 +147,8 @@ def rest_dayclose():
                 "date": (vf.get("date", {}) or {}).get("stringValue", ""),
                 "total": int((vf.get("total", {}) or {}).get("integerValue", 0) or 0),
                 "count": int((vf.get("count", {}) or {}).get("integerValue", 0) or 0),
-                "del": str((vf.get("del", {}) or {}).get("integerValue", (vf.get("del", {}) or {}).get("booleanValue", 0))),
+                "del": (int((vf.get("del", {}) or {}).get("integerValue", 0) or 0)
+                        or (1 if (vf.get("del", {}) or {}).get("booleanValue", False) else 0)),
             })
         return out
     except Exception as e:  # noqa: BLE001

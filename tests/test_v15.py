@@ -1285,6 +1285,53 @@ def main():
             A.wait_for_timeout(250)
             A.evaluate("() => window.scrollTo(0, 0)")
             A.wait_for_timeout(100)
+
+            # ── 오늘 입력 내역과 같은 판매를 저장한 마감 회차(중복 스냅샷)는 두 번 세지 않는다 ──
+            dup_n = A.evaluate(r"""() => {
+              const items = [];
+              for (let i = 0; i < localStorage.length; i++){
+                const k = localStorage.key(i);
+                if (k && k.indexOf('seori.entry.v1.') === 0){
+                  const e = JSON.parse(localStorage.getItem(k));
+                  if (e && e.date === '__T__') items.push({ no: e.no, date: e.date, tiktok: e.tiktok, kakao: e.kakao, price: e.price, ts: e.ts });
+                }
+              }
+              const recs = JSON.parse(localStorage.getItem('seori.dayclose.v1.recs') || '[]');
+              recs.push({ id: 'dcdup', date: '__T__', at: '__T__T20:30:00', total: 83000, count: items.length, items: items, del: false, delAt: '' });
+              localStorage.setItem('seori.dayclose.v1.recs', JSON.stringify(recs));
+              localStorage.setItem('seori.dayclose.v1.recsUp', String(Date.now()));
+              return items.length;
+            }""".replace("__T__", T_STR))
+            reload_to(A, "sales")
+            A.wait_for_timeout(400)
+            sdup = A.evaluate(r"""() => {
+              const q = (s) => document.querySelector(s);
+              const t = (el) => el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+              return { todayAmt: t(q('#todayAmt')), todaySub: t(q('#todaySub')),
+                       dAmt: t(q('#detailCard .d-amt')), dSub: t(q('#detailCard .d-sub')),
+                       dcRows: document.querySelectorAll('#dcList .dcrow').length,
+                       dcAmt: q('#dcList .dcamt') ? t(q('#dcList .dcamt')) : '',
+                       cap: Array.from(document.querySelectorAll('#detailCard .d-tcap')).map(x => t(x)),
+                       cellT: t(q('#calGrid .cell[data-date="__T__"] .da')) };
+            }""".replace("__T__", T_STR))
+            ok("★ v15 중복 방지 — 오늘 입력 내역을 그대로 저장한 마감 회차(스냅샷)가 있어도 오늘 매출은 한 번만 센다 (83,000원 · 10건 · 1회 · 8.3만)",
+               dup_n == 10 and sdup["todayAmt"] == "83,000원" and sdup["todaySub"] == "10건 · 1회 · 손님 6명"
+               and sdup["dAmt"] == "83,000원" and sdup["dSub"] == "10건 · 1회 · 손님 6명"
+               and sdup["dcRows"] == 1 and sdup["dcAmt"] == "83,000원"
+               and "1회 · 10건" in sdup["cap"][1] and sdup["cellT"] == "8.3만", (dup_n, sdup))
+            A.click("#dcList .dcdel")
+            A.wait_for_timeout(400)
+            sdup2 = A.evaluate("""() => ({ amt: document.querySelector('#todayAmt').textContent.replace(/\\s+/g,' ').trim(),
+                                           sub: document.querySelector('#todaySub').textContent.replace(/\\s+/g,' ').trim(),
+                                           rows: document.querySelectorAll('#dcList .dcrow').length })""")
+            ok("v15 중복 회차 🗑️ 삭제 — 오늘 매출은 그대로 83,000원 · 10건 · 1회 (입력 내역이 남아 있으니 변하지 않음)",
+               sdup2["amt"] == "83,000원" and sdup2["sub"] == "10건 · 1회 · 손님 6명" and sdup2["rows"] == 0, sdup2)
+            A.click("#btnDcRestore")
+            A.wait_for_timeout(400)
+            sdup3 = A.evaluate("""() => ({ amt: document.querySelector('#todayAmt').textContent.replace(/\\s+/g,' ').trim(),
+                                           rows: document.querySelectorAll('#dcList .dcrow').length })""")
+            ok("v15 중복 회차 ↩️ 복구 — 저장 회차 돌아오고 오늘 매출 83,000원 그대로",
+               sdup3["amt"] == "83,000원" and sdup3["rows"] == 1, sdup3)
             ok("A 콘솔 오류 0", not [e for e in errs if "favicon" not in e],
                [e for e in errs if "favicon" not in e][:5])
             ctxA.close()
