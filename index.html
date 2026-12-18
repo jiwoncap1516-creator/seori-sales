@@ -1714,6 +1714,85 @@
     .sendrow .btn.share .n{font-size:12px;}
     .cust-date{font-size:11.5px;padding:2px 6px;}
   }
+
+  /* ══ v13 (#25359 · #25213): 1번 탭 관리 칸 — 📷(정산서 사진) + ❌(삭제) 나란히 ══ */
+  #todayList{--tbl-cols:32px minmax(0,1fr) minmax(0,0.86fr) 84px 74px;}
+  #todayList .tc-mg{gap:3px;padding:0 3px;}
+  #todayList .mini.cam{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:auto;min-width:30px;padding:0 4px;gap:2px;flex:0 0 auto;
+    background:var(--green-soft);color:var(--green-d);
+  }
+  #todayList .mini.cam.has{
+    background:linear-gradient(180deg,#238059,var(--green));
+    color:#fff;padding:0 5px;box-shadow:0 1px 0 rgba(15,75,52,.30);
+  }
+  #todayList .mini.cam b{font-size:11.5px;font-weight:900;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+  #todayList .mini.cam svg{display:block;}
+  @media (max-width:380px){
+    #todayList{--tbl-cols:28px minmax(0,1fr) minmax(0,0.86fr) 80px 70px;}
+    #todayList .mini.cam{min-width:28px;padding:0 3px;}
+    #todayList .mini.cam.has{padding:0 4px;}
+  }
+  @media (max-width:340px){
+    #todayList{--tbl-cols:26px minmax(0,1fr) minmax(0,0.82fr) 70px 62px;}
+    #todayList .thead .tc-no{padding:0 1px;letter-spacing:-.03em;}
+    #todayList .tc-mg{gap:2px;padding:0 2px;}
+    #todayList .tc-tt{font-size:14.5px;}
+    #todayList .tc-pr{font-size:14.5px;}
+    #todayList .mini.cam{min-width:26px;padding:0 2px;}
+    #todayList .mini.cam.has{padding:0 3px;}
+    #todayList .mini.cam b{font-size:10.5px;}
+    #todayList .mini.cam svg{width:13px;height:13px;}
+  }
+
+  /* ══ v13 (#25371): 개인정산서 — 첨부 사진 한 장으로 합치기(콜라주) + 💾 저장 · 📤 공유 ══ */
+  .colbtn{
+    width:100%;min-height:46px;margin-top:9px;padding:0 10px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    background:var(--gold-soft);border:2px solid rgba(180,122,18,.45);color:var(--gold-d);
+    font-size:15.5px;font-weight:900;letter-spacing:-.02em;line-height:1;white-space:nowrap;
+  }
+  .colbtn:active{transform:translateY(1px);}
+  .colbtn .cb-e{font-size:16px;line-height:1;}
+  .colbtn .cb-t{flex:0 0 auto;}
+  .colbtn .cb-n{
+    flex:0 0 auto;padding:2px 7px;border-radius:999px;background:#fff;
+    border:1.5px solid rgba(180,122,18,.35);font-size:11.5px;font-weight:900;color:var(--gold-d);
+    font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+  }
+  .colres{
+    margin-top:9px;padding:8px 8px 9px;border-radius:12px;background:#fff;border:1.5px solid var(--line-2);
+    box-shadow:0 1px 0 rgba(40,30,10,.05);
+  }
+  .colhead{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:0 2px 6px;min-width:0;}
+  .colhead b{min-width:0;font-size:13px;font-weight:900;color:var(--green-d);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .colhead span{flex:0 0 auto;font-size:11.5px;font-weight:800;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .colimg{display:block;max-width:100%;max-height:300px;width:auto;height:auto;margin:0 auto;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);}
+  .colacts{display:flex;gap:6px;margin-top:8px;}
+  .cbtn2{
+    flex:1 1 0;min-width:0;height:46px;border-radius:12px;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    font-size:16.5px;font-weight:900;letter-spacing:-.02em;line-height:1;white-space:nowrap;
+  }
+  .cbtn2:active{transform:translateY(1px);}
+  .cbtn2.save{background:var(--green-soft);border:2px solid rgba(28,107,76,.45);color:var(--green-d);}
+  .cbtn2.share{
+    background:linear-gradient(160deg,#238059,var(--green-d));border:2px solid var(--green-d);color:#fff;
+    box-shadow:0 8px 14px -10px rgba(15,75,52,.85), inset 0 1px 0 rgba(255,255,255,.22);
+  }
+  .colhint{margin:6px 2px 0;font-size:11.5px;font-weight:800;color:var(--sub);line-height:1.35;text-align:center;letter-spacing:-.02em;}
+  .colhint b{color:var(--green-d);font-weight:900;}
+  @media (max-width:340px){
+    .colbtn{font-size:13.5px;min-height:44px;gap:4px;padding:0 6px;}
+    .colbtn .cb-e{font-size:14px;}
+    .colbtn .cb-n{font-size:10.5px;padding:2px 5px;}
+    .colhead b{font-size:12px;}
+    .colhead span{font-size:10.5px;}
+    .colimg{max-height:260px;}
+    .cbtn2{height:44px;font-size:15px;}
+    .colhint{font-size:11px;}
+  }
 </style>
 </head>
 <body>
@@ -1854,8 +1933,10 @@
             <button type="button" class="tinypill sm nosort" id="btnNoSort" title="오늘 등록 내역 번호를 1부터 차례대로 다시 매겨요" aria-label="번호 정리"><span class="ns-long">🔢 번호 정리</span><span class="ns-short">🔢 정리</span></button>
           </div>
         </div>
-        <p class="tbl-hint" id="tblHint">👆 <b>칸을 누르면</b> 그 자리에서 바로 고쳐요 · Enter 로 저장</p>
+        <p class="tbl-hint" id="tblHint">👆 <b>칸을 누르면</b> 수정 · <b>📷</b> 누르면 그 손님 정산서 사진</p>
         <div class="list" id="todayList"></div>
+        <!-- v13 (#25359): 줄 📷 → 그 손님(틱톡/카톡 기준) 2번 탭 정산서 사진 목록에 자동 등록 -->
+        <input type="file" id="rowCamIn" accept="image/*" capture="environment" multiple hidden aria-hidden="true" tabindex="-1">
       </div>
     </section>
 
@@ -3599,6 +3680,11 @@
     + '<path d="M4.5 19.5h3.2L19 8.2a2.3 2.3 0 0 0-3.2-3.2L4.5 16.3v3.2Z"/><path d="M14.6 6.4l3 3"/></svg>';
   var ICON_DEL = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"'
     + ' stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+  /* v13 (#25359): 줄 📷 버튼 아이콘 — 이모지 대신 가는 선 카메라 */
+  var ICON_CAM = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"'
+    + ' stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    + '<path d="M4 8.6A2.1 2.1 0 0 1 6.1 6.5h1.4l1.1-1.7h6.8l1.1 1.7h1.4A2.1 2.1 0 0 1 20 8.6v8.3a2.1 2.1 0 0 1-2.1 2.1H6.1A2.1 2.1 0 0 1 4 16.9V8.6Z"/>'
+    + '<circle cx="12" cy="12.6" r="3.4"/></svg>';
 
   var confirmId = null;
   var edCell = null;      /* v11: 지금 인라인 수정 중인 칸 { id, field } */
@@ -3704,6 +3790,9 @@
       + '<span class="tc tc-mg">관리</span>'
       + '</div>';
 
+    /* v13 (#25359): 줄마다 그 손님(틱톡/카톡 기준) 정산서에 찍힌 사진 장수 */
+    var pcMap = entryPhotoCountMap(list);
+
     /* 한 줄에 하나씩 — 칸(번호·틱톡·카톡·가격)을 누르면 그 자리에서 인라인 수정 */
     html += list.map(function(e){
       var conf = (confirmId === e.id);
@@ -3733,9 +3822,19 @@
           + '</div>';
       }
 
-      var mg = ed
-        ? '<span class="mg-ed" aria-hidden="true">✏️</span>'
-        : '<button type="button" class="mini del" data-act="del" aria-label="' + esc(e.no) + '번 삭제" title="삭제">' + ICON_DEL + '</button>';
+      var mg;
+      if (ed){
+        mg = '<span class="mg-ed" aria-hidden="true">✏️</span>';
+      } else {
+        /* v13 (#25359 · #25213): 📷 = 이 손님 정산서에 사진 찍기(2번 탭 사진 목록에 자동 등록) · 찍힌 장수는 초록 배지 숫자 */
+        var pc = pcMap[e.id] || 0;
+        var pwho = String(e.tiktok || e.kakao || '').trim() || (e.no + '번');
+        mg = '<button type="button" class="mini cam' + (pc ? ' has' : '') + '" data-act="cam"'
+          + ' aria-label="' + esc(pwho) + ' 정산서 사진 ' + (pc ? (pc + '장 찍힘, 더 찍기') : '찍기') + '"'
+          + ' title="' + (pc ? (pc + '장 찍음 · 눌러서 더 찍기') : '눌러서 사진 찍기 → 2번 탭 ' + pwho + ' 정산서에 붙어요') + '">'
+          + ICON_CAM + (pc ? '<b>' + pc + '</b>' : '') + '</button>'
+          + '<button type="button" class="mini del" data-act="del" aria-label="' + esc(e.no) + '번 삭제" title="삭제">' + ICON_DEL + '</button>';
+      }
 
       return '<div class="trow entry' + (conf ? ' confirm' : '') + (ed ? ' editing' : '') + '" data-id="' + esc(e.id) + '">'
         + cell('no', 'tc-no', esc(e.no))
@@ -3777,6 +3876,16 @@
     }
     if (act === 'edit-cancel'){ edCell = null; renderToday(); return; }
     if (act === 'edit-save'){ edCommit(); return; }
+
+    /* v13 (#25359): 줄 📷 → 그 손님 정산서 사진 목록에 찍은 사진을 붙인다 */
+    if (act === 'cam'){
+      var ce = entryById(id);
+      if (!ce) return;
+      rowCamEntry = ce;
+      var rin = $('#rowCamIn');
+      if (rin){ rin.value = ''; rin.click(); }
+      return;
+    }
 
     if (act === 'del'){
       edCell = null;
@@ -3868,8 +3977,8 @@
   var PHOTOS = {};
   var PH_OPEN = {};
   var PH_SEQ = 0;
-  function photoKeyOf(g){
-    var d = ($('#stmtDate') && $('#stmtDate').value) || TODAY();
+  function photoKeyOf(g, dateStr){
+    var d = dateStr || ($('#stmtDate') && $('#stmtDate').value) || TODAY();
     var t = String((g && g.tiktok) || '').trim().toLowerCase();
     var k = String((g && g.kakao) || '').trim().toLowerCase();
     return (t || k) ? (d + '|' + t + '|' + k) : (d + '|' + String((g && g.key) || ''));
@@ -3892,6 +4001,279 @@
     if (t.indexOf('gif') >= 0 || /\.gif$/.test(n)) return 'gif';
     return 'jpg';
   }
+  /* ══════════════════════════════════════════════════════════════════════
+     v13 (#25359 · #25213 · #25371)
+       ① 1번 탭 줄 📷 → 그 손님(틱톡/카톡 기준 groupEntries) 정산서 사진 목록에 붙는다
+          · 그 줄의 번호를 photo.entryNo 에 기록 → 사진 목록은 번호 오름차순(phSort)
+       ② 2번 탭 사진 2장 이상 → 🖼️ 한 장으로 합치기 (Canvas 2열 격자 콜라주)
+          · 상단 초록 띠: 고객명 · 건수 · 날짜 / 각 컷 배지: entryNo 있으면 `#18` 없으면 1..N
+          · 하단 최종 입금액 / 홀수 마지막 컷은 가로 전체 폭
+          · 💾 저장 = <a download> · 📤 공유 = navigator.share({ files:[합본 1장], text })
+     ══════════════════════════════════════════════════════════════════════ */
+  var rowCamEntry = null;
+  var COLLAGE = {};
+
+  /* ── 줄(e) → 그 줄이 속한 손님 그룹(groupEntries) ── */
+  function rowGroupOfEntry(e){
+    var d = e.date || TODAY();
+    var list = state.entries.filter(function(x){ return x.date === d; });
+    var gs = groupEntries(list);
+    for (var i = 0; i < gs.length; i++){
+      for (var j = 0; j < gs[i].entries.length; j++){
+        if (gs[i].entries[j].id === e.id) return gs[i];
+      }
+    }
+    return null;
+  }
+  /* ── 오늘 표의 각 줄에 — 그 손님 사진 장수 (한 번에 묶어 계산) ── */
+  function entryPhotoCountMap(list){
+    var out = {};
+    var gs = groupEntries(list);
+    gs.forEach(function(g){
+      var d = (g.entries[0] && g.entries[0].date) || TODAY();
+      var pk = photoKeyOf(g, d);
+      var c = (PHOTOS[pk] || []).length;
+      g.entries.forEach(function(x){ out[x.id] = c; });
+    });
+    return out;
+  }
+  /* ── v13 (#25359): 사진 번호 오름차순 — entryNo 있는 사진이 먼저(번호 작은 순), 없는 사진은 뒤에(찍은 순) ── */
+  function phNoOf(p){
+    var v = (p && p.entryNo !== undefined && p.entryNo !== null && p.entryNo !== '') ? Number(p.entryNo) : NaN;
+    return (isFinite(v) && v > 0) ? v : Infinity;
+  }
+  function phSort(list){
+    list.sort(function(a, b){
+      var an = phNoOf(a), bn = phNoOf(b);
+      if (an !== bn) return an - bn;
+      return 0;                                 /* stable — 같은 번호·번호 없는 사진은 찍은 순서 그대로 */
+    });
+    return list;
+  }
+  /* ── 컷 번호 배지 글자 — 해당 상품 번호(entryNo) 있으면 `#18`, 없으면 1..N ── */
+  function colBadgeOf(p, i){
+    var n = phNoOf(p);
+    return (n !== Infinity) ? ('#' + n) : String(i + 1);
+  }
+
+  /* ── v13 (#25371): 사진 → 한 장 콜라주 ── */
+  function colSig(list){ return list.map(function(p){ return p.id; }).join(','); }
+  function colInvalidate(pk){ if (COLLAGE[pk]) COLLAGE[pk] = null; }
+  function collageOf(g){
+    var pk = photoKeyOf(g);
+    var c = COLLAGE[pk];
+    if (!c) return null;
+    if (c.sig !== colSig(phList(g))){ COLLAGE[pk] = null; return null; }
+    return c;
+  }
+  function loadPic(src){
+    return new Promise(function(res, rej){
+      var im = new Image();
+      im.onload = function(){ res(im); };
+      im.onerror = function(){ rej(new Error('사진을 읽지 못했어요')); };
+      im.src = src;
+    });
+  }
+  function rrPath(c, x, y, w, h, r){
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+  function drawCover(c, im, x, y, w, h){
+    var iw = im.naturalWidth || im.width || 1, ih = im.naturalHeight || im.height || 1;
+    var s = Math.max(w / iw, h / ih);
+    var sw = w / s, sh = h / s;
+    var sx = (iw - sw) / 2, sy = (ih - sh) / 2;
+    c.drawImage(im, sx, sy, sw, sh, x, y, w, h);
+  }
+  function dateKoOf(d){
+    var p = String(d || '').split('-');
+    return p.length === 3 ? (Number(p[1]) + '월 ' + Number(p[2]) + '일') : '';
+  }
+  function colFont(weight, size){ return weight + ' ' + size + 'px Pretendard, "Noto Sans KR", "Noto Sans CJK KR", sans-serif'; }
+  function buildCollage(g){
+    var list = phList(g).slice();
+    var n = list.length;
+    if (n < 2) return Promise.reject(new Error('사진이 2장 이상이어야 합칠 수 있어요'));
+    var date = ($('#stmtDate') && $('#stmtDate').value) || TODAY();
+    return Promise.all(list.map(function(p){ return loadPic(p.url); })).then(function(imgs){
+      var W = 1080, PAD = 24, GAP = 14, HEAD = 148, FOOT = 64;
+      var cell = Math.floor((W - PAD * 2 - GAP) / 2);      /* 509 */
+      var wideH = Math.round(cell * 0.58);                 /* 홀수 마지막 컷: 가로 전체 폭 */
+      var full = W - PAD * 2;                              /* 1032 */
+      var rows = Math.ceil(n / 2);
+      var gridTop = HEAD + PAD;
+      var gridH = 0, r;
+      for (r = 0; r < rows; r++){
+        var two = (r < rows - 1) || (n % 2 === 0);
+        gridH += (two ? cell : wideH) + (r ? GAP : 0);
+      }
+      var H = gridTop + gridH + FOOT;
+      var cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      var ctx = cv.getContext('2d');
+      ctx.fillStyle = '#FFFDF6'; ctx.fillRect(0, 0, W, H);
+      /* 상단 초록 띠 */
+      var grd = ctx.createLinearGradient(0, 0, W, HEAD);
+      grd.addColorStop(0, '#238059'); grd.addColorStop(1, '#0F4B34');
+      ctx.fillStyle = grd; ctx.fillRect(0, 0, W, HEAD);
+      ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = colFont(900, 56);
+      ctx.fillText(String(g.name || '손님') + ' · ' + g.count + '건', 36, 82);
+      ctx.fillStyle = 'rgba(255,255,255,.84)';
+      ctx.font = colFont(800, 27);
+      ctx.fillText(dateKoOf(date) + ' · 서리놀이터 정산서', 38, 120);
+      /* 오른쪽 사진 장수 알약 */
+      var pill = '사진 ' + n + '장';
+      ctx.font = colFont(900, 28);
+      var pw = ctx.measureText(pill).width + 44;
+      var px = W - 32 - pw, py = 48, phh = 52;
+      rrPath(ctx, px, py, pw, phh, 26);
+      ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.stroke();
+      ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(pill, px + pw / 2, py + phh / 2 + 1);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      /* 2열 격자 */
+      for (var i = 0; i < n; i++){
+        var row = Math.floor(i / 2), col = i % 2;
+        var isLastOdd = (i === n - 1) && (n % 2 === 1);
+        var cw = isLastOdd ? full : cell;
+        var ch = isLastOdd ? wideH : cell;
+        var x = PAD + (isLastOdd ? 0 : col * (cell + GAP));
+        var y = gridTop;
+        for (var rr = 0; rr < row; rr++){
+          var twoR = (rr < rows - 1) || (n % 2 === 0);
+          y += (twoR ? cell : wideH) + GAP;
+        }
+        ctx.save();
+        rrPath(ctx, x, y, cw, ch, 22); ctx.clip();
+        drawCover(ctx, imgs[i], x, y, cw, ch);
+        ctx.restore();
+        /* 컷 번호 배지 — 상품 번호 있으면 `#18`, 없으면 1..N (글자 길이에 맞춰 알약) */
+        var bt = colBadgeOf(list[i], i);
+        ctx.font = colFont(900, 30);
+        var tw = ctx.measureText(bt).width;
+        var bh = 54, bw = Math.max(bh, Math.ceil(tw) + 28);
+        var bcx = x + 14 + bw / 2, bcy = y + 14 + bh / 2;   /* 좌상단에서 14px 안쪽 (원형 54px 이면 시안과 같은 (x+40, y+40)) */
+        rrPath(ctx, bcx - bw / 2, bcy - bh / 2, bw, bh, bh / 2);
+        ctx.fillStyle = 'rgba(15,75,52,.95)'; ctx.fill();
+        ctx.lineWidth = 4; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = colFont(900, 30);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(bt, bcx, bcy + 1);
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        /* 테두리 */
+        rrPath(ctx, x, y, cw, ch, 22);
+        ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(15,75,52,.14)'; ctx.stroke();
+      }
+      /* 하단 */
+      var fy = H - FOOT / 2;
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#67634F'; ctx.font = colFont(800, 25);
+      ctx.fillText('서리놀이터 정산서 · 사진 ' + n + '컷', PAD + 4, fy);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#0F4B34'; ctx.font = colFont(900, 26);
+      ctx.fillText('최종 입금액 ' + won(depositOf(g.total)), W - PAD - 4, fy);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      return new Promise(function(res){
+        cv.toBlob(function(blob){
+          if (!blob){ res(null); return; }
+          var url = URL.createObjectURL(blob);
+          var safe = String(g.name || '손님').replace(/[\\/:*?"<>|]/g, '_');
+          var cname = '정산서_' + safe + '_합본.png';
+          var file = null;
+          try { file = new File([blob], cname, { type: 'image/png' }); } catch (e) {}
+          var c = { url: url, blob: blob, file: file, w: W, h: H, n: n, sig: colSig(list), name: cname, badge: list.map(colBadgeOf) };
+          COLLAGE[photoKeyOf(g)] = c;
+          res(c);
+        }, 'image/png');
+      });
+    });
+  }
+  function collageBtnHtml(g, n){
+    if (n < 2 || collageOf(g)) return '';
+    return '<button type="button" class="colbtn" data-act="collage"'
+      + ' title="첨부한 사진을 2열 격자 한 장으로 합쳐요" aria-label="사진 ' + n + '장을 한 장으로 합치기">'
+      + '<span class="cb-e" aria-hidden="true">🖼️</span><span class="cb-t">한 장으로 합치기</span>'
+      + '<span class="cb-n">' + n + '장 → 1장</span></button>';
+  }
+  function collageResultHtml(g){
+    var c = collageOf(g);
+    if (!c) return '';
+    return '<div class="colres" data-act="collage-box">'
+      + '<div class="colhead"><b>✅ 한 장으로 합쳤어요</b><span>' + c.n + '컷 · ' + c.w + '×' + c.h + '</span></div>'
+      + '<img class="colimg" src="' + esc(c.url) + '" alt="' + esc(g.name) + ' 정산서 사진 ' + c.n + '컷 합본 이미지">'
+      + '<div class="colacts">'
+        + '<button type="button" class="cbtn2 save" data-act="collage-save" title="합친 사진 1장을 폰에 저장(다운로드)">💾 저장</button>'
+        + '<button type="button" class="cbtn2 share" data-act="collage-share" title="합친 사진 1장을 정산서 글과 함께 카톡 등으로 보내기">📤 공유</button>'
+      + '</div>'
+      + '<p class="colhint">합친 사진 <b>1장</b>을 폰에 저장하거나 · 정산서 글과 함께 보내요</p>'
+      + '</div>';
+  }
+  function collageFileOf(c, g){
+    if (c.file) return c.file;
+    try { return new File([c.blob], c.name || '정산서_합본.png', { type: 'image/png' }); } catch (e) { return null; }
+  }
+  function saveCollage(g){
+    var c = collageOf(g);
+    if (!c){ toast('먼저 한 장으로 합쳐 주세요'); return; }
+    var a = document.createElement('a');
+    a.href = c.url;
+    a.download = c.name || '정산서_합본.png';
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ try { a.remove(); } catch (e) {} }, 600);
+    toast('💾 합친 사진 1장을 저장했어요 · ' + (c.name || '정산서_합본.png'));
+  }
+  function shareCollage(g){
+    var c = collageOf(g);
+    if (!c){ toast('먼저 한 장으로 합쳐 주세요'); return; }
+    var txt = statementText(g, $('#stmtDate').value || TODAY());
+    var file = collageFileOf(c, g);
+    var files = file ? [file] : [];
+    function copyOnly(why){
+      copyText(txt).then(function(ok){
+        if (!ok){ toast('공유를 열지 못했어요 · 💾 저장을 눌러 주세요'); return; }
+        toast(why || '이 기기에서는 공유가 안 돼서 정산서 글만 복사했어요');
+      });
+    }
+    if (typeof navigator.share !== 'function'){ copyOnly(); return; }
+    var okFiles = false;
+    if (files.length){
+      try { okFiles = typeof navigator.canShare === 'function' && !!navigator.canShare({ files: files }); }
+      catch (e) { okFiles = false; }
+    }
+    if (files.length && !okFiles){
+      try {
+        navigator.share({ text: txt }).then(function(){
+          toast('이 기기에서는 사진 공유가 안 돼서 정산서 글만 공유했어요');
+        }, function(err){
+          if (err && err.name === 'AbortError') return;
+          copyOnly();
+        });
+      } catch (e) { copyOnly(); }
+      return;
+    }
+    var payload = files.length ? { files: files, text: txt } : { text: txt };
+    try {
+      navigator.share(payload).then(function(){
+        toast('📤 합친 사진 1장과 정산서 글을 공유했어요');
+      }, function(err){
+        if (err && err.name === 'AbortError') return;
+        toast('공유를 열지 못했어요 · 💾 저장을 눌러 주세요');
+      });
+    } catch (e) { toast('공유를 열지 못했어요 · 💾 저장을 눌러 주세요'); }
+  }
+
   function photoBoxHtml(g){
     var list = phList(g), n = list.length, pk = photoKeyOf(g);
     var open = !!PH_OPEN[pk];
@@ -3918,6 +4300,8 @@
           + '<button type="button" class="pbtn pick" data-act="photo-pick" title="앨범에서 사진 여러 장을 한 번에 고르기">🖼️ 여러 장 올리기</button>'
         + '</div>'
         + (n ? ('<div class="photo-strip" role="list" aria-label="첨부한 사진 ' + n + '장">' + thumbs + addTile + '</div>') : '')
+        + collageBtnHtml(g, n)                      /* v13 (#25371): 2장 이상 → 🖼️ 한 장으로 합치기 */
+        + collageResultHtml(g)                     /* v13 (#25371): 합친 1장 미리보기 + 💾 저장 | 📤 공유 */
         + '<input type="file" class="photo-in cam" accept="image/*" capture="environment" multiple hidden aria-hidden="true" tabindex="-1">'
         + '<input type="file" class="photo-in pick" accept="image/*" multiple hidden aria-hidden="true" tabindex="-1">'
       + '</div>'
@@ -4065,7 +4449,9 @@
           list.splice(j, 1);
         }
       }
+      colInvalidate(pk);                           /* v13: 사진이 바뀌면 합친 이미지는 다시 */
       renderStatement();
+      renderToday();                               /* v13: 1번 탭 줄 배지 숫자도 맞춘다 */
       toast('사진을 뺐어요 · ' + phList(g).length + '장 남았어요');
       return;
     }
@@ -4075,6 +4461,19 @@
       if (inp){ inp.value = ''; inp.click(); }
       return;
     }
+    /* ── v13 (#25371): 🖼️ 한 장으로 합치기 → Canvas 콜라주 1장 ── */
+    if (act === 'collage'){
+      buildCollage(g).then(function(c){
+        if (!c){ toast('합치지 못했어요'); return; }
+        renderStatement(); renderToday();
+        toast('🖼️ 사진 ' + c.n + '컷을 한 장으로 합쳤어요');
+      }, function(err){
+        toast((err && err.message) || '합치지 못했어요');
+      });
+      return;
+    }
+    if (act === 'collage-save'){ saveCollage(g); return; }
+    if (act === 'collage-share'){ shareCollage(g); return; }
     if (act === 'copy-stmt'){ flashCopy(el, statementText(g, $('#stmtDate').value || TODAY()), '✅ 복사됨'); return; }
     if (act === 'share-stmt'){ shareStatement(g); return; }
   });
@@ -4092,10 +4491,39 @@
     files.forEach(function(f){
       list.push({ id: 'ph' + Date.now() + '_' + (++PH_SEQ), url: URL.createObjectURL(f), file: f });
     });
+    phSort(list);                              /* v13: 번호(entryNo) 오름차순 */
     inp.value = '';
     PH_OPEN[photoKeyOf(g)] = true;             /* 사진을 붙이면 썸네일이 보이게 펴 둔다 */
+    colInvalidate(photoKeyOf(g));              /* v13: 사진이 바뀌면 합친 이미지는 다시 */
     renderStatement();
+    renderToday();                             /* v13: 1번 탭 줄 배지 숫자 맞춤 */
     toast(files.length + '장 붙였어요 · 📤 공유로 정산서와 함께 보내요');
+  });
+
+  /* v13 (#25359): 1번 탭 줄 📷 로 찍은 사진 → 그 손님 2번 탭 정산서 사진 목록에 자동 등록 */
+  $('#rowCamIn').addEventListener('change', function(){
+    var e = rowCamEntry; rowCamEntry = null;
+    var inp = $('#rowCamIn');
+    var files = Array.prototype.slice.call(inp.files || []).filter(isImageFile);
+    inp.value = '';
+    if (!e || !files.length) return;
+    var g = rowGroupOfEntry(e);
+    if (!g) return;
+    var pk = photoKeyOf(g, e.date || TODAY());
+    if (!PHOTOS[pk]) PHOTOS[pk] = [];
+    var eno = Number(e.no);
+    files.forEach(function(f){
+      var item = { id: 'ph' + Date.now() + '_' + (++PH_SEQ), url: URL.createObjectURL(f), file: f };
+      if (isFinite(eno) && eno > 0) item.entryNo = eno;   /* v13: 그 줄의 상품 번호 — 합본 배지 `#18` · 번호순 정렬 */
+      PHOTOS[pk].push(item);
+    });
+    phSort(PHOTOS[pk]);                        /* v13 (#25359): 상품 번호 오름차순 */
+    colInvalidate(pk);
+    PH_OPEN[pk] = true;
+    renderToday();
+    dirty.statement = true;                    /* v13: 1번 탭에서 찍은 사진이 2번 탭에 보이도록 */
+    if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+    toast('📷 ' + g.name + ' 정산서에 사진 ' + files.length + '장을 붙였어요 · 지금 ' + PHOTOS[pk].length + '장');
   });
 
   /* v12 (#25253): 2번 탭 정산 날짜가 바뀌면 3번 탭 고객분류표도 그 날짜 손님으로 맞춘다 */
