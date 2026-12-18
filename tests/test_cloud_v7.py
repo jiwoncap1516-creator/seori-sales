@@ -148,6 +148,8 @@ SEED = r"""
   ent(21, '왕자', '공주', 5000, '02:01');
   ent(22, 'แตงโม', '', 12000, '02:02');
   ent(23, '남탄', '남탄k', 8000, '02:03');
+  /* v10 부터는 pending 인 로컬 저장만 클라우드로 올린다 */
+  localStorage.setItem('seori.pending.v1', JSON.stringify({ entries: { e21: true, e22: true, e23: true } }));
 })();
 """
 

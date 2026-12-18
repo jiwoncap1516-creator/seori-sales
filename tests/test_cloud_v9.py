@@ -156,6 +156,11 @@ SEED = r"""
   }));
   ent(41, '왕자', '공주', 5000, '03:01');
   ent(42, 'แตงโม', '', 12000, '03:02');
+  /* v10 부터는 pending 인 로컬 저장만 클라우드로 올린다 — 씨앗을 아직 못 올린 로컬 저장으로 표시 */
+  var pend = { entries: { e41: true, e42: true }, addrs: {}, addrdb: {} };
+  pend.addrs[docId(alias)] = true;
+  pend.addrdb[docId('n:왕자')] = true;
+  localStorage.setItem('seori.pending.v1', JSON.stringify(pend));
 })();
 """
 

@@ -156,6 +156,10 @@ SEED = r"""
   reg('r1', '왕자', '공주');
   reg('r2', '남탄', '남탄k');
   reg('r3', '아이', '아이k');
+  /* v10 부터는 pending 인 로컬 저장만 클라우드로 올린다 */
+  localStorage.setItem('seori.pending.v1', JSON.stringify({
+    entries: { e31: true, e32: true, e33: true }, regulars: { r1: true, r2: true, r3: true }
+  }));
 })();
 """
 
