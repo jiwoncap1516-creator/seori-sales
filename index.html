@@ -1377,6 +1377,217 @@
     .cjrow3{gap:4px;}
     .cjrow3 .cjmini{font-size:10.5px;padding:0 6px;height:22px;}
   }
+
+  /* ══ v11 통합 개편 ═══════════════════════════════════════════════════
+     ① 1번 탭 — 오늘 등록 내역: 칸을 누르면 그 자리에서 바로 인라인 수정(엑셀처럼) · 6자리 가격 말줄임 없음
+     ② 2번 탭 — 입금 안내 문구 큰 통합 1칸 보드 · 택배비 자동(4,000원 · 5만원 이상 무료배송)
+     ③ 3번 탭 — 슬림 카드 · 큰 산 상품 · 📒 고객 주소록 1칸 통합 · 💾 보관함 · 🗑️ 삭제/복구 */
+
+  /* ① 1번 탭 — 인라인 수정 + 6자리 가격 */
+  #todayList{--tbl-cols:34px minmax(0,1fr) minmax(0,0.9fr) 84px 42px;}
+  .tbl-hint{
+    margin:0 3px 5px;font-size:11.5px;font-weight:800;color:var(--sub);line-height:1.3;
+    display:flex;align-items:center;gap:4px;
+  }
+  .tbl-hint b{color:var(--green-d);font-weight:900;}
+  #todayList .tc-mg{padding:0 2px;}
+  #todayList button.tc.cellbtn{
+    display:block;width:100%;text-align:left;background:transparent;border-radius:0;
+    transition:background .1s;
+  }
+  #todayList button.tc.cellbtn.tc-no{text-align:center;}
+  #todayList button.tc.cellbtn.tc-pr{text-align:right;}
+  #todayList button.tc.cellbtn:active{background:var(--green-soft);}
+  #todayList .entry.editing{background:#F4FBF6;}
+  #todayList .tc.editing{
+    display:flex;align-items:center;padding:0 3px;overflow:visible;position:relative;z-index:2;
+    background:#fff;box-shadow:inset 0 0 0 2px var(--green);border-radius:8px;
+    border-right:1.5px solid var(--green);
+  }
+  #todayList .cell-in{
+    width:100%;min-width:0;height:34px;border:none;outline:none;background:transparent;
+    font-family:inherit;font-weight:900;letter-spacing:-.02em;padding:0 2px;
+  }
+  #todayList .cell-in-no{text-align:center;font-size:15px;color:var(--green-d);}
+  #todayList .cell-in-tt{font-size:15.5px;color:var(--ink);}
+  #todayList .cell-in-kk{font-size:13.5px;color:var(--ink);}
+  #todayList .cell-in-pr{text-align:right;font-size:15.5px;color:var(--green-d);font-variant-numeric:tabular-nums;}
+  #todayList .cell-in::placeholder{color:#B0A488;font-weight:700;}
+  #todayList .editbar{
+    grid-column:1 / -1;display:flex;align-items:center;justify-content:flex-end;gap:6px;
+    padding:6px 7px 7px;border-top:1px dashed var(--green);background:#F4FBF6;
+    font-size:12.5px;font-weight:800;color:var(--green-d);
+  }
+  #todayList .editbar .eb-t{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #todayList .editbar .eb-t b{font-weight:900;}
+  #todayList .editbar .cbtn{height:34px;padding:0 12px;border-radius:10px;font-size:13.5px;}
+  #todayList .editbar .cbtn.yes{background:linear-gradient(180deg,#238059,var(--green));color:#fff;border:1.5px solid var(--green-d);}
+  #todayList .editbar .cbtn.no{background:var(--card);border:1.5px solid var(--line-2);color:var(--sub);}
+  #todayList .mg-ed{font-size:14px;line-height:1;opacity:.75;}
+  @media (max-width:380px){
+    #todayList{--tbl-cols:30px minmax(0,1fr) minmax(0,0.88fr) 78px 40px;}
+    #todayList .editbar{font-size:12px;padding:5px 5px 6px;}
+    #todayList .editbar .cbtn{height:32px;padding:0 10px;font-size:13px;}
+  }
+  @media (max-width:340px){
+    #todayList{--tbl-cols:26px minmax(0,1fr) minmax(0,0.85fr) 72px 36px;}
+    #todayList .tc.editing{padding:0 2px;}
+    #todayList .cell-in-pr,#todayList .cell-in-tt{font-size:14px;}
+    #todayList .cell-in-kk{font-size:12.5px;}
+    #todayList .editbar{font-size:11.5px;padding:5px 4px 6px;}
+    #todayList .editbar .cbtn{height:30px;padding:0 9px;font-size:12.5px;}
+  }
+
+  /* ② 2번 탭 — 입금 안내 문구 통합 1칸 보드 + 택배비 자동 */
+  .acct-lab{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:13px;font-weight:900;color:var(--sub);padding:0 2px;line-height:1.3;}
+  .acct-lab span{font-size:11.5px;font-weight:800;color:#8B8168;white-space:nowrap;}
+  .acct-text{
+    display:block;width:100%;min-height:156px;height:auto;border-radius:14px;border:2px solid var(--line-2);
+    background:#fff;padding:11px 12px;font-size:17px;font-weight:700;line-height:1.5;color:var(--ink);
+    outline:none;resize:vertical;box-shadow:inset 0 1px 2px rgba(60,45,20,.05);
+  }
+  .acct-text::placeholder{color:#B4A88C;font-weight:600;}
+  .acct-panel .acct-text:focus{outline:0;border-color:var(--green);box-shadow:0 0 0 3px rgba(28,107,76,.16);}
+  .acct-warn{font-size:12px;font-weight:800;color:#8A5038;line-height:1.35;padding:0 2px;}
+  .stmt-ship{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:8px 2px 0;}
+  .stmt-ship span{font-size:15px;font-weight:800;color:var(--sub);}
+  .stmt-ship b{font-size:18px;font-weight:900;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .stmt-ship.free b{color:var(--green);}
+  .stmt-total.final{margin-top:8px;padding-top:10px;border-top:2px dashed var(--line);}
+  .stmt-total.final span{color:var(--green-d);font-weight:900;}
+  .stmt-total.final b{font-size:30px;}
+  .stmt-total .amt-sub{display:block;font-size:12px;font-weight:800;color:var(--sub);text-align:right;margin-top:-2px;}
+  .sum-final{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:10px;padding-top:10px;border-top:2px dashed rgba(255,248,230,.3);}
+  .sum-final span{font-size:14.5px;font-weight:800;color:#CFE8D8;white-space:nowrap;}
+  .sum-final b{font-size:22px;font-weight:900;color:#FFF8E6;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  @media (max-width:340px){
+    .acct-text{font-size:16px;min-height:140px;}
+    .sum-final span{font-size:13.5px;}
+    .sum-final b{font-size:20px;}
+  }
+
+  /* ③ 3번 탭 — 슬림 카드 (주소 입력 폼 없음) */
+  #tab-customers .searchwrap{margin-top:14px;height:54px;border-radius:16px;padding:0 12px;gap:7px;}
+  #tab-customers .searchin{font-size:18px;}
+  #tab-customers .dbopen{min-height:56px;margin-top:10px;padding:0 12px 0 13px;border-radius:16px;gap:7px;font-size:17px;}
+  #tab-customers .dbopen .db-i{font-size:20px;}
+  #tab-customers .dbopen .db-n{padding:2px 9px;font-size:13.5px;}
+  #tab-customers .dbopen .db-go{flex:0 0 auto;font-size:22px;font-weight:900;line-height:1;color:#9A7412;margin-left:-2px;}
+  #tab-customers .sec-h.cust-h{margin-top:12px;}
+  #custList{gap:8px;}
+
+  .cust.slim{padding:10px 11px 10px;border-radius:16px;}
+  .slim-top{display:flex;align-items:center;gap:5px;min-width:0;}
+  .slim-top .pick{flex:0 0 auto;}
+  .slim-top .pick .ckbox{width:26px;height:26px;border-radius:8px;font-size:14px;border-width:2px;}
+  .slim-top .cust-name{flex:1 1 auto;min-width:0;font-size:19px;line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere;}
+  .linkbadge{flex:0 0 auto;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:900;line-height:1.35;white-space:nowrap;letter-spacing:-.02em;}
+  .linkbadge.ok{background:var(--green-soft);color:var(--green-d);border:1.5px solid rgba(28,107,76,.28);}
+  .linkbadge.no{background:#FFF1CC;color:#8A5A00;border:1.5px solid rgba(180,122,18,.4);}
+  .slim-acts{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;}
+  .mini-act{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:2px;height:27px;padding:0 7px;border-radius:9px;font-size:11px;font-weight:900;line-height:1;white-space:nowrap;letter-spacing:-.04em;transition:transform .1s;}
+  .mini-act.keep{background:var(--green-soft);border:1.5px solid rgba(28,107,76,.32);color:var(--green-d);}
+  .mini-act.del{background:var(--coral-soft);border:1.5px solid rgba(207,83,48,.34);color:var(--coral-d);}
+  .mini-act:active{transform:translateY(1px);}
+
+  .slim-tags{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;margin-top:5px;min-width:0;}
+  .stag{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:800;line-height:1.5;max-width:100%;overflow-wrap:anywhere;}
+  .stag.tik{background:var(--green-soft);color:var(--green-d);}
+  .stag.kak{background:var(--gold-soft);color:var(--gold-d);}
+  .slim-kbtn{display:inline-flex;align-items:center;gap:2px;height:24px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:900;line-height:1;white-space:nowrap;background:var(--card);color:var(--gold-d);border:1.5px solid rgba(180,122,18,.42);}
+  .slim-kbtn:active{transform:translateY(1px);}
+
+  .slim-meta{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;margin-top:6px;min-width:0;}
+  .slim-stats{display:inline-flex;align-items:baseline;gap:4px;font-size:12px;font-weight:800;color:var(--sub);white-space:nowrap;}
+  .slim-stats b{font-size:13.5px;font-weight:900;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+  .slim-stats .sep{color:var(--line-2);font-weight:900;margin:0 1px;}
+
+  /* 산 상품 — 번호·금액을 큼직하고 선명하게 (#24847) */
+  .slim-nos{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;width:100%;margin-top:6px;padding:6px 8px;border-radius:12px;background:var(--paper);border:1.5px solid var(--line);min-width:0;}
+  .slim-nos .cn-lab{flex:0 0 auto;font-size:12.5px;font-weight:900;color:var(--sub);margin-right:1px;letter-spacing:-.02em;}
+  .slim-nos .cn{display:inline-flex;align-items:baseline;gap:4px;padding:3px 8px;border-radius:10px;background:#fff;border:2px solid rgba(28,107,76,.45);line-height:1.2;}
+  .slim-nos .cn b{font-size:16px;font-weight:900;color:var(--green-d);font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
+  .slim-nos .cn i{font-style:normal;font-size:12.5px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .slim-nos .cn.more{border-style:dashed;border-color:var(--line-2);color:var(--sub);font-size:12px;font-weight:900;}
+
+  .slim-addr{width:100%;display:flex;align-items:flex-start;gap:5px;margin-top:7px;padding:5px 7px 5px 8px;border-radius:10px;background:var(--green-soft);border:1.5px solid rgba(28,107,76,.22);text-align:left;color:var(--green-d);font-size:11.5px;font-weight:800;line-height:1.4;letter-spacing:-.01em;transition:transform .1s;}
+  .slim-addr .sa-ic{flex:0 0 auto;line-height:1.3;}
+  .slim-addr .sa-t{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;}
+  .slim-addr .sa-go{flex:0 0 auto;font-size:15px;font-weight:900;line-height:1.15;opacity:.7;}
+  .slim-addr:active{transform:translateY(1px);background:#D9ECDF;}
+
+  /* 하단 일괄 바 — 둘째 줄 4개 버튼 */
+  #cjBar{gap:6px;}
+  .cjrow.ops{display:flex;align-items:center;gap:4px;min-width:0;}
+  .slimop{flex:1 1 0;min-width:0;height:30px;padding:0 3px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:900;letter-spacing:-.04em;white-space:nowrap;line-height:1;transition:transform .1s;}
+  .slimop.keep{background:var(--green-soft);border:1.5px solid rgba(28,107,76,.32);color:var(--green-d);}
+  .slimop.del{background:var(--coral-soft);border:1.5px solid rgba(207,83,48,.34);color:var(--coral-d);}
+  .slimop.undo{background:var(--card);border:1.5px solid var(--line-2);color:#B4A88C;}
+  .slimop.undo:not([disabled]){background:linear-gradient(180deg,#238059,var(--green));border-color:var(--green-d);color:#fff;box-shadow:0 5px 10px -7px rgba(15,75,52,.85);}
+  .slimop.box{background:var(--card);border:1.5px solid var(--line-2);color:var(--sub);}
+  .slimop em{font-style:normal;font-weight:900;font-variant-numeric:tabular-nums;color:var(--green-d);margin-left:2px;}
+  .slimop:disabled{opacity:.48;transform:none;}
+  .slimop:active:not(:disabled){transform:translateY(1px);}
+
+  /* 📒 고객 주소록 시트 */
+  #dbSheet .sheet{gap:8px;padding-top:13px;max-height:90vh;}
+  #dbSheet .sheet-bg,#arcSheet .sheet-bg{background:rgba(24,20,10,.30);}
+  .ab-sheet .sheet-h h2{display:flex;align-items:center;gap:6px;font-size:19px;}
+  .ab-count{flex:0 0 auto;padding:2px 8px;border-radius:999px;background:var(--gold-soft);border:1.5px solid rgba(180,122,18,.34);color:var(--gold-d);font-size:12.5px;font-weight:900;line-height:1.35;font-variant-numeric:tabular-nums;}
+  .ab-sheet .note{font-size:12.5px;line-height:1.4;color:var(--sub);}
+  .ab-ok{padding:8px 10px;border-radius:12px;background:linear-gradient(180deg,#EDF7F0,#DFF1E5);border:1.5px solid var(--green);color:var(--green-d);font-size:12.5px;font-weight:900;line-height:1.35;}
+  .ab-form{display:flex;flex-direction:column;gap:5px;min-width:0;}
+  .ab-lab{font-size:12px;font-weight:900;color:var(--sub);padding-left:3px;line-height:1.3;}
+  .ab-lab span{font-weight:700;opacity:.85;}
+  .ab-text{display:block;width:100%;min-height:92px;height:auto;border-radius:13px;border:2px solid var(--line-2);background:#fff;padding:9px 10px;font-size:15px;font-weight:700;line-height:1.4;color:var(--ink);outline:none;resize:vertical;}
+  .ab-text::placeholder{color:#B4A88C;font-weight:600;font-size:13px;}
+  .ab-text:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(28,107,76,.16);}
+  .ab-save{width:100%;height:46px;border-radius:13px;background:linear-gradient(180deg,#238059,var(--green));border:2px solid var(--green-d);color:#fff;font-size:16px;font-weight:900;letter-spacing:-.02em;box-shadow:0 8px 14px -10px rgba(15,75,52,.9);margin-top:1px;}
+  .ab-save:active{transform:translateY(1px);}
+  .ab-sec{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px;font-size:12.5px;font-weight:900;color:var(--sub);}
+  .ab-list{display:flex;flex-direction:column;gap:5px;min-height:0;max-height:180px;overflow-y:auto;overscroll-behavior:contain;}
+  .ab-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 9px;border-radius:12px;background:var(--paper);border:1.5px solid var(--line);flex:0 0 auto;}
+  .ab-item.on{background:#F1FAF3;border-color:rgba(28,107,76,.42);}
+  .ab-item.sel{border-color:var(--green);box-shadow:0 0 0 2px rgba(28,107,76,.14);}
+  .ab-item:active{transform:translateY(1px);}
+  .abi-main{flex:1 1 auto;min-width:0;}
+  .abi-top{display:flex;align-items:center;flex-wrap:wrap;gap:3px 5px;min-width:0;}
+  .abi-n{font-size:14px;font-weight:900;color:var(--ink);letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere;}
+  .abi-tag{flex:0 0 auto;padding:1px 6px;border-radius:999px;background:var(--green);color:#fff;font-size:10px;font-weight:900;line-height:1.5;white-space:nowrap;}
+  .abi-sub{display:block;margin-top:1px;font-size:11px;font-weight:800;color:var(--sub);line-height:1.35;overflow-wrap:anywhere;}
+  .abi-go{flex:0 0 auto;font-size:13px;line-height:1;opacity:.55;}
+
+  /* 📂 보관함 시트 */
+  #arcSheet .sheet{gap:8px;}
+  #arcList{max-height:46vh;}
+  .arc-item{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:12px;background:var(--paper);border:1.5px solid var(--line);flex:0 0 auto;}
+  .arc-item .abi-sub{font-size:11.5px;}
+  .arc-back{flex:0 0 auto;height:32px;padding:0 10px;border-radius:10px;background:var(--green-soft);border:1.5px solid rgba(28,107,76,.36);color:var(--green-d);font-size:12px;font-weight:900;white-space:nowrap;}
+  .arc-back:active{transform:translateY(1px);}
+
+  /* ══ v11 안전 확인 창 (#24949) — 초기화는 이 창에서 '확인'을 눌러야만 비워진다 ══ */
+  #confirmSheet{align-items:center;padding:0 18px;}
+  #confirmSheet .sheet-bg{background:rgba(24,20,10,.52);}
+  .cf-sheet{padding:20px 16px 16px;gap:8px;border:2px solid var(--coral);}
+  .cf-ic{font-size:36px;line-height:1.15;text-align:center;}
+  .cf-sheet h2{margin:0;font-size:21px;font-weight:900;letter-spacing:-.02em;color:var(--ink);text-align:center;line-height:1.3;overflow-wrap:anywhere;}
+  .cf-body{margin:0;font-size:14.5px;font-weight:700;color:var(--sub);text-align:center;line-height:1.5;word-break:keep-all;}
+  .cf-body b{color:var(--coral-d);font-weight:900;}
+  .sheet-btns .btn.danger{background:linear-gradient(180deg,#D9603C,var(--coral));border:2px solid var(--coral-d);color:#fff;box-shadow:0 8px 14px -10px rgba(156,54,25,.9);}
+  .sheet-btns .btn.danger:disabled{opacity:.42;box-shadow:none;transform:none;}
+
+  @media (max-width:340px){
+    #tab-customers .searchin{font-size:16.5px;}
+    .mini-act{height:25px;padding:0 5px;font-size:10px;}
+    .linkbadge{font-size:10px;padding:2px 6px;}
+    .slim-top .cust-name{font-size:17.5px;}
+    .slimop{font-size:10px;height:28px;padding:0 2px;gap:1px;}
+    .slim-nos .cn{padding:2px 6px;}
+    .slim-nos .cn b{font-size:15px;}
+    .slim-nos .cn i{font-size:11.5px;}
+    .slim-nos .cn-lab{font-size:11.5px;}
+    .ab-sheet .sheet-h h2{font-size:17.5px;}
+  }
 </style>
 </head>
 <body>
@@ -1525,47 +1736,27 @@
                     aria-label="비운 내역 복구" title="복구할 내역이 없어요" disabled>복구</button>
           </div>
         </div>
-        <div class="resetbar" id="resetBar" hidden>
-          <span id="resetBarText">정말 비울까요?</span>
-          <button type="button" class="cbtn no" id="btnResetNo">취소</button>
-          <button type="button" class="cbtn yes" id="btnResetYes">초기화</button>
-        </div>
+        <p class="tbl-hint" id="tblHint">👆 <b>칸을 누르면</b> 그 자리에서 바로 고쳐요 · Enter 로 저장</p>
         <div class="list" id="todayList"></div>
       </div>
     </section>
 
     <!-- ════════ 탭 2 : 개인정산서 ════════ -->
     <section class="tab" id="tab-statement" role="tabpanel" aria-label="개인정산서" hidden>
-      <!-- 🏦 계좌 · 안내 설정 (정산서 맨 위 · 복사 문구에 자동 포함) -->
+      <!-- 💬 입금 안내 문구 (정산서 맨 위 · 복사 문구에 그대로 붙는다 · v11 통합 1칸 보드) -->
       <div class="acct" id="acctBox">
         <button type="button" class="acct-bar" id="acctBar" aria-expanded="false" aria-controls="acctPanel">
-          <span class="acct-ico" id="acctIco" aria-hidden="true">🏦</span>
+          <span class="acct-ico" id="acctIco" aria-hidden="true">💬</span>
           <span class="acct-txt">
-            <span class="acct-val" id="acctVal">계좌 · 안내 설정</span>
-            <span class="acct-sub" id="acctSub">정산서 복사 문구에 자동으로 들어가요</span>
+            <span class="acct-val" id="acctVal">입금 안내 문구</span>
+            <span class="acct-sub" id="acctSub">정산서 복사 문구에 그대로 붙어요</span>
           </span>
           <span class="acct-gear" aria-hidden="true">⚙️</span>
         </button>
 
         <div class="acct-panel" id="acctPanel" hidden>
-          <div class="arow">
-            <label for="acctBank">은행</label>
-            <input id="acctBank" class="in" type="text" placeholder="예) 국민" autocomplete="off" enterkeyhint="next">
-          </div>
-          <div class="arow">
-            <label for="acctNo">계좌번호</label>
-            <input id="acctNo" class="in" type="text" inputmode="numeric" placeholder="예) 123-45-6789-0"
-                   autocomplete="off" spellcheck="false" enterkeyhint="next">
-          </div>
-          <div class="arow">
-            <label for="acctOwner">예금주</label>
-            <input id="acctOwner" class="in" type="text" placeholder="예) 서리놀이터" autocomplete="off" enterkeyhint="next">
-          </div>
-          <div class="arow">
-            <label for="acctNotice">안내문구</label>
-            <textarea id="acctNotice" class="in" rows="2" placeholder="예) 입금 후 카톡으로 입금자명 보내주세요"
-                      autocomplete="off"></textarea>
-          </div>
+          <label class="acct-lab" for="acctText">📝 입금 안내 문구 <span>계좌 · 예금주 · 안내를 한 칸에</span></label>
+          <textarea id="acctText" class="acct-text" rows="5" placeholder="예) 토스 1001-7004-5923 김미희&#10;5만원 이상 무료배송 · 택배비 4,000원&#10;입금 후 카톡으로 입금자명 보내 주세요" autocomplete="off" spellcheck="false"></textarea>
           <div class="acct-prev">
             <span class="ap-lab">정산서 복사에 붙는 문구</span>
             <pre id="acctPrev"></pre>
@@ -1586,11 +1777,14 @@
       </div>
 
       <div class="sumcard">
-        <div class="sum-top"><div class="sum-lab">총 금액</div><div class="sum-date" id="stmtDateLabel"></div></div>
+        <div class="sum-top"><div class="sum-lab">상품 합계</div><div class="sum-date" id="stmtDateLabel"></div></div>
         <div class="sum-amt" id="stmtTotal">0원</div>
         <div class="sum-row">
           <div><span>총 건수</span><b id="stmtCount">0건</b></div>
           <div><span>손님</span><b id="stmtPeople">0명</b></div>
+        </div>
+        <div class="sum-final" id="stmtFinalRow">
+          <span>📦 택배비 포함 입금 합계</span><b id="stmtFinal">0원</b>
         </div>
       </div>
 
@@ -1602,63 +1796,44 @@
       </div>
     </section>
 
-    <!-- ════════ 탭 3 : 고객분류표 ════════ -->
+    <!-- ════════ 탭 3 : 고객분류표 (v11 슬림 카드 · 고객 주소록 자동 연결 · 보관함) ════════ -->
     <section class="tab" id="tab-customers" role="tabpanel" aria-label="고객분류표" hidden>
       <div class="searchwrap">
         <span aria-hidden="true">🔍</span>
-        <input id="custSearch" class="searchin" type="search" placeholder="이름 또는 카톡 닉네임 검색" autocomplete="off" enterkeyhint="search" aria-label="이름 또는 카카오톡 닉네임으로 주소 찾기">
+        <input id="custSearch" class="searchin" type="search" placeholder="이름 또는 카톡 닉네임 검색" autocomplete="off" enterkeyhint="search" aria-label="이름 또는 카카오톡 닉네임으로 검색">
         <button type="button" class="searchx" id="custSearchX" aria-label="검색어 지우기">✕</button>
       </div>
-      <button type="button" class="dbopen" id="btnAddrDB">
-        <span class="db-i" aria-hidden="true">📒</span>
-        <span class="db-t">기존 고객 주소 넣기</span>
-        <span class="db-n" id="dbCount">0명</span>
-      </button>
 
-      <!-- 📒 주소록에서 찾음 — 검색어가 있을 때만 (오늘 구매 카드에 없는 사람) -->
-      <div id="dbHits" hidden>
-        <div class="sec-h hit-h">
-          <h2>📒 주소록에서 찾음</h2>
-          <div class="hgrp"><span class="count" id="dbHitCount">0명</span></div>
-        </div>
-        <div class="cards" id="dbHitList"></div>
-      </div>
+      <!-- 📒 고객 주소록 — 여기서 저장하면 같은 이름의 고객 카드에 주소가 자동으로 연결된다 -->
+      <button type="button" class="dbopen" id="btnAddrDB" aria-label="고객 주소록 열기">
+        <span class="db-i" aria-hidden="true">📒</span>
+        <span class="db-t">고객 주소록</span>
+        <span class="db-n" id="dbCount">0명</span>
+        <span class="db-go" aria-hidden="true">›</span>
+      </button>
 
       <div class="sec-h cust-h">
         <h2>고객분류표</h2>
-        <div class="hgrp"><span class="warnpill" id="custWarn" hidden>⚠️ 확인 필요 0</span><span class="count" id="custCount">0명</span></div>
+        <div class="hgrp"><span class="count" id="custCount">0명</span></div>
       </div>
       <div class="msg" id="custMsg" hidden></div>
 
-      <!-- v10: 방금 지운 고객 카드 복구 배너 — 실수로 지워도 1초 만에 되살린다 -->
-      <div class="delundo" id="custDelUndo" hidden>
-        <div class="delundo-t">
-          <b id="custDelTxt">방금 지운 고객: 왕자</b>
-          <span>고객분류표에서만 치워요 ·</span>
-          <span>매출 합계·공용 주소록은 그대로</span>
-        </div>
-        <button type="button" class="delundo-go" id="custDelUndoBtn" aria-label="방금 지운 고객 카드 복구">↩️ 복구</button>
-      </div>
-
       <div class="cards" id="custList"></div>
 
-      <!-- 📥 CJ 송장 엑셀 만들기 — 화면 아래에 떠 있는 바 -->
+      <!-- 📥 CJ 송장 엑셀 · 💾 보관 · 🗑️ 삭제 · ↩️ 복구 · 📂 보관함 — 화면 아래에 떠 있는 바 -->
       <div class="cjbar" id="cjBar">
         <div class="cjrow">
-          <button type="button" class="cjall" id="cjAll" aria-pressed="false" aria-label="고객 전체 선택" title="고객 카드 전체 선택 (주소가 없는 고객도 선택돼요)">
+          <button type="button" class="cjall" id="cjAll" aria-pressed="false" aria-label="고객 전체 선택" title="고객 카드 전체 선택">
             <span class="ckbox" aria-hidden="true">✓</span><span>전체 선택</span>
           </button>
           <button type="button" class="cjgo" id="cjGo" disabled>📥 CJ 송장 엑셀 <b>(0건)</b></button>
         </div>
-        <div class="cjrow2">
-          <button type="button" class="cjdel" id="cjSelDel" disabled title="전체 선택하거나 지울 고객을 먼저 체크해 주세요">🗑️ 선택 카드 삭제 (0명)</button>
-          <button type="button" class="cjundo" id="cjCardUndo" disabled title="되살릴 고객 카드가 없어요">↩️ 카드 복구</button>
+        <div class="cjrow ops">
+          <button type="button" class="slimop keep" id="cjSelKeep" disabled title="보관할 고객을 먼저 체크해 주세요">💾 선택 보관</button>
+          <button type="button" class="slimop del" id="cjSelDel" disabled title="삭제할 고객을 먼저 체크해 주세요">🗑️ 선택 삭제</button>
+          <button type="button" class="slimop undo" id="cjCardUndo" disabled title="되살릴 고객 카드가 없어요">↩️ 복구</button>
+          <button type="button" class="slimop box" id="cjArchive" title="보관한 고객 카드 보기">📂 보관함<em id="arcCount" hidden></em></button>
         </div>
-        <div class="cjrow3">
-          <button type="button" class="cjmini" id="cjAddrDel" disabled title="주소를 비울 고객을 먼저 체크해 주세요">주소만 비우기 (0명)</button>
-          <button type="button" class="cjmini undo" id="cjBatchUndo" disabled title="되살릴 주소가 없어요">↩️ 주소 복구</button>
-        </div>
-        <p class="cjnote" id="cjNote">체크한 고객 → 📥 CJ 송장 엑셀 · 🗑️ 카드 삭제 · 주소가 덜 찬 고객은 엑셀에서 빼요</p>
       </div>
 
       <div class="cjtoast" id="cjToast" role="status" aria-live="polite"></div>
@@ -1708,6 +1883,20 @@
     </div>
   </div>
 
+  <!-- ════════ ⚠️ 안전 확인 창 (v11 #24949 — 초기화는 확인을 눌러야만 비워진다) ════════ -->
+  <div class="sheet-w" id="confirmSheet" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle" hidden>
+    <div class="sheet-bg" id="cfBg"></div>
+    <div class="sheet cf-sheet">
+      <div class="cf-ic" id="cfIcon" aria-hidden="true">⚠️</div>
+      <h2 id="cfTitle">정말 비울까요?</h2>
+      <p class="cf-body" id="cfBody"></p>
+      <div class="sheet-btns cf-btns">
+        <button type="button" class="btn ghost" id="cfCancel">취소</button>
+        <button type="button" class="btn danger" id="cfOk" disabled>비우기</button>
+      </div>
+    </div>
+  </div>
+
   <nav class="tabbar" role="tablist" aria-label="화면 이동">
     <button type="button" class="tb on" role="tab" data-tab="input" aria-selected="true"><span class="i" aria-hidden="true">✏️</span><span>판매 입력</span></button>
     <button type="button" class="tb" role="tab" data-tab="statement" aria-selected="false"><span class="i" aria-hidden="true">🧾</span><span>개인정산서</span></button>
@@ -1745,35 +1934,39 @@
   </div>
 </div>
 
-<!-- ════════ 📒 기존 고객 주소 넣기 ════════ -->
+<!-- ════════ 📒 고객 주소록 (v11 — 큰 통합 1칸 · 저장하면 고객 카드에 자동 연결) ════════ -->
 <div class="sheet-w" id="dbSheet" role="dialog" aria-modal="true" aria-labelledby="dbSheetTitle" hidden>
   <div class="sheet-bg" id="dbSheetBg"></div>
-  <div class="sheet">
+  <div class="sheet ab-sheet">
     <div class="sheet-h">
-      <h2 id="dbSheetTitle">📒 기존 고객 주소 넣기</h2>
+      <h2 id="dbSheetTitle">📒 고객 주소록 <span class="ab-count" id="dbSheetCount">0명</span></h2>
       <button type="button" class="sheet-x" id="dbSheetX" aria-label="닫기">✕</button>
     </div>
-    <p class="note">예전에 쓰던 고객 주소록을 한 번만 넣어 두면, 주문이 들어올 때 <b>이름으로 찾아 주소를 자동으로</b> 채워요.</p>
-    <div class="dbtabs">
-      <button type="button" class="dbtab on" data-dbtab="text">📋 붙여넣기</button>
-      <button type="button" class="dbtab" data-dbtab="file">📄 CSV · 엑셀</button>
+    <p class="note">여기서 주소를 저장하면 같은 이름(<b>틱톡 · 카톡 · 별칭</b>)의 고객분류표 카드에 <b>주소가 자동으로 연결</b>돼요.</p>
+
+    <div class="ab-ok" id="abOk" hidden>✅ 저장했어요 · 고객 카드에 주소가 자동 연결됐어요</div>
+
+    <div class="ab-form">
+      <label class="ab-lab" for="abText">📋 주소 붙여넣기 <span>이름 · 전화번호 · 우편번호 · 주소 (여러 명도 줄바꿈으로)</span></label>
+      <textarea id="abText" class="ab-text" rows="3" placeholder="예) kanya.n 010-9999-0000 (06234) 서울 강남구 테헤란로 123 4층&#10;왕자 010-8842-1190 (13561) 경기 성남시 분당구 판교역로 235 8층" autocomplete="off" spellcheck="false"></textarea>
+      <button type="button" class="ab-save" id="abSave">💾 주소록에 저장</button>
     </div>
-    <div id="dbPaneText">
-      <textarea id="dbText" class="dbtxa" spellcheck="false" placeholder="김영희	010-1234-5678	(06234) 서울 강남구 테헤란로 123 4층&#10;ployploy	010-2222-3333	(10110) 경기 김포시 김포한강로 55 102동 903호"></textarea>
-      <div class="dbhint">한 줄에 <b>이름 · 전화번호 · 주소</b> 순서로 붙여넣으세요 (탭·쉼표 다 됩니다)</div>
+
+    <div class="ab-sec"><span>저장된 주소록 · 방금 저장한 순</span><span class="ab-count" id="dbListCount">0명</span></div>
+    <div class="ab-list" id="dbList"></div>
+  </div>
+</div>
+
+<!-- ════════ 📂 보관함 (v11) ════════ -->
+<div class="sheet-w" id="arcSheet" role="dialog" aria-modal="true" aria-labelledby="arcSheetTitle" hidden>
+  <div class="sheet-bg" id="arcSheetBg"></div>
+  <div class="sheet">
+    <div class="sheet-h">
+      <h2 id="arcSheetTitle">📂 보관함</h2>
+      <button type="button" class="sheet-x" id="arcSheetX" aria-label="닫기">✕</button>
     </div>
-    <div id="dbPaneFile" hidden>
-      <label class="dbdrop" for="dbFile">📄 CSV · 엑셀 파일 고르기
-        <input type="file" id="dbFile" accept=".csv,.tsv,.txt,.xlsx" hidden>
-      </label>
-      <div class="dbhint" id="dbFileName">첫 줄이 제목(이름·전화번호·주소)이면 알아서 건너뛰어요</div>
-    </div>
-    <div class="dbrow">
-      <button type="button" class="btn ghost" id="dbParse">🔍 읽어보기</button>
-      <button type="button" class="btn primary" id="dbApply" disabled>📥 주소록에 넣기</button>
-    </div>
-    <div class="dbsum" id="dbSum" hidden></div>
-    <div class="dblist" id="dbList"></div>
+    <p class="note">💾 보관한 고객 카드예요. <b>꺼내기</b>를 누르면 고객분류표로 돌아와요.</p>
+    <div class="ab-list" id="arcList"></div>
   </div>
 </div>
 
@@ -1871,7 +2064,8 @@
     reg:    'seori.regular.v1.',
     addr:   'seori.addr.v1.',
     addrdb: 'seori.addrdb.v1.',     /* 기존 고객 주소록 — 한 사람 = 한 문서 */
-    hiddenCards: 'seori.hiddenCards.v1.'   /* v10: 고객분류표에서 숨긴 고객 카드 — 한 사람 = 한 문서 */
+    hiddenCards: 'seori.hiddenCards.v1.',  /* v10: 고객분류표에서 숨긴 고객 카드 — 한 사람 = 한 문서 */
+    archives: 'seori.archives.v1.'         /* v11: 💾 보관함에 넣은 고객 카드 — 한 사람 = 한 문서 */
   };
 
   function readObjects(prefix){
@@ -2055,8 +2249,10 @@
     return { kind: a.confirmed ? 'ok' : 'new', db: db };
   }
   function paintDBBadge(){
-    var el = document.getElementById('dbCount');
-    if (el) el.textContent = addrDB.filter(addrDBReal).length + '명';
+    var n = addrDB.filter(addrDBReal).length;
+    var el = document.getElementById('dbCount'); if (el) el.textContent = n + '명';
+    var a = document.getElementById('dbSheetCount'); if (a) a.textContent = n + '명';
+    var b = document.getElementById('dbListCount'); if (b) b.textContent = n + '명';
   }
 
   /* ══════════════════════════════════════════════════════════════════
@@ -2080,10 +2276,10 @@
   var CL = {
     fs: null, db: null, authMod: null, on: false, ready: false, uid: '',
     state: 'boot', pinHash: '', authRef: null, unsubs: [],
-    synced: { entries: {}, regulars: {}, addrs: {}, addrdb: {}, hiddenCards: {} },
-    pending: { entries: {}, regulars: {}, addrs: {}, addrdb: {}, hiddenCards: {}, auth: {},
-               'entries:del': {}, 'regulars:del': {}, 'addrs:del': {}, 'addrdb:del': {}, 'hiddenCards:del': {} },
-    tomb: { entries: {}, regulars: {}, addrs: {}, addrdb: {}, hiddenCards: {} },
+    synced: { entries: {}, regulars: {}, addrs: {}, addrdb: {}, hiddenCards: {}, archives: {} },
+    pending: { entries: {}, regulars: {}, addrs: {}, addrdb: {}, hiddenCards: {}, archives: {}, auth: {},
+               'entries:del': {}, 'regulars:del': {}, 'addrs:del': {}, 'addrdb:del': {}, 'hiddenCards:del': {}, 'archives:del': {} },
+    tomb: { entries: {}, regulars: {}, addrs: {}, addrdb: {}, hiddenCards: {}, archives: {} },
     flushTimer: 0, retryTimer: 0, warned: false
   };
 
@@ -2095,6 +2291,11 @@
     dev:     'seori.dev.v1'
   };
 
+  /* v11 안전장치 — 다른 기기에서 지운 entries 는 3초 유예 뒤에만 반영하고,
+     서버 entries 가 통째로 비면 이 기기의 entries 는 절대 지우지 않는다 (#24884 · #24949) */
+  var ENTRY_DEL_PEND = {};      /* id → setTimeout handle */
+  var ENTRY_LAST_REMOTE = {};   /* 마지막으로 본 서버 entries 스냅샷 */
+
   function lsGet(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function lsSet(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
   function lsDel(k){ try { localStorage.removeItem(k); } catch (e) {} }
@@ -2103,17 +2304,17 @@
   function loadQueues(){
     var p = lsJson(P.pending, null) || {};
     var t = lsJson(P.tomb, null) || {};
-    ['entries','regulars','addrs','addrdb','hiddenCards','auth','entries:del','regulars:del','addrs:del','addrdb:del','hiddenCards:del'].forEach(function(k){
+    ['entries','regulars','addrs','addrdb','hiddenCards','archives','auth','entries:del','regulars:del','addrs:del','addrdb:del','hiddenCards:del','archives:del'].forEach(function(k){
       CL.pending[k] = p[k] || {};
     });
-    ['entries','regulars','addrs','addrdb','hiddenCards'].forEach(function(k){ CL.tomb[k] = t[k] || {}; });
+    ['entries','regulars','addrs','addrdb','hiddenCards','archives'].forEach(function(k){ CL.tomb[k] = t[k] || {}; });
     pruneTomb();
   }
   function savePending(){ lsSet(P.pending, JSON.stringify(CL.pending)); }
   function saveTomb(){ lsSet(P.tomb, JSON.stringify(CL.tomb)); }
   function pruneTomb(){
     var cut = Date.now() - 7 * 864e5;
-    ['entries','regulars','addrs','addrdb','hiddenCards'].forEach(function(k){
+    ['entries','regulars','addrs','addrdb','hiddenCards','archives'].forEach(function(k){
       Object.keys(CL.tomb[k]).forEach(function(id){ if (Number(CL.tomb[k][id]) < cut) delete CL.tomb[k][id]; });
     });
     saveTomb();
@@ -2185,6 +2386,7 @@
     if (kind === 'regulars') return K.reg;
     if (kind === 'addrdb') return K.addrdb;
     if (kind === 'hiddenCards') return K.hiddenCards;
+    if (kind === 'archives') return K.archives;
     return K.addr;
   }
   function localKeyOf(kind, id){ return prefixOf(kind) + id; }
@@ -2218,6 +2420,11 @@
       addr: String(r.addr || ''), kakao: String(r.kakao || ''), ts: String(r.ts || ''), updatedAt: Number(r.updatedAt) || 0
     };
     if (kind === 'hiddenCards') return {
+      id: id, t: String(r.t || ''), k: String(r.k || ''), name: String(r.name || ''),
+      ids: Array.isArray(r.ids) ? r.ids.map(function(x){ return String(x); }).filter(function(x){ return !!x; }) : [],
+      at: Number(r.at) || 0, updatedAt: Number(r.updatedAt) || 0
+    };
+    if (kind === 'archives') return {
       id: id, t: String(r.t || ''), k: String(r.k || ''), name: String(r.name || ''),
       ids: Array.isArray(r.ids) ? r.ids.map(function(x){ return String(x); }).filter(function(x){ return !!x; }) : [],
       at: Number(r.at) || 0, updatedAt: Number(r.updatedAt) || 0
@@ -2257,11 +2464,22 @@
     pushDoc(kind, id, doc);
     return doc;
   }
-  function removeLocal(kind, id){
+  /* ══ v11 안전장치 (#24884 · #24949): entries 삭제는 사용자가 직접 초기화/삭제를 확인한 순간에만 ══
+     · allowEntryDel === true 를 넘기는 곳은 화면의 확인 버튼 처리(오늘 초기화 · 저장 후 초기화 ·
+       그냥 초기화 · 내역 한 줄 지우기) 뿐이다. 동기화·그리기·이동 코드에서는 절대 지워지지 않는다.
+     · 서버(entries) 삭제는 이 직후 아주 짧은 시간 안에만 허용된다 (cloudDelete 가드). */
+  var ENTRY_DEL_UNTIL = 0;
+  function removeLocal(kind, id, allowEntryDel){
+    if (kind === 'entries' && allowEntryDel !== true){
+      console.warn('[guard] entries 삭제 차단 — 사용자 확인 없는 삭제', id);
+      return false;
+    }
+    if (kind === 'entries') ENTRY_DEL_UNTIL = Date.now() + 8000;
     lsDel(localKeyOf(kind, id));
     CL.tomb[kind][id] = Date.now();
     saveTomb();
     cloudDelete(kind, id);
+    return true;
   }
 
   /* ── 클라우드 쓰기 ── */
@@ -2289,6 +2507,10 @@
     });
   }
   function cloudDelete(kind, id){
+    if (kind === 'entries' && Date.now() > ENTRY_DEL_UNTIL){
+      console.warn('[guard] entries 서버 삭제 차단 — 사용자 확인 없는 동기화 삭제', id);
+      return;
+    }
     if (!CL.on) { markPending(kind + ':del', id); return; }
     var fs = CL.fs;
     fs.deleteDoc(docRef(kind, id)).then(function(){
@@ -2403,7 +2625,7 @@
 
   function startRealtime(){
     if (!CL.fs || !CL.db) return;
-    ['entries','regulars','addrs','addrdb','hiddenCards'].forEach(watchColl);
+    ['entries','regulars','addrs','addrdb','hiddenCards','archives'].forEach(watchColl);
     var fs = CL.fs;
     var un = fs.onSnapshot(CL.authRef, function(snap){
       if (snap && snap.exists && snap.exists()){
@@ -2444,22 +2666,53 @@
        v10: 앱을 새로 연 폰은 sync[id] 가 비어 있어, 예전에는 서버에서 지운 문서를 그대로 두고
        ③에서 다시 업로드(=부활)했다. 이제 pending/tomb 이 아닌 로컬 문서는 서버에서 지워진 것으로 본다. */
     if (!fromCache){
+      var delLocal = [];
       before.forEach(function(id){
         if (remote[id]) return;
         if (CL.pending[kind][id]) return;
         if (CL.pending[kind + ':del'] && CL.pending[kind + ':del'][id]) return;
         if (CL.tomb[kind][id]) return;
-        lsDel(localKeyOf(kind, id));
-        changed = true;
+        delLocal.push(id);
       });
+      /* v11 안전장치 (#24884 · #24949): entries 는 서버가 비었다고 이 기기의 entries 를
+         동기화로 통째로 지우지 않는다. 전체가 사라진 스냅샷은 무시하고 그대로 둔다. */
+      if (kind === 'entries'){
+        if (Object.keys(remote).length === 0){
+          /* 서버 entries 가 통째로 비었다 → 유예 중인 삭제도 모두 취소하고 이 기기 entries 는 그대로 둔다 */
+          Object.keys(ENTRY_DEL_PEND).forEach(function(id){ clearTimeout(ENTRY_DEL_PEND[id]); delete ENTRY_DEL_PEND[id]; });
+          ENTRY_LAST_REMOTE = {};
+          if (delLocal.length){
+            console.warn('[guard] 서버 entries 가 비어 보여도 이 기기 entries 를 동기화로 지우지 않음');
+          }
+          delLocal = [];
+        } else {
+          /* 부분 삭제만 3초 유예 뒤 반영 — 그 사이 서버가 통째로 비면(전체 초기화 사고) 위에서 전부 취소된다 */
+          ENTRY_LAST_REMOTE = remote;
+          var entryDelIds = delLocal.slice();
+          delLocal = [];
+          entryDelIds.forEach(function(id){
+            if (ENTRY_DEL_PEND[id]) return;
+            ENTRY_DEL_PEND[id] = setTimeout(function(){
+              delete ENTRY_DEL_PEND[id];
+              if (!ENTRY_LAST_REMOTE || !Object.keys(ENTRY_LAST_REMOTE).length) return;
+              if (ENTRY_LAST_REMOTE[id]) return;
+              if (lsGet(localKeyOf('entries', id), null) === null) return;
+              lsDel(localKeyOf('entries', id));
+              afterRemoteChange();
+            }, 3000);
+          });
+        }
+      }
+      delLocal.forEach(function(id){ lsDel(localKeyOf(kind, id)); changed = true; });
     }
 
     /* ② 새로 생기거나 바뀐 것 → 이 기기에 받아 둔다 */
     Object.keys(remote).forEach(function(id){
       var r = remote[id] || {};
       if (CL.tomb[kind][id]){
-        /* 이 기기에서 지운 항목이 다시 살아나면 다시 지운다 */
-        if (!fromCache) cloudDelete(kind, id);
+        /* 이 기기에서 지운 항목이 다시 살아나면 다시 지운다.
+           v11: entries 서버 삭제는 동기화가 다시 부르지 않는다 — 사용자 확인 순간에만 */
+        if (!fromCache && kind !== 'entries') cloudDelete(kind, id);
         if (lsGet(localKeyOf(kind, id), null) !== null){ lsDel(localKeyOf(kind, id)); changed = true; }
         return;
       }
@@ -2495,6 +2748,7 @@
   function afterRemoteChange(){
     state = loadState();
     refreshAddrDB();          /* 주소록도 다른 폰에서 들어온 것을 바로 반영 */
+    migrateAddrToDB();        /* v11: 예전 addrs 주소는 고객 주소록으로 한 번만 옮겨 둔다 */
     renderHeader();
     renderChips();
     paintRegActs();           /* 단골 초기화 버튼 상태도 칩과 함께 맞춘다 (v8) */
@@ -2507,15 +2761,16 @@
   function flushPending(){
     if (!CL.on) return;
     var jobs = [];
-    ['entries','regulars','addrs','addrdb','hiddenCards'].forEach(function(kind){
+    ['entries','regulars','addrs','addrdb','hiddenCards','archives'].forEach(function(kind){
       Object.keys(CL.pending[kind] || {}).forEach(function(id){
         var doc = readLocal(kind, id);
         if (!doc) { clearPending(kind, id); return; }
         if (CL.tomb[kind][id]) { cloudDelete(kind, id); return; }
         jobs.push([kind, id, doc]);
       });
-      /* 오프라인 중에 지운 것도 다시 지운다 */
+      /* 오프라인 중에 지운 것도 다시 지운다 (entries 는 사용자가 확인한 직후에만 — v11 가드) */
       Object.keys(CL.pending[kind + ':del'] || {}).forEach(function(id){
+        if (kind === 'entries' && Date.now() > ENTRY_DEL_UNTIL){ delete CL.pending[kind + ':del'][id]; savePending(); return; }
         cloudDelete(kind, id);
       });
     });
@@ -3214,6 +3469,85 @@
     + ' stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 
   var confirmId = null;
+  var edCell = null;      /* v11: 지금 인라인 수정 중인 칸 { id, field } */
+  var ED_ORDER = ['no', 'tiktok', 'kakao', 'price'];
+  var ED_LABEL = { no: '번호', tiktok: '틱톡', kakao: '카톡', price: '가격' };
+
+  function entryById(id){
+    for (var i = 0; i < state.entries.length; i++){ if (state.entries[i].id === id) return state.entries[i]; }
+    return null;
+  }
+
+  function edCellInput(e, field){
+    var v = field === 'price' ? String(e.price) : String(e[field] == null ? '' : e[field]);
+    var numAttr = (field === 'no' || field === 'price') ? ' inputmode="numeric"' : '';
+    var ph = field === 'tiktok' ? '이름' : (field === 'kakao' ? '카톡' : (field === 'price' ? '가격' : '번호'));
+    return '<input class="cell-in cell-in-' + field + '" data-ed="' + field + '"' + numAttr
+      + ' value="' + esc(v) + '" placeholder="' + ph + '" autocomplete="off" spellcheck="false"'
+      + ' aria-label="' + esc(e.no) + '번 ' + ED_LABEL[field] + ' 수정">';
+  }
+
+  function edRead(){
+    if (!edCell) return null;
+    var row = $('#todayList .entry[data-id="' + edCell.id + '"]');
+    var inp = row ? row.querySelector('.cell-in') : null;
+    if (!inp) return null;
+    return { row: row, inp: inp, raw: inp.value.trim(), field: edCell.field, id: edCell.id };
+  }
+
+  /* 지금 고치는 칸을 저장한다 — true = 저장됨(바뀐 것 없음 포함) / false = 값이 잘못돼 그대로 둠 */
+  function edCommit(){
+    var r = edRead();
+    if (!r){ edCell = null; return true; }
+    var e = entryById(r.id);
+    if (!e){ edCell = null; return true; }
+    var rec = { id: e.id, no: e.no, date: e.date, tiktok: e.tiktok, kakao: e.kakao, price: e.price, ts: e.ts };
+    var msg = '';
+    var field = r.field;
+    if (field === 'no'){
+      var n = Number(digits(r.raw));
+      if (!n || n < 1){ showMsg('#inputMsg', '번호는 1 이상 숫자로 넣어 주세요', 'err'); return false; }
+      rec.no = n;
+      msg = '✏️ ' + e.no + '번 → ' + n + '번으로 고쳤어요';
+    } else if (field === 'tiktok'){
+      if (!r.raw && !e.kakao){ showMsg('#inputMsg', '틱톡 이름을 비우려면 카톡 이름이 있어야 해요', 'err'); return false; }
+      rec.tiktok = r.raw;
+      msg = '✏️ ' + e.no + '번 틱톡 이름을 ' + (r.raw || '비움') + ' 로 고쳤어요';
+    } else if (field === 'kakao'){
+      if (!r.raw && !e.tiktok){ showMsg('#inputMsg', '카톡을 비우려면 틱톡 이름이 있어야 해요', 'err'); return false; }
+      rec.kakao = r.raw;
+      msg = r.raw ? ('✏️ ' + e.no + '번 카톡을 ' + r.raw + ' 로 고쳤어요') : ('✏️ ' + e.no + '번 카톡을 비웠어요');
+    } else if (field === 'price'){
+      var p = Number(digits(r.raw));
+      if (!p || p < 1){ showMsg('#inputMsg', '가격은 1원 이상 숫자로 넣어 주세요', 'err'); return false; }
+      rec.price = p;
+      msg = '✏️ ' + e.no + '번 가격을 ' + won(p) + ' 으로 고쳤어요';
+    }
+    if (rec.no === e.no && rec.tiktok === e.tiktok && rec.kakao === e.kakao && rec.price === e.price){
+      edCell = null;
+      renderToday();
+      return true;
+    }
+    edCell = null;
+    if (field === 'kakao' && e.tiktok && r.raw && r.raw !== e.kakao){
+      /* 같은 틱톡 고객의 내역·단골·주소록 카톡까지 함께 — 겹치면 기존 양자택일 시트 */
+      var conflict = kkConflictOf(e.tiktok, r.raw);
+      if (conflict){
+        renderToday();
+        openDup(conflict, null, 'kk', { kakao: r.raw });
+        return true;
+      }
+      applyKakao(e.tiktok, r.raw);
+    } else {
+      saveLocal('entries', e.id, rec);
+      state = loadState();
+    }
+    if (field === 'no') setNextNo();
+    renderAll();
+    showMsg('#inputMsg', msg, 'ok');
+    return true;
+  }
+
   function renderToday(){
     var t = TODAY();
     var list = state.entries.filter(function(e){ return e.date === t; })
@@ -3237,30 +3571,56 @@
       + '<span class="tc tc-mg">관리</span>'
       + '</div>';
 
-    /* 한 줄에 하나씩 — 이름이 비면 - , 카톡이 없으면 - (연하게) */
+    /* 한 줄에 하나씩 — 칸(번호·틱톡·카톡·가격)을 누르면 그 자리에서 인라인 수정 */
     html += list.map(function(e){
       var conf = (confirmId === e.id);
+      var ed = (edCell && edCell.id === e.id) ? edCell.field : '';
       var tt = String(e.tiktok || '');
       var kk = String(e.kakao || '');
       var dash = '<i class="dim">-</i>';
-      var editBtn = '<button type="button" class="mini ed" data-act="kakao"'
-        + ' aria-label="' + esc(e.no) + '번 카톡 수정" title="카톡 수정"' + (tt ? '' : ' disabled') + '>' + ICON_EDIT + '</button>';
-      return '<div class="trow entry' + (conf ? ' confirm' : '') + '" data-id="' + esc(e.id) + '">'
-        + '<span class="tc tc-no">' + esc(e.no) + '</span>'
-        + '<span class="tc tc-tt"' + (tt ? ' title="' + esc(tt) + '"' : '') + '>' + (tt ? esc(tt) : dash) + '</span>'
-        + '<span class="tc tc-kk"' + (kk ? ' title="' + esc(kk) + '"' : '') + '>' + (kk ? esc(kk) : dash) + '</span>'
-        + '<span class="tc tc-pr">' + num(e.price) + '</span>'
-        + '<span class="tc tc-mg">'
-        + (conf ? '' : editBtn
-            + '<button type="button" class="mini del" data-act="del" aria-label="' + esc(e.no) + '번 삭제" title="삭제">' + ICON_DEL + '</button>')
-        + '</span>'
-        + (conf ? '<div class="confirmbar"><span>' + esc(e.no) + '번을 지울까요?</span>'
-              + '<button type="button" class="cbtn no" data-act="del-no">취소</button>'
-              + '<button type="button" class="cbtn yes" data-act="del-yes">지우기</button></div>' : '')
+
+      function cell(field, cls, inner){
+        if (ed === field){
+          return '<span class="tc ' + cls + ' editing">' + edCellInput(e, field) + '</span>';
+        }
+        return '<button type="button" class="tc ' + cls + ' cellbtn" data-act="edit" data-field="' + field + '"'
+          + ' aria-label="' + esc(e.no) + '번 ' + ED_LABEL[field] + ' 수정" title="눌러서 바로 수정">' + inner + '</button>';
+      }
+
+      var bar = '';
+      if (conf){
+        bar = '<div class="confirmbar"><span>' + esc(e.no) + '번을 지울까요?</span>'
+          + '<button type="button" class="cbtn no" data-act="del-no">취소</button>'
+          + '<button type="button" class="cbtn yes" data-act="del-yes">지우기</button></div>';
+      } else if (ed){
+        bar = '<div class="editbar">'
+          + '<span class="eb-t"><b>✏️ ' + esc(e.no) + '번 ' + ED_LABEL[ed] + '</b> 고치는 중</span>'
+          + '<button type="button" class="cbtn no" data-act="edit-cancel">취소</button>'
+          + '<button type="button" class="cbtn yes" data-act="edit-save">저장</button>'
+          + '</div>';
+      }
+
+      var mg = ed
+        ? '<span class="mg-ed" aria-hidden="true">✏️</span>'
+        : '<button type="button" class="mini del" data-act="del" aria-label="' + esc(e.no) + '번 삭제" title="삭제">' + ICON_DEL + '</button>';
+
+      return '<div class="trow entry' + (conf ? ' confirm' : '') + (ed ? ' editing' : '') + '" data-id="' + esc(e.id) + '">'
+        + cell('no', 'tc-no', esc(e.no))
+        + cell('tiktok', 'tc-tt', tt ? esc(tt) : dash)
+        + cell('kakao', 'tc-kk', kk ? esc(kk) : dash)
+        + cell('price', 'tc-pr', num(e.price))
+        + '<span class="tc tc-mg">' + mg + '</span>'
+        + bar
         + '</div>';
     }).join('');
 
     box.innerHTML = html;
+
+    /* 인라인 수정 중이면 그 칸에 포커스 + 글자 전체 선택 (바로 덮어쓰기) */
+    if (edCell){
+      var act = box.querySelector('.entry.editing .cell-in');
+      if (act){ try { act.focus(); act.select(); } catch (err) {} }
+    }
   }
 
   $('#todayList').addEventListener('click', function(ev){
@@ -3271,21 +3631,35 @@
     var id = row.getAttribute('data-id');
     var act = btn.getAttribute('data-act');
 
+    if (act === 'edit'){
+      var field = btn.getAttribute('data-field');
+      if (edCell){
+        if (edCell.id === id && edCell.field === field) return;
+        if (!edCommit()) return;          /* 다른 칸을 누르면 먼저 저장 */
+      }
+      confirmId = null;
+      edCell = { id: id, field: field };
+      renderToday();
+      return;
+    }
+    if (act === 'edit-cancel'){ edCell = null; renderToday(); return; }
+    if (act === 'edit-save'){ edCommit(); return; }
+
     if (act === 'del'){
+      edCell = null;
       confirmId = id;
       renderToday();
     } else if (act === 'del-no'){
       confirmId = null;
       renderToday();
     } else if (act === 'del-yes'){
-      removeLocal('entries', id);
+      removeLocal('entries', id, true);    /* 한 줄 삭제 — 사용자가 그 줄에서 지우기를 확인한 순간 */
       confirmId = null;
       state = loadState();
       renderAll();
       showMsg('#inputMsg', '내역을 지웠어요', 'ok');
     } else if (act === 'kakao'){
-      var e0 = null;
-      for (var i = 0; i < state.entries.length; i++){ if (state.entries[i].id === id){ e0 = state.entries[i]; break; } }
+      var e0 = entryById(id);
       if (!e0) return;
       var tk = e0.tiktok;
       if (!tk){
@@ -3298,15 +3672,53 @@
     }
   });
 
+  /* 인라인 수정 — Enter 저장 · Esc 취소 · Tab 다음 칸 · 숫자 칸은 숫자만 */
+  $('#todayList').addEventListener('keydown', function(ev){
+    if (!edCell) return;
+    var t = ev.target;
+    if (!t || !t.classList || !t.classList.contains('cell-in')) return;
+    if (ev.isComposing || ev.keyCode === 229) return;
+    var r = edRead();
+    if (!r) return;
+    if (ev.key === 'Enter'){ ev.preventDefault(); edCommit(); return; }
+    if (ev.key === 'Escape'){ ev.preventDefault(); edCell = null; renderToday(); return; }
+    if (ev.key === 'Tab'){
+      ev.preventDefault();
+      var idx = ED_ORDER.indexOf(r.field);
+      var next = ED_ORDER[idx + (ev.shiftKey ? -1 : 1)];
+      if (!next) return;
+      if (edCommit()){ edCell = { id: r.id, field: next }; renderToday(); }
+    }
+  });
+  $('#todayList').addEventListener('input', function(ev){
+    var t = ev.target;
+    if (!t || !t.classList || !t.classList.contains('cell-in')) return;
+    var f = t.getAttribute('data-ed');
+    if (f === 'price' || f === 'no'){
+      var d = String(t.value || '').replace(/[^0-9]/g, '');
+      if (d !== t.value) t.value = d;
+    }
+  });
+
   /* ───────── 탭 2 : 개인정산서 ───────── */
   var stmtGroups = [];
+
+  /* v11: 택배비 자동 계산 — 기본 4,000원 · 상품 금액 50,000원 이상이면 무료배송 */
+  var SHIP_FEE = 4000;
+  var SHIP_FREE_FROM = 50000;
+  function shipFeeOf(total){ return (Number(total) || 0) >= SHIP_FREE_FROM ? 0 : SHIP_FEE; }
+  function shipLabelOf(total){ return shipFeeOf(total) ? ('+ 택배비 ' + won(SHIP_FEE)) : '무료배송 (0원)'; }
+  function depositOf(total){ return (Number(total) || 0) + shipFeeOf(total); }
 
   function statementText(g, date){
     var d = String(date || '').split('-');
     var head = '[' + g.name + ' 정산서] ' + (d.length === 3 ? (d[0] + '년 ' + Number(d[1]) + '월 ' + Number(d[2]) + '일') : date);
     var lines = g.entries.map(function(e){ return '· ' + e.no + '번  ' + won(e.price); });
-    var body = head + '\n' + lines.join('\n') + '\n──────────\n합계 ' + won(g.total) + ' (' + g.count + '건)';
-    /* 🏦 계좌 · 안내 설정이 있으면 문구 끝에 자동으로 붙는다 (#19773) */
+    var body = head + '\n' + lines.join('\n') + '\n──────────\n'
+      + '상품 합계 ' + won(g.total) + ' (' + g.count + '건)\n'
+      + shipLabelOf(g.total) + '\n'
+      + '최종 입금액 ' + won(depositOf(g.total));
+    /* 💬 입금 안내 문구가 있으면 저장된 문구 전체가 그대로 붙는다 (v11) */
     var info = infoBlockOf(SI.data);
     return info ? (body + '\n\n' + info) : body;
   }
@@ -3320,8 +3732,10 @@
     stmtGroups = groups;
 
     var total = groups.reduce(function(a, g){ return a + g.total; }, 0);
+    var finalTotal = groups.reduce(function(a, g){ return a + depositOf(g.total); }, 0);
     $('#stmtDateLabel').textContent = prettyDatePeriod(date);
     $('#stmtTotal').textContent = won(total);
+    $('#stmtFinal').textContent = won(finalTotal);
     $('#stmtCount').textContent = list.length + '건';
     $('#stmtPeople').textContent = groups.length + '명';
 
@@ -3340,13 +3754,17 @@
       if (g.kakao) who += '<span class="who-t kak"><span class="who-k">카톡</span><b>' + esc(g.kakao) + '</b>'
         + '<button type="button" class="kcp" data-act="copy-kakao" data-kakao="' + esc(g.kakao) + '"'
         + ' aria-label="카톡 아이디 ' + esc(g.kakao) + ' 복사" title="카톡 아이디 복사">📋 복사</button></span>';
+      var fee = shipFeeOf(g.total);
       return '<article class="card stmt" data-key="' + esc(g.key) + '">'
         + '<div class="stmt-head">'
           + '<div><h3 class="cust-name">' + esc(g.name) + '</h3><div class="who">' + who + '</div></div>'
           + '<span class="pill-count">' + g.count + '건</span>'
         + '</div>'
         + '<ul class="lines">' + lines + '</ul>'
-        + '<div class="stmt-total"><span>합계</span><b>' + won(g.total) + '</b></div>'
+        + '<div class="stmt-total"><span>상품 합계</span><b>' + won(g.total) + '</b></div>'
+        + '<div class="stmt-ship' + (fee ? '' : ' free') + '"><span>📦 택배비</span><b>'
+          + (fee ? ('+ ' + won(fee)) : '무료배송 (0원)') + '</b></div>'
+        + '<div class="stmt-total final"><span>최종 입금액</span><b>' + won(depositOf(g.total)) + '</b></div>'
         + '<button type="button" class="btn copy" data-act="copy-stmt">📋 정산서 복사</button>'
         + '</article>';
     }).join('');
@@ -3378,55 +3796,6 @@
   /* ───────── 탭 3 : 고객분류표 + 주소 등록 ───────── */
   var custGroups = [];
   var custKeyMap = {};
-
-  /* ── v9: 주소 삭제 · 복구 (오늘 카드 주소만, 공용 주소록 addrDB 는 그대로) ──
-     · 지운 카드에는 addrs 문서에 `cleared:true` 를 남긴다 → 새로고침·다른 폰 동기화 뒤에도
-       addrFillFromDB 가 공용 주소록에서 같은 이름의 주소를 자동으로 다시 채우지 않는다.
-     · 방금 지운 값은 이 기기에도 남겨(새로고침 뒤에도 ↩️ 복구 가능) 되돌릴 수 있다.
-     · `💾 주소 저장` · `✅ 확인` 또는 복구를 하면 cleared 와 스냅샷을 함께 지운다. */
-  var AU_KEY = 'seori.addru.v1';         /* alias → {name, phone, addr, src, confirmed} */
-  var BAU_KEY = 'seori.addru.batch.v1';   /* 선택 일괄 삭제 스냅샷: [{key, alias, snap}] */
-  var addrUndo = {};
-  var batchAddrUndo = [];
-  function loadAddrUndo(){
-    var m = lsJson(AU_KEY, null);
-    addrUndo = (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
-    var b = lsJson(BAU_KEY, null);
-    batchAddrUndo = Array.isArray(b)
-      ? b.filter(function(x){ return x && x.alias && x.snap && typeof x.snap === 'object'; }) : [];
-  }
-  function saveAddrUndo(){ lsSet(AU_KEY, JSON.stringify(addrUndo)); }
-  function saveBatchUndo(){ lsSet(BAU_KEY, JSON.stringify(batchAddrUndo)); }
-  function hasAnyAddr(a){
-    return !!(a && (String(a.name || '').trim() || String(a.phone || '').trim() || String(a.addr || '').trim()));
-  }
-  function dropBatchUndo(alias){
-    var before = batchAddrUndo.length;
-    batchAddrUndo = batchAddrUndo.filter(function(x){ return !x || x.alias !== alias; });
-    if (batchAddrUndo.length !== before) saveBatchUndo();
-  }
-  /* 오늘 카드 주소 하나를 비운다 — 공용 주소록(addrDB) · 카톡 기억은 건드리지 않는다.
-     addrs 문서에 cleared:true 로 저장해 새로고침·다른 폰 동기화에도 지워진 상태가 유지된다. */
-  function clearAddrOfAlias(alias, snap){
-    if (snap) { addrUndo[alias] = snap; saveAddrUndo(); }
-    return saveLocal('addrs', addrDocId(alias), {
-      alias: alias, name: '', phone: '', addr: '',
-      src: '', confirmed: false, cleared: true
-    });
-  }
-  /* 방금 지운 주소를 그대로 되살린다 — cleared 해제 · 확인됨 태그도 원래대로 */
-  function restoreAddrOfAlias(alias, snap){
-    var rec = saveLocal('addrs', addrDocId(alias), {
-      alias: alias, name: String(snap.name || ''), phone: String(snap.phone || ''),
-      addr: String(snap.addr || ''), src: snap.src || 'manual',
-      confirmed: !!snap.confirmed, cleared: false
-    });
-    delete addrUndo[alias];
-    saveAddrUndo();
-    dropBatchUndo(alias);
-    return rec;
-  }
-  loadAddrUndo();
 
   /* ── v10: 고객 카드 삭제(숨김) · 복구 ───────────────────────────────
      · 카드(고객분류표 항목)만 숨긴다 — 판매 내역(entries)·매출 합계·공용 주소록(addrDB)은 그대로.
@@ -3497,15 +3866,86 @@
     if (n){ state = loadState(); renderCustomers(); }
     return n;
   }
-  function paintDelUndo(){
-    var box = $('#custDelUndo');
-    if (!box) return;
-    var n = hiddenCardList.length;
-    box.hidden = !n;
-    if (!n) return;
-    var last = hiddenCardList[n - 1];
-    var nm = last.name || last.t || last.k || '이름 없음';
-    $('#custDelTxt').textContent = '방금 지운 고객: ' + nm + (n > 1 ? ' 외 ' + (n - 1) + '명' : '');
+  function dbFindByGroup(g){
+    var kt = nmKey(g && g.tiktok), kk = nmKey(g && g.kakao);
+    for (var i = 0; i < addrDB.length; i++){
+      var x = addrDB[i];
+      if (!x || !addrDBReal(x)) continue;
+      var xn = nmKey(x.name), xa = nmKey(x.kakao);
+      if ((kt && xn === kt) || (kk && xn === kk) || (xa && ((kt && xa === kt) || (kk && xa === kk)))) return x;
+    }
+    return null;
+  }
+
+  /* ── 기존 addrs(오늘 카드 주소) → addrdb(고객 주소록) 매끄러운 병합 (v11) ──
+     지우기(cleared) 표시된 카드는 옮기지 않는다. 주소록에 이미 주소를 아는 같은 사람이 있으면
+     그대로 두고, 없을 때만 addrdb 에 한 사람 문서로 저장한다. */
+  function migrateAddrToDB(){
+    var moved = 0;
+    try {
+      Object.keys(state.addrs || {}).forEach(function(alias){
+        var a = state.addrs[alias];
+        if (!a || a.cleared) return;
+        var phone = String(a.phone || '').trim(), addr = String(a.addr || '').trim();
+        if (!phone && !addr) return;
+        var name = String(a.name || '').trim();
+        if (!name) name = String(alias || '').replace(/^[tk]:/, '').trim();
+        if (!name) return;
+        var ex = dbByName(name) || (phone ? dbByPhone(phone) : null);
+        if (ex && (String(ex.addr || '').trim() || digits(ex.phone))) return;   /* 이미 진짜 주소가 있다 */
+        addrDBSave({
+          name: (ex && ex.name) || name,
+          phone: phone || (ex && ex.phone) || '',
+          addr: addr || (ex && ex.addr) || '',
+          kakao: ex ? ex.kakao : undefined,
+          ts: new Date().toISOString()
+        });
+        moved++;
+      });
+    } catch (e) {}
+    if (moved) refreshAddrDB();
+    return moved;
+  }
+
+  /* ── 📂 보관함 (v11 — Firestore shops/seori/archives + localStorage 동기화) ── */
+  function arcList(){
+    return readObjects(K.archives).map(function(r){
+      return {
+        id: String(r.id || r.__key || ''),
+        t: String(r.t || ''), k: String(r.k || ''), name: String(r.name || ''),
+        ids: Array.isArray(r.ids) ? r.ids.map(function(x){ return String(x); }) : [],
+        at: Number(r.at) || 0, updatedAt: Number(r.updatedAt) || 0
+      };
+    }).filter(function(r){ return r.id && (acNorm(r.t) || acNorm(r.k)); })
+      .sort(function(a, b){ return (a.at - b.at) || a.id.localeCompare(b.id); });
+  }
+  function arcMatch(rec, g){
+    var T = acNorm(g.tiktok), K = acNorm(g.kakao), rt = acNorm(rec.t), rk = acNorm(rec.k);
+    if (T && rt && T === rt) return true;
+    if (K && rk && K === rk) return true;
+    return false;
+  }
+  function arcHideKeys(keys, baseAt){
+    var base = Number(baseAt) || Date.now(), n = 0;
+    (keys || []).forEach(function(k, idx){
+      var g = custKeyMap[k];
+      if (!g) return;
+      saveLocal('archives', hcDocId(g.tiktok, g.kakao), {
+        t: g.tiktok || '', k: g.kakao || '', name: g.name || '',
+        ids: g.entries.map(function(e){ return e.id; }),
+        at: base + idx
+      });
+      delete cjSel[k];
+      n++;
+    });
+    if (n){ state = loadState(); renderCustomers(); }
+    return n;
+  }
+  function arcRestore(id){
+    removeLocal('archives', id);
+    state = loadState();
+    renderCustomers();
+    return true;
   }
 
   function custSearchBlob(g, a){
@@ -3525,7 +3965,6 @@
       if (hit) shown++;
     });
 
-    var dbN = dbHitSearch(q);        /* 📒 주소록에서도 같이 찾는다 */
     paintCjBar();
 
     if (!custGroups.length){
@@ -3535,7 +3974,7 @@
     }
 
     var nohit = $('#custNoHit');
-    if (q && shown === 0 && !dbN){
+    if (q && shown === 0){
       if (!nohit){
         nohit = document.createElement('div');
         nohit.id = 'custNoHit';
@@ -3548,35 +3987,25 @@
     }
   }
 
-  function addrFillFromDB(){
-    /* 주소가 아직 없는 손님 = 주소록에서 이름으로 찾아 자동 입력 */
-    var filled = false;
-    groupEntries(state.entries).forEach(function(g){
-      var a = findAddr(state.addrs, g);
-      if (a && a.cleared) return;    /* v9: 지운 주소 — 주소록에서 다시 채우지 않는다 */
-      if (a && (a.addr || a.phone)) return;
-      var db = dbFind(g);
-      if (!db) return;
-      var alias = primaryAddrAlias(g);
-      saveLocal('addrs', addrDocId(alias), {
-        alias: alias, name: db.name || g.name, phone: db.phone || '', addr: db.addr || '',
-        src: 'db', confirmed: false
-      });
-      filled = true;
-    });
-    if (filled) state = loadState();
-  }
-
   function renderCustomers(){
-    addrFillFromDB();
+    migrateAddrToDB();
     paintDBBadge();
     var allGroups = groupEntries(state.entries).sort(function(a, b){
       return b.total - a.total || a.firstNo - b.firstNo;
     });
-    /* v10: 지운 고객 카드(hiddenCards)는 고객분류표에서만 뺀다 — state.entries·addrDB 는 그대로 */
+    /* v11: 💾 보관한 카드(archives)는 목록에서 빼고 📂 보관함에 모아 둔다 (새 판매가 와도 그대로) */
+    var arcs = arcList();
+    var arcLive = [];
+    var afterArc = allGroups.filter(function(g){
+      for (var i = 0; i < arcs.length; i++){
+        if (arcMatch(arcs[i], g)){ arcLive.push(arcs[i]); return false; }
+      }
+      return true;
+    });
+    /* v10: 삭제한 고객 카드(hiddenCards)는 고객분류표에서만 뺀다 — state.entries·addrDB 는 그대로 */
     var hcs = hcList();
     var liveHc = [];
-    var groups = allGroups.filter(function(g){
+    var groups = afterArc.filter(function(g){
       for (var i = 0; i < hcs.length; i++){
         var r = hcs[i];
         if (!r || !hcMatches(r, g)) continue;
@@ -3594,7 +4023,6 @@
       seenHc[r.id] = 1;
       hiddenCardList.push(r);
     });
-    paintDelUndo();
 
     custGroups = groups;
     custKeyMap = {};
@@ -3604,35 +4032,28 @@
     var box = $('#custList');
     if (!groups.length){
       var hidN = hiddenCardList.length;
-      box.innerHTML = hidN
-        ? '<div class="empty"><b>👥</b>지운 고객 카드 ' + hidN + '명을 뺀 목록이에요.<br>위 ↩️ 복구로 되돌릴 수 있어요.</div>'
-        : '<div class="empty"><b>👥</b>아직 손님이 없어요.<br>판매를 등록하면 여기에 손님이 모여요.</div>';
-      var w0 = $('#custWarn');
-      if (w0) w0.hidden = true;
+      var arcN = arcLive.length;
+      var empt;
+      if (hidN) empt = '<div class="empty"><b>👥</b>삭제한 고객 카드 ' + hidN + '명을 뺀 목록이에요.<br>아래 ↩️ 복구로 되돌릴 수 있어요.</div>';
+      else if (arcN) empt = '<div class="empty"><b>📂</b>보관함에 ' + arcN + '명을 보관 중이에요.<br>📂 보관함에서 꺼낼 수 있어요.</div>';
+      else empt = '<div class="empty"><b>👥</b>아직 손님이 없어요.<br>판매를 등록하면 여기에 손님이 모여요.</div>';
+      box.innerHTML = empt;
       applyCustSearch();
       return;
     }
-    var needN = 0;
 
     box.innerHTML = groups.map(function(g){
-      var a = findAddr(state.addrs, g) || { name: '', phone: '', addr: '', cleared: false };
-      var blob = custSearchBlob(g, a);
-      var isCleared = !!a.cleared;
-      var st = isCleared ? { kind: 'none', db: null } : addrStatus(g, a);
-      if (st.kind === 'new' || st.kind === 'changed') needN++;
-      var aliasKey = primaryAddrAlias(g);
-      var canUndo = !!addrUndo[aliasKey];
-
-      /* CJ 송장에 넣을 수 있는 완성 주소인지 / 체크는 v10 부터 주소와 상관없이 모든 고객 카드 가능 */
-      var canPick = addrComplete(a);
-      var hasAddrText = hasAnyAddr(a);
+      /* 📒 고객 주소록에서 같은 이름(틱톡 · 카톡 · 별칭)의 주소를 자동으로 찾는다 */
+      var db = dbFindByGroup(g);
+      var linked = !!(db && addrComplete({ name: db.name || g.name, phone: db.phone, addr: db.addr }));
+      var blob = custSearchBlob(g, db);
       var picked = !!cjSel[g.key];
-      var pick = '<label class="pick" title="체크해서 CJ 송장 · 카드 삭제 · 주소 비우기에 사용">'
+      var pick = '<label class="pick" title="체크해서 CJ 송장 · 보관 · 삭제에 사용">'
         + '<input type="checkbox" class="ckin" data-pick="' + esc(g.key) + '" aria-label="' + esc(g.name) + ' 선택"'
         + (picked ? ' checked' : '') + '>'
         + '<span class="ckbox" aria-hidden="true">✓</span></label>';
 
-      /* 산 상품 번호 — `#1 5,000 · #4 10,000` (많으면 앞 8개 + N개) */
+      /* 산 상품 번호 — `#10 (5,000) #13 (8,000)` (많으면 앞 8개 + N개) — 큼직하게 (#24847) */
       var NOS_MAX = 8;
       var nos = g.entries.slice(0, NOS_MAX).map(function(e){
         return '<span class="cn"><b>#' + esc(e.no) + '</b><i>(' + num(e.price) + ')</i></span>';
@@ -3641,72 +4062,46 @@
         nos += '<span class="cn more">＋' + (g.entries.length - NOS_MAX) + '개</span>';
       }
 
-      var adTag = '';
-      if (st.kind === 'ok') adTag = '<span class="ad-tag">✅ 확인됨</span>';
-      else if (st.kind === 'new' || st.kind === 'changed') adTag = '<span class="ad-tag db">📒 주소록</span>';
+      var badge = linked
+        ? '<span class="linkbadge ok" title="고객 주소록에 저장된 주소가 이 카드에 자동으로 연결됐어요">✓ 주소 연결됨</span>'
+        : '<span class="linkbadge no" title="📒 고객 주소록에 이 이름의 주소를 저장하면 자동으로 연결돼요">주소록 미등록</span>';
 
-      var warn = '';
-      if (st.kind === 'changed'){
-        warn = '<div class="awarn">'
-          + '<div class="aw-t"><b>⚠️ 주소 변경 · 확인 필요</b>'
-          + '<span>주소록: ' + esc(st.db.addr || st.db.phone) + '</span></div>'
-          + '<button type="button" class="aw-ok" data-act="ok-addr">✅ 확인</button>'
-          + '</div>';
-      } else if (st.kind === 'new'){
-        warn = '<div class="awarn">'
-          + '<div class="aw-t"><b>⚠️ 새 주소 · 확인 필요</b>'
-          + '<span>📒 주소록에서 채웠어요 · 눌러서 확인해 주세요</span></div>'
-          + '<button type="button" class="aw-ok" data-act="ok-addr">✅ 확인</button>'
-          + '</div>';
+      var addrBtn = '';
+      if (linked){
+        var line = (db.name || g.name) + ' · ' + (db.phone || '') + ' · ' + (db.addr || '');
+        addrBtn = '<button type="button" class="slim-addr" data-act="open-addr" data-dbid="' + esc(db.id) + '" title="눌러서 고객 주소록에서 이 고객 주소 보기·수정">'
+          + '<span class="sa-ic" aria-hidden="true">📮</span>'
+          + '<span class="sa-t">' + esc(line) + '</span>'
+          + '<span class="sa-go" aria-hidden="true">›</span>'
+          + '</button>';
       }
 
-      return '<article class="card cust" data-key="' + esc(g.key) + '" data-search="' + esc(blob) + '" data-full="' + (canPick ? '1' : '0') + '" data-has="' + (hasAddrText ? '1' : '0') + '"' + (isCleared ? ' data-cleared="1"' : '') + '>'
-        + '<div class="cust-head">'
-          + '<div class="cust-titlerow">' + pick
-            + '<h3 class="cust-name">' + esc(g.name) + '</h3>'
-            + (canPick ? '' : '<span class="ckneed">주소 필요</span>')
-            + '<button type="button" class="carddel" data-act="del-card" title="이 고객 카드를 고객분류표에서 치워요 · ↩️ 복구로 되돌릴 수 있어요" aria-label="' + esc(g.name) + ' 고객 카드 삭제"><span aria-hidden="true">🗑️</span> 카드 삭제</button>'
-          + '</div>'
-          + '<div class="cust-tags">'
-            + (g.tiktok ? '<span class="tag tik">틱톡 ' + esc(g.tiktok) + '</span>' : '')
-            + (g.kakao ? '<span class="tag kak">카톡 ' + esc(g.kakao) + '</span>' : '')
-            + (g.tiktok
-                ? (g.kakao
-                    ? '<button type="button" class="kbtn ed" data-act="kakao"><span aria-hidden="true">✎</span> 카톡 수정</button>'
-                    : '<button type="button" class="kbtn add" data-act="kakao">＋ 카톡 등록</button>')
-                : '')
-          + '</div>'
+      return '<article class="card cust slim" data-key="' + esc(g.key) + '" data-search="' + esc(blob) + '" data-linked="' + (linked ? '1' : '0') + '">'
+        + '<div class="slim-top">' + pick
+          + '<h3 class="cust-name">' + esc(g.name) + '</h3>'
+          + badge
+          + '<span class="slim-acts">'
+            + '<button type="button" class="mini-act keep" data-act="keep-card" title="이 고객 카드를 보관함에 넣어요 · 📂 보관함에서 꺼낼 수 있어요" aria-label="' + esc(g.name) + ' 고객 카드 보관">💾 보관</button>'
+            + '<button type="button" class="mini-act del" data-act="del-card" title="이 고객 카드를 삭제해요 · ↩️ 복구로 되돌릴 수 있어요" aria-label="' + esc(g.name) + ' 고객 카드 삭제">🗑️ 삭제</button>'
+          + '</span>'
         + '</div>'
-        + '<div class="cust-stats">'
-          + '<div><span>총 구매</span><b>' + g.count + '건</b></div>'
-          + '<div><span>총 금액</span><b>' + won(g.total) + '</b></div>'
+        + '<div class="slim-tags">'
+          + (g.tiktok ? '<span class="stag tik">틱톡 ' + esc(g.tiktok) + '</span>' : '')
+          + (g.kakao ? '<span class="stag kak">카톡 ' + esc(g.kakao) + '</span>' : '')
+          + (g.tiktok
+              ? (g.kakao
+                  ? '<button type="button" class="slim-kbtn" data-act="kakao"><span aria-hidden="true">✏️</span> 카톡 수정</button>'
+                  : '<button type="button" class="slim-kbtn" data-act="kakao"><span aria-hidden="true">✏️</span> 카톡 등록</button>')
+              : '')
         + '</div>'
-        + '<div class="cust-nos"><span class="cn-lab">산 상품</span>' + nos + '</div>'
-        + '<div class="addr">'
-          + '<div class="addr-t">'
-            + '<span class="addr-tt"><span aria-hidden="true">📮</span>주소 등록' + adTag + '</span>'
-            + '<span class="addr-acts">'
-              + '<button type="button" class="tinypill rd sm" data-act="del-addr" title="이 카드의 주소만 비우기 · 카드·매출·주소록은 그대로" aria-label="' + esc(g.name) + ' 주소 비우기"' + (hasAddrText ? '' : ' disabled') + '>주소 비우기</button>'
-              + '<button type="button" class="tinypill sm undo" data-act="undo-addr" title="방금 비운 주소 되돌리기" aria-label="' + esc(g.name) + ' 주소 복구"' + (canUndo ? '' : ' disabled') + '>↩️ 복구</button>'
-            + '</span>'
-          + '</div>'
-          + warn
-          + '<label class="afield"><span class="af-lab">받는분</span><input class="in" data-f="name" value="' + esc(a.name) + '" placeholder="받는분 이름" autocomplete="off"></label>'
-          + '<label class="afield"><span class="af-lab">연락처</span><input class="in" data-f="phone" type="tel" inputmode="tel" value="' + esc(a.phone) + '" placeholder="010-0000-0000" autocomplete="off"></label>'
-          + '<label class="afield top"><span class="af-lab">주소</span><textarea class="in" data-f="addr" rows="2" placeholder="도로명 주소, 동·호수">' + esc(a.addr) + '</textarea></label>'
-          + '<div class="addr-btns">'
-            + '<button type="button" class="btn save" data-act="save-addr">💾 주소 저장</button>'
-            + '<button type="button" class="btn copyaddr" data-act="copy-addr">📋 주소 복사</button>'
-          + '</div>'
+        + '<div class="slim-meta">'
+          + '<span class="slim-stats">총 구매 <b>' + g.count + '건</b><span class="sep">|</span>총 금액 <b>' + won(g.total) + '</b></span>'
         + '</div>'
+        + '<div class="slim-nos"><span class="cn-lab">산 상품</span>' + nos + '</div>'
+        + addrBtn
         + '</article>';
     }).join('');
 
-    var warnEl = $('#custWarn');
-    if (warnEl){
-      warnEl.hidden = !needN;
-      warnEl.textContent = '⚠️ 확인 필요 ' + needN;
-    }
     applyCustSearch();
   }
 
@@ -3736,165 +4131,57 @@
     el._t = setTimeout(function(){ el.classList.remove('on'); }, ms || 2600);
   }
 
-  /* ── 📒 주소록에서 찾기 ─────────────────────────────────────── */
-  function dbHitCard(x){
-    var has = !!String(x.addr || '').trim();
-    var meta = has
-      ? '📒 주소록에 저장된 주소예요 · 고쳐서 저장하면 모든 폰에 같이 바뀌어요'
-      : '주소를 아직 몰라요 · 여기서 넣어 두면 다음 주문부터 자동으로 채워져요';
-    return '<article class="card dbhit" data-dbid="' + esc(x.id) + '">'
-      + '<div class="dbhit-head">'
-        + '<h3 class="dbhit-name">' + esc(x.name || '(이름 없음)') + '</h3>'
-        + '<span class="ad-tag db">📒 주소록</span>'
-      + '</div>'
-      + '<p class="dbhit-meta">' + esc(meta) + '</p>'
-      + '<div class="addr">'
-        + '<label class="afield"><span class="af-lab">받는분</span><input class="in" data-f="name" value="' + esc(x.name) + '" placeholder="받는분 이름" autocomplete="off"></label>'
-        + '<label class="afield"><span class="af-lab">연락처</span><input class="in" data-f="phone" type="tel" inputmode="tel" value="' + esc(x.phone) + '" placeholder="010-0000-0000" autocomplete="off"></label>'
-        + '<label class="afield top"><span class="af-lab">주소</span><textarea class="in" data-f="addr" rows="2" placeholder="(우편번호) 도로명 주소, 동·호수">' + esc(x.addr) + '</textarea></label>'
-        + '<div class="addr-btns">'
-          + '<button type="button" class="btn save" data-act="db-save">💾 주소 저장</button>'
-          + '<button type="button" class="btn copyaddr" data-act="db-copy">📋 주소 복사</button>'
-        + '</div>'
-      + '</div>'
-      + '</article>';
-  }
-
-  /* 검색어로 주소록을 훑어 `📒 주소록에서 찾음` 카드를 그린다 → 찾은 사람 수 */
-  function dbHitSearch(q){
-    var box = $('#dbHits'), list = $('#dbHitList');
-    if (!box || !list) return 0;
-    if (!q){
-      box.hidden = true;
-      if (dbHitSig){ list.innerHTML = ''; dbHitSig = ''; }
-      return 0;
-    }
-    var mine = {};                     /* 오늘 구매 고객으로 카드가 이미 있는 사람 */
-    custGroups.forEach(function(g){
-      if (g.tiktok) mine[nmKey(g.tiktok)] = 1;
-      if (g.kakao) mine[nmKey(g.kakao)] = 1;
-      var a = findAddr(state.addrs, g);
-      if (a && a.name) mine[nmKey(a.name)] = 1;
-    });
-    var rows = addrDB.filter(function(x){
-      if (!String(x.name || x.phone).trim()) return false;
-      if (!addrDBReal(x)) return false;          /* 이름+카톡만 기억하는 줄은 주소 찾기에서 뺀다 (v8) */
-      if (x.name && mine[nmKey(x.name)]) return false;
-      var s = [x.name, x.phone, x.addr, x.kakao].join(' ').toLowerCase();
-      return s.indexOf(q) !== -1;
-    });
-    var show = rows.slice(0, 6);
-    box.hidden = !show.length;
-    $('#dbHitCount').textContent = show.length + '명' + (rows.length > show.length ? ' / ' + rows.length : '');
-    var sig = show.map(function(x){ return x.id + '|' + (x.addr || '') + '|' + (x.phone || ''); }).join(',');
-    if (sig !== dbHitSig){
-      dbHitSig = sig;
-      list.innerHTML = show.map(dbHitCard).join('');
-    }
-    return show.length;
-  }
-
-  $('#dbHitList').addEventListener('click', function(ev){
-    var btn = ev.target.closest('[data-act]');
-    if (!btn) return;
-    var card = btn.closest('.dbhit');
-    if (!card) return;
-    var id = card.getAttribute('data-dbid');
-    var val = function(f){
-      var el = card.querySelector('[data-f="' + f + '"]');
-      return el ? el.value.trim() : '';
-    };
-    var act = btn.getAttribute('data-act');
-
-    if (act === 'db-copy'){
-      var text = [val('name'), val('phone'), val('addr')].filter(function(x){ return x; }).join('\n');
-      if (!text){ flashLabel(btn, '주소를 적어주세요', 1500); return; }
-      flashCopy(btn, text, '✅ 복사됐어요');
-      return;
-    }
-
-    if (act === 'db-save'){
-      var rec = { name: val('name'), phone: val('phone'), addr: val('addr') };
-      if (!rec.name && !rec.phone && !rec.addr){ flashLabel(btn, '주소를 적어주세요', 1500); return; }
-      var prev = null;
-      for (var i = 0; i < addrDB.length; i++){ if (addrDB[i].id === id){ prev = addrDB[i]; break; } }
-      addrDBSave({
-        name: rec.name || (prev && prev.name) || '',
-        phone: rec.phone, addr: rec.addr,
-        kakao: prev ? prev.kakao : undefined,
-        ts: new Date().toISOString()
-      });
-      state = loadState();
-      renderCustomers();
-      showMsg('#custMsg', '📒 주소록에 저장했어요 · 모든 폰 주소록에 같이 남아요', 'ok');
-      cjToast('📒 ' + (rec.name || '주소') + ' 저장했어요');
-    }
-  });
-
   /* ── 체크 · 하단 송장 바 ────────────────────────────────────── */
   function cjSelCount(){
-    /* CJ 송장에 실제로 나갈 수 있는 완성 주소(addrComplete)만 센다 */
+    /* CJ 송장에 실제로 나갈 수 있는 완성 주소(addrComplete)만 센다 — 주소는 📒 고객 주소록에서 자동 연결 */
     var n = 0;
     Object.keys(cjSel).forEach(function(k){
       if (!cjSel[k] || !custKeyMap[k]) return;
-      if (addrComplete(findAddr(state.addrs, custKeyMap[k]))) n++;
+      if (addrComplete(dbFindByGroup(custKeyMap[k]))) n++;
     });
     return n;
   }
-  function selAddrKeys(){
-    /* 체크된 고객 중 주소 칸(받는분·연락처·주소)에 글자가 하나라도 있는 사람 */
-    return Object.keys(cjSel).filter(function(k){
-      if (!cjSel[k] || !custKeyMap[k]) return false;
-      return hasAnyAddr(findAddr(state.addrs, custKeyMap[k]));
-    });
-  }
   function selCardKeys(){
-    /* 체크된 고객 카드 전부 (v10 — 주소 글자가 없어도 선택 가능) */
+    /* 체크된 고객 카드 전부 (주소가 없어도 선택 가능) */
     return Object.keys(cjSel).filter(function(k){ return cjSel[k] && custKeyMap[k]; });
   }
   function paintCjBar(){
-    /* 목록에 없는(지운 카드·사라진 카드) 선택은 정리한다. 주소가 비어도 선택은 유지 (v10) */
+    /* 목록에 없는(지운 카드·사라진 카드) 선택은 정리한다 */
     Object.keys(cjSel).forEach(function(k){ if (!custKeyMap[k]) delete cjSel[k]; });
     var btn = $('#cjGo');
     if (!btn) return;
     var n = cjSelCount();
     btn.disabled = !n;
     btn.innerHTML = '📥 CJ 송장 엑셀 <b>(' + n + '건)</b>';
+    var m = selCardKeys().length;
+    var keepBtn = $('#cjSelKeep');
+    if (keepBtn){
+      keepBtn.disabled = !m;
+      keepBtn.title = m ? '체크한 ' + m + '명의 고객 카드를 보관함에 넣어요 · 📂 보관함에서 꺼낼 수 있어요'
+                        : '보관할 고객을 먼저 체크해 주세요';
+    }
     var delBtn = $('#cjSelDel');
     if (delBtn){
-      var m = selCardKeys().length;
       delBtn.disabled = !m;
-      delBtn.textContent = '🗑️ 선택 카드 삭제 (' + m + '명)';
-      delBtn.title = m ? '체크한 ' + m + '명의 고객 카드를 고객분류표에서 치워요 · 매출 합계·주소록은 그대로'
-                       : '전체 선택하거나 지울 고객을 먼저 체크해 주세요';
+      delBtn.title = m ? '체크한 ' + m + '명의 고객 카드를 삭제해요 · ↩️ 복구로 되돌릴 수 있어요'
+                       : '삭제할 고객을 먼저 체크해 주세요';
     }
-    var cardUndoBtn = $('#cjCardUndo');
-    if (cardUndoBtn){
-      var cn = hiddenCardList.length;
-      cardUndoBtn.disabled = !cn;
-      cardUndoBtn.textContent = cn ? '↩️ 카드 복구 (' + cn + '명)' : '↩️ 카드 복구';
-      cardUndoBtn.title = cn ? '방금 지운 고객 카드 ' + cn + '명 되살리기'
-                             : '되살릴 고객 카드가 없어요';
-    }
-    var addrDelBtn = $('#cjAddrDel');
-    if (addrDelBtn){
-      var am = selAddrKeys().length;
-      addrDelBtn.disabled = !am;
-      addrDelBtn.textContent = '주소만 비우기 (' + am + '명)';
-      addrDelBtn.title = am ? '체크한 ' + am + '명의 주소만 비워요 · 고객 카드·매출 내역·주소록은 그대로'
-                            : '주소를 비울 고객을 먼저 체크해 주세요';
-    }
-    var undoBtn = $('#cjBatchUndo');
+    var undoBtn = $('#cjCardUndo');
     if (undoBtn){
-      var bn = batchAddrUndo.length;
-      undoBtn.disabled = !bn;
-      undoBtn.textContent = bn ? '↩️ 주소 복구 (' + bn + '명)' : '↩️ 주소 복구';
-      undoBtn.title = bn ? '방금 비운 ' + bn + '명의 주소 되돌리기'
-                         : '되살릴 주소가 없어요';
+      var cn = hiddenCardList.length;
+      undoBtn.disabled = !cn;
+      undoBtn.title = cn ? '방금 삭제한 고객 카드 ' + cn + '명 되살리기' : '되살릴 고객 카드가 없어요';
+    }
+    var arcBtn = $('#cjArchive');
+    if (arcBtn){
+      var an = arcList().length;
+      var em = $('#arcCount');
+      if (em){ em.hidden = !an; em.textContent = an ? String(an) : ''; }
+      arcBtn.title = an ? '보관한 고객 카드 ' + an + '명 보기' : '보관한 고객 카드가 없어요';
     }
     var all = $('#cjAll');
     if (all){
-      /* 전체 선택 = 목록의 모든 고객 카드 (v10 — 주소 글자 없는 고객도 포함) */
+      /* 전체 선택 = 목록의 모든 고객 카드 */
       var pick = $$('#custList .cust');
       var on = pick.length > 0 && pick.every(function(c){ return cjSel[c.getAttribute('data-key')]; });
       all.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -3907,7 +4194,7 @@
     if (!pick.length){
       cjToast($('#custSearch').value.trim()
         ? '찾은 고객이 없어요'
-        : '지울 고객 카드가 아직 없어요');
+        : '보관·삭제할 고객 카드가 아직 없어요');
       return;
     }
     pick.forEach(function(c){
@@ -3920,9 +4207,14 @@
     cjToast(pressed ? '선택을 풀었어요' : pick.length + '명 선택했어요');
   });
 
-  /* ── v10: 선택한 고객 카드를 한 번에 삭제 · 되돌리기 ──
-     · 전체 선택 → `🗑️ 선택 카드 삭제 (N명)` → 고객분류표에서만 치운다
-     · 실수로 지워도 목록 위 `방금 지운 고객: 왕자 · ↩️ 복구` 배너 · `↩️ 카드 복구 (N명)` 로 1초 만에 원복 */
+  /* ── v11: 💾 보관 · 🗑️ 삭제 · ↩️ 복구 · 📂 보관함 ───────────────────── */
+  $('#cjSelKeep').addEventListener('click', function(){
+    var keys = selCardKeys();
+    if (!keys.length){ cjToast('보관할 고객을 먼저 체크해 주세요'); return; }
+    var n = arcHideKeys(keys, Date.now());
+    if (n) toast('고객 카드 ' + n + '명을 보관함에 넣었어요 · 📂 보관함에서 꺼낼 수 있어요');
+  });
+
   $('#cjSelDel').addEventListener('click', function(){
     var keys = selCardKeys();
     if (!keys.length){ cjToast('전체 선택하거나 지울 고객을 먼저 체크해 주세요'); return; }
@@ -3936,60 +4228,40 @@
     if (n) toast('고객 카드 ' + n + '명을 되살렸어요');
   });
 
-  $('#custDelUndoBtn').addEventListener('click', function(){
-    if (!hiddenCardList.length) return;
-    var n = hcRestoreAll(hiddenCardList.slice());
-    if (n) toast('고객 카드 ' + n + '명을 되살렸어요');
-  });
+  function paintArcSheet(){
+    var box = $('#arcList');
+    if (!box) return;
+    var rows = arcList();
+    if (!rows.length){
+      box.innerHTML = '<div class="empty"><b>📂</b>보관한 고객이 없어요.<br>고객 카드의 💾 보관을 누르면 여기에 쌓여요.</div>';
+      return;
+    }
+    var all = groupEntries(state.entries);
+    box.innerHTML = rows.map(function(r){
+      var g = null;
+      for (var i = 0; i < all.length; i++){ if (arcMatch(r, all[i])){ g = all[i]; break; } }
+      var sub = g ? ('총 구매 ' + g.count + '건 · ' + won(g.total)) : '지금 판매 내역에 없음';
+      return '<div class="arc-item">'
+        + '<div class="abi-main">'
+          + '<div class="abi-top"><b class="abi-n">' + esc(r.name || r.t || r.k || '이름 없음') + '</b></div>'
+          + '<span class="abi-sub">' + esc(sub) + '</span>'
+        + '</div>'
+        + '<button type="button" class="arc-back" data-arcid="' + esc(r.id) + '">꺼내기</button>'
+        + '</div>';
+    }).join('');
+  }
+  function openArcSheet(){ paintArcSheet(); $('#arcSheet').hidden = false; }
+  function closeArcSheet(){ $('#arcSheet').hidden = true; }
 
-  /* ── v9: 선택한 고객 주소만 한 번에 비우기 · 되돌리기 ───────────── */
-  $('#cjAddrDel').addEventListener('click', function(){
-    var keys = selAddrKeys();
-    if (!keys.length){ cjToast('주소를 비울 고객을 먼저 체크해 주세요'); return; }
-    var snaps = [];
-    keys.forEach(function(k){
-      var g = custKeyMap[k];
-      if (!g) return;
-      var a = findAddr(state.addrs, g);
-      if (!a || a.cleared || !hasAnyAddr(a)) return;
-      var alias = primaryAddrAlias(g);
-      snaps.push({
-        key: k, alias: alias,
-        snap: { name: a.name || '', phone: a.phone || '', addr: a.addr || '',
-                src: a.src || 'manual', confirmed: !!a.confirmed }
-      });
-    });
-    if (!snaps.length){ cjToast('비울 주소가 없어요'); return; }
-    /* 선택 일괄 삭제 스냅샷 — 바로 전에 지운 묶음 하나만 기억한다 */
-    batchAddrUndo = snaps;
-    saveBatchUndo();
-    snaps.forEach(function(s){
-      clearAddrOfAlias(s.alias, s.snap);
-      delete cjSel[s.key];
-    });
-    state = loadState();
-    renderCustomers();
-    toast('주소 ' + snaps.length + '명을 비웠어요 · ↩️ 주소 복구로 되돌릴 수 있어요');
-  });
-
-  $('#cjBatchUndo').addEventListener('click', function(){
-    if (!batchAddrUndo.length){ cjToast('되살릴 주소가 없어요'); return; }
-    var list = batchAddrUndo.slice();
-    var restored = 0;
-    list.forEach(function(s){
-      if (!s || !s.alias || !s.snap) return;
-      var cur = state.addrs[s.alias] || null;
-      /* 그 사이 새 주소를 직접 저장한 카드는 덮어쓰지 않는다 */
-      if (cur && !cur.cleared && hasAnyAddr(cur)) return;
-      restoreAddrOfAlias(s.alias, s.snap);
-      restored++;
-    });
-    batchAddrUndo = [];
-    saveBatchUndo();
-    state = loadState();
-    renderCustomers();
-    if (restored) toast('주소 ' + restored + '명을 되살렸어요');
-    else cjToast('되살릴 주소가 없어요');
+  $('#cjArchive').addEventListener('click', openArcSheet);
+  $('#arcSheetX').addEventListener('click', closeArcSheet);
+  $('#arcSheetBg').addEventListener('click', closeArcSheet);
+  $('#arcList').addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-arcid]');
+    if (!b) return;
+    arcRestore(b.getAttribute('data-arcid'));
+    paintArcSheet();
+    toast('고객 카드를 꺼냈어요 · 고객분류표로 돌아왔어요');
   });
 
   $('#custList').addEventListener('change', function(ev){
@@ -4185,7 +4457,7 @@
     keys.forEach(function(k){
       var g = custKeyMap[k];
       if (!g) return;
-      var a = findAddr(state.addrs, g) || { name: '', phone: '', addr: '' };
+      var a = dbFindByGroup(g) || { name: '', phone: '', addr: '' };
       if (!addrComplete(a)){ skipped++; return; }
       var name = String(a.name || '').replace(/\s+/g, ' ').trim();
       var addrRaw = String(a.addr || '').replace(/\s+/g, ' ').trim();
@@ -4254,138 +4526,22 @@
       openKakaoSheet(g.tiktok);
       return;
     }
-
+    if (act === 'keep-card'){
+      if (arcHideKeys([g.key], Date.now())) toast(g.name + ' 카드를 보관함에 넣었어요 · 📂 보관함에서 꺼낼 수 있어요');
+      return;
+    }
     if (act === 'del-card'){
-      /* v10: 이 고객 카드 하나만 고객분류표에서 치운다 — 매출 내역·공용 주소록은 그대로 */
+      /* v11: 이 고객 카드 하나만 고객분류표에서 치운다 — 매출 내역·고객 주소록은 그대로 */
       if (hcHideKeys([g.key], Date.now())) toast(g.name + ' 고객 카드를 지웠어요 · ↩️ 복구로 되돌릴 수 있어요');
       return;
     }
-
-    var val = function(f){
-      var el = card.querySelector('[data-f="' + f + '"]');
-      return el ? el.value.trim() : '';
-    };
-
-    if (act === 'ok-addr'){
-      var a0 = findAddr(state.addrs, g) || { name: '', phone: '', addr: '' };
-      var rec = {
-        alias: primaryAddrAlias(g),
-        name: val('name') || a0.name || g.name,
-        phone: val('phone') || a0.phone || '',
-        addr: val('addr') || a0.addr || '',
-        src: 'db', confirmed: true
-      };
-      if (!rec.phone && !rec.addr){
-        showMsg('#custMsg', '주소나 연락처를 먼저 넣어 주세요', 'err');
-        return;
-      }
-      saveLocal('addrs', addrDocId(rec.alias), rec);
-      /* v9: 확인으로 새 주소가 들어왔으니 지움 표시 · 되돌리기 스냅샷 정리 */
-      delete addrUndo[rec.alias]; saveAddrUndo(); dropBatchUndo(rec.alias);
-      /* 주소록(공용)도 같이 갱신 — `✅ 확인` 한 값이 모든 폰의 기준값이 된다 */
-      var dbUp = dbFindFor(g, a0);
-      if (dbUp){
-        addrDBSave({
-          name: dbUp.name || rec.name,
-          phone: rec.phone || dbUp.phone,
-          addr: rec.addr || dbUp.addr,
-          ts: new Date().toISOString()
-        });
-      } else if (rec.phone || rec.addr){
-        addrDBSave({ name: rec.name, phone: rec.phone, addr: rec.addr, ts: new Date().toISOString() });
-      }
-      state = loadState();
-      renderCustomers();
-      showMsg('#custMsg', '✅ ' + g.name + ' 주소를 확인했어요', 'ok');
+    if (act === 'open-addr'){
+      var dbid = btn.getAttribute('data-dbid') || '';
+      var rec = null;
+      for (var i = 0; i < addrDB.length; i++){ if (addrDB[i].id === dbid){ rec = addrDB[i]; break; } }
+      openDBSheet(rec);
       return;
     }
-
-    if (act === 'save-addr'){
-      var rec = { name: val('name'), phone: val('phone'), addr: val('addr') };
-      if (!rec.name && !rec.phone && !rec.addr){
-        flashLabel(btn, '주소를 적어주세요', 1500);
-        return;
-      }
-      var alias = primaryAddrAlias(g);
-      var recSaved = saveLocal('addrs', addrDocId(alias), {
-        alias: alias, name: rec.name, phone: rec.phone, addr: rec.addr,
-        src: 'manual', confirmed: true
-      });
-      /* v9: 새 주소를 저장했으니 지움 표시 · 되돌리기 스냅샷 정리 */
-      delete addrUndo[alias]; saveAddrUndo(); dropBatchUndo(alias);
-      var db0 = dbFindFor(g, findAddr(state.addrs, g));
-      if (db0){
-        addrDBSave({
-          name: db0.name || rec.name,
-          phone: rec.phone || db0.phone,
-          addr: rec.addr || db0.addr,
-          ts: new Date().toISOString()
-        });
-      } else if (rec.name){
-        addrDBSave({ name: rec.name, phone: rec.phone, addr: rec.addr, ts: new Date().toISOString() });
-      }
-      state = loadState();
-      card.setAttribute('data-search', custSearchBlob(g, recSaved));
-      applyCustSearch();
-      btn.textContent = '✅ 저장됐어요';
-      btn.classList.add('done');
-      btn.setAttribute('data-label', '💾 주소 저장');
-      clearTimeout(btn._t);
-      btn._t = setTimeout(function(){
-        btn.textContent = '💾 주소 저장';
-        btn.classList.remove('done');
-      }, 1600);
-    } else if (act === 'del-addr'){
-      /* v9: 오늘 카드 주소만 지운다 — 방금 값은 복구 스냅샷에 남기고 공용 주소록은 그대로 둔다 */
-      var curA = findAddr(state.addrs, g);
-      var snap = {
-        name: val('name'), phone: val('phone'), addr: val('addr'),
-        src: curA ? (curA.src || 'manual') : 'manual',
-        confirmed: curA ? !!curA.confirmed : false
-      };
-      if (!snap.name && !snap.phone && !snap.addr){
-        flashLabel(btn, '지울 주소가 없어요', 1400);
-        return;
-      }
-      clearAddrOfAlias(primaryAddrAlias(g), snap);
-      delete cjSel[g.key];
-      state = loadState();
-      renderCustomers();
-      toast('주소를 지웠어요 · ↩️ 복구로 되돌릴 수 있어요');
-    } else if (act === 'undo-addr'){
-      /* v9: 방금 지운 주소 한 번에 되돌리기 */
-      var aliasU = primaryAddrAlias(g);
-      var snapU = addrUndo[aliasU];
-      if (!snapU){
-        flashLabel(btn, '되돌릴 주소가 없어요', 1400);
-        return;
-      }
-      restoreAddrOfAlias(aliasU, snapU);
-      state = loadState();
-      renderCustomers();
-      toast('주소를 되살렸어요');
-    } else if (act === 'copy-addr'){
-      var rec2 = { name: val('name'), phone: val('phone'), addr: val('addr') };
-      var text = [rec2.name, rec2.phone, rec2.addr].filter(function(x){ return x; }).join('\n');
-      if (!text){
-        flashLabel(btn, '주소를 적어주세요', 1500);
-        return;
-      }
-      flashCopy(btn, text, '✅ 복사됐어요');
-    }
-  });
-
-  /* v9: 주소 칸에 글자가 있으면 🗑️ 삭제를 살리고, 세 칸이 다 비면 잠근다 */
-  $('#custList').addEventListener('input', function(ev){
-    var card = ev.target.closest ? ev.target.closest('.cust') : null;
-    if (!card) return;
-    var delBtn = card.querySelector('[data-act="del-addr"]');
-    if (!delBtn) return;
-    var has = ['name', 'phone', 'addr'].some(function(f){
-      var el = card.querySelector('[data-f="' + f + '"]');
-      return el && String(el.value || '').trim();
-    });
-    delBtn.disabled = !has;
   });
 
   $('#custSearch').addEventListener('input', applyCustSearch);
@@ -4572,17 +4728,12 @@
   });
 
 
-  /* ───────── 📒 기존 고객 주소 넣기 — 읽기·미리보기·넣기 ───────── */
-  var dbRows = [];
-  var dbReadName = '';
-
-  function openDBSheet(){
-    $('#dbSheet').hidden = false;
-    paintDBBadge();
-    if (!dbRows.length) renderDBPreview();
-    setTimeout(function(){ try { $('#dbText').focus(); } catch (e) {} }, 120);
-  }
-  function closeDBSheet(){ $('#dbSheet').hidden = true; }
+  /* ───────── 📒 고객 주소록 (v11) — 큰 통합 1칸 · 저장하면 고객 카드에 자동 연결 ─────────
+     · 주소록은 한 사람 = 한 문서(addrdb) — 어느 폰에서 넣어도 같은 사람은 한 줄로 모인다.
+     · 큰 칸 하나에 `이름 · 전화번호 · 우편번호 · 주소`를 줄 단위로 붙여넣으면 자동으로 나눠 저장한다.
+     · 저장하면 같은 이름(틱톡 · 카톡 · 별칭)의 오늘 고객 카드에 주소가 자동으로 연결된다.
+     · 저장된 목록에서 한 줄을 누르면 그 사람의 주소가 칸에 올라와 개별 수정할 수 있다. */
+  var abEditId = '';
 
   function fmtPhone(s){
     var d = digits(s);
@@ -4598,41 +4749,7 @@
     rest = rest.replace(/^[,·\s]+|[,·\s]+$/g, '');
     return rest ? '(' + m[2] + ') ' + rest : '(' + m[2] + ')';
   }
-  function isHeaderRow(cells){
-    var joined = cells.join(' ');
-    return /이름|성명|받는분|수령인|고객명|name/i.test(joined) || /전화|연락처|휴대폰|phone|tel/i.test(joined)
-      || /주소|address/i.test(joined);
-  }
-  function rowFromCells(cells){
-    cells = cells.map(function(c){ return String(c == null ? '' : c).trim(); })
-      .filter(function(c){ return c !== ''; });
-    if (!cells.length) return null;
-    var phone = '', pi = -1, i;
-    for (i = 0; i < cells.length; i++){
-      var d = digits(cells[i]);
-      var bare = cells[i].replace(/[0-9()\-.\s+]/g, '');
-      if (d.length >= 9 && d.length <= 11 && !bare){ phone = fmtPhone(cells[i]); pi = i; break; }
-    }
-    var rest = cells.filter(function(c, idx){ return idx !== pi; });
-    var name = '', addr = '';
-    if (rest.length >= 2){
-      var ai = -1;
-      for (i = 0; i < rest.length; i++){
-        if (rest[i].length > 3 && /(시|도|구|군|로|길|동|읍|면|리|층|호|번지)/.test(rest[i])){ ai = i; break; }
-      }
-      if (ai === 0){ addr = rest.join(' '); }
-      else if (ai > 0){ name = rest.slice(0, ai).join(' '); addr = rest.slice(ai).join(' '); }
-      else { name = rest[0]; addr = rest.slice(1).join(' '); }
-    } else if (rest.length === 1){
-      if (/(시|도|구|군|로|길|동|읍|면|리|층|호)/.test(rest[0])) addr = rest[0];
-      else name = rest[0];
-    }
-    name = name.replace(/^(이름|성명|받는분|수령인|고객명|name)\s*[:：]?\s*/i, '').trim();
-    addr = withPostal(String(addr || '').replace(/^(주소|address|addr)\s*[:：]?\s*/i, ''));
-    if (!name && !phone && !addr) return null;
-    return { name: name, phone: phone, addr: addr };
-  }
-  function splitRowLine(line){
+  function abSplitCells(line){
     if (line.indexOf('\t') >= 0) return line.split('\t');
     if (line.indexOf(',') >= 0){
       var out = [], cur = '', q = false;
@@ -4649,16 +4766,71 @@
       out.push(cur);
       return out;
     }
-    return [line];
+    return null;
   }
-  function parseAddrRows(text){
+  function abParsePaste(line){
+    /* 한 줄(공백 구분) 붙여넣기: `이름 010-0000-0000 (06234) 서울 …` */
+    var s = String(line || '').replace(/\t+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    var pm = s.match(/(\+?82[\s\-.]?)?0?1[0-9][\s\-.]?[0-9]{3,4}[\s\-.]?[0-9]{4}/);
+    var phone = pm ? fmtPhone(pm[0]) : '';
+    var rest = pm ? (s.slice(0, pm.index) + ' ' + s.slice(pm.index + pm[0].length)) : s;
+    rest = rest.replace(/\s+/g, ' ').trim();
+    var name = '', addr = '';
+    var am = rest.match(/(\(?\d{5}\)?\s*)?(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)[\s\S]*$/);
+    if (am && am.index > 0){
+      name = rest.slice(0, am.index).trim();
+      addr = am[0].trim();
+    } else if (am){
+      addr = rest;
+    } else {
+      var seg = rest.split(' ');
+      name = seg.shift() || '';
+      addr = seg.join(' ');
+    }
+    name = name.replace(/^(이름|성명|받는분|별칭|name)\s*[:：]?\s*/i, '').trim();
+    addr = addr.replace(/^(주소|address|addr)\s*[:：]?\s*/i, '').trim();
+    if (!name && !phone && !addr) return null;
+    return { name: name, phone: phone, addr: withPostal(addr) };
+  }
+  function abParseCells(cells){
+    cells = cells.map(function(c){ return String(c == null ? '' : c).trim(); }).filter(function(c){ return c !== ''; });
+    if (!cells.length) return null;
+    var joined = cells.join(' ');
+    if (/^(이름|성명)\s*$/.test(cells[0]) && /전화|연락처|휴대폰|phone|tel/i.test(joined)) return null;
+    if (/^(이름|성명)\s*$/.test(cells[0]) && /주소|address/i.test(joined)) return null;
+    var phone = '', pi = -1;
+    for (var i = 0; i < cells.length; i++){
+      var d = digits(cells[i]);
+      var bare = cells[i].replace(/[0-9()\-.\s+]/g, '');
+      if (d.length >= 9 && d.length <= 11 && !bare){ phone = fmtPhone(cells[i]); pi = i; break; }
+    }
+    var rest = cells.filter(function(c, idx){ return idx !== pi; });
+    var name = '', addr = '';
+    if (rest.length >= 2){
+      var ai = -1;
+      for (i = 0; i < rest.length; i++){
+        if (rest[i].length > 3 && /(시|도|구|군|로|길|동|읍|면|리|층|호|번지)/.test(rest[i])){ ai = i; break; }
+      }
+      if (ai === 0) addr = rest.join(' ');
+      else if (ai > 0){ name = rest.slice(0, ai).join(' '); addr = rest.slice(ai).join(' '); }
+      else { name = rest[0]; addr = rest.slice(1).join(' '); }
+    } else if (rest.length === 1){
+      if (/(시|도|구|군|로|길|동|읍|면|리|층|호)/.test(rest[0])) addr = rest[0];
+      else name = rest[0];
+    }
+    name = name.replace(/^(이름|성명|받는분|수령인|고객명|name)\s*[:：]?\s*/i, '').trim();
+    addr = addr.replace(/^(주소|address|addr)\s*[:：]?\s*/i, '').trim();
+    if (!name && !phone && !addr) return null;
+    return { name: name, phone: phone, addr: withPostal(addr) };
+  }
+  function abParseInput(text){
     var out = [], seen = {};
     String(text || '').replace(/\u00a0/g, ' ').split(/\r?\n/).forEach(function(line){
       var t = line.trim();
       if (!t) return;
-      var cells = splitRowLine(t);
-      if (isHeaderRow(cells) && !digits(t).length) return;
-      var o = rowFromCells(cells);
+      var cells = abSplitCells(t);
+      var o = cells ? abParseCells(cells) : abParsePaste(t);
       if (!o) return;
       var key = nmKey(o.name) + '|' + digits(o.phone);
       if (seen[key]) return;
@@ -4667,218 +4839,159 @@
     });
     return out;
   }
-  function dbRowState(o){
-    var ex = dbByName(o.name) || (o.phone ? dbByPhone(o.phone) : null);
-    if (!ex) return { st: 'new', ex: null };
-    var same = naKey(ex.addr) === naKey(o.addr) && digits(ex.phone) === digits(o.phone);
-    return { st: same ? 'same' : 'upd', ex: ex };
+
+  function linkedCustomerForDB(x){
+    var xn = nmKey(x && x.name), xa = nmKey(x && x.kakao);
+    var all = groupEntries(state.entries);
+    for (var i = 0; i < all.length; i++){
+      var g = all[i], kt = nmKey(g.tiktok), kk = nmKey(g.kakao);
+      if ((kt && xn === kt) || (kk && xn === kk) || (xa && ((kt && xa === kt) || (kk && xa === kk)))) return g;
+    }
+    return null;
   }
-  function renderDBPreview(){
-    var list = $('#dbList'), sum = $('#dbSum'), btn = $('#dbApply');
-    if (!dbRows.length){
-      list.innerHTML = '';
-      sum.hidden = true;
-      btn.disabled = true;
-      btn.textContent = '📥 주소록에 넣기';
+  function abPaintCount(){
+    var n = addrDB.filter(addrDBReal).length;
+    var a = $('#dbCount'); if (a) a.textContent = n + '명';
+    var b = $('#dbSheetCount'); if (b) b.textContent = n + '명';
+    var c = $('#dbListCount'); if (c) c.textContent = n + '명';
+  }
+  function abRenderList(){
+    var box = $('#dbList');
+    if (!box) return;
+    var rows = addrDB.filter(addrDBReal).slice();
+    rows.sort(function(a, b){
+      return (Number(b.updatedAt) - Number(a.updatedAt)) || String(a.name || a.phone).localeCompare(String(b.name || b.phone), 'ko');
+    });
+    abPaintCount();
+    if (!rows.length){
+      box.innerHTML = '<div class="empty"><b>📒</b>저장된 주소가 없어요.<br>위에 주소를 붙여넣고 저장해 보세요.</div>';
       return;
     }
-    var nNew = 0, nUpd = 0, nSame = 0;
-    list.innerHTML = dbRows.map(function(o){
-      var r = dbRowState(o);
-      if (r.st === 'new') nNew++;
-      else if (r.st === 'upd') nUpd++;
-      else nSame++;
-      var label = r.st === 'new' ? '새로 넣기' : (r.st === 'upd' ? '바뀜 · 갱신' : '그대로');
-      return '<div class="dbr">'
-        + '<span class="dbi-n">' + esc(o.name || '(이름 없음)') + '</span>'
-        + '<span class="dbi-a"><b>' + esc(o.phone || '전화번호 없음') + '</b><span>' + esc(o.addr || '주소 없음') + '</span></span>'
-        + '<span class="dbi-st ' + r.st + '">' + esc(label) + '</span>'
-        + '</div>';
+    box.innerHTML = rows.map(function(x){
+      var g = linkedCustomerForDB(x);
+      var tag = g ? '<span class="abi-tag">✓ ' + esc(g.name) + ' 카드 연결됨</span>' : '';
+      var sub = [x.phone, x.addr].filter(function(s){ return String(s || '').trim(); }).join(' · ');
+      return '<button type="button" class="ab-item' + (g ? ' on' : '') + (abEditId === x.id ? ' sel' : '') + '" data-abid="' + esc(x.id) + '">'
+        + '<span class="abi-main">'
+          + '<span class="abi-top"><b class="abi-n">' + esc(x.name || '(이름 없음)') + '</b>' + tag + '</span>'
+          + '<span class="abi-sub">' + esc(sub) + '</span>'
+        + '</span>'
+        + '<span class="abi-go" aria-hidden="true">✏️</span>'
+        + '</button>';
     }).join('');
-    sum.hidden = false;
-    sum.textContent = dbRows.length + '명 읽었어요 · 새로 ' + nNew + '명 · 바뀜 ' + nUpd + '명 · 그대로 ' + nSame + '명';
-    btn.disabled = false;
-    btn.textContent = '📥 주소록에 넣기 (' + dbRows.length + '명)';
   }
-  function readXlsxRows(buf){
-    return unzipText(buf).then(function(files){
-      var sheet = files['xl/worksheets/sheet1.xml'] || '';
-      if (!sheet){
-        for (var k in files){ if (/^xl\/worksheets\/sheet\d+\.xml$/.test(k)){ sheet = files[k]; break; } }
-      }
-      var shared = [];
-      var ss = files['xl/sharedStrings.xml'] || '';
-      if (ss){
-        var ms = /<si>([\s\S]*?)<\/si>/g, m;
-        while ((m = ms.exec(ss))){
-          var ts = /<t[^>]*>([\s\S]*?)<\/t>/g, mm, s = '';
-          while ((mm = ts.exec(m[1]))) s += mm[1];
-          shared.push(xmlText(s));
-        }
-      }
-      return sheetRows(sheet, shared);
-    });
+  function abFillForm(x){
+    abEditId = x ? x.id : '';
+    $('#abText').value = x ? [x.name, x.phone, x.addr].filter(function(s){ return String(s || '').trim(); }).join(' ') : '';
+    $('#abSave').textContent = abEditId ? '💾 수정 저장' : '💾 주소록에 저장';
+    var ok = $('#abOk'); if (ok) ok.hidden = true;
+    abRenderList();
   }
-  function unzipText(buf){
-    var u8 = new Uint8Array(buf), dv = new DataView(buf);
-    var eocd = -1, i;
-    for (i = u8.length - 22; i >= 0 && i > u8.length - 66000; i--){
-      if (dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  function openDBSheet(focus){
+    var sheet = $('#dbSheet');
+    if (!sheet) return;
+    sheet.hidden = false;
+    if (focus) abFillForm(focus);
+    else {
+      abEditId = '';
+      $('#abText').value = '';
+      $('#abSave').textContent = '💾 주소록에 저장';
+      var ok = $('#abOk'); if (ok) ok.hidden = true;
+      abRenderList();
+      abPaintCount();
     }
-    if (eocd < 0) return Promise.reject(new Error('zip'));
-    var cnt = dv.getUint16(eocd + 10, true), off = dv.getUint32(eocd + 16, true);
-    var p = off, entries = [], jobs = [];
-    for (i = 0; i < cnt; i++){
-      if (dv.getUint32(p, true) !== 0x02014b50) break;
-      var meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true);
-      var nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
-      var lho = dv.getUint32(p + 42, true);
-      var name = new TextDecoder('utf-8').decode(u8.subarray(p + 46, p + 46 + nl));
-      var lnl = dv.getUint16(lho + 26, true), lel = dv.getUint16(lho + 28, true);
-      var start = lho + 30 + lnl + lel;
-      entries.push({ name: name, meth: meth, data: u8.subarray(start, start + csz) });
-      p += 46 + nl + el + cl;
-    }
-    entries.forEach(function(e){
-      if (e.meth === 0) jobs.push(Promise.resolve(new TextDecoder('utf-8').decode(e.data)));
-      else if (e.meth === 8 && typeof DecompressionStream !== 'undefined'){
-        var ds = new DecompressionStream('deflate-raw');
-        jobs.push(new Response(new Blob([e.data]).stream().pipeThrough(ds)).text());
-      } else jobs.push(Promise.resolve(''));
-    });
-    return Promise.all(jobs).then(function(texts){
-      var out = {};
-      entries.forEach(function(e, idx){ out[e.name] = texts[idx]; });
-      return out;
-    });
-  }
-  function colIdx(ref){
-    var m = /^([A-Za-z]+)/.exec(ref || '');
-    if (!m) return -1;
-    var n = 0;
-    for (var i = 0; i < m[1].length; i++) n = n * 26 + (m[1].toUpperCase().charCodeAt(i) - 64);
-    return n - 1;
-  }
-  function xmlText(s){
-    return String(s || '')
-      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
-      .replace(/&#(\d+);/g, function(_, n){ return String.fromCharCode(Number(n)); })
-      .replace(/&amp;/g, '&');
-  }
-  function sheetRows(xml, shared){
-    var rows = [];
-    var rowRe = /<row\b[^>]*>([\s\S]*?)<\/row>/g, rm;
-    while ((rm = rowRe.exec(xml))){
-      var cells = [], next = 0;
-      var cellRe = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g, cm;
-      while ((cm = cellRe.exec(rm[1]))){
-        var attrs = cm[1] || '', body = cm[2] || '';
-        var ref = /r="([A-Za-z]+\d+)"/.exec(attrs);
-        var ci = ref ? colIdx(ref[1]) : next;
-        if (ci < 0) ci = next;
-        next = ci + 1;
-        var t = /t="([^"]*)"/.exec(attrs);
-        var v = /<v>([\s\S]*?)<\/v>/.exec(body);
-        var val = '';
-        if (t && t[1] === 's' && v) val = shared[Number(v[1])] || '';
-        else if (t && t[1] === 'inlineStr'){
-          var it = /<t[^>]*>([\s\S]*?)<\/t>/.exec(body);
-          val = it ? xmlText(it[1]) : '';
-        } else if (t && t[1] === 'str' && v) val = xmlText(v[1]);
-        else if (v) val = v[1];
-        cells[ci] = val;
-      }
-      if (cells.length) rows.push(cells);
-    }
-    return rows;
-  }
-  function applyAddrDB(){
-    if (!dbRows.length) return;
-    var nAdd = 0, nUpd = 0;
-    dbRows.forEach(function(o){
-      if (!o.name && !o.phone) return;
-      var ex = dbByName(o.name) || (o.phone ? dbByPhone(o.phone) : null);
-      var now = new Date().toISOString();
-      if (ex){
-        var same = naKey(ex.addr) === naKey(o.addr) && digits(ex.phone) === digits(o.phone);
-        if (!same) nUpd++;
-        addrDBSave({ name: ex.name || o.name, phone: o.phone || ex.phone, addr: o.addr || ex.addr, ts: now });
+    setTimeout(function(){
+      if (focus && focus.id){
+        var el = sheet.querySelector('.ab-item[data-abid="' + focus.id + '"]');
+        if (el && el.scrollIntoView) try { el.scrollIntoView({ block: 'nearest' }); } catch (e) {}
       } else {
-        addrDBSave({ name: o.name, phone: o.phone, addr: o.addr, ts: now });
-        nAdd++;
+        try { $('#abText').focus(); } catch (e) {}
       }
+    }, 100);
+  }
+  function closeDBSheet(){ var s = $('#dbSheet'); if (s) s.hidden = true; abEditId = ''; }
+
+  function abSave(){
+    var rows = abParseInput($('#abText').value);
+    if (!rows.length){
+      flashLabel($('#abSave'), '이름 · 전화번호 · 주소를 적어주세요', 1400);
+      return;
+    }
+    var editId = abEditId;
+    var now = new Date().toISOString();
+    var firstDoc = null, linked = [];
+    rows.forEach(function(r, i){
+      if (!r.name && !r.phone && !r.addr) return;
+      var prev = dbByName(r.name) || dbByNameAny(r.name) || (r.phone ? dbByPhone(r.phone) : null);
+      var doc = addrDBSave({
+        name: r.name || (prev && prev.name) || '',
+        phone: r.phone || (prev && prev.phone) || '',
+        addr: withPostal(r.addr),
+        kakao: prev ? prev.kakao : undefined,
+        ts: now
+      });
+      if (doc && i === 0) firstDoc = doc;
+      var g = linkedCustomerForDB(doc || r);
+      if (g) linked.push(g);
     });
-    paintDBBadge();
+    if (editId && rows.length === 1 && firstDoc && firstDoc.id !== editId){
+      /* 이름을 고쳐 저장한 경우 → 예전 줄은 옮겨 둔 것으로 정리 */
+      var old = readLocal('addrdb', editId);
+      if (old && old.name !== firstDoc.name) removeLocal('addrdb', editId);
+    }
+    refreshAddrDB();
+    $('#abText').value = '';
+    abEditId = '';
+    $('#abSave').textContent = '💾 주소록에 저장';
+    var ok = $('#abOk');
+    if (ok){
+      ok.hidden = false;
+      if (rows.length === 1 && linked.length){
+        ok.textContent = '✅ 저장했어요 · ' + linked[0].name + ' 고객 카드에 주소가 자동 연결됐어요';
+      } else if (linked.length){
+        ok.textContent = '✅ ' + rows.length + '명 저장했어요 · 오늘 카드 ' + linked.length + '명에 주소가 자동 연결됐어요';
+      } else {
+        ok.textContent = '✅ 주소록에 저장했어요 · 같은 이름의 고객이 들어오면 자동으로 연결돼요';
+      }
+    }
     state = loadState();
+    paintDBBadge();
+    abPaintCount();
     renderCustomers();
-    closeDBSheet();
-    showMsg('#custMsg', '📒 주소록 ' + addrDB.filter(addrDBReal).length + '명 · 새로 ' + nAdd + '명 · 갱신 ' + nUpd + '명 넣었어요', 'ok');
+    abRenderList();
+    cjToast(linked.length
+      ? ('📒 ' + (rows.length === 1 ? linked[0].name : (rows.length + '명')) + ' 고객 카드에 주소를 연결했어요')
+      : '📒 주소록에 저장했어요');
   }
 
-  $('#btnAddrDB').addEventListener('click', openDBSheet);
+  $('#btnAddrDB').addEventListener('click', function(){ openDBSheet(null); });
   $('#dbSheetX').addEventListener('click', closeDBSheet);
   $('#dbSheetBg').addEventListener('click', closeDBSheet);
-  $('#dbApply').addEventListener('click', applyAddrDB);
-  $('#dbParse').addEventListener('click', function(){
-    dbRows = parseAddrRows($('#dbText').value);
-    renderDBPreview();
+  $('#abSave').addEventListener('click', abSave);
+  $('#abText').addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey) && !ev.isComposing){ ev.preventDefault(); abSave(); }
   });
-  $$('#dbSheet .dbtab').forEach(function(b){
-    b.addEventListener('click', function(){
-      var k = b.getAttribute('data-dbtab');
-      $$('#dbSheet .dbtab').forEach(function(x){ x.classList.toggle('on', x === b); });
-      $('#dbPaneText').hidden = (k !== 'text');
-      $('#dbPaneFile').hidden = (k !== 'file');
-    });
+  $('#abText').addEventListener('input', function(){
+    if (!String(this.value || '').trim() && abEditId){
+      abEditId = '';
+      $('#abSave').textContent = '💾 주소록에 저장';
+      abRenderList();
+    }
+    var ok = $('#abOk'); if (ok) ok.hidden = true;
   });
-  $('#dbText').addEventListener('input', function(){
-    clearTimeout(this._t);
-    var self = this;
-    this._t = setTimeout(function(){
-      dbRows = parseAddrRows(self.value);
-      renderDBPreview();
-    }, 350);
-  });
-  $('#dbFile').addEventListener('change', function(){
-    var f = this.files && this.files[0];
-    if (!f) return;
-    dbReadName = f.name;
-    $('#dbFileName').textContent = f.name + ' · 읽는 중…';
-    var isX = /\.xlsx$/i.test(f.name);
-    var fr = new FileReader();
-    fr.onload = function(){
-      if (isX){
-        readXlsxRows(fr.result).then(function(rows){
-          var text = rows.map(function(r){
-            return r.map(function(c){ return String(c == null ? '' : c).replace(/\t/g, ' '); }).join('\t');
-          }).join('\n');
-          dbRows = parseAddrRows(text);
-          $('#dbFileName').textContent = f.name + ' · ' + dbRows.length + '명 읽었어요';
-          renderDBPreview();
-        }).catch(function(){
-          $('#dbFileName').textContent = '엑셀을 읽지 못했어요 — CSV로 저장해서 넣어 주세요';
-        });
-      } else {
-        var txt = String(fr.result || '');
-        if (/\uFFFD/.test(txt)){
-          var fr2 = new FileReader();
-          fr2.onload = function(){
-            dbRows = parseAddrRows(String(fr2.result || ''));
-            $('#dbFileName').textContent = f.name + ' · ' + dbRows.length + '명 읽었어요';
-            renderDBPreview();
-          };
-          try { fr2.readAsText(f, 'euc-kr'); } catch (e) { fr2.readAsText(f, 'utf-8'); }
-          return;
-        }
-        dbRows = parseAddrRows(txt);
-        $('#dbFileName').textContent = f.name + ' · ' + dbRows.length + '명 읽었어요';
-        renderDBPreview();
-      }
-    };
-    if (isX) fr.readAsArrayBuffer(f); else fr.readAsText(f, 'utf-8');
+  $('#dbList').addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-abid]');
+    if (!b) return;
+    var id = b.getAttribute('data-abid');
+    var rec = null;
+    for (var i = 0; i < addrDB.length; i++){ if (addrDB[i].id === id){ rec = addrDB[i]; break; } }
+    if (rec) abFillForm(rec);
   });
   document.addEventListener('keydown', function(ev){
-    if (ev.key === 'Escape' && !$('#dbSheet').hidden) closeDBSheet();
+    if (ev.key === 'Escape'){
+      if ($('#dbSheet') && !$('#dbSheet').hidden) closeDBSheet();
+      if ($('#arcSheet') && !$('#arcSheet').hidden) closeArcSheet();
+    }
   });
 
   /* ───────── 탭 이동 ───────── */
@@ -4972,9 +5085,54 @@
     return (b && b.date === TODAY() && b.items && b.items.length) ? b : null;
   }
 
-  var resetOpen = false;
-  function openReset(){ resetOpen = true; $('#resetBar').hidden = false; paintTodayActs(); }
-  function closeReset(){ resetOpen = false; var bar = $('#resetBar'); if (bar) bar.hidden = true; }
+  /* ══ v11 안전 확인 창 (#24949) ════════════════════════════════════════════════════
+     · 오늘 등록 내역 초기화 · 💾 저장 후 초기화 · 그냥 초기화는 모두 이 창을 거친다.
+     · 창을 여는 순간 '확인' 버튼을 0.45초 잠가, 여는 손가락이 바로 한 번 더 닿아도 지워지지 않는다.
+     · 창 안의 '확인' 버튼을 눌러야만 doReset / doCloseSave / doCloseWipe 가 실행된다. ══ */
+  var CF = { open: false, onOk: null };
+  function openConfirm(o){
+    o = o || {};
+    CF.open = true;
+    CF.onOk = typeof o.onOk === 'function' ? o.onOk : null;
+    $('#cfIcon').textContent = o.icon || '⚠️';
+    $('#cfTitle').textContent = o.title || '정말 비울까요?';
+    $('#cfBody').innerHTML = o.body || '';
+    var okBtn = $('#cfOk');
+    okBtn.textContent = o.okLabel || '비우기';
+    okBtn.disabled = true;
+    $('#confirmSheet').hidden = false;
+    clearTimeout(CF._t);
+    CF._t = setTimeout(function(){ if (CF.open) okBtn.disabled = false; }, 450);
+    setTimeout(function(){ try { $('#cfCancel').focus(); } catch (e) {} }, 60);
+  }
+  function closeConfirm(){
+    CF.open = false; CF.onOk = null;
+    var sh = $('#confirmSheet'); if (sh) sh.hidden = true;
+  }
+  function confirmOk(){
+    if (!CF.open || $('#cfOk').disabled) return;
+    var fn = CF.onOk;
+    closeConfirm();
+    if (fn) fn();
+  }
+  $('#cfCancel').addEventListener('click', closeConfirm);
+  $('#cfBg').addEventListener('click', closeConfirm);
+  $('#cfOk').addEventListener('click', confirmOk);
+  document.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape' && CF.open) closeConfirm();
+  });
+
+  function askResetToday(){
+    var n = todayRows().length;
+    if (!n){ toast('비울 내역이 없어요'); return; }
+    openConfirm({
+      icon: '⚠️',
+      title: '오늘 등록 내역을 정말 비울까요?',
+      body: '오늘 등록 내역 <b>' + n + '건(' + won(closeTotalOf()) + ')</b>을 비워요.<br>비운 내역은 ↩️ 복구로 되살릴 수 있어요.',
+      okLabel: '확인 — 비우기',
+      onOk: doReset
+    });
+  }
 
   function paintTodayActs(){
     var n = todayRows().length;
@@ -4991,27 +5149,18 @@
       rbb.setAttribute('aria-label', bak ? ('비운 ' + bak.items.length + '건 복구') : '복구할 내역이 없어요');
       rbb.setAttribute('title', bak ? ('방금 비운 ' + bak.items.length + '건 되살리기') : '복구할 내역이 없어요');
     }
-    if (resetOpen){
-      if (!n){ closeReset(); return; }
-      var txt = $('#resetBarText');
-      if (txt) txt.textContent = '정말 ' + n + '건을 비울까요?';
-      var yes = $('#btnResetYes');
-      if (yes) yes.disabled = false;
-    }
   }
 
   function doReset(){
     var items = rawTodayEntries();
-    if (!items.length){ closeReset(); showMsg('#inputMsg', '비울 내역이 없어요', 'err'); return; }
+    if (!items.length){ showMsg('#inputMsg', '비울 내역이 없어요', 'err'); return; }
     lsSet(BAK_KEY, JSON.stringify({ date: TODAY(), at: new Date().toISOString(), items: items }));
     var back = lsJson(BAK_KEY, null);             /* 백업이 진짜 남았는지 확인한 뒤에만 비운다 */
     if (!back || !back.items || back.items.length !== items.length){
-      closeReset();
       showMsg('#inputMsg', '백업을 만들지 못해 비우지 않았어요', 'err');
       return;
     }
-    items.forEach(function(it){ removeLocal('entries', it.id); });
-    closeReset();
+    items.forEach(function(it){ removeLocal('entries', it.id, true); });
     state = loadState();
     renderAll();
     showMsg('#inputMsg', back.items.length + '건을 비웠어요 · 복구로 되살릴 수 있어요', 'ok');
@@ -5045,11 +5194,8 @@
   });
   document.getElementById('btnTodayReset').addEventListener('click', function(){
     if (this.disabled) return;
-    if (resetOpen){ closeReset(); return; }       /* 한 번 더 누르면 그냥 닫기 */
-    openReset();
+    askResetToday();
   });
-  document.getElementById('btnResetNo').addEventListener('click', closeReset);
-  document.getElementById('btnResetYes').addEventListener('click', doReset);
   document.getElementById('btnTodayRestore').addEventListener('click', doRestore);
 
   /* ══════════════════════════════════════════════════════════════════
@@ -5101,8 +5247,30 @@
   function openCloseAlt(){
     if (!todayRows().length){ toast('비울 내역이 없어요'); return; }
     closeAltOpen = true;
-    closeReset();                         /* 오늘 내역 쪽 확인 줄이 열려 있으면 닫는다 */
     paintCloseActs();
+  }
+  /* 💾 저장 후 초기화 · 🗑️ 그냥 초기화 → 바로 비우지 않고 안전 확인 창을 거친다 (v11 #24949) */
+  function askCloseSave(){
+    var n = todayRows().length;
+    if (!n){ toast('비울 내역이 없어요'); return; }
+    openConfirm({
+      icon: '💾',
+      title: '오늘 내역을 저장하고 비울까요?',
+      body: '오늘 등록 내역 <b>' + n + '건(' + won(closeTotalOf()) + ')</b>을 매출 탭에 저장한 뒤<br>오늘 등록 내역을 비워요. ↩️ 복구로 되살릴 수 있어요.',
+      okLabel: '확인 — 저장 후 비우기',
+      onOk: doCloseSave
+    });
+  }
+  function askCloseWipe(){
+    var n = todayRows().length;
+    if (!n){ toast('비울 내역이 없어요'); return; }
+    openConfirm({
+      icon: '⚠️',
+      title: '저장하지 않고 정말 비울까요?',
+      body: '오늘 등록 내역 <b>' + n + '건(' + won(closeTotalOf()) + ')</b>을 매출 탭에 저장하지 않고 비워요.<br>비운 내역은 ↩️ 복구로 되살릴 수 있어요.',
+      okLabel: '확인 — 그냥 비우기',
+      onOk: doCloseWipe
+    });
   }
   function closeCloseAlt(){
     closeAltOpen = false;
@@ -5159,8 +5327,7 @@
       toast('마감 저장을 하지 못해 비우지 않았어요');
       return;
     }
-    closeReset();
-    items.forEach(function(it){ removeLocal('entries', it.id); });
+    items.forEach(function(it){ removeLocal('entries', it.id, true); });
     state = loadState();
     renderAll();
     setNextNo();
@@ -5184,8 +5351,7 @@
       toast('백업을 만들지 못해 비우지 않았어요');
       return;
     }
-    closeReset();
-    items.forEach(function(it){ removeLocal('entries', it.id); });
+    items.forEach(function(it){ removeLocal('entries', it.id, true); });
     state = loadState();
     renderAll();
     setNextNo();
@@ -5744,8 +5910,8 @@
     if (closeAltOpen){ closeCloseAlt(); return; }   /* 한 번 더 누르면 그냥 닫기 */
     openCloseAlt();
   });
-  $('#btnCloseSaveYes').addEventListener('click', doCloseSave);
-  $('#btnCloseWipeYes').addEventListener('click', doCloseWipe);
+  $('#btnCloseSaveYes').addEventListener('click', function(){ closeCloseAlt(); askCloseSave(); });
+  $('#btnCloseWipeYes').addEventListener('click', function(){ closeCloseAlt(); askCloseWipe(); });
   $('#btnCloseCancel').addEventListener('click', closeCloseAlt);
   $('#btnCloseRestore').addEventListener('click', doCloseRestore);
   $('#dcList').addEventListener('change', function(ev){
@@ -5828,18 +5994,29 @@
      ══════════════════════════════════════════════════════════════════ */
   var INFO_KEY = 'seori.shopinfo.v1';
   var INFO_PEND = 'seori.shopinfo.v1.pending';
-  var SI = { data: { bank: '', acct: '', owner: '', notice: '', updatedAt: 0 }, open: false };
+  var SI = { data: { text: '', updatedAt: 0 }, open: false };
 
-  function infoNorm(o){
+  /* v11: 입금 안내 문구 = 큰 통합 1칸(text) — 예전 은행·계좌번호·예금주·안내문구 4칸은
+     읽을 때 자연스럽게 합쳐 기본값으로 옮긴다 (저장된 문구 전체가 정산서 복사에 그대로 붙는다) */
+  function infoLegacyText(o){
     o = o || {};
     function t(v, n){ return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n); }
-    return {
-      bank: t(o.bank, 20),
-      acct: t(o.acct, 40),
-      owner: t(o.owner, 20),
-      notice: String(o.notice == null ? '' : o.notice).replace(/[ \t]+/g, ' ').trim().slice(0, 200),
-      updatedAt: Number(o.updatedAt) || 0
-    };
+    var acct = [t(o.bank, 30), t(o.acct, 50)].filter(Boolean).join(' ');
+    var owner = t(o.owner, 30);
+    var notice = String(o.notice == null ? '' : o.notice).replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').trim();
+    var head = [];
+    if (acct) head.push(acct);
+    if (owner) head.push('예금주 ' + owner);
+    var h = head.join('\n');
+    return (h && notice) ? (h + '\n\n' + notice) : (h || notice);
+  }
+  function infoNorm(o){
+    o = o || {};
+    var hasText = Object.prototype.hasOwnProperty.call(o, 'text');
+    var text = hasText
+      ? String(o.text == null ? '' : o.text).replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').trim().slice(0, 1000)
+      : infoLegacyText(o);
+    return { text: text, updatedAt: Number(o.updatedAt) || 0 };
   }
   function infoLoad(){
     var d = lsJson(INFO_KEY, null);
@@ -5847,20 +6024,12 @@
   }
   function infoHas(d){
     d = d || SI.data;
-    return !!(d.bank || d.acct || d.owner || d.notice);
+    return !!String(d.text || '').trim();
   }
-  function infoAcctText(d){ return [d.bank, d.acct].filter(Boolean).join(' '); }
-  /* 정산서 복사 문구에 붙는 부분 (설정이 비면 빈 문자열 → 문구가 예전과 똑같다) */
+  /* 정산서 복사 문구에 붙는 부분 (설정이 비면 빈 문자열 → 예전처럼 문구만) */
   function infoBlockOf(d){
     d = infoNorm(d || SI.data);
-    if (!infoHas(d)) return '';
-    var out = [];
-    var acct = infoAcctText(d);
-    if (acct) out.push('🏦 ' + acct);
-    if (d.owner) out.push('예금주 ' + d.owner);
-    var blk = out.join('\n');
-    if (d.notice) blk += (blk ? '\n\n' : '') + '※ ' + d.notice;
-    return blk;
+    return infoHas(d) ? d.text : '';
   }
 
   /* ── 클라우드 (설정 문서 하나) ─────────────────────────────── */
@@ -5872,8 +6041,8 @@
     if (!CL.on || !CL.fs){ lsSet(INFO_PEND, '1'); return; }          /* 끊겼으면 다음 연결에 올린다 */
     var d = SI.data;
     CL.fs.setDoc(infoDocRef(), {
-      bank: d.bank, acct: d.acct, owner: d.owner, notice: d.notice,
-      updatedAt: Number(d.updatedAt) || Date.now(), note: '서리놀이터 계좌 · 안내'
+      text: d.text, bank: '', acct: '', owner: '', notice: '',
+      updatedAt: Number(d.updatedAt) || Date.now(), note: '서리놀이터 입금 안내 문구'
     }, { merge: true }).then(function(){
       lsDel(INFO_PEND);
     }).catch(function(e){
@@ -5901,17 +6070,11 @@
   /* ── 화면 ─────────────────────────────────────────────────── */
   function fillAcctForm(){
     var d = SI.data;
-    $('#acctBank').value = d.bank || '';
-    $('#acctNo').value = d.acct || '';
-    $('#acctOwner').value = d.owner || '';
-    $('#acctNotice').value = d.notice || '';
+    $('#acctText').value = d.text || '';
     paintAcctPrev();
   }
   function acctFormData(){
-    return infoNorm({
-      bank: $('#acctBank').value, acct: $('#acctNo').value,
-      owner: $('#acctOwner').value, notice: $('#acctNotice').value
-    });
+    return infoNorm({ text: $('#acctText').value });
   }
   function paintAcctPrev(){
     var blk = infoBlockOf(acctFormData());
@@ -5923,18 +6086,14 @@
     if (!bar) return;
     bar.classList.toggle('set', has);
     bar.setAttribute('aria-expanded', SI.open ? 'true' : 'false');
-    $('#acctIco').textContent = '🏦';
+    $('#acctIco').textContent = '💬';
     if (has){
-      var acct = infoAcctText(d);
-      $('#acctVal').textContent = acct || (d.owner ? ('예금주 ' + d.owner) : '안내문구 설정됨');
-      var sub = [];
-      if (acct && d.owner) sub.push('예금주 ' + d.owner);
-      if (!acct) sub.push(d.owner ? '예금주만' : '안내문구만');
-      sub.push('정산서 복사에 포함');
-      $('#acctSub').textContent = sub.join(' · ');
+      var lines = String(d.text || '').split('\n').map(function(s){ return s.trim(); }).filter(Boolean);
+      $('#acctVal').textContent = lines[0] || '입금 안내 문구 설정됨';
+      $('#acctSub').textContent = (lines.length > 1 ? (lines.length + '줄 · ') : '') + '정산서 복사에 그대로 붙어요';
     } else {
-      $('#acctVal').textContent = '계좌 · 안내 설정';
-      $('#acctSub').textContent = '정산서 복사 문구에 자동으로 들어가요';
+      $('#acctVal').textContent = '입금 안내 문구';
+      $('#acctSub').textContent = '정산서 복사 문구에 그대로 붙어요';
     }
     if (!SI.open) fillAcctForm();
   }
@@ -5954,15 +6113,13 @@
     setAcctOpen(false);
     markDirty();
     renderStatement();
-    toast(infoHas(d) ? '계좌 · 안내 저장됨' : '계좌 · 안내를 비웠어요');
+    toast(infoHas(d) ? '입금 안내 문구 저장됨' : '입금 안내 문구를 비웠어요');
   }
 
   $('#acctBar').addEventListener('click', function(){ setAcctOpen(!SI.open); });
   $('#acctSave').addEventListener('click', saveAcct);
   $('#acctCancel').addEventListener('click', function(){ setAcctOpen(false); });
-  ['#acctBank', '#acctNo', '#acctOwner', '#acctNotice'].forEach(function(sel){
-    $(sel).addEventListener('input', paintAcctPrev);
-  });
+  $('#acctText').addEventListener('input', paintAcctPrev);
 
   /* ── 토스트 ───────────────────────────────────────────────── */
   var toastTimer = 0;
