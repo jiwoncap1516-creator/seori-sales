@@ -238,7 +238,75 @@ def rest_delete(col, doc_id, tok=None, shop=TEST_SHOP):
     return st
 
 
+# ── Firebase JS SDK 읽기 도우미 ──────────────────────────────────────────────
+# 2026-12-20 00:xx Firestore 무료 일일 읽기 한도 소진(REST GET 429) 때도 JS SDK(WebChannel) 읽기는
+# 동작하는 것을 확인해, 검증 읽기(문서·목록)는 SDK 로 한다 (쓰기는 REST 로 그대로).
+SDK_INIT_JS = r"""async (conf) => {
+  const appMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+  const authMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+  const fsMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+  const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp({ apiKey: conf.key, authDomain: conf.project + '.firebaseapp.com', projectId: conf.project });
+  const auth = authMod.getAuth(app);
+  if (!auth.currentUser) await authMod.signInAnonymously(auth);
+  window.__sdk = { fsMod: fsMod, db: fsMod.getFirestore(app) };
+  return true;
+}"""
+
+SDK_LIST_JS = r"""async ([shop, col]) => {
+  const { fsMod, db } = window.__sdk;
+  const snap = await fsMod.getDocs(fsMod.collection(db, 'shops', shop, col));
+  const out = [];
+  snap.forEach(d => out.push({ id: d.id, data: d.data() }));
+  return out;
+}"""
+
+SDK_GET_JS = r"""async (parts) => {
+  const { fsMod, db } = window.__sdk;
+  const s = await fsMod.getDoc(fsMod.doc(db, 'shops', ...parts));
+  return s.exists() ? s.data() : null;
+}"""
+
+SDK_DEL_JS = r"""async (parts) => {
+  const { fsMod, db } = window.__sdk;
+  await fsMod.deleteDoc(fsMod.doc(db, 'shops', ...parts));
+  return true;
+}"""
+
+READER = {"page": None}
+
+
+def sdk_page(b, port):
+    ctx = b.new_context(viewport={"width": 400, "height": 400})
+    pg = ctx.new_page()
+    pg.goto(f"http://127.0.0.1:{port}/manifest.webmanifest", wait_until="load")
+    pg.evaluate(SDK_INIT_JS, {"key": ALT_KEY, "project": PROJECT})
+    return ctx, pg
+
+
+def sdk_list(col, shop=TEST_SHOP):
+    rows = READER["page"].evaluate(SDK_LIST_JS, [shop, col])
+    return [{"id": r["id"], "f": r["data"]} for r in rows]
+
+
+def sdk_get(col, doc_id, shop=TEST_SHOP):
+    d = READER["page"].evaluate(SDK_GET_JS, [shop, col, doc_id])
+    return None if d is None else {"id": doc_id, "f": d}
+
+
 def cleanup_test_shop():
+    if READER["page"] is not None:
+        for col in COLS:
+            try:
+                for d in sdk_list(col, TEST_SHOP):
+                    _del_via_sdk(col, d["id"])
+            except Exception:  # noqa: BLE001
+                pass
+        for cfg in ("auth", "shopinfo", "prices", "dayclose", "reghidden"):
+            try:
+                READER["page"].evaluate(SDK_DEL_JS, [TEST_SHOP, "config", cfg])
+            except Exception:  # noqa: BLE001
+                pass
+        return
     tok = _token()
     for col in COLS:
         try:
@@ -251,6 +319,10 @@ def cleanup_test_shop():
             rest_delete("config", cfg, tok, TEST_SHOP)
         except Exception:  # noqa: BLE001
             pass
+
+
+def _del_via_sdk(col, doc_id):
+    READER["page"].evaluate(SDK_DEL_JS, [TEST_SHOP, col, doc_id])
 
 
 # ── 문서 준비 ────────────────────────────────────────────────────────────────
@@ -490,6 +562,27 @@ def click_btn(page, name, sel):
     }""", [name, sel])
 
 
+FINISHED = {"v": False}
+
+
+def finish_checks(prod_writes):
+    """브라우저(reader)가 살아 있을 때 — 검사 구역 비움 · 운영 무변경 확인."""
+    FINISHED["v"] = True
+    try:
+        cleanup_test_shop()
+        left = sdk_list("ai_send_queue") + sdk_list("ai_cs_board") + sdk_list("photo_items")
+        ok("검사 뒤 shops/seori-test 비움 (ai_cs_board · ai_send_queue · photo_items)", len(left) == 0, [d["id"] for d in left])
+    except Exception as e:  # noqa: BLE001
+        ok("검사 구역 정리", False, str(e))
+    ok("★ 운영 shops/seori 요청(쓰기 포함) 0건 — 검사 브라우저는 shops/seori-test 만 씀", len(prod_writes) == 0, prod_writes[:4])
+    try:
+        our_keys = set(PK.values())
+        prod_q = [d["id"] for d in sdk_list("ai_send_queue", shop="seori") if d["f"].get("key") in our_keys]
+        ok("★ 운영 shops/seori 에 이번 검사가 만든 ai_send_queue 문서 0건 (실사용 문서는 생길 수 있음)", len(prod_q) == 0, prod_q[:5])
+    except Exception as e:  # noqa: BLE001
+        ok("운영 새 컬렉션 읽기(참고)", True, str(e))
+
+
 def main():
     os.makedirs(PREVIEW, exist_ok=True)
     os.makedirs(LOGS, exist_ok=True)
@@ -499,42 +592,45 @@ def main():
     prepare(tmp)
     srv = serve(tmp)
 
-    cleanup_test_shop()
-    ok("검사 전 shops/seori-test 비움 (ai_cs_board · ai_send_queue 포함)",
-       not rest_list("ai_send_queue") and not rest_list("ai_cs_board"))
-
-    # ── 검사 자료 — 실제 Firestore shops/seori-test 에 쓴다 ──────────────────
-    now = int(time.time() * 1000)
-    # 📒 고객 주소록 2명 (제퍼링 · 딸기) — 실제 앱이 addrdb 를 Firestore 와 동기화하므로 여기에 쓴다
-    for nm, phone, addr, kakao in [
-        ("제퍼링", "010-5382-4835", "서울 서초구 잠원동 70 신반포4차 201동 909호", "제니퍼~리✨️제퍼링"),
-        ("딸기", "010-2344-8416", "부산 수영구 수영로487번길 19-1 1층 마당 안쪽 현관 앞", "딸기박매경"),
-    ]:
-        aid = "a" + base64.urlsafe_b64encode(("n:" + "".join(nm.split()).lower()).encode()).decode().rstrip("=")
-        st_a, _ = rest_put("addrdb", aid, {"id": aid, "name": nm, "phone": phone, "addr": addr, "kakao": kakao,
-                                            "ts": T + "T10:00:00Z", "updatedAt": 1000})
-        assert st_a in (200, 201), (nm, st_a)
-    st, _ = rest_put("ai_cs_board", "latest", board_doc())
-    ok("검사 자료 — Firestore shops/seori-test/ai_cs_board/latest 문서 씀 (date · customers 7 · cs 5분류)",
-       st == 200, st)
-    st_docs = {}
-    for nm, status, extra in [
-        ("제퍼링", "sent", {"sentAt": now - 800000, "total": 81000, "photoCount": 0}),
-        ("소연", "failed", {"failedAt": now - 580000, "failReason": "대화방 없음", "total": 42000}),
-        ("이가을", "requested", {"total": 23000}),
-        ("화령", "requested", {"total": 29000}),
-    ]:
-        doc = queue_doc(PK[nm], nm, status, now - 900000 + list(PK).index(nm) * 50000, extra)
-        st, _ = rest_put("ai_send_queue", qdoc_id(PK[nm]), doc)
-        st_docs[nm] = st
-    ok("검사 자료 — Firestore shops/seori-test/ai_send_queue 문서 4개 (제퍼링 sent · 소연 failed '대화방 없음' · 이가을/화령 requested)",
-       all(v == 200 for v in st_docs.values()) and wait_until(lambda: len(rest_list("ai_send_queue")) == 4, 15000),
-       (st_docs, len(rest_list("ai_send_queue"))))
-
     errsA, errsB, prod_writes = [], [], []
+    ctxR = None
     try:
         with sync_playwright() as p:
             b = p.chromium.launch(args=["--no-sandbox"])
+            ctxR, R = sdk_page(b, PORT)
+            READER["page"] = R
+            cleanup_test_shop()
+            ok("검사 전 shops/seori-test 비움 (ai_cs_board · ai_send_queue 포함)",
+               not sdk_list("ai_send_queue") and not sdk_list("ai_cs_board"))
+
+            # ── 검사 자료 — 실제 Firestore shops/seori-test 에 쓴다 ──────────────
+            now = int(time.time() * 1000)
+            # 📒 고객 주소록 2명 (제퍼링 · 딸기) — 실제 앱이 addrdb 를 Firestore 와 동기화하므로 여기에 쓴다
+            for nm, phone, addr, kakao in [
+                ("제퍼링", "010-5382-4835", "서울 서초구 잠원동 70 신반포4차 201동 909호", "제니퍼~리✨️제퍼링"),
+                ("딸기", "010-2344-8416", "부산 수영구 수영로487번길 19-1 1층 마당 안쪽 현관 앞", "딸기박매경"),
+            ]:
+                aid = "a" + base64.urlsafe_b64encode(("n:" + "".join(nm.split()).lower()).encode()).decode().rstrip("=")
+                st_a, _ = rest_put("addrdb", aid, {"id": aid, "name": nm, "phone": phone, "addr": addr, "kakao": kakao,
+                                                    "ts": T + "T10:00:00Z", "updatedAt": 1000})
+                assert st_a in (200, 201), (nm, st_a)
+            st, _ = rest_put("ai_cs_board", "latest", board_doc())
+            ok("검사 자료 — Firestore shops/seori-test/ai_cs_board/latest 문서 씀 (date · customers 7 · cs 5분류)",
+               st == 200, st)
+            st_docs = {}
+            for nm, status, extra in [
+                ("제퍼링", "sent", {"sentAt": now - 800000, "total": 81000, "photoCount": 0}),
+                ("소연", "failed", {"failedAt": now - 580000, "failReason": "대화방 없음", "total": 42000}),
+                ("이가을", "requested", {"total": 23000}),
+                ("화령", "requested", {"total": 29000}),
+            ]:
+                doc = queue_doc(PK[nm], nm, status, now - 900000 + list(PK).index(nm) * 50000, extra)
+                st, _ = rest_put("ai_send_queue", qdoc_id(PK[nm]), doc)
+                st_docs[nm] = st
+            ok("검사 자료 — Firestore shops/seori-test/ai_send_queue 문서 4개 (제퍼링 sent · 소연 failed '대화방 없음' · 이가을/화령 requested)",
+               all(v == 200 for v in st_docs.values()) and wait_until(lambda: len(sdk_list("ai_send_queue")) == 4, 15000),
+               (st_docs, len(sdk_list("ai_send_queue"))))
+
             ctxA, A = open_phone(b, errsA, prod_writes)
             ctxB, B = open_phone(b, errsB, prod_writes)
             ok("A · B 두 폰 비밀번호 1515 로 열림", unlock(A) and unlock(B))
@@ -619,14 +715,14 @@ def main():
             A.click('#stmtFilter .v23fchip[data-aifilter="failed"]')
             A.wait_for_timeout(350)
             ok("A 필터 ⚠️ 못함 → 소연 1명만", stmt(A)["n"] == 1 and stmt(A)["cards"][0]["name"] == "소연", [c["name"] for c in stmt(A)["cards"]])
-            old_req = rest_get("ai_send_queue", qdoc_id(PK["소연"]))["f"].get("requestedAt")
+            old_req = sdk_get("ai_send_queue", qdoc_id(PK["소연"]))["f"].get("requestedAt")
             click_btn(A, "소연", '[data-act="v23-ai-retry"]')
             A.wait_for_timeout(500)
             ok("★ A 🔄 AI 재발송 클릭 → 즉시 ⏳ 요청됨 · 토스트 '🔄 소연 AI대행발송을 다시 요청했어요' · 못함 0 · 대기 3",
                "🔄 소연 AI대행발송을 다시 요청했어요" in toast_text(A)
                and stmt(A)["counts"] == {"all": "13", "sent": "1", "fail": "0", "wait": "3"},
                (toast_text(A), stmt(A)["counts"]))
-            sol = wait_until(lambda: (lambda d: d if d and d["f"].get("status") == "requested" and d["f"].get("requestedAt") != old_req else None)(rest_get("ai_send_queue", qdoc_id(PK["소연"]))), 25000, 700)
+            sol = wait_until(lambda: (lambda d: d if d and d["f"].get("status") == "requested" and d["f"].get("requestedAt") != old_req else None)(sdk_get("ai_send_queue", qdoc_id(PK["소연"]))), 25000, 700)
             ok("★ Firestore 공유(전화 A·B) — ai_send_queue/{소연} status='requested' · requestedAt 갱신 · failReason·failedAt 삭제",
                bool(sol) and sol["f"].get("status") == "requested" and sol["f"].get("requestedAt") > old_req
                and "failReason" not in sol["f"] and "failedAt" not in sol["f"],
@@ -655,8 +751,8 @@ def main():
                and stmt(A)["counts"] == {"all": "13", "sent": "1", "fail": "0", "wait": "5"}
                and stmt(A)["cards"] and all(not c["checked"] for c in stmt(A)["cards"]),
                (toast_text(A), stmt(A)["counts"]))
-            mm = wait_until(lambda: (lambda d: d if d and d["f"].get("status") == "requested" else None)(rest_get("ai_send_queue", qdoc_id(PK["마미"]))), 30000, 1000)
-            stella = wait_until(lambda: (lambda d: d if d and d["f"].get("status") == "requested" else None)(rest_get("ai_send_queue", qdoc_id(PK["스텔라"]))), 15000, 1000)
+            mm = wait_until(lambda: (lambda d: d if d and d["f"].get("status") == "requested" else None)(sdk_get("ai_send_queue", qdoc_id(PK["마미"]))), 30000, 1000)
+            stella = wait_until(lambda: (lambda d: d if d and d["f"].get("status") == "requested" else None)(sdk_get("ai_send_queue", qdoc_id(PK["스텔라"]))), 15000, 1000)
             ok("★ Firestore — ai_send_queue 에 마미 · 스텔라 새 요청 문서 2개 생성 (4→6, 둘 다 status='requested')",
                bool(mm) and bool(stella) and stella["f"].get("name") == "스텔라" and stella["f"].get("total") == 12000, (bool(mm), bool(stella)))
             ok("ai_send_queue/{마미} 문서 — key·date·name='마미'·tiktok·kakao·text([마미 정산서])·total 19000·subtotal 15000·shipFee 4000·count·photoCount·status='requested'·requestedAt·updatedAt",
@@ -676,13 +772,10 @@ def main():
             print("SHOT", os.path.join(PREVIEW, "cloud_390_A_tab2_bulk_requested.png"))
 
             # ══════════ 6. 피클(AI)이 status='sent' → 실시간 ✅ 발송완료 ══════════
-            sol_doc = rest_get("ai_send_queue", qdoc_id(PK["소연"]))
+            sol_doc = sdk_get("ai_send_queue", qdoc_id(PK["소연"]))
             sent_now = int(time.time() * 1000)
-            fields = dict(sol_doc["raw"]["fields"])
-            fields["status"] = {"stringValue": "sent"}
-            fields["sentAt"] = {"integerValue": str(sent_now)}
-            fields["updatedAt"] = {"integerValue": str(sent_now)}
-            st, _ = _req(base_url(TEST_SHOP) + "/ai_send_queue/" + qdoc_id(PK["소연"]), data={"fields": fields}, tok=_token(), method="PATCH")
+            newdata = dict(sol_doc["f"]); newdata["status"] = "sent"; newdata["sentAt"] = sent_now; newdata["updatedAt"] = sent_now
+            st, _ = _req(base_url(TEST_SHOP) + "/ai_send_queue/" + qdoc_id(PK["소연"]), data={"fields": {k: fv(v) for k, v in newdata.items()}}, tok=_token(), method="PATCH")
             ok("검사 — 피클 대신 ai_send_queue/{소연} status='sent' · sentAt PATCH", st == 200, st)
             ok("★ A 실시간 — 소연 ✅ 발송완료 · 성공 2 · 대기 4",
                wait_until(lambda: stmt(A)["counts"] == {"all": "13", "sent": "2", "fail": "0", "wait": "4"}
@@ -772,24 +865,23 @@ def main():
                                                 "ERR_FAILED", "offline", "permission", "not-found"))
             ok("콘솔/페이지 오류 0건 (A)", not [e for e in errsA if clean(e)], [e for e in errsA if clean(e)][:4])
             ok("콘솔/페이지 오류 0건 (B)", not [e for e in errsB if clean(e)], [e for e in errsB if clean(e)][:4])
-            ctxA.close(); ctxB.close(); b.close()
+            ctxA.close(); ctxB.close()
+            # 정리 — reader 페이지가 살아 있을 때 (SDK 읽기)
+            finish_checks(prod_writes)
+            ctxR.close()
+            b.close()
     except Exception:  # noqa: BLE001
         traceback.print_exc()
         ok("검사 실행", False, "예외 발생")
     finally:
-        try:
-            cleanup_test_shop()
-            left = rest_list("ai_send_queue") + rest_list("ai_cs_board") + rest_list("photo_items")
-            ok("검사 뒤 shops/seori-test 비움 (ai_cs_board · ai_send_queue · photo_items)", len(left) == 0, [d["id"] for d in left])
-        except Exception as e:  # noqa: BLE001
-            ok("검사 구역 정리", False, str(e))
-        ok("★ 운영 shops/seori 요청(쓰기 포함) 0건 — 검사 브라우저는 shops/seori-test 만 씀", len(prod_writes) == 0, prod_writes[:4])
-        try:
-            our_keys = set(PK.values())
-            prod_q = [d["id"] for d in rest_list("ai_send_queue", shop="seori") if d["f"].get("key") in our_keys]
-            ok("★ 운영 shops/seori 에 이번 검사가 만든 ai_send_queue 문서 0건 (실사용 문서는 생길 수 있음)", len(prod_q) == 0, prod_q[:5])
-        except Exception as e:  # noqa: BLE001
-            ok("운영 새 컬렉션 읽기(참고)", True, str(e))
+        if not FINISHED["v"]:
+            try:
+                cleanup_test_shop()
+                left = sdk_list("ai_send_queue") + sdk_list("ai_cs_board") + sdk_list("photo_items")
+                ok("검사 뒤 shops/seori-test 비움 (ai_cs_board · ai_send_queue · photo_items)", len(left) == 0, [d["id"] for d in left])
+            except Exception as e:  # noqa: BLE001
+                ok("검사 구역 정리", False, str(e))
+            ok("★ 운영 shops/seori 요청(쓰기 포함) 0건 — 검사 브라우저는 shops/seori-test 만 씀", len(prod_writes) == 0, prod_writes[:4])
         srv.shutdown()
         shutil.rmtree(tmp, ignore_errors=True)
 

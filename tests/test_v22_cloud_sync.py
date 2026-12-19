@@ -177,6 +177,69 @@ def decode_doc(d):
     return {k: val(v) for k, v in f.items()}
 
 
+# ── Firebase JS SDK 읽기 (Firestore 무료 일일 읽기 한도 소진 — REST 429 — 일 때 대비) ──
+SDK_INIT_JS = r"""async (conf) => {
+  const appMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+  const authMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+  const fsMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+  const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp({ apiKey: conf.key, authDomain: conf.project + '.firebaseapp.com', projectId: conf.project });
+  const auth = authMod.getAuth(app);
+  if (!auth.currentUser) await authMod.signInAnonymously(auth);
+  window.__sdk = { fsMod: fsMod, db: fsMod.getFirestore(app) };
+  return true;
+}"""
+SDK_LIST_JS = r"""async ([shop, col]) => {
+  const { fsMod, db } = window.__sdk;
+  const snap = await fsMod.getDocs(fsMod.collection(db, 'shops', shop, col));
+  const out = [];
+  snap.forEach(d => out.push({ id: d.id, data: d.data() }));
+  return out;
+}"""
+_SDK = {"ready": False, "page": None, "browser": None, "pw": None}
+
+
+def _sdk_setup(browser):
+    ctx = browser.new_context(viewport={"width": 400, "height": 400})
+    pg = ctx.new_page()
+    pg.goto(f"http://127.0.0.1:{PORT}/manifest.webmanifest", wait_until="load")
+    pg.evaluate(SDK_INIT_JS, {"key": ALT_KEY, "project": PROJECT})
+    _SDK.update(ready=True, page=pg, ctx=ctx)
+    return pg
+
+
+def _sdk_ensure():
+    if _SDK["ready"] and _SDK["page"] is not None:
+        return _SDK["page"]
+    raise RuntimeError("SDK reader page not ready")
+
+
+def sdk_list(col, shop=TEST_SHOP):
+    rows = _sdk_ensure().evaluate(SDK_LIST_JS, [shop, col])
+    out = []
+    for r in rows:
+        data = r.get("data") or {}
+        out.append({"id": r["id"], "raw": {"fields": {k: fv(v) for k, v in data.items()}}, "f": data, "size": len(json.dumps(data))})
+    return out
+
+
+def fv(v):
+    if isinstance(v, bool):
+        return {"booleanValue": v}
+    if isinstance(v, int):
+        return {"integerValue": str(v)}
+    if isinstance(v, float):
+        return {"doubleValue": v}
+    if v is None:
+        return {"nullValue": None}
+    if isinstance(v, str):
+        return {"stringValue": v}
+    if isinstance(v, list):
+        return {"arrayValue": {"values": [fv(x) for x in v]}}
+    if isinstance(v, dict):
+        return {"mapValue": {"fields": {k: fv(x) for k, x in v.items()}}}
+    return {"stringValue": str(v)}
+
+
 def rest_list(col, tok=None, shop=TEST_SHOP):
     """목록 읽기 — URL 이 매번 달라지도록 readTime(1.5초 전)을 붙인다.
     (이 작업 환경의 포워드 프록시가 같은 URL GET 200 응답을 잠시 캐시해, 쓰기 직후 목록이
@@ -189,6 +252,8 @@ def rest_list(col, tok=None, shop=TEST_SHOP):
         rts = rt.strftime("%Y-%m-%dT%H:%M:%S.") + f"{rt.microsecond // 1000:03d}Z"
         u = base_url(shop) + "/" + col + "?pageSize=300&readTime=" + rts + (("&pageToken=" + page_tok) if page_tok else "")
         st, j = _req(u, tok=tok)
+        if st == 429:
+            return sdk_list(col, shop)      # REST 읽기 한도 소진 → JS SDK 읽기로 대체
         if st != 200:
             raise RuntimeError(f"list {col}: {st} {j}")
         out += j.get("documents", [])
@@ -427,6 +492,33 @@ def open_phone(b, errs, guard=None):
     return ctx, page
 
 
+FINISHED = {"v": False}
+
+
+def finish_v22(prod_writes):
+    FINISHED["v"] = True
+    try:
+        cleanup_test_shop()
+        left = rest_list("photo_items") + rest_list("ai_send_queue")
+        ok("검사 뒤 shops/seori-test photo_items · ai_send_queue 비움", len(left) == 0, [d["id"] for d in left])
+    except Exception as e:  # noqa: BLE001
+        ok("검사 구역 정리", False, str(e))
+    ok("★ 운영 shops/seori 요청(쓰기 포함) 0건 — 검사 브라우저는 shops/seori-test 만 씀", len(prod_writes) == 0, prod_writes[:4])
+    try:
+        # v23: 운영 shops/seori 의 ai_send_queue 는 실사용(매장 🤖 AI대행발송)으로 문서가 생길 수 있다.
+        # (피클이 처리하면 지워진다) — 검사가 만든 테스트 문서(pk = T|g:e01/e02/e03)만 없으면 된다.
+        our_keys = {f"{T}|g:e01", f"{T}|g:e02", f"{T}|g:e03", f"{T}|g:e28"}
+        prod_q = rest_list("ai_send_queue", shop="seori")
+        prod_mine = [d["id"] for d in prod_q if d["f"].get("key") in our_keys]
+        ok("★ 운영 shops/seori 에 이번 검사가 만든 ai_send_queue 문서 0건 (실사용 문서는 생길 수 있음)",
+           len(prod_mine) == 0, prod_mine[:5])
+        prod_p = rest_list("photo_items", shop="seori")
+        prod_pmine = [d["id"] for d in prod_p if d["f"].get("pk") in our_keys]
+        ok("★ 운영 shops/seori 에 이번 검사가 만든 photo_items 문서 0건", len(prod_pmine) == 0, prod_pmine[:5])
+    except Exception as e:  # noqa: BLE001
+        ok("운영 새 컬렉션 읽기(참고)", True, str(e))
+
+
 def main():
     os.makedirs(PREVIEW, exist_ok=True)
     os.makedirs(LOGS, exist_ok=True)
@@ -437,15 +529,14 @@ def main():
     prepare(tmp)
     srv = serve(tmp)
 
-    cleanup_test_shop()
-    ok("검사 전 shops/seori-test 비움 (photo_items · ai_send_queue · config/auth 포함)",
-       not rest_list("photo_items") and not rest_list("ai_send_queue"))
-
     errsA, errsB, prod_writes = [], [], []
-
     try:
         with sync_playwright() as p:
             b = p.chromium.launch(args=["--no-sandbox"])
+            _sdk_setup(b)                     # REST 읽기 429 일 때 대신 읽는 JS SDK 페이지
+            cleanup_test_shop()
+            ok("검사 전 shops/seori-test 비움 (photo_items · ai_send_queue · config/auth 포함)",
+               not rest_list("photo_items") and not rest_list("ai_send_queue"))
             ctxA, A = open_phone(b, errsA, prod_writes)
             ctxB, B = open_phone(b, errsB, prod_writes)
             ok("A · B 두 폰 비밀번호 1515 로 열림", unlock(A) and unlock(B))
@@ -687,31 +778,21 @@ def main():
                                                 "ERR_FAILED", "offline"))
             ok("콘솔/페이지 오류 0건 (A)", not [e for e in errsA if clean(e)], [e for e in errsA if clean(e)][:4])
             ok("콘솔/페이지 오류 0건 (B)", not [e for e in errsB if clean(e)], [e for e in errsB if clean(e)][:4])
-            ctxA.close(); ctxB.close(); b.close()
+            ctxA.close(); ctxB.close()
+            finish_v22(prod_writes)          # reader 페이지가 살아 있을 때 정리·검증
+            b.close()
     except Exception:  # noqa: BLE001
         traceback.print_exc()
         ok("검사 실행", False, "예외 발생")
     finally:
-        try:
-            cleanup_test_shop()
-            left = rest_list("photo_items") + rest_list("ai_send_queue")
-            ok("검사 뒤 shops/seori-test photo_items · ai_send_queue 비움", len(left) == 0, [d["id"] for d in left])
-        except Exception as e:  # noqa: BLE001
-            ok("검사 구역 정리", False, str(e))
-        ok("★ 운영 shops/seori 요청(쓰기 포함) 0건 — 검사 브라우저는 shops/seori-test 만 씀", len(prod_writes) == 0, prod_writes[:4])
-        try:
-            # v23: 운영 shops/seori 의 ai_send_queue 는 실사용(매장 🤖 AI대행발송)으로 문서가 생길 수 있다.
-            # (피클이 처리하면 지워진다) — 검사가 만든 테스트 문서(pk = T|g:e01/e02/e03)만 없으면 된다.
-            our_keys = {f"{T}|g:e01", f"{T}|g:e02", f"{T}|g:e03", f"{T}|g:e28"}
-            prod_q = rest_list("ai_send_queue", shop="seori")
-            prod_mine = [d["id"] for d in prod_q if d["f"].get("key") in our_keys]
-            ok("★ 운영 shops/seori 에 이번 검사가 만든 ai_send_queue 문서 0건 (실사용 문서는 생길 수 있음)",
-               len(prod_mine) == 0, prod_mine[:5])
-            prod_p = rest_list("photo_items", shop="seori")
-            prod_pmine = [d["id"] for d in prod_p if d["f"].get("pk") in our_keys]
-            ok("★ 운영 shops/seori 에 이번 검사가 만든 photo_items 문서 0건", len(prod_pmine) == 0, prod_pmine[:5])
-        except Exception as e:  # noqa: BLE001
-            ok("운영 새 컬렉션 읽기(참고)", True, str(e))
+        if not FINISHED["v"]:
+            try:
+                cleanup_test_shop()
+                left = rest_list("photo_items") + rest_list("ai_send_queue")
+                ok("검사 뒤 shops/seori-test photo_items · ai_send_queue 비움", len(left) == 0, [d["id"] for d in left])
+            except Exception as e:  # noqa: BLE001
+                ok("검사 구역 정리", False, str(e))
+            ok("★ 운영 shops/seori 요청(쓰기 포함) 0건 — 검사 브라우저는 shops/seori-test 만 씀", len(prod_writes) == 0, prod_writes[:4])
         srv.shutdown()
         shutil.rmtree(tmp, ignore_errors=True)
 

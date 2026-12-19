@@ -352,7 +352,7 @@ def main():
 
             # ── ③ 2번 탭 ───────────────────────────────────────────
             tab(page, "statement", 1200)
-            s2 = page.evaluate(r"""() => {
+            S2_JS = r"""() => {
               const t = (el) => el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
               const q = (s) => document.querySelector(s);
               const top = q('#stmtTop');
@@ -368,7 +368,17 @@ def main():
                 banner: q('#aiBanner').hidden ? '' : t(q('#aiBannerTitle')),
                 sw: document.documentElement.scrollWidth
               };
-            }""")
+            }"""
+            s2 = page.evaluate(S2_JS)
+            used_date = TODAY
+            if s2["cards"] == 0:
+                # 자정 직후 — 오늘 판매 내역이 아직 없으면 어제 날짜로 바꿔 실제 카드가 있는 화면을 확인한다 (읽기 전용 · 날짜 입력만)
+                yday = (datetime.datetime.now(KST).date() - datetime.timedelta(days=1)).strftime("%Y-%m-%d")
+                page.fill("#stmtDate", yday)
+                page.wait_for_timeout(1200)
+                s2 = page.evaluate(S2_JS)
+                used_date = yday
+            s2["date"] = used_date
             st["tab2"] = s2
             ok("390 2번 탭 — 스티키 툴바(#stmtTop) 안에 검색바(40px) · 전체 선택 · 🤖 선택 AI대행발송 · 필터 칩 · 배너 · 카드마다 체크박스(.stmtck)",
                s2["cards"] >= 1 and s2["inTop"] and s2["sticky"] == "sticky" and s2["sbarPos"] == "sticky" and s2["sbarH"] == 40
