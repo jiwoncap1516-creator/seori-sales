@@ -4350,17 +4350,140 @@
     });
     return out;
   }
+  /* ════════════════════════════════════════════════════════════════════════
+     v19 — 개인정산서 사진 영구 저장 (IndexedDB `seori_photos_v1` · 저장소 `buckets`)
+     · 사진을 붙일 때마다 PHOTOS[pk] 버킷을 통째로 IndexedDB 에 바로 저장한다
+       기록 1개 = { pk, open, updatedAt, items:[{ id, entryNo, entryId, entryKey, name, type, lastModified, blob }] }
+       (blob = 리사이즈 없이 붙인 원본 File/Blob 그대로 — dataUrl 변환 없이 용량·화질 그대로)
+     · 새로고침·다시 열기 때 phRestoreFromIDB() 가 모든 버킷을 불러와 PHOTOS·PH_OPEN 을 되살리고
+       phSort 로 번호 순서를 다시 맞춘다 → 1번 탭 📷N 배지 · 2번 탭 썸네일/합치기 버튼 그대로
+     · 💾 저장 · 새로고침으로는 절대 지우지 않는다 — 사진 ✕ · 줄 삭제 · 초기화(진짜 비움) 때만 지운다
+     · IndexedDB 가 없거나 막혀도 앱은 멈추지 않는다 — 실패는 조용히 삼키고 메모리 동작으로 폴백
+     ════════════════════════════════════════════════════════════════════════ */
+  var PH_DB_NAME = 'seori_photos_v1';
+  var PH_DB_STORE = 'buckets';
+  var phDBPromise = null;                        /* IndexedDB 연결 — 한 번 열고 재사용 */
+  function phDBOpen(){
+    if (phDBPromise) return phDBPromise;
+    phDBPromise = new Promise(function(res, rej){
+      try {
+        if (typeof indexedDB === 'undefined' || !indexedDB){ rej(new Error('IndexedDB 없음')); return; }
+        var req = indexedDB.open(PH_DB_NAME, 1);
+        req.onupgradeneeded = function(){
+          var db = req.result;
+          if (!db.objectStoreNames.contains(PH_DB_STORE)) db.createObjectStore(PH_DB_STORE, { keyPath: 'pk' });
+        };
+        req.onsuccess = function(){ res(req.result); };
+        req.onerror = function(){ rej(req.error || new Error('IndexedDB 열기 실패')); };
+        req.onblocked = function(){ rej(new Error('IndexedDB 차단')); };
+      } catch (e){ rej(e); }
+    });
+    phDBPromise.catch(function(){ phDBPromise = null; });   /* 실패하면 다음에 다시 연다 */
+    return phDBPromise;
+  }
+  function phItemToRec(p){
+    var f = (p && (p.file || p.blob)) || null;
+    var rec = { id: String((p && p.id) || '') };
+    if (p && p.entryNo !== undefined && p.entryNo !== null && p.entryNo !== '') rec.entryNo = p.entryNo;
+    if (p && p.entryId) rec.entryId = String(p.entryId);
+    if (p && p.entryKey) rec.entryKey = String(p.entryKey);
+    if (f){
+      rec.name = String(f.name || '');
+      rec.type = String(f.type || 'image/jpeg');
+      rec.lastModified = Number(f.lastModified) || 0;
+      rec.blob = f;                              /* File 은 Blob 이라 IndexedDB 에 그대로 저장된다 */
+    }
+    return rec;
+  }
+  /* 버킷들(PHOTOS[pk])을 IndexedDB 에 통째로 저장 — 비었으면 그 키의 기록을 지운다 */
+  function phPersistKeys(){
+    var keys = Array.prototype.slice.call(arguments).filter(function(k, i, a){ return k && a.indexOf(k) === i; });
+    if (!keys.length) return Promise.resolve(false);
+    return phDBOpen().then(function(db){
+      return new Promise(function(res){
+        try {
+          var tx = db.transaction(PH_DB_STORE, 'readwrite');
+          var st = tx.objectStore(PH_DB_STORE);
+          keys.forEach(function(pk){
+            var list = PHOTOS[pk] || [];
+            if (!list.length){ st.delete(pk); return; }
+            st.put({ pk: pk, open: !!PH_OPEN[pk], updatedAt: Date.now(), items: list.map(phItemToRec) });
+          });
+          tx.oncomplete = function(){ res(true); };
+          tx.onerror = function(){ res(false); };
+          tx.onabort = function(){ res(false); };
+        } catch (e){ res(false); }
+      });
+    }, function(){ return false; });
+  }
+  /* 초기화(진짜 비움) — IndexedDB 의 사진 버킷을 모두 지운다 */
+  function phClearIDB(){
+    return phDBOpen().then(function(db){
+      return new Promise(function(res){
+        try {
+          var tx = db.transaction(PH_DB_STORE, 'readwrite');
+          tx.objectStore(PH_DB_STORE).clear();
+          tx.oncomplete = function(){ res(true); };
+          tx.onerror = function(){ res(false); };
+          tx.onabort = function(){ res(false); };
+        } catch (e){ res(false); }
+      });
+    }, function(){ return false; });
+  }
+  /* 새로고침·다시 열기 — IndexedDB 의 모든 사진 버킷을 PHOTOS·PH_OPEN 으로 되살린다 */
+  function phRestoreFromIDB(){
+    return phDBOpen().then(function(db){
+      return new Promise(function(res, rej){
+        try {
+          var tx = db.transaction(PH_DB_STORE, 'readonly');
+          var rq = tx.objectStore(PH_DB_STORE).getAll();
+          rq.onsuccess = function(){ res(rq.result || []); };
+          rq.onerror = function(){ rej(rq.error); };
+        } catch (e){ rej(e); }
+      });
+    }).then(function(recs){
+      var restored = 0;
+      (recs || []).forEach(function(rec){
+        if (!rec || !rec.pk || !rec.items || !rec.items.length) return;
+        if ((PHOTOS[rec.pk] || []).length) return;      /* 이 화면에서 이미 새로 붙인 버킷은 그대로 둔다 */
+        var list = [];
+        rec.items.forEach(function(it){
+          if (!it || !it.blob) return;
+          var blob = it.blob;
+          var nm = it.name || ('photo_' + String(it.id || 'x') + '.jpg');
+          var ty = it.type || blob.type || 'image/jpeg';
+          var file = null;
+          try { file = new File([blob], nm, { type: ty, lastModified: Number(it.lastModified) || Date.now() }); }
+          catch (e) { file = null; }
+          var item = { id: String(it.id || ('ph' + Date.now() + '_' + (++PH_SEQ))),
+                       url: URL.createObjectURL(blob), file: file || blob };
+          if (it.entryNo !== undefined && it.entryNo !== null && it.entryNo !== '') item.entryNo = it.entryNo;
+          if (it.entryId) item.entryId = String(it.entryId);
+          if (it.entryKey) item.entryKey = String(it.entryKey);
+          list.push(item);
+        });
+        if (!list.length) return;
+        PHOTOS[rec.pk] = list;
+        phSort(PHOTOS[rec.pk]);
+        if (rec.open) PH_OPEN[rec.pk] = true;
+        restored++;
+      });
+      return restored;
+    });
+  }
   /* ── v18: 사진 보관·정리 도우미 ──────────────────────────────────────────
      · 사진 키는 그 손님 그룹의 첫 판매 줄 id(g.key) — 이름을 고쳐도 따라온다
      · 번호가 바뀌면(인라인 수정·🔢 번호 정리) phSort 로 순서를 다시 잡고
        콜라주 캐시를 버려 새 번호 배지로 다시 합성한다
-     · 초기화(진짜 비우기) 때 이번 화면 사진 메모리(PHOTOS·PH_OPEN·COLLAGE)를 비운다 */
+     · 초기화(진짜 비우기) 때 이번 화면 사진 메모리(PHOTOS·PH_OPEN·COLLAGE)와
+       IndexedDB 사진(v19)을 함께 비운다 */
   function clearSessionPhotos(){
     Object.keys(PHOTOS).forEach(function(pk){
       (PHOTOS[pk] || []).forEach(function(p){ revokeBlobUrl(p && p.url); });
     });
     Object.keys(COLLAGE).forEach(function(pk){ var c = COLLAGE[pk]; if (c) revokeBlobUrl(c.url); });
     PHOTOS = {}; PH_OPEN = {}; COLLAGE = {}; COL_SEQ = {};
+    phClearIDB();                                /* v19: IndexedDB 사진도 함께 비운다 */
   }
   function refreshPhotosForDate(ds, rebuild){
     var d = ds || TODAY();
@@ -4370,6 +4493,7 @@
       var list = PHOTOS[pk];
       if (!list) return;
       phSort(list);                              /* 새 번호 순서로 재정렬 */
+      phPersistKeys(pk);                         /* v19: 바뀐 순서를 IndexedDB 에도 저장 */
       var had = !!COLLAGE[pk];
       colInvalidate(pk);                         /* 옛 번호 배지로 만든 합본은 버린다 */
       if (rebuild && had && list.length >= 2){
@@ -4407,12 +4531,14 @@
     if (!newPk || !kept.length){
       kept.forEach(function(p){ revokeBlobUrl(p && p.url); });
       if (newPk && newPk !== oldPk){ delete PHOTOS[newPk]; delete PH_OPEN[newPk]; colInvalidate(newPk); }
+      phPersistKeys(oldPk, newPk);               /* v19: 지운 사진을 IndexedDB 에서도 정리 */
       return;
     }
     PHOTOS[newPk] = kept;
     phSort(PHOTOS[newPk]);
     if (wasOpen) PH_OPEN[newPk] = true;
     colInvalidate(newPk);
+    phPersistKeys(oldPk, newPk);                 /* v19: 옛 키 삭제 · 새 키 저장 */
   }
   /* 복구(대체) 전에 이 날짜의 사진 버킷을 기억해 둔다 — 복구 뒤 같은 손님에게 다시 이어 준다 */
   function photoBucketsOn(ds){
@@ -4431,7 +4557,9 @@
     var alive = {};
     gs.forEach(function(g){ alive[photoKeyOf(g, ds)] = g; });
     var claimed = {};
+    var touched = [];                          /* v19: IndexedDB 에 다시 쓸 키들 */
     (oldBuckets || []).forEach(function(o){
+      touched.push(o.pk);
       var target = alive[o.pk] ? o.pk : '';
       if (!target){
         for (var i = 0; i < gs.length; i++){
@@ -4464,11 +4592,13 @@
         return;
       }
       claimed[target] = true;
+      touched.push(target);
       if (target !== o.pk && o.open) PH_OPEN[target] = true;
       PHOTOS[target] = kept;
       phSort(PHOTOS[target]);
       colInvalidate(target);
     });
+    phPersistKeys.apply(null, touched);          /* v19: 복구로 다시 이은 사진을 IndexedDB 에 반영 */
   }
   /* ── v13 (#25359): 사진 번호 오름차순 — entryNo 있는 사진이 먼저(번호 작은 순), 없는 사진은 뒤에(찍은 순) ── */
   function phNoOf(p){
@@ -4907,6 +5037,7 @@
     /* ── v12 (#25234): 사진 영역 접기/펴기 (기본 접힘) ── */
     if (act === 'photo-toggle'){
       PH_OPEN[pk] = !PH_OPEN[pk];
+      phPersistKeys(pk);                           /* v19: 펴 둔 상태도 IndexedDB 에 저장 */
       renderStatement();
       return;
     }
@@ -4921,6 +5052,7 @@
         }
       }
       colInvalidate(pk);                           /* v13: 사진이 바뀌면 합친 이미지는 다시 */
+      phPersistKeys(pk);                           /* v19: 뺀 사진을 IndexedDB 에서도 지운다 */
       renderStatement();
       renderToday();                               /* v13: 1번 탭 줄 배지 숫자도 맞춘다 */
       toast('사진을 뺐어요 · ' + phList(g).length + '장 남았어요');
@@ -4966,6 +5098,7 @@
     inp.value = '';
     PH_OPEN[photoKeyOf(g)] = true;             /* 사진을 붙이면 썸네일이 보이게 펴 둔다 */
     colInvalidate(photoKeyOf(g));              /* v13: 사진이 바뀌면 합친 이미지는 다시 */
+    phPersistKeys(photoKeyOf(g));              /* v19: 붙인 사진을 IndexedDB 에 바로 저장 */
     renderStatement();
     renderToday();                             /* v13: 1번 탭 줄 배지 숫자 맞춤 */
     toast(files.length + '장 붙였어요 · 📤 공유로 정산서와 함께 보내요');
@@ -4994,6 +5127,7 @@
     phSort(PHOTOS[pk]);                        /* v13 (#25359): 상품 번호 오름차순 */
     colInvalidate(pk);
     PH_OPEN[pk] = true;
+    phPersistKeys(pk);                         /* v19: 줄 📷 로 찍은 사진을 IndexedDB 에 바로 저장 */
     renderToday();
     dirty.statement = true;                    /* v13: 1번 탭에서 찍은 사진이 2번 탭에 보이도록 */
     if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
@@ -8057,6 +8191,13 @@
     showTab('input');
     paintAcct();
     paintPinNote();
+    /* v19: IndexedDB 에 저장해 둔 정산서 사진 복원 — 1번 탭 📷N 배지 · 2번 탭 사진/합치기 버튼 */
+    phRestoreFromIDB().then(function(n){
+      if (!n) return;
+      renderToday();
+      renderStatement();
+      dirty.statement = false;
+    }, function(){});
     bootCloud();
     setInterval(dayRolloverIfNeeded, 60000);   /* v17: 자정 넘김 확인 (1분마다) */
     window.addEventListener('focus', dayRolloverIfNeeded);

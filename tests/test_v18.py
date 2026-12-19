@@ -391,8 +391,9 @@ def main():
             # A. 정적 검사
             # ═══════════════════════════════════════════════════════════════
             print("\n===== A. 정적 검사 =====")
-            ok("정적 — sw.js 캐시 seori-sales-v18 · 옛 v17/v16/v15/v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
-               "const CACHE = 'seori-sales-v18';" in sw and "seori-sales-v17" not in sw
+            ok("정적 — sw.js 캐시 seori-sales-v19 · 옛 v18/v17/v16/v15/v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
+               "const CACHE = 'seori-sales-v19';" in sw and "seori-sales-v18" not in sw
+               and "seori-sales-v17" not in sw
                and "seori-sales-v16" not in sw and "seori-sales-v15" not in sw and "seori-sales-v14" not in sw
                and all(("'./%s?v=14'" % f) in sw for f in
                        ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'icon-180.png']), "")

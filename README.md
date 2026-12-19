@@ -15,14 +15,36 @@
 | 👥 고객분류표 | **정산 대상 날짜(2번 탭 날짜 · 기본 오늘)의 정산서 손님만** · 총 구매·총 금액·**산 상품 번호**(`#3 (10,000)`)·주소 요약, 틱톡·카톡·전화번호 검색 |
 | 📊 매출 | 하단 탭바 맨 오른쪽 **아주 작은 네 번째 탭** (v15) — 맨 위 **오늘 매출 sticky 고정** → **큰 달력(월~일 · `◀ ▶` 전달/다음달)** → 날짜 1번 클릭 = 그 날 상세(입력 내역 시간별 표 + 저장 내역 마감별 회차 · `전체 선택` · `선택 삭제` · `🗑️` · `↩️ 복구`) · 다른 날 1번 더 = 기간 매출(`✕ 기간 해제`) → **주별(월~일 1~5주차) · 월 매출** |
 
-## v19 에서 바뀐 것 (2026-12-19) — 오른쪽 위 오늘에서 날짜별 등록 내역 조회
+## v19 에서 바뀐 것 (2026-12-19) — 오른쪽 위 오늘 날짜별 등록 내역 · 개인정산서 사진 영구 저장 (IndexedDB)
 
+### ⓐ 오른쪽 위 오늘 → 날짜별 등록 내역 조회
 - 오른쪽 위 **오늘 ▾**를 누르면 날짜별 등록 내역이 열린다.
 - 날짜를 직접 고르거나 **◀ · ▶**로 하루씩 이동하고 **오늘**로 돌아온다.
 - 날짜별 번호·틱톡·카톡·가격 표, 등록 건수와 매출 합계를 보여준다. 저장된 마감 회차도 기존 매출 집계와 같은 기준으로 포함하고 같은 판매는 중복 계산하지 않는다.
 - 조회 날짜를 바꿔도 판매 입력 날짜와 입력 중인 내용은 유지된다. 조회창은 닫기·바깥 배경·Escape로 닫을 수 있다.
 - 서비스 워커 캐시: `seori-sales-v19`.
 - 검증: `python3 tests/test_registration_history.py` (클라우드 연결 없이 합성 자료로 조회·중복 집계·날짜 이동·입력 보존·작은 화면 확인).
+
+### ⓑ 개인정산서 사진 영구 저장 (IndexedDB)
+
+1번 탭 줄 `📷` · 2번 탭 `📷 사진 추가`로 붙인 사진이 `💾 저장` 후 새로고침(`page.reload`)하면 사라지던 문제 수정. 사진 목록(`PHOTOS`)이 메모리에만 있어 새로고침하면 비워지던 것을 **IndexedDB `seori_photos_v1` (저장소 `buckets`)** 에 즉시 저장한다. **v18 기능은 100% 그대로.**
+
+### ① 사진 저장 — IndexedDB `seori_photos_v1` · `buckets`
+- 기록 1개 = `{ pk, open, updatedAt, items:[{ id, entryNo, entryId, entryKey, name, type, lastModified, blob }] }` — `pk` 는 기존 `photoKeyOf` 키(`날짜|g:<첫 줄 id>`).
+- 이미지 파일(줄 📷 · 2번 탭에서 붙인 그대로 — 리사이즈/dataUrl 변환 없이 **Blob/File 원본**)을 저장한다. 복원 시 `URL.createObjectURL` 로 `url` 을 다시 만들고 `File` 도 재생성해 기존 썸네일 · 콜라주 · 공유(`statementFilesOf`)가 그대로 동작한다.
+- 저장 시점(`phPersistKeys`): 줄 📷 추가 · 2번 탭 사진 추가 · 사진 `✕` · 펴기 상태(`📷 사진 N장` 펼침/접힘) · 번호 수정/`🔢 번호 정리`(`refreshPhotosForDate`) · 줄 ❌ 삭제(`cleanupPhotosAfterDelete`) · 복구 재연결(`remapPhotosAfterRestore`).
+- 삭제 시점: 개별 `✕` · 줄 ❌ 삭제 · **`초기화`(`clearSessionPhotos` → `phClearIDB` 버킷 전체 삭제)** 때만. **`💾 저장` · 새로고침으로는 절대 지워지지 않는다.**
+
+### ② 새로고침·다시 열기 — 자동 복원
+- `init()` 에서 `phRestoreFromIDB()` 가 모든 버킷을 읽어 `PHOTOS`·`PH_OPEN` 을 되살리고 `phSort` 로 번호 순서를 다시 맞춘 뒤 1번 탭 · 2번 탭을 다시 그린다 — 1번 탭 `📷N` 배지, 2번 탭 사진 썸네일 · `🖼️ 한 장으로 합치기` 버튼 · `📤 공유 (N장)` 이 그대로 살아난다.
+- 페이지 로드 중 이미 새로 붙인 버킷은 덮어쓰지 않는다. v18 `photoKeyOf(g.key)` 키 그대로라 이름 수정 · 번호 수정 · 복구(`remapPhotosAfterRestore`)와 그대로 호환된다.
+- **폴백**: IndexedDB 미지원/차단/오류 시 열기·쓰기·읽기 모두 조용히 실패(false)하고 기존 메모리 동작으로 계속 — 앱이 멈추지 않는다.
+
+### ③ 검증
+- `sw.js` 캐시 **`seori-sales-v19`** (v14 아이콘 `?v=14` ASSETS 그대로).
+- `tests/test_v19_photo_persist.py` (**63개**) — 🌟 사진 추가(1번 탭 줄 📷 + 2번 탭 🖼️ 여러 장 올리기) → `💾 저장` → 실제 `page.reload()` → 1번 탭 `📷N` 배지 · 2번 탭 썸네일(blob 렌더) · 합치기 버튼 유지 → 복원 사진으로 콜라주 → 개별 `✕` 삭제 후 reload 삭제 유지 → `초기화` 후 reload 사진 비움(IndexedDB 0) · 같은 손님 재등록에 이전 사진 안 붙음 → 줄 삭제 정리 · 첫 줄 삭제 키 이동 · 이름/번호 수정 · 저장 시점 복구 호환 → IndexedDB 제거 폴백 → 320px.
+- `tests/test_v18.py` **94/94** (v18 캐시명 정적 검사 1개만 v19 명칭으로 대체, 기능 회귀 0).
+- `tests/test_v19_live_readonly.py` — 배포 주소 읽기 전용: 라이브 `index.html`·`sw.js` md5 일치 · v19 마커 · 운영 Firestore `shops/seori` 쓰기 0건(앞뒤 지문 동일) · 390px 스크린샷.
 
 ## v18 에서 바뀐 것 (2026-12-19) — 테스트 피드백 5가지 수정 (#27392)
 
@@ -355,7 +377,7 @@
 ```
 index.html              앱 전체 (화면 + 저장 + 실시간 동기화)
 manifest.webmanifest    홈 화면 설치 정보
-sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v18`
+sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v19`
 icon-192/512/180.png    아이콘 (v14 A안 · 512-maskable 포함 · 풀블리드 정사각형)
 tools/make_icons.py     아이콘 다시 만들기 (v14 — 원본 이미지에서 4종 생성 · maskable 반사 여백)
 tests/test_local.py     로컬 검사 (?mock=1 · 클라우드 안 씀) — v11 에서는 옛 주소 입력 폼 때문에 일부 실패(대체됨)
@@ -363,6 +385,9 @@ tests/test_v12.py       ★ v12 로컬 검사 (단골 칩 ✕ · 💾 저장/초
 tests/test_v12_live_readonly.py ★ 배포 주소 읽기 전용 검사 (md5 · 운영 데이터 불변 · 오늘 정산 손님 대조 · 390 스크린샷)
 tests/test_v14_live_readonly.py ★ v14 배포 주소 읽기 전용 검사 (index/sw/manifest/아이콘 4종 md5 · HTTP 200 · maskable 안전원 · 운영 데이터 불변)
 tests/test_v15.py       ★ v15 로컬 검사 (매출 달력·기간·주별/월·sticky·중복 방지·선택 삭제/복구 + v13 핵심 회귀 · 390/320) — 184개
+tests/test_v19_photo_persist.py ★ v19 로컬 검사 (IndexedDB 사진 영구 저장 — 추가→💾 저장→reload 유지 · ✕/줄 삭제/초기화 때만 삭제 · v18 이름/번호/복구 호환 · IDB 폴백 · 390/320) — 63개
+tests/test_registration_history.py ★ v19 로컬 검사 (오른쪽 위 오늘 ▾ 날짜별 등록 내역 — 조회·중복 집계·날짜 이동·입력 보존·작은 화면)
+tests/test_v19_live_readonly.py ★ v19 배포 주소 읽기 전용 검사 (md5 · v19 마커 · 운영 Firestore 쓰기 0 · 390px 스크린샷)
 tests/test_v18.py       ★ v18 로컬 검사 (복구 연타 보호 · 번호/콜라주 자동 갱신 · 이름 수정 사진 유지/초기화 비움 · 인라인 kUnit/달력 400원 · 긴 이름 말줄임/320 헤더 + v17 핵심 회귀 · 390/320) — 94개
 tests/test_v18_live_readonly.py ★ v18 배포 주소 읽기 전용 검사 (md5 · v18 마커 · ↩️ 복구 확인 창 UI · 운영 데이터 앞뒤 지문 동일 · 390/320 스크린샷)
 tests/test_v17.py       ★ v17 로컬 검사 (📊 매출 탭 ↩️ 복구 · 복구 시 번호 무결성·채번 동기화 · 안정화 + v16/v15/v13/v12/v11 전 회귀 · 390/320) — 238개
