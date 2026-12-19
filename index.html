@@ -1366,6 +1366,30 @@
   .pinchg:active{background:var(--green-soft);color:var(--green-d);}
   .pin-note{font-size:12.5px;font-weight:700;color:var(--sub);opacity:.85;}
 
+  /* 날짜별 등록 내역 — 오늘 작업판과 별도로 날짜만 조회한다. */
+  .top-sum{min-height:44px;}
+  .top-sum:active{background:var(--green-soft);}
+  .rh-sheet{overflow:hidden;max-height:90vh;max-height:90dvh;}
+  .rh-tools{display:grid;grid-template-columns:38px minmax(0,1fr) 38px auto;gap:6px;flex-shrink:0;}
+  .rh-nav,.rh-today,.rh-date{height:44px;border:1.5px solid var(--line-2);border-radius:11px;background:var(--paper);font-size:14px;font-weight:800;}
+  .rh-nav{color:var(--green-d);}
+  .rh-today{padding:0 10px;color:var(--green-d);background:var(--green-soft);}
+  .rh-date{width:100%;min-width:0;padding:0 7px;background:#fff;color:var(--ink);}
+  .rh-summary{padding:10px 12px;border-radius:13px;background:var(--green-soft);flex-shrink:0;}
+  .rh-summary>span{display:block;font-size:13px;font-weight:800;color:var(--sub);}
+  .rh-summary>div{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;}
+  #regHistoryCount{font-size:15px;font-weight:800;color:var(--green-d);}
+  #regHistoryTotal{font-size:24px;font-weight:900;color:var(--green-d);font-variant-numeric:tabular-nums;}
+  .rh-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;}
+  .rh-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;}
+  .rh-table caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+  .rh-table th,.rh-table td{padding:9px 5px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere;word-break:normal;vertical-align:top;}
+  .rh-table thead th{position:sticky;top:0;background:var(--paper);color:var(--sub);font-weight:800;}
+  .rh-table .rh-no{width:36px;text-align:center;color:var(--green-d);}
+  .rh-table .rh-price{width:86px;text-align:right;white-space:nowrap;color:var(--green-d);font-weight:900;font-variant-numeric:tabular-nums;}
+  .rh-empty{padding:34px 8px;text-align:center;font-size:15px;font-weight:700;color:var(--sub);}
+  .rh-note{margin:8px 0 0;font-size:12px;color:var(--sub);}
+
   /* ── 비밀번호 변경 시트 ── */
   .sheet-w{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;}
   .sheet-bg{position:absolute;inset:0;background:rgba(24,20,10,.42);}
@@ -2002,7 +2026,7 @@
         <p id="topDate"></p>
       </div>
     </div>
-    <div class="top-sum" aria-live="polite"><span>오늘</span><b id="topSum">0원</b></div>
+    <button type="button" class="top-sum" id="btnRegHistory" aria-haspopup="dialog" aria-controls="regHistorySheet" aria-expanded="false" title="날짜별 등록 내역 보기"><span>오늘 ▾</span><b id="topSum" aria-live="polite">0원</b></button>
   </header>
 
   <main>
@@ -2284,6 +2308,28 @@
     <button type="button" class="tb" role="tab" data-tab="customers" aria-selected="false"><span class="i" aria-hidden="true">👥</span><span>고객분류표</span></button>
     <button type="button" class="tb mini" role="tab" data-tab="sales" aria-selected="false" aria-label="매출"><span class="i" aria-hidden="true">📊</span><span>매출</span></button>
   </nav>
+</div>
+
+<!-- 날짜별 등록 내역 -->
+<div class="sheet-w" id="regHistorySheet" role="dialog" aria-modal="true" aria-labelledby="regHistoryTitle" hidden>
+  <div class="sheet-bg" id="regHistoryBg"></div>
+  <div class="sheet rh-sheet">
+    <div class="sheet-h">
+      <h2 id="regHistoryTitle">날짜별 등록 내역</h2>
+      <button type="button" class="sheet-x" id="regHistoryX" aria-label="닫기">✕</button>
+    </div>
+    <div class="rh-tools">
+      <button type="button" class="rh-nav" id="regHistoryPrev" aria-label="전날">◀</button>
+      <input type="date" class="rh-date" id="regHistoryDate" aria-label="등록 내역 조회 날짜">
+      <button type="button" class="rh-nav" id="regHistoryNext" aria-label="다음 날">▶</button>
+      <button type="button" class="rh-today" id="regHistoryToday">오늘</button>
+    </div>
+    <div class="rh-summary" aria-live="polite" aria-atomic="true">
+      <span id="regHistoryDay"></span>
+      <div><span id="regHistoryCount">0건</span><b id="regHistoryTotal">0원</b></div>
+    </div>
+    <div class="rh-scroll" id="regHistoryList"></div>
+  </div>
 </div>
 
 <!-- ════════ 비밀번호 변경 시트 ════════ -->
@@ -3355,7 +3401,7 @@
     var d = new Date();
     $('#topDate').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WD[d.getDay()];
     var t = TODAY();
-    var sum = state.entries.reduce(function(a, e){ return e.date === t ? a + e.price : a; }, 0);
+    var sum = saleDayStat(t).total;
     $('#topSum').textContent = won(sum);
   }
 
@@ -6947,9 +6993,87 @@
       date: ds, total: total, count: count,
       rounds: rounds,                              /* 회수 = 라이브 입력(있으면 1회) + 겹치지 않는 마감 저장 회차 */
       cust: saleCustNames(items),
-      entries: es, recs: rs, eCount: es.length, rCount: rs.length, recItems: recCount
+      entries: es, recs: rs, eCount: es.length, rCount: rs.length, recItems: recCount, items: items
     };
   }
+  /* v19: 오른쪽 위 오늘 → 날짜별 등록 내역. 기존 매출 집계와 같은 중복 제거를 쓴다. */
+  var REG_HISTORY = { date: null, overflow: '' };
+
+  function registrationHistoryDate(ds){
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ds || '')) return false;
+    var p = saleParts(ds), d = new Date(p.y, p.m - 1, p.d);
+    return ymd(d) === ds;
+  }
+  function renderRegistrationHistory(){
+    if ($('#regHistorySheet').hidden) return;
+    var ds = REG_HISTORY.date || TODAY(), st = saleDayStat(ds);
+    $('#regHistoryDate').value = ds;
+    $('#regHistoryDay').textContent = prettyDatePeriod(ds);
+    $('#regHistoryCount').textContent = st.count + '건';
+    $('#regHistoryTotal').textContent = won(st.total);
+    var items = st.items.slice().sort(function(a, b){
+      return (Number(b.no) || 0) - (Number(a.no) || 0) || String(b.ts || '').localeCompare(String(a.ts || ''));
+    });
+    var html = '';
+    if (items.length){
+      html = '<table class="rh-table"><caption>' + esc(ds) + ' 등록 내역</caption>'
+        + '<thead><tr><th scope="col" class="rh-no">번호</th><th scope="col">틱톡</th><th scope="col">카톡</th>'
+        + '<th scope="col" class="rh-price">가격</th></tr></thead><tbody>'
+        + items.map(function(e){
+          return '<tr><td class="rh-no">' + esc(e.no || '—') + '</td><td>' + esc(e.tiktok || '—')
+            + '</td><td>' + esc(e.kakao || '—') + '</td><td class="rh-price">' + esc(won(e.price)) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    } else if (!st.count){
+      html = '<div class="rh-empty">이 날짜에 등록한 판매가 없어요.</div>';
+    }
+    var missing = st.count - items.length;
+    if (missing > 0) html += '<p class="rh-note">개별 내역 없이 합계만 저장된 ' + missing + '건도 위 합계에 포함돼요.</p>';
+    $('#regHistoryList').innerHTML = html;
+  }
+  function setRegistrationHistoryDate(ds){
+    if (!registrationHistoryDate(ds)){
+      $('#regHistoryDate').value = REG_HISTORY.date || TODAY();
+      return;
+    }
+    REG_HISTORY.date = ds;
+    renderRegistrationHistory();
+    $('#regHistoryList').scrollTop = 0;
+  }
+  function openRegistrationHistory(){
+    if (!$('#regHistorySheet').hidden) return;
+    REG_HISTORY.overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    $('#regHistorySheet').hidden = false;
+    $('#btnRegHistory').setAttribute('aria-expanded', 'true');
+    setRegistrationHistoryDate(TODAY());
+    $('#regHistoryX').focus();
+  }
+  function closeRegistrationHistory(){
+    if ($('#regHistorySheet').hidden) return;
+    $('#regHistorySheet').hidden = true;
+    document.body.style.overflow = REG_HISTORY.overflow;
+    $('#btnRegHistory').setAttribute('aria-expanded', 'false');
+    $('#btnRegHistory').focus();
+  }
+  function moveRegistrationHistoryDate(delta){
+    var p = saleParts(REG_HISTORY.date || TODAY());
+    setRegistrationHistoryDate(ymd(new Date(p.y, p.m - 1, p.d + delta)));
+  }
+  $('#btnRegHistory').addEventListener('click', openRegistrationHistory);
+  $('#regHistoryX').addEventListener('click', closeRegistrationHistory);
+  $('#regHistoryBg').addEventListener('click', closeRegistrationHistory);
+  $('#regHistoryPrev').addEventListener('click', function(){ moveRegistrationHistoryDate(-1); });
+  $('#regHistoryNext').addEventListener('click', function(){ moveRegistrationHistoryDate(1); });
+  $('#regHistoryToday').addEventListener('click', function(){ setRegistrationHistoryDate(TODAY()); });
+  $('#regHistoryDate').addEventListener('change', function(){ setRegistrationHistoryDate(this.value); });
+  $('#regHistorySheet').addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape'){ ev.preventDefault(); closeRegistrationHistory(); return; }
+    if (ev.key !== 'Tab') return;
+    var first = $('#regHistoryX'), last = $('#regHistoryToday');
+    if (ev.shiftKey && document.activeElement === first){ ev.preventDefault(); last.focus(); }
+    else if (!ev.shiftKey && document.activeElement === last){ ev.preventDefault(); first.focus(); }
+  });
+
   function saleRangeStat(lo, hi){
     var total = 0, count = 0, rounds = 0, items = [], days = [], cur = lo, guard = 0;
     while (cur <= hi && guard++ < 62){
@@ -7001,6 +7125,7 @@
   /* ① 오늘(당일) 매출 — 맨 위 상단 고정 카드 */
   function paintTodayCard(){
     var t = TODAY(), st = saleDayStat(t), p = saleParts(t);
+    $('#topSum').textContent = won(st.total);
     var dEl = $('#todayDate'); if (dEl) dEl.textContent = p.m + '/' + p.d + ' (' + SALE_WD[saleWdIdx(t)] + ')';
     var amt = $('#todayAmt'); if (amt) amt.innerHTML = num(st.total) + '<small>원</small>';
     var sub = $('#todaySub');
@@ -7264,6 +7389,7 @@
     paintCal();
     paintDetail();
     paintWeekCard();
+    renderRegistrationHistory();
   }
 
   function dcDelete(ids){
@@ -8586,3 +8712,4 @@
 </script>
 </body>
 </html>
+

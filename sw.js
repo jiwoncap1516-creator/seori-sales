@@ -5,7 +5,8 @@
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크(받으면 캐시에 저장)
    판매·단골·주소 데이터는 기기(localStorage)에 먼저 저장되고, Firebase Firestore 요청은
    바깥 오리진(`shops/seori`)이라 이 워커가 건드리지 않는다. Firebase SDK(www.gstatic.com)만 따로 캐시한다. */
-const CACHE = 'seori-sales-v18';
+/* v19: 오른쪽 위 오늘에서 날짜별 등록 내역·합계 조회 */
+const CACHE = 'seori-sales-v19';
 const ASSETS = [
   './',
   './index.html',
@@ -81,3 +82,4 @@ self.addEventListener('fetch', (e) => {
     }).catch(() => hit))
   );
 });
+
