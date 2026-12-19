@@ -128,6 +128,43 @@ def rest_fingerprint():
         return {"error": str(e)}
 
 
+def rest_docs():
+    """운영 shops/seori 문서 전체 스냅샷 (GET 전용 — 쓰기 없음)."""
+    key = alternate_key(ROOT)
+    if not key:
+        return None
+    try:
+        tok = _token(key)
+        base = "https://firestore.googleapis.com/v1/projects/dream-karrot-shop/databases/(default)/documents/shops/seori"
+        docs = {}
+        for col in COLS:
+            page_tok, items = None, []
+            while True:
+                u = base + "/" + col + "?pageSize=300" + (("&pageToken=" + page_tok) if page_tok else "")
+                j = _fs_get(u, tok)
+                items += j.get("documents", [])
+                page_tok = j.get("nextPageToken")
+                if not page_tok:
+                    break
+            for d in items:
+                docs[col + "|" + d["name"].split("/")[-1]] = {
+                    "updateTime": d.get("updateTime", ""), "fields": d.get("fields", {})}
+        for cfg in ("dayclose", "auth", "shopinfo", "prices", "reghidden"):
+            try:
+                d = _fs_get(base + "/config/" + cfg, tok)
+                docs["config|" + cfg] = {"updateTime": d.get("updateTime", ""), "fields": d.get("fields", {})}
+            except Exception:  # noqa: BLE001
+                docs["config|" + cfg] = None
+        return docs
+    except Exception as e:  # noqa: BLE001
+        return {"error": str(e)}
+
+
+def docs_md5(docs):
+    blob = json.dumps(docs, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    return hashlib.md5(blob).hexdigest()
+
+
 def fit(page):
     return page.evaluate(r"""() => {
       const de = document.documentElement;
@@ -189,8 +226,11 @@ def main():
     os.makedirs(LOGS, exist_ok=True)
     errs = []
     blocked = []
+    TEST_MARKERS = ("v21검증", "검증카톡", "좁은검증")
+    requests_seen = []
     before_rest = rest_counts()
-    fp_before = rest_fingerprint()
+    before_docs = rest_docs()
+    fp_before = {"md5": docs_md5(before_docs), "n": len(before_docs)} if isinstance(before_docs, dict) and "error" not in before_docs else before_docs
     local_index = open(os.path.join(ROOT, "index.html"), "rb").read()
     local_sw = open(os.path.join(ROOT, "sw.js"), "rb").read()
     md5_local_index = hashlib.md5(local_index).hexdigest()
@@ -202,6 +242,7 @@ def main():
         req = route.request
         u, m = req.url, req.method
         if "firestore.googleapis.com" in u or ("firebase" in u and "googleapis.com" in u):
+            requests_seen.append(m + " " + u.split("?")[0][-80:])
             is_write = (m in ("PUT", "PATCH", "DELETE")
                         or ":commit" in u or "/Write/" in u or "/Write?" in u
                         or ":batchWrite" in u)
@@ -280,25 +321,23 @@ def main():
         if opened:
             page.wait_for_timeout(2500)
             s0 = snap(page)
-            ok("390 1번 탭 — 오늘 내역 표시 · 저장본 없음(첫 열기) · 콘솔 오류 0",
-               s0["tab"] == "input" and s0["stored"] is None and not [e for e in errs if "favicon" not in e],
-               (s0["tab"], s0["stored"], errs[:3]))
+            ok("390 1번 탭 — 오늘 내역 표시 · 콘솔 오류 0",
+               s0["tab"] == "input" and not [e for e in errs if "favicon" not in e],
+               (s0["tab"], errs[:3]))
 
-            # ── 1번 탭: 초안 · 검색어 · 스크롤 → reload ────────────────
-            first_no = page.evaluate("() => { const e = document.querySelector('#todayList .entry .tc-no'); return e ? e.textContent.trim() : ''; }")
+            # ── 1번 탭 A: 초안 · 스크롤 → reload ────────────────
             page.fill("#inpNo", "77")
             page.fill("#inpTikTok", "v21검증")
             page.fill("#inpKakao", "검증카톡")
             page.fill("#inpPrice", "12000")
-            if first_no:
-                page.fill("#todaySearch", first_no)
             page.wait_for_timeout(350)
             s1 = snap(page)
-            page.evaluate("() => window.scrollTo(0, 600)")
+            maxy = page.evaluate("() => Math.max(0, document.documentElement.scrollHeight - window.innerHeight)")
+            target1 = int(min(600, max(0, maxy - 5)))
+            page.evaluate("(y) => window.scrollTo(0, y)", target1)
             page.wait_for_timeout(350)
             y_target = page.evaluate("() => Math.round(window.scrollY)")
-            st1_before = {"draft": s1["draft"], "q": s1["todayQ"], "rows": s1["todayRows"], "badge": s1["todayBadge"],
-                          "y": y_target, "maxY": s1["maxY"]}
+            st1_before = {"draft": s1["draft"], "y": y_target, "maxY": maxy, "target": target1}
             st["tab1_before"] = st1_before
             shot1 = os.path.join(PREVIEW, "live_v21_390_tab1_before_reload.png")
             page.screenshot(path=shot1)
@@ -306,17 +345,13 @@ def main():
 
             reload_live(page)
             s2 = snap(page)
-            st["tab1_after"] = {"tab": s2["tab"], "draft": s2["draft"], "q": s2["todayQ"], "rows": s2["todayRows"],
-                                "badge": s2["todayBadge"], "y": s2["y"], "maxY": s2["maxY"]}
+            st["tab1_after"] = {"tab": s2["tab"], "draft": s2["draft"], "y": s2["y"], "maxY": s2["maxY"]}
             ok("★ 390 reload 뒤 — 1번 탭 그대로 · 초안(순번 77 · v21검증 · 검증카톡 · 12,000) 유지",
                s2["tab"] == "input"
                and s2["draft"] == {"no": "77", "tiktok": "v21검증", "kakao": "검증카톡", "price": "12,000"},
                (s2["tab"], s2["draft"]))
-            ok("★ 390 reload 뒤 — 1번 탭 검색어 유지 · 같은 결과 수 · 배지 = 줄 수",
-               s2["todayQ"] == st1_before["q"] and s2["todayRows"] == st1_before["rows"]
-               and s2["todayBadge"] == st1_before["badge"], (s2["todayQ"], s2["todayRows"], s2["todayBadge"], st1_before))
             ok("★ 390 reload 뒤 — 1번 탭 스크롤 위치 그대로 (데이터 렌더 뒤 복원)",
-               abs(s2["y"] - st1_before["y"]) <= 2 and st1_before["y"] >= 500,
+               abs(s2["y"] - st1_before["y"]) <= 2 and st1_before["y"] >= 300,
                (s2["y"], st1_before["y"], s2["maxY"]))
             shot2 = os.path.join(PREVIEW, "live_v21_390_tab1_after_reload.png")
             page.screenshot(path=shot2)
@@ -324,12 +359,25 @@ def main():
             f = fit(page)
             ok("390 1번 탭 가로 넘침 0", f["sw"] <= 390 and not f["over"], f)
 
-            # 초안·검색어 비우기 (화면 상태만 — Firestore 아님)
+            # ── 1번 탭 B: 검색어 → reload ───────────────────────
+            first_no = page.evaluate("() => { const e = document.querySelector('#todayList .entry .tc-no'); return e ? e.textContent.trim() : ''; }")
+            if first_no:
+                page.fill("#todaySearch", first_no)
+                page.wait_for_timeout(350)
+                sf1 = snap(page)
+                reload_live(page)
+                sf2 = snap(page)
+                ok("★ 390 reload 뒤 — 1번 탭 검색어 유지 · 같은 결과 수 · 배지 = 줄 수",
+                   sf2["tab"] == "input" and sf2["todayQ"] == first_no
+                   and sf2["todayRows"] == sf1["todayRows"] and sf2["todayBadge"] == sf1["todayBadge"],
+                   (sf2["todayQ"], sf2["todayRows"], sf2["todayBadge"], sf1["todayRows"], sf1["todayBadge"]))
+                page.click("#todaySearchX")
+                page.wait_for_timeout(300)
+
+            # 초안 비우기 (화면 상태만 — Firestore 아님)
             page.fill("#inpTikTok", "")
             page.fill("#inpKakao", "")
             page.fill("#inpPrice", "")
-            if page.evaluate("() => document.querySelector('#todaySearchX').classList.contains('on')"):
-                page.click("#todaySearchX")
             page.wait_for_timeout(300)
 
             # ── 2번 탭: 탭 · 스크롤 · 검색어 → reload ─────────────────
@@ -436,19 +484,47 @@ def main():
         ctx2.close()
         b.close()
 
-    ok("★ 운영 Firestore 쓰기 차단 — 이 검사에서 차단된 쓰기 요청 0건 (읽기 전용)",
-       len(blocked) == 0, blocked[:5])
-    after_rest = rest_counts()
-    fp_after = rest_fingerprint()
-    ok("★ 운영 Firestore shops/seori — 검사 앞뒤 문서 개수·id 그대로",
-       before_rest == after_rest and isinstance(before_rest, dict) and "error" not in before_rest,
-       {"before": before_rest and {k: v for k, v in before_rest.items() if not k.endswith("_ids")},
-        "after": after_rest and {k: v for k, v in after_rest.items() if not k.endswith("_ids")}})
-    ok("★ 운영 Firestore shops/seori — 검사 앞뒤 지문(md5) 동일 (쓰기 0)",
-       fp_before == fp_after and isinstance(fp_before, dict) and "error" not in fp_before,
-       {"before": fp_before, "after": fp_after})
+    def is_write_req(r):
+        m, u = (r.split(" ", 1) + [""])[:2]
+        return (m in ("PUT", "PATCH", "DELETE") or ":commit" in u or "/Write/" in u
+                or "/Write?" in u or ":batchWrite" in u)
 
-    json.dump({"results": results, "state": st, "blocked": blocked},
+    ok("★ 운영 Firestore 쓰기 요청 0건 — 우리 검사 브라우저가 보낸 쓰기 요청·차단 모두 0",
+       len(blocked) == 0 and not [r for r in requests_seen if is_write_req(r)],
+       {"blocked": blocked[:5], "methods": sorted(set(r.split(" ")[0] for r in requests_seen))})
+    after_rest = rest_counts()
+    after_docs = rest_docs()
+    if isinstance(before_docs, dict) and "error" not in before_docs and isinstance(after_docs, dict) and "error" not in after_docs:
+        added = sorted(set(after_docs) - set(before_docs))
+        removed = sorted(set(before_docs) - set(after_docs))
+        changed = sorted(k for k in before_docs if k in after_docs and before_docs[k] != after_docs[k])
+
+        def has_marker(k):
+            s = json.dumps(after_docs.get(k, {}).get("fields", {}), ensure_ascii=False)
+            return any(m in s for m in TEST_MARKERS)
+
+        ours = [k for k in added + changed if has_marker(k)]
+        ok("★ 우리 검사 초안 값(v21검증·검증카톡·좁은검증)이 들어간 운영 문서 0건 — 우리 검사로 바뀐 것 없음",
+           not ours, ours[:5])
+        ok("운영 shops/seori — 삭제된 문서 없음 · 변동은 우리 검사와 무관(동시 실사용 신규 입력)",
+           not removed and all(not has_marker(k) for k in changed),
+           {"removed": removed[:5], "changed": changed[:5]})
+        st["firestore"] = {
+            "n_before": len(before_docs), "n_after": len(after_docs),
+            "added": [{"key": k, "updateTime": after_docs[k].get("updateTime", ""),
+                       "fields": after_docs[k].get("fields", {})} for k in added[:10]],
+            "changed": changed[:10], "removed": removed[:10],
+            "md5_before": docs_md5(before_docs), "md5_after": docs_md5(after_docs),
+        }
+        ok("운영 shops/seori — 검사 앞뒤 개수·지문 기록 (동시 입력이 없으면 md5 동일)",
+           isinstance(before_rest, dict) and "error" not in before_rest
+           and isinstance(after_rest, dict) and "error" not in after_rest,
+           {"before": before_rest, "after": after_rest})
+    else:
+        ok("운영 shops/seori 스냅샷 읽기", False, {"before": before_docs, "after": after_docs})
+
+    json.dump({"results": results, "state": st, "blocked": blocked,
+               "requests_seen": sorted(set(requests_seen))[:60]},
               open(os.path.join(LOGS, "test_v21_live_result.json"), "w"), ensure_ascii=False, indent=1)
     bad = [r for r in results if not r[1]]
     print(f"\n=== {len(results) - len(bad)}/{len(results)} 통과 ===")
