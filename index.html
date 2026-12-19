@@ -1985,6 +1985,44 @@
     .cbtn2{height:44px;font-size:15px;}
     .colhint{font-size:11px;}
   }
+  /* ══ v20(2026-12-19): 3탭 공통 '얇은 슬림 검색바' — 스크롤하면 화면 맨 위에 붙어 따라온다 ══
+     · 높이 40px · 둥글기 12px · 테두리 1.5px 진녹색 · 흰 바탕 · 안쪽 여백 얇게
+     · [🔍] [입력칸] [결과 수 배지 .sb-n] [✕ .sb-x]  — 검색어가 있으면 ✕ 가 초록으로 켜진다 */
+  .sbar{
+    position:-webkit-sticky;position:sticky;top:0;z-index:16;
+    display:flex;align-items:center;gap:5px;height:40px;margin:6px 0 8px;padding:0 5px 0 10px;
+    border-radius:12px;border:1.5px solid var(--green);background:#fff;box-shadow:var(--shadow);
+  }
+  .sbar:focus-within{box-shadow:0 0 0 3px rgba(28,107,76,.16);}
+  .sbar .sb-ic{flex:0 0 auto;font-size:14px;line-height:1;}
+  .sbar .sb-in{
+    flex:1 1 auto;min-width:0;height:100%;border:none;outline:none;background:transparent;padding:0;
+    font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.01em;
+  }
+  .sbar .sb-in::placeholder{color:#B0A488;font-weight:600;}
+  .sbar .sb-in::-webkit-search-cancel-button,
+  .sbar .sb-in::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none;}
+  .sbar .sb-n{
+    flex:0 0 auto;min-width:42px;text-align:center;padding:2px 7px;border-radius:999px;
+    background:var(--green-soft);color:var(--green-d);font-size:12.5px;font-weight:900;line-height:1.35;
+    white-space:nowrap;font-variant-numeric:tabular-nums;
+  }
+  .sbar .sb-x{
+    flex:0 0 auto;width:26px;height:26px;border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--paper);border:1.5px solid var(--line);color:var(--sub);
+    font-size:11px;font-weight:900;line-height:1;
+  }
+  .sbar .sb-x.on{background:var(--green-soft);border-color:rgba(28,107,76,.32);color:var(--green-d);}
+  .sbar .sb-x:active{background:var(--line);}
+  #custSbar{margin-top:12px;}
+  @media (max-width:340px){
+    .sbar{height:38px;padding:0 4px 0 8px;gap:4px;}
+    .sbar .sb-in{font-size:13.5px;}
+    .sbar .sb-n{min-width:36px;padding:2px 6px;font-size:11.5px;}
+    .sbar .sb-x{width:24px;height:24px;font-size:10px;}
+  }
+
 </style>
 </head>
 <body>
@@ -2126,6 +2164,13 @@
           </div>
         </div>
         <p class="tbl-hint" id="tblHint">👆 <b>칸을 누르면</b> 수정 · <b>📷</b> 누르면 그 손님 정산서 사진</p>
+        <!-- 🔍 v20: 오늘 등록 내역 바로 위 · 스크롤하면 화면 맨 위에 붙어 따라오는 얇은 검색바 -->
+        <div class="sbar" id="todaySbar">
+          <span class="sb-ic" aria-hidden="true">🔍</span>
+          <input id="todaySearch" class="sb-in" type="search" placeholder="이름 · 틱톡 · 카톡 · 번호 검색" autocomplete="off" enterkeyhint="search" aria-label="이름·틱톡·카톡·번호로 오늘 등록 내역 검색">
+          <span class="sb-n" id="todaySbarN">0건</span>
+          <button type="button" class="sb-x" id="todaySearchX" aria-label="검색어 지우기">✕</button>
+        </div>
         <div class="list" id="todayList"></div>
         <!-- v13 (#25359): 줄 📷 → 그 손님(틱톡/카톡 기준) 2번 탭 정산서 사진 목록에 자동 등록 -->
         <input type="file" id="rowCamIn" accept="image/*" capture="environment" multiple hidden aria-hidden="true" tabindex="-1">
@@ -2180,6 +2225,13 @@
       </div>
 
       <div class="sec-h stmt-h"><h2>손님별 정산서</h2><span class="hint">사진 붙여 복사·공유</span></div>
+      <!-- 🔍 v20: 손님 카드 바로 위 · 스크롤하면 화면 맨 위에 붙어 따라오는 얇은 검색바 -->
+      <div class="sbar" id="stmtSbar">
+        <span class="sb-ic" aria-hidden="true">🔍</span>
+        <input id="stmtSearch" class="sb-in" type="search" placeholder="손님 이름 · 틱톡 · 카톡 검색" autocomplete="off" enterkeyhint="search" aria-label="손님 이름·틱톡·카톡으로 정산서 검색">
+        <span class="sb-n" id="stmtSbarN">0명</span>
+        <button type="button" class="sb-x" id="stmtSearchX" aria-label="검색어 지우기">✕</button>
+      </div>
       <div class="cards" id="stmtList"></div>
       <div class="settings">
         <button type="button" class="pinchg" id="btnPinChange">🔒 비밀번호 변경</button>
@@ -2189,10 +2241,12 @@
 
     <!-- ════════ 탭 3 : 고객분류표 (v11 슬림 카드 · 고객 주소록 자동 연결 · 보관함) ════════ -->
     <section class="tab" id="tab-customers" role="tabpanel" aria-label="고객분류표" hidden>
-      <div class="searchwrap">
-        <span aria-hidden="true">🔍</span>
-        <input id="custSearch" class="searchin" type="search" placeholder="이름 또는 카톡 닉네임 검색" autocomplete="off" enterkeyhint="search" aria-label="이름 또는 카카오톡 닉네임으로 검색">
-        <button type="button" class="searchx" id="custSearchX" aria-label="검색어 지우기">✕</button>
+      <!-- 🔍 v20: 3번 탭도 같은 얇은 슬림 검색바 — 스크롤하면 화면 맨 위에 붙어 따라온다 -->
+      <div class="sbar" id="custSbar">
+        <span class="sb-ic" aria-hidden="true">🔍</span>
+        <input id="custSearch" class="sb-in" type="search" placeholder="손님 이름 · 틱톡 · 카톡 검색" autocomplete="off" enterkeyhint="search" aria-label="손님 이름·틱톡·카톡으로 검색">
+        <span class="sb-n" id="custSbarN">0명</span>
+        <button type="button" class="sb-x" id="custSearchX" aria-label="검색어 지우기">✕</button>
       </div>
 
       <!-- 📒 고객 주소록 — 여기서 저장하면 같은 이름의 고객 카드에 주소가 자동으로 연결된다 -->
@@ -4049,18 +4103,30 @@
     return true;
   }
 
+  var todayQuery = '';   /* 🔍 v20: 1번 탭 오늘 등록 내역 검색어 */
+  function todayHit(e, q){
+    return String(e.no).indexOf(q) !== -1
+      || String(e.tiktok || '').toLowerCase().indexOf(q) !== -1
+      || String(e.kakao || '').toLowerCase().indexOf(q) !== -1;
+  }
   function renderToday(){
     var t = TODAY();
     /* v11 (#25000): 표는 항상 번호(no) 내림차순 — 중간에 빠진 번호를 나중에 넣어도 제자리에 들어간다 */
-    var list = state.entries.filter(function(e){ return e.date === t; })
+    var allToday = state.entries.filter(function(e){ return e.date === t; })
       .sort(function(a, b){ return (b.no - a.no) || (b.ts || '').localeCompare(a.ts || '') || a.id.localeCompare(b.id); });
+    var q = todayQuery;
+    var list = q ? allToday.filter(function(e){ return todayHit(e, q); }) : allToday;
 
-    $('#todayCount').textContent = list.length + '건';
+    $('#todayCount').textContent = q ? (list.length + '건 찾음') : (allToday.length + '건');
+    if ($('#todaySbarN')) $('#todaySbarN').textContent = list.length + '건';
+    if ($('#todaySearchX')) $('#todaySearchX').classList.toggle('on', !!q);
     var box = $('#todayList');
     box.classList.toggle('is-empty', !list.length);
 
     if (!list.length){
-      box.innerHTML = '<div class="empty"><b>🧺</b>오늘 등록한 판매가 아직 없어요.<br>위에서 단골·가격을 누르고 <b>＋ 등록</b>을 눌러주세요.</div>';
+      box.innerHTML = (q && allToday.length)
+        ? '<div class="empty"><b>🔍</b>찾는 내역이 없어요.<br>이름·틱톡·카톡·번호를 다시 확인해 주세요.</div>'
+        : '<div class="empty"><b>🧺</b>오늘 등록한 판매가 아직 없어요.<br>위에서 단골·가격을 누르고 <b>＋ 등록</b>을 눌러주세요.</div>';
       return;
     }
 
@@ -4967,25 +5033,35 @@
     } catch (e) { toast('공유를 열지 못했어요 · 📋 복사로 보내 주세요'); }
   }
 
+  var stmtQuery = '';   /* 🔍 v20: 2번 탭 개인정산서 검색어 (이름 · 틱톡 · 카톡) */
+  function stmtHit(g, q){
+    return ((g.tiktok || '') + ' ' + (g.kakao || '') + ' ' + (g.name || '')).toLowerCase().indexOf(q) !== -1;
+  }
   function renderStatement(){
     var date = $('#stmtDate').value || TODAY();
     var list = state.entries.filter(function(e){ return e.date === date; });
-    var groups = groupEntries(list).sort(function(a, b){
+    var allGroups = groupEntries(list).sort(function(a, b){
       return a.firstNo - b.firstNo || (a.entries[0].ts || '').localeCompare(b.entries[0].ts || '');
     });
+    var q = stmtQuery;
+    var groups = q ? allGroups.filter(function(g){ return stmtHit(g, q); }) : allGroups;
     stmtGroups = groups;
 
-    var total = groups.reduce(function(a, g){ return a + g.total; }, 0);
-    var finalTotal = groups.reduce(function(a, g){ return a + depositOf(g.total); }, 0);
+    var total = allGroups.reduce(function(a, g){ return a + g.total; }, 0);
+    var finalTotal = allGroups.reduce(function(a, g){ return a + depositOf(g.total); }, 0);
     $('#stmtDateLabel').textContent = prettyDatePeriod(date);
     $('#stmtTotal').textContent = won(total);
     $('#stmtFinal').textContent = won(finalTotal);
     $('#stmtCount').textContent = list.length + '건';
-    $('#stmtPeople').textContent = groups.length + '명';
+    $('#stmtPeople').textContent = allGroups.length + '명';
+    if ($('#stmtSbarN')) $('#stmtSbarN').textContent = groups.length + '명';
+    if ($('#stmtSearchX')) $('#stmtSearchX').classList.toggle('on', !!q);
 
     var box = $('#stmtList');
     if (!groups.length){
-      box.innerHTML = '<div class="empty"><b>🧾</b>' + esc(prettyDate(date)) + '에는<br>판매 내역이 없어요.</div>';
+      box.innerHTML = (q && allGroups.length)
+        ? '<div class="empty"><b>🔍</b>찾는 손님이 없어요.<br>손님 이름·틱톡·카톡을 다시 확인해 주세요.</div>'
+        : '<div class="empty"><b>🧾</b>' + esc(prettyDate(date)) + '에는<br>판매 내역이 없어요.</div>';
       return;
     }
 
@@ -5319,6 +5395,7 @@
     });
 
     paintCjBar();
+    if ($('#custSbarN')) $('#custSbarN').textContent = (q ? shown : custGroups.length) + '명';
 
     if (!custGroups.length){
       $('#custCount').textContent = q ? '0명 찾음' : '0명';
@@ -8849,6 +8926,34 @@
       navigator.serviceWorker.register('./sw.js').catch(function(){});
     });
   }
+
+  /* 🔍 v20(2026-12-19): 슬림 검색바 입력·✕ 지우기 — 1번 탭(오늘 등록 내역) · 2번 탭(개인정산서) */
+  (function(){
+    var ts = $('#todaySearch');
+    if (ts) ts.addEventListener('input', function(){
+      todayQuery = (this.value || '').trim().toLowerCase();
+      renderToday();
+    });
+    var tx = $('#todaySearchX');
+    if (tx) tx.addEventListener('click', function(){
+      var inp = $('#todaySearch');
+      inp.value = ''; todayQuery = '';
+      renderToday();
+      inp.focus();
+    });
+    var ss = $('#stmtSearch');
+    if (ss) ss.addEventListener('input', function(){
+      stmtQuery = (this.value || '').trim().toLowerCase();
+      renderStatement();
+    });
+    var sx = $('#stmtSearchX');
+    if (sx) sx.addEventListener('click', function(){
+      var inp = $('#stmtSearch');
+      inp.value = ''; stmtQuery = '';
+      renderStatement();
+      inp.focus();
+    });
+  })();
 })();
 </script>
 </body>
