@@ -15,6 +15,37 @@
 | 👥 고객분류표 | **정산 대상 날짜(2번 탭 날짜 · 기본 오늘)의 정산서 손님만** · 총 구매·총 금액·**산 상품 번호**(`#3 (10,000)`)·주소 요약, 틱톡·카톡·전화번호 검색 |
 | 📊 매출 | 하단 탭바 맨 오른쪽 **아주 작은 네 번째 탭** (v15) — 맨 위 **오늘 매출 sticky 고정** → **큰 달력(월~일 · `◀ ▶` 전달/다음달)** → 날짜 1번 클릭 = 그 날 상세(입력 내역 시간별 표 + 저장 내역 마감별 회차 · `전체 선택` · `선택 삭제` · `🗑️` · `↩️ 복구`) · 다른 날 1번 더 = 기간 매출(`✕ 기간 해제`) → **주별(월~일 1~5주차) · 월 매출** |
 
+## v21 에서 바뀐 것 (2026-12-19) — 화면·스크롤 유지 (새로고침 · 다시 열기 · 알트탭 뒤 그대로)
+
+서리놀이터에 나갔다 들어오거나 새로고침 · 알트탭(`visibilitychange`)을 해도 **마지막으로 보던 화면 상태가 그대로 유지**된다. **v20 슬림 검색바 · v19 사진 영구 저장 · v18 이하 기능은 100% 그대로.**
+
+### ① 저장 — localStorage `seori.ui_state.v1`
+- 현재 활성 탭(`tab`: `input` · `statement` · `customers` · `sales`)
+- 선택한 날짜(`date`: 2번 탭 `#stmtDate` — 고객분류표도 이 날짜를 따른다)
+- 1번 탭 판매 입력 중이던 초안(`draft`: `no` 순번 · `tiktok` · `kakao` · `price`)
+- 1·2·3번 탭 검색어(`search`: `today` · `stmt` · `cust`)
+- 4번 탭 매출 기간/필터(`sales`: `month` · `selStart` · `selEnd` · `auto`)
+- **각 탭별 스크롤 위치(`scroll`: `input` · `statement` · `customers` · `sales`)**
+- 저장 시점: 입력 · 탭 전환 · 매출 필터 변경 즉시 + 스크롤 **150ms debounce** + `pagehide` · `visibilitychange`(숨김/복귀) 때 즉시 flush.
+- 복원 전(`UI.ready = false`)에는 저장하지 않아 기본값이 저장본을 덮어쓰지 않는다.
+
+### ② 복원 — 데이터 렌더링이 끝난 직후 그 위치로
+- `init()` 이 저장본을 읽어 **렌더 전에** 날짜 · 검색어 · 매출 기간/필터를 넣고(`uiApplySaved`), `setNextNo()` 뒤에 1번 탭 초안을 되살린 뒤(`uiApplyDraft` · `syncNextNo` 가 복원한 초안 순번을 덮어쓰지 않게 `UI.keepNo`), 저장된 탭을 `showTab(savedTab, { boot: true })` 로 연다.
+- 탭별 스크롤(`uiBootScroll`)은 렌더 직후 `scrollTo` + 다음 프레임 한 번 더, 비동기 데이터가 그려진 뒤(`afterRemoteChange` · `phRestoreFromIDB` · `window.load`) `uiReapplyBootScroll` 로 다시 맞춘다. 브라우저 기본 스크롤 복원은 끄고(`history.scrollRestoration = 'manual'`) 우리가 맞춘다.
+- 탭을 옮길 때도 각 탭이 보던 위치를 기억한다 — 떠나기 전 탭 스크롤 저장(`showTab`), 새 탭 렌더 뒤 `uiJumpScroll`. 같은 탭을 다시 누르면 맨 위로.
+- 손을 대면(`pointerdown` · `touchstart` · `wheel` · `keydown`) 복원 잠금이 풀리고, 복원 중 스크롤 이벤트는 저장 위치를 덮어쓰지 않는다.
+
+### ③ 명시적 초기화 · 삭제 때 정리
+- 1번 탭 **초기화**(`doReset`) → `uiClearAfterReset()` — 저장된 초안(순번 · 틱톡 · 카톡 · 가격)과 1·2·3번 탭 검색어를 비우고 저장본도 비운다.
+- 검색어 **✕** 지우기 버튼 → 저장된 검색어도 즉시 비움 · **등록 완료**(`finishSubmit`) → 비운 초안 저장 · 자동완성으로 채운 초안도 저장.
+- 4번 탭 `✕ 기간 해제` → 기간 선택 해제 저장.
+
+### ④ 검증
+- `sw.js` 캐시 **`seori-sales-v21`** (v14 아이콘 `?v=14` ASSETS 그대로).
+- `tests/test_v21_persist_state.py` — 탭 · 날짜 · 검색어 · 1번 탭 초안 · 매출 기간/필터 · 탭별 스크롤 위치가 `reload` 및 `visibilitychange`/`pagehide` 후 그대로 유지 · 탭 전환 스크롤 기억 · 초기화/✕/등록 시 정리 · 320px · 콘솔 오류 0.
+- `tests/test_v18.py` **94/94** · `tests/test_v19_photo_persist.py` **63/63** · `tests/test_v20_searchbar.py` **50/50** (sw 캐시명 정적 검사만 v21 명칭으로 대체, 기능 회귀 0).
+- `tests/test_v21_live_readonly.py` — 배포 주소 읽기 전용: 라이브 `index.html`·`sw.js` md5 일치 · v21 마커 · 운영 Firestore `shops/seori` 쓰기 0건(앞뒤 지문 동일) · 390px 스크린샷.
+
 ## v20 에서 바뀐 것 (2026-12-19) — 1·2·3번 탭 공통 40px 슬림 상단 고정 검색바(`.sbar`)
 
 지원님이 승인한 시안(`work/_seori_stmt_search_preview/`) 그대로 1·2·3번 탭에 **얇은 슬림 검색바**를 적용. 스크롤하면 화면 맨 위(`top:0`)에 붙어 따라온다. **v19 사진 영구 저장·날짜별 조회, v18 이하 기능은 100% 그대로.**

@@ -395,8 +395,8 @@ def main():
             # A. 정적 검사
             # ═══════════════════════════════════════════════════════════════
             print("\n===== A. 정적 검사 =====")
-            ok("정적 — sw.js 캐시 seori-sales-v20 · 옛 v19/v18/v17/v16/v15/v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
-               "const CACHE = 'seori-sales-v20';" in sw and "seori-sales-v19" not in sw
+            ok("정적 — sw.js 캐시 seori-sales-v21 · 옛 v20/v19/v18/v17/v16/v15/v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
+               "const CACHE = 'seori-sales-v21';" in sw and "seori-sales-v20" not in sw and "seori-sales-v19" not in sw
                and "seori-sales-v18" not in sw
                and "seori-sales-v17" not in sw and "seori-sales-v16" not in sw
                and "seori-sales-v15" not in sw and "seori-sales-v14" not in sw
