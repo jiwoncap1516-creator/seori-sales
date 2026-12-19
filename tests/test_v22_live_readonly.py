@@ -205,6 +205,7 @@ def main():
     blocked = []
     requests_seen = []
     before_docs = rest_docs()
+    before_counts = rest_counts()
     fp_before = {"md5": docs_md5(before_docs), "n": len(before_docs)} if isinstance(before_docs, dict) and "error" not in before_docs else before_docs
     local_index = open(os.path.join(ROOT, "index.html"), "rb").read()
     local_sw = open(os.path.join(ROOT, "sw.js"), "rb").read()
