@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko" data-wide>
+<!-- 서리놀이터 정산서 v22 (2026-12-19) — ⚡ 원클릭전송 · 🤖 AI대행발송 · 여러 폰 실시간 사진 공유 -->
+<html lang="ko" data-wide data-ver="v22">
 <head>
 <meta charset="UTF-8">
+<meta name="app-version" content="v22">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#1C6B4C">
@@ -819,6 +821,8 @@
   }
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
   .toast.wrap{white-space:normal;border-radius:18px;line-height:1.35;width:max-content;max-width:calc(100vw - 36px);}
+  .toast.link{pointer-events:auto;}   /* v22: 팝업 차단 시 링크를 눌러 열 수 있게 */
+  .toast a{color:#FFE08A;font-weight:900;text-decoration:underline;text-underline-offset:2px;}
   @media (prefers-reduced-motion:reduce){ .toast{transition:none;} }
 
   /* ══ 클립보드가 막혔을 때 — 선택 복사 시트 ══════════════════════ */
@@ -1873,19 +1877,55 @@
   }
   .padd b{font-size:22px;font-weight:900;color:var(--green-d);line-height:1;margin-bottom:1px;}
   .padd:active{transform:translateY(1px);}
-  .sendrow{display:flex;align-items:stretch;gap:7px;margin-top:11px;}
-  .sendrow .btn.copy{
-    flex:0 0 37%;width:auto;margin-top:0;height:54px;border-radius:15px;font-size:18.5px;gap:4px;white-space:nowrap;
+  /* ══ v22(2026-12-19): 개인정산서 카드 하단 전송줄 — 기존 1줄 2칸 자리 그대로 교체 ══════
+     왼쪽  (📋 복사 자리) ⚡ 원클릭전송  — 글 자동 복사 + 사진 1장 합본 저장 + 카카오비즈니스 파트너센터 열기 (카카오 옐로 톤)
+     오른쪽(📤 공유 자리) 🤖 AI대행발송  — 누르면 ⏳ AI대행 요청됨 / ✅ AI대행 발송완료 상태로 표시 */
+  .sendrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch;margin-top:11px;}
+  .sendrow .btn.oneclick,.sendrow .btn.ai-send{
+    width:auto;min-width:0;margin-top:0;height:54px;border-radius:15px;padding:0 6px;flex:none;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    font-size:18px;font-weight:900;letter-spacing:-.02em;line-height:1;white-space:nowrap;
   }
-  .sendrow .btn.share{
-    flex:1 1 0;min-width:0;height:54px;border-radius:15px;padding:0 8px;
-    display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
-    background:linear-gradient(160deg,#238059,var(--green-d));border:2px solid var(--green-d);color:#fff;
-    font-size:19.5px;font-weight:900;letter-spacing:-.02em;
-    box-shadow:0 8px 14px -10px rgba(15,75,52,.85), inset 0 1px 0 rgba(255,255,255,.22);
+  .sendrow .btn.oneclick{
+    color:#3A2A12;border:2px solid #C08D16;
+    background:linear-gradient(180deg,#FFDF5C,#F3C22E);
+    box-shadow:0 8px 14px -10px rgba(146,100,8,.85), inset 0 1px 0 rgba(255,255,255,.55);
   }
-  .sendrow .btn.share .n{font-size:13.5px;font-weight:800;opacity:.92;letter-spacing:-.02em;}
-  .sendrow .btn.share:active{transform:translateY(1px);}
+  .sendrow .btn.ai-send{
+    color:var(--green-d);border:2px solid var(--green);background:#fff;font-size:17.5px;
+    box-shadow:0 1px 0 rgba(40,30,10,.06);
+  }
+  .sendrow .btn.oneclick:active,.sendrow .btn.ai-send:active{transform:translateY(1px);}
+  .sendrow .btn.ai-send.on{
+    background:linear-gradient(180deg,#FFF8E6,#FCF1D8);border:2px solid rgba(180,122,18,.62);color:var(--gold-d);box-shadow:none;
+  }
+  .sendrow .btn.ai-send.done{
+    background:var(--green-soft);border:2px solid rgba(28,107,76,.55);color:var(--green-d);box-shadow:none;
+  }
+
+  /* 🤖 AI대행발송 요청 상태줄 — 카드 안 · 전송줄 바로 아래 (요청 있을 때만) */
+  .aiq{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 8px 8px 11px;border-radius:14px;
+    background:var(--gold-soft);border:2px solid rgba(180,122,18,.42);}
+  .aiq-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;}
+  .aiq-l1{font-size:12.5px;font-weight:900;color:var(--gold-d);letter-spacing:-.02em;line-height:1.4;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}
+  .aiq-l2{font-size:12.5px;font-weight:800;color:#6B5417;letter-spacing:-.02em;line-height:1.4;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .aiq-l2 b{font-weight:900;color:var(--green-d);}
+  .aiq-cancel{flex:0 0 auto;height:38px;padding:0 13px;border-radius:999px;background:#fff;border:1.5px solid rgba(207,83,48,.52);
+    color:var(--coral-d);font-size:14px;font-weight:900;letter-spacing:-.02em;line-height:1;white-space:nowrap;}
+  .aiq-cancel:active{transform:translateY(1px);}
+  .aiq.ok{background:var(--green-soft);border-color:rgba(28,107,76,.42);}
+  .aiq.ok .aiq-l1{color:var(--green-d);}
+  .aiq.ok .aiq-l2{color:#2F5B45;}
+
+  /* 🤖 상단 안내 배너 — 검색바 바로 아래 · AI대행 요청이 있을 때만 보인다 */
+  .aiqtop{display:flex;align-items:center;gap:9px;margin:0 0 9px;padding:7px 11px;border-radius:14px;
+    background:linear-gradient(180deg,#FFFDF6,#FCF1D8);border:2px solid rgba(180,122,18,.5);box-shadow:var(--shadow);}
+  .aiqtop-ic{flex:0 0 auto;font-size:19px;line-height:1;}
+  .aiqtop-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;}
+  .aiqtop-t b{font-size:14.5px;font-weight:900;color:var(--gold-d);letter-spacing:-.02em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .aiqtop-t span{font-size:12px;font-weight:800;color:#6B5417;letter-spacing:-.02em;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 
   /* ══ v12 (#25253): 고객분류표 — 정산 대상 날짜(기본 오늘)만 보여주는 작은 날짜 알약 ══ */
   .cust-date{
@@ -1901,9 +1941,15 @@
     .photo-toggle .pt-meta{font-size:11.5px;}
     .pbtn{font-size:12.5px;gap:4px;height:42px;}
     .pthumb,.padd{width:68px;height:68px;}
-    .sendrow .btn.copy{font-size:16.5px;height:50px;}
-    .sendrow .btn.share{font-size:17.5px;height:50px;}
-    .sendrow .btn.share .n{font-size:12px;}
+    .sendrow{gap:6px;}
+    .sendrow .btn.oneclick{font-size:15.5px;height:50px;padding:0 3px;gap:3px;}
+    .sendrow .btn.ai-send{font-size:15px;height:50px;padding:0 3px;gap:3px;}
+    .sendrow .btn.ai-send.on,.sendrow .btn.ai-send.done{font-size:13px;letter-spacing:-.04em;gap:2px;}
+    .aiq{gap:6px;padding:7px 7px 7px 9px;}
+    .aiq-l1,.aiq-l2{font-size:11.5px;white-space:normal;word-break:keep-all;}
+    .aiq-cancel{height:36px;padding:0 11px;font-size:13px;}
+    .aiqtop-t b{font-size:13.5px;}
+    .aiqtop-t span{font-size:11px;}
     .cust-date{font-size:11.5px;padding:2px 6px;}
   }
 
@@ -2231,6 +2277,14 @@
         <input id="stmtSearch" class="sb-in" type="search" placeholder="손님 이름 · 틱톡 · 카톡 검색" autocomplete="off" enterkeyhint="search" aria-label="손님 이름·틱톡·카톡으로 정산서 검색">
         <span class="sb-n" id="stmtSbarN">0명</span>
         <button type="button" class="sb-x" id="stmtSearchX" aria-label="검색어 지우기">✕</button>
+      </div>
+      <!-- 🤖 v22: AI대행발송 요청이 있을 때만 보이는 상단 안내 배너 -->
+      <div class="aiqtop" id="aiBanner" role="status" hidden>
+        <span class="aiqtop-ic" aria-hidden="true">🤖</span>
+        <div class="aiqtop-t">
+          <b id="aiBannerTitle">AI대행발송 요청 1건</b>
+          <span id="aiBannerSub">AI가 카톡 채널 1:1로 정산서를 보내 드려요</span>
+        </div>
       </div>
       <div class="cards" id="stmtList"></div>
       <div class="settings">
@@ -3143,6 +3197,8 @@
     priceWatch();                        /* 자주 쓰는 가격 6개도 다른 폰과 맞춘다 (v6) */
     dcWatch();                           /* 저장된 일매출 목록도 다른 폰과 맞춘다 (v7) */
     hidWatch();                          /* 지운 단골 숨김 목록도 다른 폰과 맞춘다 (v8) */
+    photoWatch();                        /* v22: 정산서 사진(photo_items)도 다른 폰과 실시간 공유 */
+    aiWatch();                           /* v22: AI대행발송 요청 큐(ai_send_queue)도 실시간 */
     if (lsGet(HID_PEND, '')) hidPush();  /* 못 올렸던 숨김 목록이 있으면 지금 올린다 */
   }
 
@@ -3296,6 +3352,8 @@
       closePush(closeSavedSnapshot());
     }
     if (lsGet(HID_PEND, '') === '1') hidPush();        /* 오프라인 중 바뀐 단골 숨김 목록 (v8) */
+    phCloudFlushDeletes();                             /* v22: 오프라인 중 지운 사진을 서버에서도 지운다 */
+    photoResumePending();                              /* v22: 아직 못 올린 사진을 올린다 */
   }
   function scheduleFlush(){
     clearTimeout(CL.flushTimer);
@@ -3314,6 +3372,8 @@
     if (!CL.on) bootCloud();
     else { flushPending(); }
     scheduleFlush();
+    phCloudFlushDeletes();
+    photoResumePending();
   });
   window.addEventListener('offline', function(){ setSyncState('local'); });
   document.addEventListener('visibilitychange', function(){
@@ -4456,8 +4516,15 @@
     if (p && p.entryNo !== undefined && p.entryNo !== null && p.entryNo !== '') rec.entryNo = p.entryNo;
     if (p && p.entryId) rec.entryId = String(p.entryId);
     if (p && p.entryKey) rec.entryKey = String(p.entryKey);
+    /* v22: 서버 사진 공유용 압축본(dataUrl·메타)도 IndexedDB 에 같이 남긴다 — 오프라인 복구·재업로드용 */
+    if (p && p.createdAt) rec.createdAt = Number(p.createdAt) || 0;
+    if (p && p.dataUrl) rec.dataUrl = String(p.dataUrl);
+    if (p && p.custName) rec.custName = String(p.custName);
+    if (p && p.fileName) rec.fileName = String(p.fileName);
+    if (p && p.synced) rec.synced = true;
+    if (p && p.pendingUpload) rec.pendingUpload = true;
     if (f){
-      rec.name = String(f.name || '');
+      rec.name = String(f.name || p.fileName || '');
       rec.type = String(f.type || 'image/jpeg');
       rec.lastModified = Number(f.lastModified) || 0;
       rec.blob = f;                              /* File 은 Blob 이라 IndexedDB 에 그대로 저장된다 */
@@ -4514,31 +4581,491 @@
       var restored = 0;
       (recs || []).forEach(function(rec){
         if (!rec || !rec.pk || !rec.items || !rec.items.length) return;
-        if ((PHOTOS[rec.pk] || []).length) return;      /* 이 화면에서 이미 새로 붙인 버킷은 그대로 둔다 */
-        var list = [];
+        /* v22: 서버(photo_items)에서 먼저 받아 둔 사진 목록이 있어도 같은 id 는 건너뛰고 합친다 */
+        var cur = PHOTOS[rec.pk] || [];
+        var have = {};
+        cur.forEach(function(x){ if (x && x.id) have[x.id] = true; });
+        var added = 0;
         rec.items.forEach(function(it){
-          if (!it || !it.blob) return;
-          var blob = it.blob;
-          var nm = it.name || ('photo_' + String(it.id || 'x') + '.jpg');
-          var ty = it.type || blob.type || 'image/jpeg';
+          if (!it) return;
+          var blob = it.blob || null;
+          var dataUrl = it.dataUrl ? String(it.dataUrl) : '';
+          if (!blob && !dataUrl) return;
+          var id = String(it.id || ('ph' + Date.now() + '_' + (++PH_SEQ)));
+          if (have[id]) return;
+          var nm = it.name || ('photo_' + id + '.jpg');
+          var ty = it.type || (blob && blob.type) || 'image/jpeg';
           var file = null;
-          try { file = new File([blob], nm, { type: ty, lastModified: Number(it.lastModified) || Date.now() }); }
-          catch (e) { file = null; }
-          var item = { id: String(it.id || ('ph' + Date.now() + '_' + (++PH_SEQ))),
-                       url: URL.createObjectURL(blob), file: file || blob };
+          if (blob){
+            try { file = new File([blob], nm, { type: ty, lastModified: Number(it.lastModified) || Date.now() }); }
+            catch (e) { file = blob; }
+          }
+          var item = { id: id, url: blob ? URL.createObjectURL(blob) : dataUrl, file: file };
+          if (dataUrl) item.dataUrl = dataUrl;
+          if (it.createdAt) item.createdAt = Number(it.createdAt) || 0;
+          if (it.custName) item.custName = String(it.custName);
+          if (it.fileName) item.fileName = String(it.fileName);
+          if (it.synced) item.synced = true;
+          if (it.pendingUpload) item.pendingUpload = true;
           if (it.entryNo !== undefined && it.entryNo !== null && it.entryNo !== '') item.entryNo = it.entryNo;
           if (it.entryId) item.entryId = String(it.entryId);
           if (it.entryKey) item.entryKey = String(it.entryKey);
-          list.push(item);
+          cur.push(item); have[id] = true; added++;
         });
-        if (!list.length) return;
-        PHOTOS[rec.pk] = list;
-        phSort(PHOTOS[rec.pk]);
+        if (!added) return;
+        PHOTOS[rec.pk] = cur;
+        phSort(cur);
         if (rec.open) PH_OPEN[rec.pk] = true;
         restored++;
       });
       return restored;
     });
+  }
+  /* ════════════════════════════════════════════════════════════════════════
+     v22 — 여러 폰 실시간 사진 공유 (IndexedDB + Firestore `shops/seori/photo_items`)
+     · 사진 1장 = Firestore 문서 1개
+       `{ id, pk, entryNo, entryId, entryKey, name, fileName, dataUrl, createdAt, updatedAt }`
+       (1MB 문서 제한 회피 — dataUrl 은 최대 960px · JPEG 품질 0.72 압축 ~50~90KB)
+     · 붙인 폰: IndexedDB(즉시 · 오프라인) + photo_items(다른 폰 실시간) 이중 저장
+     · 다른 폰: onSnapshot 으로 받아 PHOTOS[pk] 에 합치고 1번 탭 📷 배지 · 2번 탭 콜라주 자동 갱신
+     · 삭제(사진 ✕ · 줄 ❌ · 복구 · 초기화)는 IndexedDB 와 photo_items 양쪽에서 지운다
+     ════════════════════════════════════════════════════════════════════════ */
+  var PH_CLOUD_COL = 'photo_items';
+  var PH_DEL_K = 'seori.photos.del.v1';
+  var PH_MAX_SIDE = 960;
+  var PH_JPEG_Q = 0.72;
+  var PH_SYNC = { ready: false, remote: {}, pending: {}, deleting: {}, deleted: {}, retryT: 0 };
+  function phCloudDocRef(id){ return CL.fs.doc.apply(null, [CL.db].concat(SHOP, [PH_CLOUD_COL, String(id)])); }
+  function phDelQueue(){ var q = lsJson(PH_DEL_K, []); return Array.isArray(q) ? q : []; }
+  function phDelQueueSave(q){ try { lsSet(PH_DEL_K, JSON.stringify(q)); } catch (e) {} }
+  function phDelQueueAdd(id){ var q = phDelQueue(); if (q.indexOf(id) < 0){ q.push(id); phDelQueueSave(q); } }
+  function phDelQueueRemove(id){ phDelQueueSave(phDelQueue().filter(function(x){ return x !== id; })); }
+  function phNewId(){
+    PH_SEQ = (PH_SEQ + 1) % 100000;
+    return 'ph' + Date.now().toString(36) + '_' + PH_SEQ + Math.random().toString(36).slice(2, 6);
+  }
+  /* 사진 → 최대 960px · JPEG 품질 0.72 dataUrl */
+  function phCompressFile(file){
+    return new Promise(function(res, rej){
+      var url = null;
+      try {
+        url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function(){
+          try {
+            var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+            if (!w || !h){ try { URL.revokeObjectURL(url); } catch (e) {} rej(new Error('이미지 크기 없음')); return; }
+            var s = Math.min(1, PH_MAX_SIDE / Math.max(w, h));
+            var cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(h * s));
+            var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+            var ctx = cv.getContext('2d');
+            ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, cw, ch);
+            ctx.drawImage(img, 0, 0, cw, ch);
+            var dataUrl = cv.toDataURL('image/jpeg', PH_JPEG_Q);
+            try { URL.revokeObjectURL(url); } catch (e) {}
+            if (!/^data:image\/jpeg/i.test(dataUrl)){ rej(new Error('사진을 압축하지 못했어요')); return; }
+            res({ dataUrl: dataUrl, w: cw, h: ch });
+          } catch (e){ try { URL.revokeObjectURL(url); } catch (e2) {} rej(e); }
+        };
+        img.onerror = function(){ try { URL.revokeObjectURL(url); } catch (e) {} rej(new Error('사진을 읽지 못했어요')); };
+        img.src = url;
+      } catch (e){ try { if (url) URL.revokeObjectURL(url); } catch (e2) {} rej(e); }
+    });
+  }
+  function dataUrlToBlob(dataUrl){
+    try {
+      var parts = String(dataUrl || '').split(',');
+      if (parts.length < 2) return null;
+      var m = /^data:([^;]+)/i.exec(parts[0]);
+      var type = m ? m[1] : 'image/jpeg';
+      var bin = atob(parts[1]);
+      var arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: type });
+    } catch (e){ return null; }
+  }
+  function blobExtOf(type){
+    var t = String(type || '').toLowerCase();
+    if (t.indexOf('png') >= 0) return 'png';
+    if (t.indexOf('webp') >= 0) return 'webp';
+    if (t.indexOf('gif') >= 0) return 'gif';
+    return 'jpg';
+  }
+  /* 사진 1장 → Blob (로컬 원본 File 우선 · 없으면 dataUrl/blob URL) */
+  function itemBlobOf(p){
+    return new Promise(function(res){
+      try {
+        if (!p){ res(null); return; }
+        if (p.file && typeof Blob !== 'undefined' && p.file instanceof Blob){ res(p.file); return; }
+        if (p.dataUrl){ res(dataUrlToBlob(p.dataUrl)); return; }
+        if (p.url && /^blob:/.test(p.url)){
+          fetch(p.url).then(function(r){ return r.blob(); }).then(res, function(){ res(null); });
+          return;
+        }
+        res(null);
+      } catch (e){ res(null); }
+    });
+  }
+  function makePhotoItem(file, extra){
+    var item = { id: phNewId(), url: URL.createObjectURL(file), file: file,
+                 createdAt: Date.now(), fileName: String((file && file.name) || ''), pendingUpload: true };
+    if (extra) Object.keys(extra).forEach(function(k){
+      if (extra[k] !== undefined && extra[k] !== null && extra[k] !== '') item[k] = extra[k];
+    });
+    return item;
+  }
+  function phCloudDocOf(item, pk){
+    var en = item && item.entryNo;
+    return {
+      id: String(item.id),
+      pk: String(pk),
+      entryNo: (en !== undefined && en !== null && en !== '' && isFinite(Number(en))) ? Number(en) : null,
+      entryId: String((item && item.entryId) || ''),
+      entryKey: String((item && item.entryKey) || ''),
+      name: String((item && item.custName) || ''),
+      fileName: String(((item && item.file && item.file.name) || (item && item.fileName) || '')),
+      dataUrl: String((item && item.dataUrl) || ''),
+      createdAt: Number(item && item.createdAt) || Date.now(),
+      updatedAt: Date.now()
+    };
+  }
+  /* 사진 1장을 Firestore photo_items/{id} 로 올린다 */
+  function phCloudUpload(item, pk){
+    if (MOCK || !item || !item.id || !item.dataUrl) return Promise.resolve(false);
+    var id = String(item.id);
+    if (PH_SYNC.deleted[id]) return Promise.resolve(false);
+    if (!CL.on || !CL.fs || !CL.db || navigator.onLine === false){ item.pendingUpload = true; return Promise.resolve(false); }
+    PH_SYNC.pending[id] = true;
+    var doc = phCloudDocOf(item, pk);
+    return CL.fs.setDoc(phCloudDocRef(id), doc, { merge: true }).then(function(){
+      delete PH_SYNC.pending[id];
+      if (PH_SYNC.deleted[id]){ phCloudFlushDeletes(); return false; }   /* 올리는 사이 지웠으면 다시 지운다 */
+      item.synced = true;
+      item.pendingUpload = false;
+      if (!PH_SYNC.remote[id]) PH_SYNC.remote[id] = doc;
+      phPersistKeys(pk);
+      return true;
+    }).catch(function(e){
+      delete PH_SYNC.pending[id];
+      item.pendingUpload = true;
+      console.warn('[photo cloud] upload', e && e.message);
+      phCloudRetrySoon();
+      return false;
+    });
+  }
+  function phCloudRetrySoon(){
+    if (PH_SYNC.retryT) return;
+    PH_SYNC.retryT = setTimeout(function(){
+      PH_SYNC.retryT = 0;
+      if (CL.on && navigator.onLine !== false){ phCloudFlushDeletes(); photoReconcileLocal(); photoResumePending(); }
+    }, 12000);
+  }
+  function phCloudFlushDeletes(){
+    if (MOCK || !CL.on || !CL.fs || !CL.db || navigator.onLine === false) return;
+    phDelQueue().forEach(function(id){
+      if (PH_SYNC.deleting[id]) return;
+      PH_SYNC.deleting[id] = true;
+      CL.fs.deleteDoc(phCloudDocRef(id)).then(function(){
+        delete PH_SYNC.deleting[id];
+        phDelQueueRemove(id);
+        delete PH_SYNC.deleted[id];
+        delete PH_SYNC.remote[id];
+      }, function(e){
+        delete PH_SYNC.deleting[id];
+        console.warn('[photo cloud] delete', e && e.message);
+        phCloudRetrySoon();
+      });
+    });
+  }
+  function phCloudDeleteItem(item){
+    if (MOCK || !item || !item.id) return;
+    var id = String(item.id);
+    if (PH_SYNC.deleted[id]) return;
+    PH_SYNC.deleted[id] = Date.now();
+    delete PH_SYNC.pending[id];
+    delete PH_SYNC.remote[id];
+    phDelQueueAdd(id);
+    phCloudFlushDeletes();
+  }
+  function phCloudDeleteItems(items){ (items || []).forEach(phCloudDeleteItem); }
+  /* 첫 줄이 지워져 보관 키(pk)가 바뀐 사진들 → Firestore 문서의 pk 도 새 키로 옮긴다 */
+  function phCloudRekey(items, newPk){
+    if (MOCK || !newPk) return;
+    var list = (items || []).filter(function(p){ return p && p.id && p.dataUrl && !PH_SYNC.deleted[p.id]; });
+    list.forEach(function(p){
+      p.pendingUpload = true;
+      if (CL.on && CL.fs && CL.db && navigator.onLine !== false) phCloudUpload(p, newPk);
+    });
+    if (list.length) phPersistKeys(newPk);
+  }
+  function removePhotoItemLocal(id){
+    Object.keys(PHOTOS).forEach(function(pk){
+      var list = PHOTOS[pk] || [];
+      var hit = false;
+      for (var i = list.length - 1; i >= 0; i--){
+        if (list[i] && list[i].id === id){
+          revokeBlobUrl(list[i].url);
+          list.splice(i, 1);
+          hit = true;
+        }
+      }
+      if (hit){ colInvalidate(pk); phPersistKeys(pk); }
+    });
+  }
+  /* 서버 스냅샷과 이 폰 사진 대조 — 서버에 없으면 올리고, 서버에서 지운(synced) 사진은 지운다 */
+  function photoReconcileLocal(){
+    if (MOCK || !CL.on || !CL.fs || !CL.db || !PH_SYNC.ready) return;
+    Object.keys(PHOTOS).forEach(function(pk){
+      (PHOTOS[pk] || []).forEach(function(item){
+        if (!item || !item.id) return;
+        var id = String(item.id);
+        if (PH_SYNC.deleted[id]){ phCloudFlushDeletes(); return; }
+        var doc = PH_SYNC.remote[id];
+        if (doc){
+          if (!item.synced){ item.synced = true; phPersistKeys(pk); }
+          if (item.pendingUpload){ item.pendingUpload = false; phPersistKeys(pk); }
+          if (doc.pk && String(doc.pk) !== pk && !PH_SYNC.pending[id]){ item.pendingUpload = true; phCloudUpload(item, pk); }
+          return;
+        }
+        if (PH_SYNC.pending[id]) return;
+        if (item.synced && !item.pendingUpload){ removePhotoItemLocal(id); return; }   /* 다른 폰에서 지운 사진 */
+        if (item.dataUrl){ item.pendingUpload = true; phCloudUpload(item, pk); }
+        else if (item.file){ photoCompressAndUpload([item], pk); }
+      });
+    });
+  }
+  /* 아직 서버에 없는 내 사진을 올린다 (오프라인 생성 · 복원 뒤) */
+  function photoResumePending(){
+    if (MOCK || !CL.on || !CL.fs || !CL.db || navigator.onLine === false) return;
+    Object.keys(PHOTOS).forEach(function(pk){
+      (PHOTOS[pk] || []).forEach(function(item){
+        if (!item || !item.id) return;
+        var id = String(item.id);
+        if (PH_SYNC.deleted[id] || PH_SYNC.pending[id] || !item.dataUrl && !item.file) return;
+        var rem = PH_SYNC.remote[id];
+        if (rem){
+          if (!item.synced) item.synced = true;
+          if (rem.pk && String(rem.pk) !== pk) phCloudUpload(item, pk);   /* 키가 바뀐 사진 */
+          return;
+        }
+        if (item.synced && !item.pendingUpload) return;    /* 서버에서 지워진 것 — 스냅샷 대조에서 정리 */
+        if (item.dataUrl){ item.pendingUpload = true; phCloudUpload(item, pk); }
+        else if (item.file){ photoCompressAndUpload([item], pk); }
+      });
+    });
+  }
+  /* 사진 파일 → 960px·JPEG 0.72 압축 → IndexedDB 갱신 → Firestore 업로드 */
+  function photoCompressAndUpload(items, pk){
+    (items || []).forEach(function(item){
+      if (!item || !item.id || !item.file) return;
+      if (PH_SYNC.deleted[item.id]) return;
+      phCompressFile(item.file).then(function(res){
+        if (PH_SYNC.deleted[item.id]) return;
+        item.dataUrl = res.dataUrl;
+        item.pendingUpload = true;
+        item.w = res.w; item.h = res.h;
+        phPersistKeys(pk);                       /* 압축본을 IndexedDB 에도 저장 */
+        if (MOCK) return;
+        if (CL.on && CL.fs && CL.db && navigator.onLine !== false) return phCloudUpload(item, pk);
+      }, function(e){
+        console.warn('[photo compress]', e && e.message);
+      });
+    });
+  }
+  /* 서버 photo_items 실시간 구독 → 다른 폰 사진을 PHOTOS[pk] 에 반영 */
+  function photoWatch(){
+    if (MOCK || !CL.fs || !CL.db) return;
+    var fs = CL.fs;
+    var col = fs.collection.apply(null, [CL.db].concat(SHOP, [PH_CLOUD_COL]));
+    var un = fs.onSnapshot(fs.query(col), function(qs){
+      if (!qs) return;
+      var fromCache = !!(qs.metadata && qs.metadata.fromCache);
+      var remote = {};
+      qs.forEach(function(d){ remote[d.id] = d.data() || {}; });
+      applyPhotoRemote(remote, fromCache);
+    }, function(e){ warnOnce(e, 'watch photo_items'); });
+    CL.unsubs.push(un);
+  }
+  function applyPhotoRemote(remote, fromCache){
+    if (!fromCache) PH_SYNC.ready = true;
+    PH_SYNC.remote = remote || {};
+    var idx = {};
+    Object.keys(PHOTOS).forEach(function(pk){
+      (PHOTOS[pk] || []).forEach(function(p){ if (p && p.id) idx[p.id] = { item: p, pk: pk }; });
+    });
+    var touched = {}, changed = false;
+
+    Object.keys(idx).forEach(function(id){
+      var loc = idx[id], item = loc.item, pk = loc.pk;
+      if (PH_SYNC.deleted[id]){ phCloudFlushDeletes(); return; }
+      var doc = PH_SYNC.remote[id];
+      if (doc){
+        var dirty = false;
+        if (!item.synced){ item.synced = true; dirty = true; }
+        if (item.pendingUpload && !PH_SYNC.pending[id] && String(doc.pk || '') === pk){ item.pendingUpload = false; dirty = true; }
+        if (!item.dataUrl && doc.dataUrl){ item.dataUrl = String(doc.dataUrl); dirty = true; if (!item.file) item.url = item.dataUrl; }
+        if (!item.entryId && doc.entryId){ item.entryId = String(doc.entryId); dirty = true; }
+        if (!item.entryKey && doc.entryKey){ item.entryKey = String(doc.entryKey); dirty = true; }
+        if ((item.entryNo === undefined || item.entryNo === null) && doc.entryNo !== undefined && doc.entryNo !== null && doc.entryNo !== ''){ item.entryNo = doc.entryNo; dirty = true; }
+        if (doc.pk && String(doc.pk) !== pk && item.dataUrl && !PH_SYNC.pending[id]){
+          item.pendingUpload = true;
+          phCloudUpload(item, pk);
+          dirty = true;
+        }
+        if (dirty){ touched[pk] = true; changed = true; }
+        return;
+      }
+      if (fromCache) return;
+      if (PH_SYNC.pending[id]) return;
+      if (item.synced && !item.pendingUpload){ removePhotoItemLocal(id); changed = true; return; }
+      if (item.dataUrl){ item.pendingUpload = true; phCloudUpload(item, pk); }
+      else if (item.file){ photoCompressAndUpload([item], pk); }
+    });
+
+    Object.keys(PH_SYNC.remote).forEach(function(id){
+      if (PH_SYNC.deleted[id]){ phCloudFlushDeletes(); return; }
+      if (idx[id]) return;
+      var doc = PH_SYNC.remote[id] || {};
+      if (!doc.dataUrl || !doc.pk) return;
+      var pk = String(doc.pk);
+      var item = {
+        id: id, url: String(doc.dataUrl), file: null, dataUrl: String(doc.dataUrl),
+        createdAt: Number(doc.createdAt) || 0, synced: true, remote: true,
+        custName: String(doc.name || ''), fileName: String(doc.fileName || '')
+      };
+      if (doc.entryNo !== undefined && doc.entryNo !== null && doc.entryNo !== '') item.entryNo = Number(doc.entryNo);
+      if (doc.entryId) item.entryId = String(doc.entryId);
+      if (doc.entryKey) item.entryKey = String(doc.entryKey);
+      if (!PHOTOS[pk]) PHOTOS[pk] = [];
+      PHOTOS[pk].push(item);
+      touched[pk] = true; changed = true;
+    });
+
+    Object.keys(touched).forEach(function(pk){
+      phSort(PHOTOS[pk] || []);
+      colInvalidate(pk);
+      phPersistKeys(pk);
+    });
+    if (changed){
+      renderToday();
+      if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+      else dirty.statement = true;
+      uiReapplyBootScroll();
+    }
+  }
+  /* ════════════════════════════════════════════════════════════════════════
+     v22 — 🤖 AI대행발송 요청 큐 (Firestore `shops/seori/ai_send_queue/{id}`)
+     · 문서: { key: photoKey, date, name, tiktok, kakao, text, total, subtotal, shipFee,
+               count, photoCount, status: 'requested' | 'sent', requestedAt, updatedAt }
+     · 피클(AI)이 status 를 'sent' 로 바꾸면 모든 폰 화면이 ✅ AI대행 발송완료 로 실시간 반영
+     ════════════════════════════════════════════════════════════════════════ */
+  var AI_COL = 'ai_send_queue';
+  var AIQ = { items: {}, ready: false };
+  function aiDocIdOf(pk){
+    var s = String(pk || '');
+    try {
+      var b = btoa(unescape(encodeURIComponent(s)));
+      return 'q' + b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch (e){ return 'q' + s.replace(/[^0-9A-Za-z_-]/g, '_'); }
+  }
+  function aiDocRef(id){ return CL.fs.doc.apply(null, [CL.db].concat(SHOP, [AI_COL, String(id)])); }
+  function aiReqOfPk(pk){ return AIQ.items[aiDocIdOf(pk)] || null; }
+  function aiFmtTime(ts){
+    var n = Number(ts) || 0;
+    if (!n) return '';
+    var d = new Date(n), h = d.getHours(), m = d.getMinutes();
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+  }
+  function aiPayloadOf(g, pk, dateStr){
+    var n = (PHOTOS[pk] || []).length;
+    return {
+      key: pk,
+      date: dateStr,
+      name: g.name || '',
+      tiktok: g.tiktok || '',
+      kakao: g.kakao || '',
+      text: statementText(g, dateStr),
+      total: depositOf(g.total),
+      subtotal: g.total,
+      shipFee: shipFeeOf(g.total),
+      count: g.count,
+      photoCount: n,
+      status: 'requested',
+      requestedAt: Date.now(),
+      updatedAt: Date.now()
+    };
+  }
+  function aiCloudConnected(){ return !MOCK && CL.on && CL.fs && CL.db && navigator.onLine !== false; }
+  function aiRequest(g, pk){
+    var id = aiDocIdOf(pk);
+    var ex = AIQ.items[id];
+    if (ex){
+      if (String(ex.status || 'requested') === 'sent'){ toast('✅ 이미 AI대행 발송완료된 정산서예요'); return; }
+      aiAskCancel(g, pk);
+      return;
+    }
+    if (!aiCloudConnected()){
+      toast('📴 지금은 클라우드에 연결되지 않아 AI대행 요청을 보낼 수 없어요 · 연결되면 다시 눌러 주세요');
+      return;
+    }
+    var dateStr = ($('#stmtDate') && $('#stmtDate').value) || TODAY();
+    var payload = aiPayloadOf(g, pk, dateStr);
+    AIQ.items[id] = payload;                     /* 즉시 ⏳ AI대행 요청됨 으로 */
+    if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+    else dirty.statement = true;
+    CL.fs.setDoc(aiDocRef(id), payload, { merge: true }).then(function(){
+      if (AIQ.items[id] && AIQ.items[id].requestedAt === payload.requestedAt) AIQ.items[id].status = 'requested';
+      toast('🤖 AI대행발송을 요청했어요 · AI가 카톡 1:1로 보내 드려요');
+    }).catch(function(e){
+      console.warn('[ai queue] request', e && e.message);
+      if (AIQ.items[id] && AIQ.items[id].requestedAt === payload.requestedAt) delete AIQ.items[id];
+      if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+      toast('⚠️ AI대행 요청을 보내지 못했어요 · 연결을 확인하고 다시 눌러 주세요');
+    });
+  }
+  function aiAskCancel(g, pk){
+    openConfirm({
+      icon: '🤖',
+      title: 'AI대행발송 요청을 취소할까요?',
+      body: '<b>' + esc(g.name || '손님') + '</b> 님 정산서의 AI대행발송 요청을 취소해요.',
+      okLabel: '확인 — 요청 취소',
+      okClass: 'danger',
+      onOk: function(){ aiCancel(g, pk); }
+    });
+  }
+  function aiCancel(g, pk){
+    var id = aiDocIdOf(pk);
+    if (!AIQ.items[id]) return;
+    if (!aiCloudConnected()){
+      toast('📴 지금은 클라우드에 연결되지 않아 요청을 취소할 수 없어요 · 연결되면 다시 눌러 주세요');
+      return;
+    }
+    var prev = AIQ.items[id];
+    delete AIQ.items[id];
+    if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+    else dirty.statement = true;
+    CL.fs.deleteDoc(aiDocRef(id)).then(function(){
+      toast('AI대행발송 요청을 취소했어요');
+    }).catch(function(e){
+      console.warn('[ai queue] cancel', e && e.message);
+      AIQ.items[id] = prev;
+      if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+      toast('⚠️ AI대행 요청을 취소하지 못했어요 · 연결을 확인하고 다시 눌러 주세요');
+    });
+  }
+  function aiWatch(){
+    if (MOCK || !CL.fs || !CL.db) return;
+    var fs = CL.fs;
+    var col = fs.collection.apply(null, [CL.db].concat(SHOP, [AI_COL]));
+    var un = fs.onSnapshot(fs.query(col), function(qs){
+      if (!qs) return;
+      var items = {};
+      qs.forEach(function(d){ var v = d.data() || {}; v._id = d.id; items[d.id] = v; });
+      AIQ.items = items; AIQ.ready = true;
+      if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+      updateAiBanner();
+    }, function(e){ warnOnce(e, 'watch ai_send_queue'); });
+    CL.unsubs.push(un);
   }
   /* ── v18: 사진 보관·정리 도우미 ──────────────────────────────────────────
      · 사진 키는 그 손님 그룹의 첫 판매 줄 id(g.key) — 이름을 고쳐도 따라온다
@@ -4547,9 +5074,14 @@
      · 초기화(진짜 비우기) 때 이번 화면 사진 메모리(PHOTOS·PH_OPEN·COLLAGE)와
        IndexedDB 사진(v19)을 함께 비운다 */
   function clearSessionPhotos(){
+    var allItems = [];
     Object.keys(PHOTOS).forEach(function(pk){
-      (PHOTOS[pk] || []).forEach(function(p){ revokeBlobUrl(p && p.url); });
+      (PHOTOS[pk] || []).forEach(function(p){
+        allItems.push(p);
+        revokeBlobUrl(p && p.url);
+      });
     });
+    phCloudDeleteItems(allItems);                /* v22: Firestore photo_items 도 함께 삭제 */
     Object.keys(COLLAGE).forEach(function(pk){ var c = COLLAGE[pk]; if (c) revokeBlobUrl(c.url); });
     PHOTOS = {}; PH_OPEN = {}; COLLAGE = {}; COL_SEQ = {};
     phClearIDB();                                /* v19: IndexedDB 사진도 함께 비운다 */
@@ -4584,9 +5116,9 @@
     if (!de) return;
     var date = de.date || TODAY();
     var list = oldPk ? (PHOTOS[oldPk] || []) : [];
-    var kept = [];
+    var kept = [], removed = [];
     list.forEach(function(p){
-      if (p && p.entryId === de.id) revokeBlobUrl(p.url);
+      if (p && p.entryId === de.id){ removed.push(p); revokeBlobUrl(p.url); }
       else kept.push(p);
     });
     var wasOpen = oldPk ? !!PH_OPEN[oldPk] : false;
@@ -4601,6 +5133,7 @@
       kept.forEach(function(p){ revokeBlobUrl(p && p.url); });
       if (newPk && newPk !== oldPk){ delete PHOTOS[newPk]; delete PH_OPEN[newPk]; colInvalidate(newPk); }
       phPersistKeys(oldPk, newPk);               /* v19: 지운 사진을 IndexedDB 에서도 정리 */
+      phCloudDeleteItems(removed.concat(kept));  /* v22: Firestore photo_items 도 삭제 */
       return;
     }
     PHOTOS[newPk] = kept;
@@ -4608,6 +5141,8 @@
     if (wasOpen) PH_OPEN[newPk] = true;
     colInvalidate(newPk);
     phPersistKeys(oldPk, newPk);                 /* v19: 옛 키 삭제 · 새 키 저장 */
+    phCloudDeleteItems(removed);                 /* v22: 줄에 묶여 지운 사진은 서버에서도 삭제 */
+    if (newPk !== oldPk) phCloudRekey(kept, newPk);   /* v22: 남은 사진의 pk 를 새 키로 옮긴다 */
   }
   /* 복구(대체) 전에 이 날짜의 사진 버킷을 기억해 둔다 — 복구 뒤 같은 손님에게 다시 이어 준다 */
   function photoBucketsOn(ds){
@@ -4638,7 +5173,7 @@
           if ((o.t && t && o.t === t) || (o.k && k && o.k === k)){ target = pk; break; }
         }
       }
-      var kept = [];
+      var kept = [], dropped = [];
       o.items.forEach(function(p){
         if (!p) return;
         if (p.entryId){
@@ -4650,7 +5185,7 @@
             }
             if (e) p.entryId = e.id;
           }
-          if (!e){ revokeBlobUrl(p.url); return; }   /* 없는 줄에 묶인 사진 — 없는 번호 배지를 남기지 않는다 */
+          if (!e){ revokeBlobUrl(p.url); dropped.push(p); return; }   /* 없는 줄에 묶인 사진 — 없는 번호 배지를 남기지 않는다 */
           p.entryNo = Number(e.no) || p.entryNo;
         }
         kept.push(p);
@@ -4658,6 +5193,7 @@
       if (alive[o.pk]){ delete PHOTOS[o.pk]; delete PH_OPEN[o.pk]; colInvalidate(o.pk); }
       if (!target || !kept.length){
         kept.forEach(function(p){ revokeBlobUrl(p && p.url); });
+        phCloudDeleteItems(dropped.concat(kept));   /* v22: Firestore photo_items 도 삭제 */
         return;
       }
       claimed[target] = true;
@@ -4666,6 +5202,8 @@
       PHOTOS[target] = kept;
       phSort(PHOTOS[target]);
       colInvalidate(target);
+      phCloudDeleteItems(dropped);                  /* v22 */
+      if (target !== o.pk) phCloudRekey(kept, target);   /* v22: pk 가 바뀐 사진 옮기기 */
     });
     phPersistKeys.apply(null, touched);          /* v19: 복구로 다시 이은 사진을 IndexedDB 에 반영 */
   }
@@ -4685,7 +5223,10 @@
     list.sort(function(a, b){
       var an = phNoOf(a), bn = phNoOf(b);
       if (an !== bn) return an - bn;
-      return 0;                                 /* stable — 같은 번호·번호 없는 사진은 찍은 순서 그대로 */
+      /* v22: 다른 폰에서 받은 사진도 같은 순서가 되도록 찍은 시각(createdAt) 순 — 같으면 원래 순서 그대로 */
+      var ac = Number(a && a.createdAt) || 0, bc = Number(b && b.createdAt) || 0;
+      if (ac && bc && ac !== bc) return ac - bc;
+      return 0;
     });
     return list;
   }
@@ -4976,11 +5517,60 @@
         + '<input type="file" class="photo-in pick" accept="image/*" multiple hidden aria-hidden="true" tabindex="-1">'
       + '</div>'
       + '</div>'
-      + '<div class="sendrow">'
-        + '<button type="button" class="btn copy" data-act="copy-stmt" title="정산서 글만 복사">📋 복사</button>'
-        + '<button type="button" class="btn share" data-act="share-stmt" title="정산서 글과 사진을 카톡 등으로 한 번에 보내기">📤 공유'
-          + (n ? ' <span class="n">(' + n + '장)</span>' : '') + '</button>'
+      + sendRowHtml(g, n);                        /* v22: ⚡ 원클릭전송 | 🤖 AI대행발송 */
+  }
+  /* ── v22: 전송줄 · 🤖 AI대행발송 상태 표시 ─────────────────────────────── */
+  function aiReqStripHtml(g, rq){
+    if (!rq) return '';
+    if (String(rq.status || 'requested') === 'sent'){
+      return '<div class="aiq ok" data-act="ai-box">'
+        + '<div class="aiq-txt">'
+          + '<span class="aiq-l1">✅ ' + esc(aiFmtTime(rq.sentAt || rq.updatedAt || rq.requestedAt)) + ' 발송완료</span>'
+          + '<span class="aiq-l2">AI가 카톡 채널 1:1로 정산서를 보내 드렸어요</span>'
+        + '</div>'
       + '</div>';
+    }
+    return '<div class="aiq" data-act="ai-box">'
+      + '<div class="aiq-txt">'
+        + '<span class="aiq-l1">' + esc(aiFmtTime(rq.requestedAt)) + ' 요청 · AI가 카톡 1:1로 보내 드려요</span>'
+        + '<span class="aiq-l2">보낸 뒤 <b>✅ AI대행 발송완료</b>로 바뀌어요</span>'
+      + '</div>'
+      + '<button type="button" class="aiq-cancel" data-act="ai-cancel" title="AI대행발송 요청 취소"'
+        + ' aria-label="' + esc(g.name) + ' AI대행발송 요청 취소">취소</button>'
+    + '</div>';
+  }
+  function sendRowHtml(g, n){
+    var pk = photoKeyOf(g);
+    var rq = aiReqOfPk(pk);
+    var st = rq ? String(rq.status || 'requested') : '';
+    var aiBtn;
+    if (st === 'sent'){
+      aiBtn = '<button type="button" class="btn ai-send done" data-act="ai-send" aria-pressed="true" title="AI대행 발송완료">✅ AI대행 발송완료</button>';
+    } else if (rq){
+      aiBtn = '<button type="button" class="btn ai-send on" data-act="ai-send" aria-pressed="true" title="AI대행발송 요청됨 — 다시 누르면 요청 취소">⏳ AI대행 요청됨</button>';
+    } else {
+      aiBtn = '<button type="button" class="btn ai-send" data-act="ai-send" title="AI가 카톡 채널 1:1로 정산서를 대신 보내 달라고 요청">🤖 AI대행발송</button>';
+    }
+    return '<div class="sendrow">'
+      + '<button type="button" class="btn oneclick" data-act="oneclick-send" title="정산서 글 복사 + 사진 1장 저장 + 카카오비즈니스 파트너센터 열기">⚡ 원클릭전송</button>'
+      + aiBtn
+      + '</div>'
+      + aiReqStripHtml(g, rq);
+  }
+  function updateAiBanner(){
+    var el = $('#aiBanner');
+    if (!el) return;
+    var pend = [], k;
+    for (k in AIQ.items){
+      var r = AIQ.items[k];
+      if (r && String(r.status || 'requested') !== 'sent') pend.push(r);
+    }
+    if (!pend.length){ el.hidden = true; return; }
+    var who = pend.length === 1 ? (pend[0].name || '손님') : ((pend[0].name || '손님') + ' 외 ' + (pend.length - 1) + '명');
+    var t = $('#aiBannerTitle'), s = $('#aiBannerSub');
+    if (t) t.textContent = 'AI대행발송 요청 ' + pend.length + '건 · ' + who;
+    if (s) s.textContent = 'AI가 카톡 채널 1:1로 정산서를 보내 드려요';
+    el.hidden = false;
   }
   function statementFilesOf(g, list){
     var out = [];
@@ -5036,6 +5626,80 @@
     } catch (e) { toast('공유를 열지 못했어요 · 📋 복사로 보내 주세요'); }
   }
 
+  /* ══════════════════════════════════════════════════════════════════════
+     ⚡ v22 원클릭전송 — ① 정산서 글 복사 → ② 사진 1장 저장(2장 이상은 콜라주) → ③ 카카오비즈니스 파트너센터 열기
+     · 사진이 없으면 ① → ③ 만
+     · 팝업이 막히면(window.open 이 null) 링크 토스트로 바로 열 수 있게 한다
+     ══════════════════════════════════════════════════════════════════════ */
+  var BIZ_URL = 'https://business.kakao.com';
+  function safeFileNameOf(name){ return String(name || '손님').replace(/[\\/:*?"<>|]/g, '_'); }
+  function downloadBlobFile(blob, filename){
+    return new Promise(function(res){
+      try {
+        var url = null, revoke = false;
+        if (typeof blob === 'string'){ url = blob; }
+        else if (blob && typeof Blob !== 'undefined' && blob instanceof Blob){ url = URL.createObjectURL(blob); revoke = true; }
+        if (!url){ res(false); return; }
+        var a = document.createElement('a');
+        a.href = url; a.download = filename || '정산서_사진.jpg'; a.rel = 'noopener';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function(){
+          try { a.remove(); } catch (e) {}
+          if (revoke){ try { URL.revokeObjectURL(url); } catch (e) {} }
+        }, 1500);
+        res(true);
+      } catch (e){ res(false); }
+    });
+  }
+  function oneClickSend(g, btn){
+    if (btn && btn._busy) return;
+    if (btn) btn._busy = true;
+    var dateStr = ($('#stmtDate') && $('#stmtDate').value) || TODAY();
+    var txt = statementText(g, dateStr);
+    var list = phList(g).slice();
+    var n = list.length;
+    var result = { copied: false, saved: false, err: '' };
+    function done(){
+      if (btn) btn._busy = false;
+      var opened = null;
+      try { opened = window.open(BIZ_URL, '_blank', 'noopener'); } catch (e) { opened = null; }
+      var msg;
+      if (n > 0 && result.saved && result.copied) msg = '📋 글 복사 + 사진 저장 완료! 비즈파트너 채팅방에 붙여넣기 하세요';
+      else if (n > 0 && result.saved && !result.copied) msg = '💾 사진 저장 완료! 글 복사가 안 됐어요 — 정산서를 직접 복사해 주세요';
+      else if (n > 0 && !result.saved) msg = result.copied ? '📋 글 복사 완료! 사진 저장은 실패했어요 — 사진을 직접 첨부해 주세요' : '복사·사진 저장이 안 됐어요 — 다시 한 번 눌러 주세요';
+      else if (result.copied) msg = '📋 글 복사 완료! 비즈파트너 채팅방에 붙여넣기 하세요';
+      else msg = '복사가 안 됐어요 — 다시 한 번 눌러 주세요';
+      if (!opened){
+        /* window.open(..., 'noopener') 은 탭이 열려도 null 을 돌려준다 — 안 열렸으면 눌러서 열 수 있게 링크를 함께 띄운다 */
+        toastLinkToast(msg, BIZ_URL, '👉 비즈파트너 열기');
+      } else {
+        toast(msg);
+      }
+    }
+    copyText(txt).then(function(ok){
+      result.copied = !!ok;
+      if (!n) return null;
+      if (n >= 2){
+        var ex = collageOf(g);
+        var job = ex ? Promise.resolve(ex) : buildCollage(g).catch(function(err){ result.err = (err && err.message) || ''; return null; });
+        return job.then(function(c){
+          if (!c){ result.err = result.err || '합치지 못했어요'; return; }
+          var fname = c.name || ('정산서_' + safeFileNameOf(g.name) + '_합본.png');
+          return downloadBlobFile(c.blob, fname).then(function(ok2){ result.saved = !!ok2; });
+        });
+      }
+      return itemBlobOf(list[0]).then(function(bl){
+        if (!bl){ result.err = '사진을 읽지 못했어요'; return; }
+        var ext = blobExtOf(bl.type || (list[0].file && list[0].file.type) || '');
+        var no = phNoOf(list[0]);
+        var fname = '정산서_' + safeFileNameOf(g.name) + (no !== Infinity ? ('_' + no + '번') : '') + '.' + ext;
+        return downloadBlobFile(bl, fname).then(function(ok2){ result.saved = !!ok2; });
+      });
+    }, function(){ result.copied = false; }).then(done, done);
+  }
+
   var stmtQuery = '';   /* 🔍 v20: 2번 탭 개인정산서 검색어 (이름 · 틱톡 · 카톡) */
   function stmtHit(g, q){
     return ((g.tiktok || '') + ' ' + (g.kakao || '') + ' ' + (g.name || '')).toLowerCase().indexOf(q) !== -1;
@@ -5065,6 +5729,7 @@
       box.innerHTML = (q && allGroups.length)
         ? '<div class="empty"><b>🔍</b>찾는 손님이 없어요.<br>손님 이름·틱톡·카톡을 다시 확인해 주세요.</div>'
         : '<div class="empty"><b>🧾</b>' + esc(prettyDate(date)) + '에는<br>판매 내역이 없어요.</div>';
+      updateAiBanner();                           /* v22 */
       return;
     }
 
@@ -5088,9 +5753,10 @@
         + '<div class="stmt-ship' + (fee ? '' : ' free') + '"><span>📦 택배비</span><b>'
           + (fee ? ('+ ' + won(fee)) : '무료배송 (0원)') + '</b></div>'
         + '<div class="stmt-total final"><span>최종 입금액</span><b>' + won(depositOf(g.total)) + '</b></div>'
-        + photoBoxHtml(g)                           /* v12 (#25127 · #25139 · #25234): 접었다 펴는 사진 추가 + 📋 복사 | 📤 공유 */
+        + photoBoxHtml(g)                           /* v22: 접었다 펴는 사진 추가 + ⚡ 원클릭전송 | 🤖 AI대행발송 */
         + '</article>';
     }).join('');
+    updateAiBanner();                             /* v22: AI대행발송 요청 배너 */
   }
 
   function stmtGroupByKey(key){
@@ -5126,8 +5792,10 @@
       var list = phList(g);
       for (var j = list.length - 1; j >= 0; j--){
         if (list[j].id === pid){
-          if (list[j].url && /^blob:/.test(list[j].url)){ try { URL.revokeObjectURL(list[j].url); } catch (e) {} }
+          var removedPh = list[j];
+          if (removedPh.url && /^blob:/.test(removedPh.url)){ try { URL.revokeObjectURL(removedPh.url); } catch (e) {} }
           list.splice(j, 1);
+          phCloudDeleteItem(removedPh);            /* v22: Firestore photo_items 에서도 삭제 */
         }
       }
       colInvalidate(pk);                           /* v13: 사진이 바뀌면 합친 이미지는 다시 */
@@ -5158,6 +5826,15 @@
     if (act === 'collage-share'){ shareCollage(g); return; }
     if (act === 'copy-stmt'){ flashCopy(el, statementText(g, $('#stmtDate').value || TODAY()), '✅ 복사됨'); return; }
     if (act === 'share-stmt'){ shareStatement(g); return; }
+    /* ⚡ v22: 원클릭전송 — 글 복사 + 사진 1장(콜라주) 저장 + 비즈파트너 열기 */
+    if (act === 'oneclick-send'){ oneClickSend(g, el); return; }
+    /* 🤖 v22: AI대행발송 — 요청 · (다시 누르면) 취소 확인 */
+    if (act === 'ai-send'){ aiRequest(g, pk); return; }
+    if (act === 'ai-cancel'){
+      var rq0 = aiReqOfPk(pk);
+      if (rq0 && String(rq0.status || 'requested') !== 'sent') aiAskCancel(g, pk);
+      return;
+    }
   });
   /* 실제 파일 선택(카메라·앨범) → 그 카드 사진 목록에 차례로 붙이기 */
   $('#stmtList').addEventListener('change', function(ev){
@@ -5170,17 +5847,22 @@
     var files = Array.prototype.slice.call(inp.files || []).filter(isImageFile);
     if (!files.length) return;
     var list = phList(g);
+    var gpk = photoKeyOf(g);
+    var addedItems = [];
     files.forEach(function(f){
-      list.push({ id: 'ph' + Date.now() + '_' + (++PH_SEQ), url: URL.createObjectURL(f), file: f });
+      var it = makePhotoItem(f, { custName: g.name || '' });
+      list.push(it);
+      addedItems.push(it);
     });
     phSort(list);                              /* v13: 번호(entryNo) 오름차순 */
     inp.value = '';
-    PH_OPEN[photoKeyOf(g)] = true;             /* 사진을 붙이면 썸네일이 보이게 펴 둔다 */
-    colInvalidate(photoKeyOf(g));              /* v13: 사진이 바뀌면 합친 이미지는 다시 */
-    phPersistKeys(photoKeyOf(g));              /* v19: 붙인 사진을 IndexedDB 에 바로 저장 */
+    PH_OPEN[gpk] = true;                       /* 사진을 붙이면 썸네일이 보이게 펴 둔다 */
+    colInvalidate(gpk);                        /* v13: 사진이 바뀌면 합친 이미지는 다시 */
+    phPersistKeys(gpk);                        /* v19: 붙인 사진을 IndexedDB 에 바로 저장 */
+    photoCompressAndUpload(addedItems, gpk);   /* v22: 960px·JPEG 0.72 압축 → Firestore photo_items */
     renderStatement();
     renderToday();                             /* v13: 1번 탭 줄 배지 숫자 맞춤 */
-    toast(files.length + '장 붙였어요 · 📤 공유로 정산서와 함께 보내요');
+    toast(files.length + '장 붙였어요 · ⚡ 원클릭전송으로 정산서와 함께 보내요');
   });
 
   /* v13 (#25359): 1번 탭 줄 📷 로 찍은 사진 → 그 손님 2번 탭 정산서 사진 목록에 자동 등록 */
@@ -5196,17 +5878,21 @@
     if (!PHOTOS[pk]) PHOTOS[pk] = [];
     var eno = Number(e.no);
     var ekey = entryKeyOf(e);
+    var addedCam = [];
     files.forEach(function(f){
-      var item = { id: 'ph' + Date.now() + '_' + (++PH_SEQ), url: URL.createObjectURL(f), file: f };
-      if (isFinite(eno) && eno > 0) item.entryNo = eno;   /* v13: 그 줄의 상품 번호 — 합본 배지 `#18` · 번호순 정렬 */
-      item.entryId = e.id;                                /* v17: 번호가 바뀌어도 지금 번호로 배지·순서를 찾기 위해 */
-      item.entryKey = ekey;                               /* v18: 복구로 줄 id 가 새로 생겨도 같은 판매를 찾기 위해 */
+      var extra = { custName: g.name || '' };
+      if (isFinite(eno) && eno > 0) extra.entryNo = eno;  /* v13: 그 줄의 상품 번호 — 합본 배지 `#18` · 번호순 정렬 */
+      extra.entryId = e.id;                               /* v17: 번호가 바뀌어도 지금 번호로 배지·순서를 찾기 위해 */
+      extra.entryKey = ekey;                              /* v18: 복구로 줄 id 가 새로 생겨도 같은 판매를 찾기 위해 */
+      var item = makePhotoItem(f, extra);
       PHOTOS[pk].push(item);
+      addedCam.push(item);
     });
     phSort(PHOTOS[pk]);                        /* v13 (#25359): 상품 번호 오름차순 */
     colInvalidate(pk);
     PH_OPEN[pk] = true;
     phPersistKeys(pk);                         /* v19: 줄 📷 로 찍은 사진을 IndexedDB 에 바로 저장 */
+    photoCompressAndUpload(addedCam, pk);      /* v22: 960px·JPEG 0.72 압축 → Firestore photo_items */
     renderToday();
     dirty.statement = true;                    /* v13: 1번 탭에서 찍은 사진이 2번 탭에 보이도록 */
     if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
@@ -8177,10 +8863,22 @@
     var ct = $('#cjToast');
     if (ct) ct.classList.remove('on');    /* CJ 바 안내 토스트와 겹쳐 보이지 않게 */
     el.textContent = text;
+    el.classList.remove('link');
     el.classList.toggle('wrap', String(text || '').length > 22);
     el.classList.add('on');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ el.classList.remove('on'); }, 2200);
+  }
+  /* v22: 팝업이 차단됐을 때 — 안내 문구 + 눌러서 바로 열 수 있는 링크 토스트 */
+  function toastLinkToast(text, url, label){
+    var el = $('#toast');
+    if (!el) return;
+    var ct = $('#cjToast');
+    if (ct) ct.classList.remove('on');
+    el.innerHTML = esc(text) + ' · <a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(label || url) + '</a>';
+    el.classList.add('wrap', 'link', 'on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('on', 'link'); }, 6000);
   }
 
   /* ── 📋 카톡 아이디 복사 ──────────────────────────────────── */
@@ -8471,6 +9169,7 @@
     paintPinNote();
     /* v19: IndexedDB 에 저장해 둔 정산서 사진 복원 — 1번 탭 📷N 배지 · 2번 탭 사진/합치기 버튼 */
     phRestoreFromIDB().then(function(n){
+      photoReconcileLocal();               /* v22: 서버 스냅샷이 먼저 왔으면 여기서 대조 (아니면 스냅샷이 대조) */
       if (!n) return;
       renderToday();
       renderStatement();

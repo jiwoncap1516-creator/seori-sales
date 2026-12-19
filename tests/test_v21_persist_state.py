@@ -267,9 +267,9 @@ def main():
             # A. 정적 검사
             # ═══════════════════════════════════════════════════════════
             print("\n===== A. 정적 검사 =====")
-            ok("정적 — sw.js 캐시 seori-sales-v21 · 옛 v20~v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
-               "const CACHE = 'seori-sales-v21';" in sw
-               and all(f"seori-sales-v{n}" not in sw for n in (20, 19, 18, 17, 16, 15, 14))
+            ok("정적 — sw.js 캐시 seori-sales-v22 · 옛 v21~v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
+               "const CACHE = 'seori-sales-v22';" in sw
+               and all(f"seori-sales-v{n}" not in sw for n in (21, 20, 19, 18, 17, 16, 15, 14))
                and all((f"'./{f}?v=14'") in sw for f in
                        ["manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "icon-180.png"]), "")
             ok("정적 — v21 저장소·함수 마커 (seori.ui_state.v1 · 150ms debounce · 저장/복원/스크롤)",

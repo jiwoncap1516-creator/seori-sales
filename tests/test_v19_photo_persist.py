@@ -299,7 +299,7 @@ def card_info(page, name):
         imgSrc: img ? img.getAttribute('src') : '', imgW: img ? img.naturalWidth : 0, imgH: img ? img.naturalHeight : 0,
         toggle: t(c.querySelector('.photo-toggle')),
         open: body ? !body.hidden : false,
-        share: t(c.querySelector('[data-act="share-stmt"]')) };
+        share: t(c.querySelector('.photo-toggle')) };   /* v22: 전송줄이 ⚡ 원클릭전송|🤖 AI대행발송 으로 바뀜 — 사진 장수는 토글에 표시 */
     }""", name)
 
 
@@ -395,8 +395,8 @@ def main():
             # A. 정적 검사
             # ═══════════════════════════════════════════════════════════════
             print("\n===== A. 정적 검사 =====")
-            ok("정적 — sw.js 캐시 seori-sales-v21 · 옛 v20/v19/v18/v17/v16/v15/v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
-               "const CACHE = 'seori-sales-v21';" in sw and "seori-sales-v20" not in sw and "seori-sales-v19" not in sw
+            ok("정적 — sw.js 캐시 seori-sales-v22 · 옛 v21~v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
+               "const CACHE = 'seori-sales-v22';" in sw and "seori-sales-v21" not in sw and "seori-sales-v20" not in sw and "seori-sales-v19" not in sw
                and "seori-sales-v18" not in sw
                and "seori-sales-v17" not in sw and "seori-sales-v16" not in sw
                and "seori-sales-v15" not in sw and "seori-sales-v14" not in sw
@@ -410,7 +410,7 @@ def main():
                                       "objectStore(PH_DB_STORE).getAll()", "objectStore(PH_DB_STORE).clear()"]), "")
             ok("정적 — 저장 시점 연결 (줄 📷 · 2번 탭 추가 · ✕ · 줄 삭제 · 초기화 · 복구 · 번호 갱신 · 펴기 상태)",
                all(x in src for x in ["phPersistKeys(pk);                         /* v19: 줄 📷 로 찍은 사진을 IndexedDB 에 바로 저장 */",
-                                      "phPersistKeys(photoKeyOf(g));              /* v19: 붙인 사진을 IndexedDB 에 바로 저장 */",
+                                      "phPersistKeys(gpk);                        /* v19: 붙인 사진을 IndexedDB 에 바로 저장 */",
                                       "phPersistKeys(pk);                           /* v19: 뺀 사진을 IndexedDB 에서도 지운다 */",
                                       "phPersistKeys(oldPk, newPk);                 /* v19: 옛 키 삭제 · 새 키 저장 */",
                                       "phClearIDB();                                /* v19: IndexedDB 사진도 함께 비운다 */",
@@ -492,7 +492,7 @@ def main():
                 im_ok = [im for im in (cS1["thumbImgs"] + cW1["thumbImgs"]) if im and im["src"].startswith("blob:") and im["nw"] > 0]
                 ok("★ reload 뒤 썸네일 이미지가 실제로 렌더링됨 (blob URL · naturalWidth > 0 · 4장 모두)",
                    len(im_ok) == 4, (cS1["thumbImgs"], cW1["thumbImgs"]))
-                ok("reload 뒤 헤더 📤 공유 (2장) 유지", "(2장)" in cS1["share"] and "(2장)" in cW1["share"], (cS1["share"], cW1["share"]))
+                ok("reload 뒤 사진 2장 표시 유지 (토글)", "2장" in cS1["share"] and "2장" in cW1["share"], (cS1["share"], cW1["share"]))
                 P.screenshot(path=os.path.join(PREVIEW, "v19_390_after_reload_tab2.png"))
 
                 # 복원된 사진으로 콜라주 합치기 — v13/v18 buildCollage 호환

@@ -1,12 +1,12 @@
 /* 서리놀이터 정산서 — 서비스 워커
    앱 껍데기(index.html · manifest · 아이콘)를 캐시해 오프라인에서도 열린다.
-   캐시 이름은 화면을 바꿀 때마다 올린다 — v21 = 화면·스크롤 유지(seori.ui_state.v1) — 마지막으로 보던 탭 · 날짜 · 검색어 · 1번 탭 입력 초안 · 4번 탭 매출 기간/필터 · 탭별 스크롤 위치를 새로고침·다시 열기·알트탭 뒤에 그대로 복원 (v20 슬림 검색바 · v19 사진 영구 저장 · v18 이하 기능은 그대로 · 아이콘은 v14 A안 그대로 ?v=14).
+   캐시 이름은 화면을 바꿀 때마다 올린다 — v22 = ⚡ 원클릭전송(글 복사 + 사진 1장 저장 + 카카오비즈니스 파트너센터 열기) · 🤖 AI대행발송(shops/seori/ai_send_queue 요청·취소·발송완료 실시간) · 여러 폰 실시간 사진 공유(IndexedDB seori_photos_v1 + Firestore shops/seori/photo_items · 960px JPEG 0.72 압축 · onSnapshot) (v21 화면·스크롤 유지 · v20 슬림 검색바 · v19 사진 영구 저장 · v18 이하 기능은 그대로 · 아이콘은 v14 A안 그대로 ?v=14).
    · 화면 이동(navigation): 네트워크 우선 → 실패하면 캐시 → 그래도 없으면 index.html
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크(받으면 캐시에 저장)
    판매·단골·주소 데이터는 기기(localStorage)에 먼저 저장되고, Firebase Firestore 요청은
    바깥 오리진(`shops/seori`)이라 이 워커가 건드리지 않는다. Firebase SDK(www.gstatic.com)만 따로 캐시한다. */
-/* v21: 화면·스크롤 유지 — 탭·날짜·검색어·초안·매출 필터·탭별 스크롤 복원 */
-const CACHE = 'seori-sales-v21';
+/* v22: 원클릭전송 · AI대행발송 · 여러 폰 실시간 사진 공유 (photo_items · ai_send_queue) */
+const CACHE = 'seori-sales-v22';
 const ASSETS = [
   './',
   './index.html',

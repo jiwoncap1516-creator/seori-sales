@@ -331,7 +331,7 @@ def card_info(page, name):
         hasRes: !!res, head: res ? t(res.querySelector('.colhead')) : '',
         imgSrc: img ? img.getAttribute('src') : '', imgW: img ? img.naturalWidth : 0, imgH: img ? img.naturalHeight : 0,
         toggle: t(c.querySelector('.photo-toggle')),
-        share: t(c.querySelector('[data-act="share-stmt"]')) };
+        share: t(c.querySelector('.photo-toggle')) };   /* v22: 📋 복사|📤 공유 자리가 ⚡ 원클릭전송|🤖 AI대행발송 으로 바뀜 — 사진 장수는 토글에 표시 */
     }""", name)
 
 
@@ -391,8 +391,8 @@ def main():
             # A. 정적 검사
             # ═══════════════════════════════════════════════════════════════
             print("\n===== A. 정적 검사 =====")
-            ok("정적 — sw.js 캐시 seori-sales-v21 · 옛 v20/v19/v18/v17/v16/v15/v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
-               "const CACHE = 'seori-sales-v21';" in sw and "seori-sales-v20" not in sw and "seori-sales-v19" not in sw
+            ok("정적 — sw.js 캐시 seori-sales-v22 · 옛 v21~v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
+               "const CACHE = 'seori-sales-v22';" in sw and "seori-sales-v21" not in sw and "seori-sales-v20" not in sw and "seori-sales-v19" not in sw
                and "seori-sales-v18" not in sw
                and "seori-sales-v17" not in sw
                and "seori-sales-v16" not in sw and "seori-sales-v15" not in sw and "seori-sales-v14" not in sw
@@ -472,13 +472,14 @@ def main():
                    cf["hidden"] is False and cf["title"] == "저장 시점으로 되돌릴까요?"
                    and "10건(83,000원)" in cf["body"] and "1건(5,000원)" in cf["body"] and "지워져요" in cf["body"]
                    and cf["okTxt"] == "확인 — 되돌리기" and cf["okDis"] is True and "primary" in cf["okCls"], cf)
-                A.screenshot(path=os.path.join(PREVIEW, "v18_390_restore_confirm.png"))
                 ok("확인 전에는 11건 그대로 · 잠긴 확인 버튼을 눌러도 그대로",
                    len(today_entries(A)) == 11, len(today_entries(A)))
+                # v22: 스크린샷이 0.45초 잠김보다 오래 걸려 잠금이 풀린 뒤 클릭되던 타이밍 의존 제거 — 잠금 중 클릭을 먼저 확인
                 A.evaluate("() => document.querySelector('#cfOk').click()")
                 A.wait_for_timeout(120)
                 ok("확인 창 잠김 중 클릭 → 그대로 11건 · 창 유지",
                    len(today_entries(A)) == 11 and A.evaluate("() => document.querySelector('#confirmSheet').hidden") is False, len(today_entries(A)))
+                A.screenshot(path=os.path.join(PREVIEW, "v18_390_restore_confirm.png"))
                 A.click("#cfCancel"); A.wait_for_timeout(220)
                 ok("취소 → 창 닫힘 · 11건(28번 포함) 그대로", 
                    A.evaluate("() => document.querySelector('#confirmSheet').hidden") is True
@@ -662,7 +663,7 @@ def main():
                 ok("★ 인라인 틱톡 이름 수정(스텔라→스텔라B) — 카드 이름만 바뀌고 사진 3장·합본 그대로 유지",
                    names[0] == "스텔라B" and "스텔라" not in names
                    and cB and cB["thumbs"] == 3 and "3장" in cB["toggle"] and cB["hasRes"]
-                   and "(3장)" in cB["share"], f"names={names} card={cB}")
+                   and "3장" in cB["share"], f"names={names} card={cB}")
                 ok("이름 수정 뒤 합본 이미지 그대로(사진 키 유지)",
                    cB and cB["imgSrc"] == c0["imgSrc"] and cB["imgW"] == 1080, cB and (cB["imgSrc"], cB["imgW"]))
                 E.screenshot(path=os.path.join(PREVIEW, "v18_390_rename_photos_kept.png"))
