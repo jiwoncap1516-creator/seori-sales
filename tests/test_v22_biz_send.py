@@ -7,7 +7,7 @@
   B. 2번 탭 카드 하단 .sendrow — 1줄 2버튼(⚡ 원클릭전송 | 🤖 AI대행발송) · 390/320px 글자 잘림·줄바꿈·넘침 0
      · 상태 문구(⏳ AI대행 요청됨 / ✅ AI대행 발송완료)도 390/320px 안 잘림
   C. ⚡ 원클릭전송 — ① 글 복사(클립보드) → ② 사진 1장 다운로드(1장은 원본 · 2장 이상은 콜라주 1장)
-     → ③ window.open('https://business.kakao.com', '_blank', 'noopener') · 안내 토스트
+     → ③ window.open(BIZ_URL(서리놀이터 1:1 채팅 직통), '_blank', 'noopener') · 안내 토스트
      · 사진 없음 → 글만 복사 · 팝업 차단(null) → 링크 토스트(a[href])
   D. 사진 추가 → 960px JPEG 0.72 압축 dataUrl → IndexedDB 기록(dataUrl + blob) · 새로고침 유지
      · 사진 ✕ 빼기 → IndexedDB 에서 삭제 · 1번 탭 📷 배지 갱신 · 초기화 → 사진 비움
@@ -264,13 +264,13 @@ def main():
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
 
     # ── A. 정적 ───────────────────────────────────────────────
-    ok("정적 — index.html v22 표기 (data-ver · meta app-version)",
-       'data-ver="v22"' in src and '<meta name="app-version" content="v22">' in src and "서리놀이터 정산서 v22" in src)
+    ok("정적 — index.html v23 표기 (data-ver · meta app-version) — v22 기능은 그대로",
+       'data-ver="v23"' in src and '<meta name="app-version" content="v23">' in src and "서리놀이터 정산서 v23" in src)
     ok("정적 — ⚡ 원클릭전송 · 🤖 AI대행발송 버튼 마커",
        all(x in src for x in ['data-act="oneclick-send"', "⚡ 원클릭전송", 'data-act="ai-send"', "🤖 AI대행발송",
                               "⏳ AI대행 요청됨", "✅ AI대행 발송완료"]))
-    ok("정적 — 원클릭전송 window.open('https://business.kakao.com', '_blank', 'noopener') · 안내 토스트 문구",
-       "var BIZ_URL = 'https://business.kakao.com';" in src
+    ok("정적 — 원클릭전송 window.open(BIZ_URL=서리놀이터 1:1 채팅 직통, '_blank', 'noopener') · 안내 토스트 문구",
+       "var BIZ_URL = 'https://business.kakao.com/space/10180313/channel/_rxlxaxln/chats';" in src
        and "window.open(BIZ_URL, '_blank', 'noopener')" in src
        and "📋 글 복사 + 사진 저장 완료! 비즈파트너 채팅방에 붙여넣기 하세요" in src
        and "toastLinkToast(" in src)
@@ -286,8 +286,8 @@ def main():
     ok("정적 — 기존 copy-stmt / share-stmt 핸들러 · shareStatement 호환 유지 (UI 버튼만 교체)",
        "if (act === 'copy-stmt')" in src and "if (act === 'share-stmt')" in src and "function shareStatement(g)" in src
        and '.sendrow .btn.copy{' not in src and '.sendrow .btn.share{' not in src)
-    ok("정적 — sw.js 캐시 seori-sales-v22 · 옛 캐시 없음 · v14 아이콘 ASSETS 유지",
-       "const CACHE = 'seori-sales-v22';" in sw and all(f"seori-sales-v{n}" not in sw for n in (21, 20, 19, 18, 17, 16, 15, 14))
+    ok("정적 — sw.js 캐시 seori-sales-v23 · 옛 캐시 없음 · v14 아이콘 ASSETS 유지",
+       "const CACHE = 'seori-sales-v23';" in sw and all(f"seori-sales-v{n}" not in sw for n in (22, 21, 20, 19, 18, 17, 16, 15, 14))
        and all(f"'./{f}?v=14'" in sw for f in ["manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "icon-180.png"]))
 
     srv = serve()
@@ -361,8 +361,8 @@ def main():
         ok("원클릭(사진 0장) — 정산서 글 클립보드 복사 (마미 · 19,000원 · 2건 · 최종 23,000원)",
            "[마미 정산서]" in clip and "· 1번  15,000원" in clip and "· 28번  4,000원" in clip
            and "상품 합계 19,000원 (2건)" in clip and "최종 입금액 23,000원" in clip, clip)
-        ok("원클릭(사진 0장) — window.open('https://business.kakao.com', '_blank', 'noopener') 1회",
-           opens == [["https://business.kakao.com", "_blank", "noopener"]], opens)
+        ok("원클릭(사진 0장) — window.open(서리놀이터 1:1 채팅 직통, '_blank', 'noopener') 1회",
+           opens == [["https://business.kakao.com/space/10180313/channel/_rxlxaxln/chats", "_blank", "noopener"]], opens)
         ok("원클릭(사진 0장) — 토스트 '📋 글 복사 완료! 비즈파트너 채팅방에 붙여넣기 하세요'",
            "📋 글 복사 완료! 비즈파트너 채팅방에 붙여넣기 하세요" in toast_text(page), toast_text(page))
 
@@ -385,7 +385,7 @@ def main():
         clip2 = page.evaluate("() => navigator.clipboard.readText()")
         opens2 = page.evaluate("() => window.__opens")
         ok("원클릭(사진 2장) — 클립보드 복사 · 비즈파트너 새 탭 호출 · 안내 토스트",
-           "[마미 정산서]" in clip2 and opens2 == [["https://business.kakao.com", "_blank", "noopener"]]
+           "[마미 정산서]" in clip2 and opens2 == [["https://business.kakao.com/space/10180313/channel/_rxlxaxln/chats", "_blank", "noopener"]]
            and "📋 글 복사 + 사진 저장 완료! 비즈파트너 채팅방에 붙여넣기 하세요" in toast_text(page),
            (clip2[:60], opens2, toast_text(page)))
 
@@ -417,8 +417,8 @@ def main():
                    href: a ? a.getAttribute('href') : '', target: a ? a.getAttribute('target') : '', rel: a ? a.getAttribute('rel') : '',
                    pe: el ? getComputedStyle(el).pointerEvents : '' };
         }""")
-        ok("원클릭 — 팝업 차단(null) 시 링크 토스트 (a[href=https://business.kakao.com] · target _blank · rel noopener · 클릭 가능)",
-           link["on"] and link["href"] == "https://business.kakao.com" and link["target"] == "_blank"
+        ok("원클릭 — 팝업 차단(null) 시 링크 토스트 (a[href=서리놀이터 1:1 채팅 직통] · target _blank · rel noopener · 클릭 가능)",
+           link["on"] and link["href"] == "https://business.kakao.com/space/10180313/channel/_rxlxaxln/chats" and link["target"] == "_blank"
            and "noopener" in link["rel"] and link["pe"] == "auto"
            and "글 복사 + 사진 저장 완료" in link["text"], link)
         page.evaluate("() => { window.__winReturn = 'object'; }")

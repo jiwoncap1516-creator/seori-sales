@@ -184,7 +184,7 @@ SNAP_JS = r"""
     stmtTotal: t(q('#stmtTotal')), stmtFinal: t(q('#stmtFinal')), stmtX: !!(q('#stmtSearchX') && q('#stmtSearchX').classList.contains('on')),
     stmtEmpty: t(q('#stmtList .empty')),
     custQ: val('#custSearch'),
-    custShown: [...document.querySelectorAll('#custList .cust')].filter(c => !c.hidden && getComputedStyle(c).display !== 'none').length,
+    custShown: [...document.querySelectorAll('#custList .cust, #custAllList .cust')].filter(c => !c.hidden && c.offsetParent !== null).length,
     custBadge: t(q('#custSbarN')), custCount: t(q('#custCount')),
     custX: !!(q('#custSearchX') && q('#custSearchX').classList.contains('on')),
     calTitle: t(q('#calTitle')),
@@ -267,9 +267,9 @@ def main():
             # A. 정적 검사
             # ═══════════════════════════════════════════════════════════
             print("\n===== A. 정적 검사 =====")
-            ok("정적 — sw.js 캐시 seori-sales-v22 · 옛 v21~v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
-               "const CACHE = 'seori-sales-v22';" in sw
-               and all(f"seori-sales-v{n}" not in sw for n in (21, 20, 19, 18, 17, 16, 15, 14))
+            ok("정적 — sw.js 캐시 seori-sales-v23 · 옛 v21~v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
+               "const CACHE = 'seori-sales-v23';" in sw
+               and all(f"seori-sales-v{n}" not in sw for n in (22, 21, 20, 19, 18, 17, 16, 15, 14))
                and all((f"'./{f}?v=14'") in sw for f in
                        ["manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "icon-180.png"]), "")
             ok("정적 — v21 저장소·함수 마커 (seori.ui_state.v1 · 150ms debounce · 저장/복원/스크롤)",
@@ -447,6 +447,8 @@ def main():
             ctx, page = open_app(browser, 390, 844, errs=errs)
             try:
                 tab(page, "customers")
+                page.click("#btnFoldAll")        # v23: 3번 탭 전체 손님 펼침 (펼침 상태도 ui_state.custAllOpen 으로 유지)
+                page.wait_for_timeout(320)
                 scroll_to(page, 900)
                 ok("D 3번 탭 스크롤 900 도달", page.evaluate("() => Math.round(window.scrollY)") == 900, page.evaluate("() => window.scrollY"))
                 reload(page)

@@ -15,6 +15,42 @@
 | 👥 고객분류표 | **정산 대상 날짜(2번 탭 날짜 · 기본 오늘)의 정산서 손님만** · 총 구매·총 금액·**산 상품 번호**(`#3 (10,000)`)·주소 요약, 틱톡·카톡·전화번호 검색 |
 | 📊 매출 | 하단 탭바 맨 오른쪽 **아주 작은 네 번째 탭** (v15) — 맨 위 **오늘 매출 sticky 고정** → **큰 달력(월~일 · `◀ ▶` 전달/다음달)** → 날짜 1번 클릭 = 그 날 상세(입력 내역 시간별 표 + 저장 내역 마감별 회차 · `전체 선택` · `선택 삭제` · `🗑️` · `↩️ 복구`) · 다른 날 1번 더 = 기간 매출(`✕ 기간 해제`) → **주별(월~일 1~5주차) · 월 매출** |
 
+## v23 에서 바뀐 것 (2026-12-19) — 3번 탭 고객분류표 개편(AI CS·발송요청) · 2번 탭 일괄 AI대행발송·상태 필터 · ⚡ 원클릭전송 서리놀이터 채팅 직통
+
+지원님이 승인한 시안(`work/_seori_v23_preview/`) 그대로 구현. **v22 원클릭전송·AI대행발송·사진 이중 저장, v21 화면·스크롤 유지, v20 슬림 검색바, v19 사진 영구 저장, v18 이하 기능은 100% 그대로.**
+
+### ① 3번 탭(고객분류표) — 반 가르기 · 전체 손님 접힘 · AI 분류 카드
+- **상단 노란 바 반 가르기** `📒 고객 주소록 (N명)` | `🤖 AI CS·발송요청 (N건)` — 왼쪽은 기존 주소록 시트(`#btnAddrDB`), 오른쪽은 새 `#aiCsSheet` 보드 시트.
+- **접힘 바** `👥 전체 손님 보기 (N명) ▾`(`#btnFoldAll`) — 평소에는 전체 손님 슬림 카드(`#custAllList`)를 숨겨 두고(`#custAllWrap hidden`), 누르면 펼친다(`▴`). 펼침 상태는 `seori.ui_state.v1.custAllOpen` 으로 저장·복원.
+- **AI 분류 카드**(`#custList`, `.v23ai`) — `ai_cs_board/latest` 의 발송요청·입금확인 손님만 큼직한 카드로: 개별 체크박스(`.ckin`, **기존 `cjSel` 공유**) · 이름(틱톡·카톡 태그) · 상태 배지 `📦 발송요청`(초록) / `💰 입금확인`(골드) · 보조칩(`🧺 합배송`·`⏰ 월요일 출고`) · 한 줄 메모 · 구매목록 `#14 (45,000)` · 합계 · 주소·전화(고객 주소록 자동 연결, 없으면 골드 점선 안내) · **`📋 복사`** (`이름 / #N 금액 … (합계) / 주소 / 전화번호`, 누르면 `✅ 복사됨!` 1.5초 + 토스트).
+- **하단 고정 바**(`.cjbar`) — `전체 선택`(화면에 보이는 카드: AI 카드 + 펼친 전체 손님) · `📥 CJ 송장 엑셀 (N건)` · `💾 선택 보관` · `📂 보관함`. 기존 `선택 삭제`·`복구` 버튼은 `hidden`(리스너·기능은 그대로).
+- 검색은 AI 카드와 전체 손님 두 목록을 함께 거른다(고유 손님 수로 셈 · `#custCount`·`#aiCardCount`·`#custSbarN`).
+
+### ② 🤖 AI CS·발송요청 보드 시트 (`#aiCsSheet`)
+- Firestore **`shops/seori/ai_cs_board/latest`** 를 `onSnapshot` 으로 실시간 구독 — 큰 2칸 `📦 발송요청 N명` / `💰 입금확인 N명` · CS 5분류 칩(`📦 택배 요청` · `💰 입금확인 필요` · `🧺 합배송` · `💸 네고` · `✂️ 부분취소`) · 섹션별 항목(주소·전화·메시지·시간) · 하단 고정 **`📤 카카오톡 공유하기`**(`navigator.share({title,text})`, 미지원·실패 시 정리본 클립보드 복사 + 토스트).
+- 문서 스키마(피클이 쓴다):
+  `{ date:'YYYY-MM-DD', since:'17:00', updatedAt, customers:[{ name, tiktok, kakao, status:'ship'|'pay', subs:[], note }], cs:{ ship:[], pay:[], combine:[], nego:[], cancel:[] }, shareText? }`
+  `cs` 항목 = `{ name, who, addr, phone, msg, time }` (배열 `[{type:'ship',…}]` 도 읽음 · 한국어 카테고리명 별칭도 읽음 · `shareText` 가 있으면 공유 문구로 그대로 사용).
+- **문서가 아직 없을 때** — 3번 탭 AI 카드는 “지금은 AI가 고른 손님이 없어요” 안내, 🤖 AI CS·발송요청 시트는 `ai_send_queue`(AI대행발송 현황: ⏳ 요청중 · ✅ 발송완료 · ⚠️ 발송못함) + “🤖 오늘 CS 정리 문서가 아직 없어요 … 피클(AI)이 … 정리하면 여기에 자동으로 표시돼요” 안내. `#aiCsCount`/`#aiCsSheetCnt` 는 문서가 있으면 AI 카드 수, 없으면 `ai_send_queue` 문서 수.
+
+### ③ 2번 탭(개인정산서) — 일괄 AI대행발송 · 상태 필터 · 🔄 AI 재발송
+- **스티키 툴바** `#stmtTop`(`.v23stmt-sticky`, padding-top 0 — 검색바가 스크롤 시 정확히 `top 0` 에 붙는다): 검색바 → `☑️ 전체 선택`(`#stmtAll`) + `🤖 선택 AI대행발송 (N명)`(`#stmtBulkAi`, 체크 전 비활성) → 상태 필터 칩 4칸 `전체 N | ✅ 성공 | ⚠️ 못함 | ⏳ 대기` → 요청 배너(`#aiBanner`, 검색바에 가리지 않게 같은 sticky 묶음 안).
+- **각 손님 카드** — 이름 왼쪽 개별 체크박스(`.stmtck`, `stmtSel`) + 이름 옆 상태 배지(`✅ 발송완료` 초록 / `⚠️ 발송못함 · 사유` 주황 · 빨강 / `⏳ 요청됨` 골드) + 상태줄(`.aiq.fail` = `⚠️ HH:MM 발송못함 · 사유 · 🔄 AI 재발송으로 다시 요청`).
+- **`⚠️ 못함` 카드는 `🔄 AI 재발송`**(`data-act="v23-ai-retry"`) 버튼 → 누르면 즉시 `⏳ 요청됨` 으로 재요청(`ai_send_queue` 문서 `status:'requested'` · `requestedAt` 갱신 · `failReason`·`failedAt`·`sentAt` 삭제). 상태가 `failed`/`failReason` 인 문서는 `ai_send_queue` 문서에 피클이 써 주면 된다.
+- **일괄 `🤖 선택 AI대행발송`** — 체크한 손님 중 발송완료·요청됨은 건너뛰고, 요청 없음은 `aiRequest`, ⚠️ 못함은 재요청으로 한 번에 보낸다. 토스트 `🤖 선택한 N명 AI대행발송을 요청했어요` · 선택은 요청 후 풀린다.
+- 필터 상태는 `seori.ui_state.v1.stmtAiFilter` 로 저장 → 새로고침·다시 열기 뒤에도 보던 필터 그대로.
+
+### ④ ⚡ 원클릭전송 주소
+- `var BIZ_URL = 'https://business.kakao.com/space/10180313/channel/_rxlxaxln/chats'` (서리놀이터 1:1 채팅 목록 직통) — `window.open(BIZ_URL, '_blank', 'noopener')` · 팝업 차단 시 링크 토스트도 이 주소. 사진 2장 이상은 콜라주 합본 1장 PNG 로 저장(그대로 v22 확인).
+
+### ⑤ 검증
+- `sw.js` 캐시 **`seori-sales-v23`** · `index.html` `data-ver="v23"` / `<meta name="app-version" content="v23">` · v14 아이콘 `?v=14` ASSETS 그대로.
+- `tests/test_v23_ui.py` **81/81** — 정적 마커 · 390/320px 3번 탭(반 가르기 두 칸 · 접힘 바 · AI 카드 7명 · 주소·전화 · 📋 복사 클립보드 · 체크→CJ 건수 · 전체 선택) · 펼침·검색·reload 유지 · AI CS 시트(큰 2칸 · 칩 · 13개 항목 · 공유 clipboard/share) · 2번 탭(스티키 툴바 · 배지 3종 · 🔄 재발송 · 필터 · 전체 선택 · 선택 AI대행발송 · reload 필터 유지) · 문서 없음 fallback(ai_send_queue + 안내). 검사용 mock 자료는 `?mock=1` 에서만 `localStorage` `seori.aics.mock.v1` · `seori.aiq.mock.v1` 를 읽는다.
+- `tests/test_v23_cloud_sync.py` — 실제 Firestore `shops/seori-test` 두 폰 A·B: `ai_cs_board/latest` 실시간 → AI 카드 7명/7건 → 문서 수정 실시간(8명) → `ai_send_queue` 상태(13/1/1/2) → 🔄 재발송 → 문서 `requested`·`failReason` 삭제 → B 실시간 → 일괄 2명 요청 문서 생성 → `sent` 전파 → 필터·펼침 reload 유지 → 문서 삭제 시 fallback → 오프라인 안내 · 운영 `shops/seori` 요청 0건 · 끝나면 검사 구역 비움.
+- `tests/test_v23_live_readonly.py` — 배포 주소 읽기 전용 검사(md5 · v23 마커 · 운영 데이터 앞뒤 지문 동일 · 390px 스크린샷 3장).
+- 회귀: `tests/test_v18.py` **94/94** · `test_v19_photo_persist.py` **63/63** · `test_v20_searchbar.py` **50/50** · `test_v21_persist_state.py` **60/60** · `test_v22_biz_send.py` **34/34** — v23 UI·sw 이름에 맞춰 정적 검사(캐시명·버전명·BIZ_URL)와 3번 탭 펼침(접힘 바 클릭)만 조정, 기능 회귀 0 
+- `tests/test_v22_cloud_sync.py` **49/49** — 운영 `shops/seori/ai_send_queue` 에 실사용 문서가 생길 수 있어, “운영 새 컬렉션 0건” 단언을 “검사가 만든 테스트 문서 0건”으로 조정.
+
 ## v22 에서 바뀐 것 (2026-12-19) — ⚡ 원클릭전송 · 🤖 AI대행발송 · 여러 폰 실시간 사진 공유
 
 **v21 화면·스크롤 유지 · v20 슬림 검색바 · v19 사진 영구 저장 · v18 이하 기능은 100% 그대로.** 2번 탭(개인정산서) 손님 카드 하단 `.sendrow` 의 기존 `📋 복사` | `📤 공유` 두 칸 자리가 아래 두 버튼으로 바뀌었다 (1줄 2버튼 · 390px·320px 잘림/줄바꿈 0).
@@ -473,7 +509,11 @@
 ```
 index.html              앱 전체 (화면 + 저장 + 실시간 동기화)
 manifest.webmanifest    홈 화면 설치 정보
-sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v19`
+sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v23`
+tests/test_v23_ui.py     ★ v23 로컬 검사 (?mock=1 · 검사용 localStorage seori.aics.mock.v1 · seori.aiq.mock.v1) — 3번 탭 반 가르기·접힘·AI 카드·📋 복사 · AI CS 시트·공유 · 2번 탭 일괄·필터·재발송 · fallback · 390/320 — 81개
+tests/test_v23_cloud_sync.py ★ v23 실제 Firestore 검사 (shops/seori-test 두 폰 — ai_cs_board/latest · ai_send_queue · 재발송 · 일괄 · sent 전파 · 필터 유지 · fallback)
+tests/test_v23_live_readonly.py ★ v23 배포 주소 읽기 전용 검사 (md5 · v23 마커 · 운영 데이터 불변 · 390px 스크린샷 3장)
+work/_seori_v23_preview/  v23 승인 시안 (preview_1~3 · patch_preview.py · README.md)
 icon-192/512/180.png    아이콘 (v14 A안 · 512-maskable 포함 · 풀블리드 정사각형)
 tools/make_icons.py     아이콘 다시 만들기 (v14 — 원본 이미지에서 4종 생성 · maskable 반사 여백)
 tests/test_local.py     로컬 검사 (?mock=1 · 클라우드 안 씀) — v11 에서는 옛 주소 입력 폼 때문에 일부 실패(대체됨)

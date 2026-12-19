@@ -312,9 +312,9 @@ def stmt_state(page):
 
 def cust_state(page):
     return page.evaluate(r"""() => ({
-      all: [...document.querySelectorAll('#custList .cust')].length,
-      shown: [...document.querySelectorAll('#custList .cust')].filter(c => !c.hidden && getComputedStyle(c).display !== 'none').length,
-      names: [...document.querySelectorAll('#custList .cust')].filter(c => !c.hidden && getComputedStyle(c).display !== 'none').map(c => c.querySelector('.cust-name').textContent),
+      all: [...document.querySelectorAll('#custList .cust, #custAllList .cust')].length,
+      shown: [...document.querySelectorAll('#custList .cust, #custAllList .cust')].filter(c => !c.hidden && c.offsetParent !== null).length,
+      names: [...document.querySelectorAll('#custList .cust, #custAllList .cust')].filter(c => !c.hidden && c.offsetParent !== null).map(c => c.querySelector('.cust-name').textContent),
       badge: document.querySelector('#custSbarN') ? document.querySelector('#custSbarN').textContent : null,
       xOn: document.querySelector('#custSearchX') ? document.querySelector('#custSearchX').classList.contains('on') : null,
       val: document.querySelector('#custSearch') ? document.querySelector('#custSearch').value : null,
@@ -345,9 +345,9 @@ def main():
             # A. 정적 검사
             # ═══════════════════════════════════════════════════════════
             print("\n===== A. 정적 검사 =====")
-            ok("정적 — sw.js 캐시 seori-sales-v22 · 옛 v21~v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
-               "const CACHE = 'seori-sales-v22';" in sw
-               and all(f"seori-sales-v{n}" not in sw for n in (21, 20, 19, 18, 17, 16, 15, 14))
+            ok("정적 — sw.js 캐시 seori-sales-v23 · 옛 v21~v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
+               "const CACHE = 'seori-sales-v23';" in sw
+               and all(f"seori-sales-v{n}" not in sw for n in (22, 21, 20, 19, 18, 17, 16, 15, 14))
                and all((f"'./{f}?v=14'") in sw for f in
                        ["manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "icon-180.png"]), "")
             ok("정적 — .sbar CSS (40px · radius 12px · 1.5px var(--green) · 흰 바탕 · sticky top:0 · z-index:16)",
@@ -557,6 +557,9 @@ def main():
 
                 # ── 3번 탭 ──────────────────────────────────────────────
                 goto_tab(page, "customers")
+                # v23: 3번 탭은 평소 전체 손님(34명)이 접혀 있다 — 접힘 바를 눌러 전체 손님을 펼치고 검사
+                page.click("#btnFoldAll")
+                page.wait_for_timeout(320)
                 b3 = bar_info(page, "#custSbar")
                 t3 = cust_state(page)
                 ok("390 3번 탭 — 기존 searchwrap → 같은 .sbar (40px · 12px · sticky · 진초록 테두리 · 배지 34명)",
@@ -570,7 +573,7 @@ def main():
                    page.evaluate("() => !document.querySelector('#tab-customers .searchwrap')") and t3["all"] == 34, t3)
                 f3 = fit(page)
                 ok("390 3번 탭 가로 넘침 0", f3["sw"] <= 390 and not f3["over"], f3)
-                st3 = sticky_check(page, "#custSbar", "#custList .cust")
+                st3 = sticky_check(page, "#custSbar", "#custList .cust, #custAllList .cust")
                 ok("390 3번 탭 — 스크롤 시 상단 고정 (top 0 · 160px 더 내려도 top 0) · 첫 카드와 겹침 없음",
                    st3["stuck"] and st3["overlap"]["firstTop"] is not None
                    and st3["overlap"]["firstTop"] >= st3["overlap"]["barBottom"] + 2, st3)
@@ -657,13 +660,15 @@ def main():
 
                 # 3번 탭
                 goto_tab(p2, "customers")
+                p2.click("#btnFoldAll")          # v23: 전체 손님 펼침
+                p2.wait_for_timeout(320)
                 b3 = bar_info(p2, "#custSbar")
                 ok("320 3번 탭 — 높이 38px · placeholder 잘림 없음 · 배지 34명",
                    b3 and b3["height"] == 38 and b3["radius"] == "12px" and b3["input"]["fits"]
                    and b3["badge"]["text"] == "34명", b3)
                 f = fit(p2)
                 ok("320 3번 탭 가로 넘침 0", f["sw"] <= 320 and not f["over"], f)
-                st = sticky_check(p2, "#custSbar", "#custList .cust")
+                st = sticky_check(p2, "#custSbar", "#custList .cust, #custAllList .cust")
                 ok("320 3번 탭 — 스크롤 시 상단 고정 · 첫 카드와 겹침 없음",
                    st["stuck"] and st["overlap"]["firstTop"] is not None
                    and st["overlap"]["firstTop"] >= st["overlap"]["barBottom"] + 2, st)

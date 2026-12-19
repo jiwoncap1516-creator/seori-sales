@@ -700,9 +700,16 @@ def main():
             ok("검사 구역 정리", False, str(e))
         ok("★ 운영 shops/seori 요청(쓰기 포함) 0건 — 검사 브라우저는 shops/seori-test 만 씀", len(prod_writes) == 0, prod_writes[:4])
         try:
-            prod_new = rest_list("photo_items", shop="seori") + rest_list("ai_send_queue", shop="seori")
-            ok("★ 운영 shops/seori 의 새 컬렉션(photo_items · ai_send_queue)은 여전히 0건 (검사가 운영에 쓰지 않음)",
-               len(prod_new) == 0, [d["id"] for d in prod_new][:5])
+            # v23: 운영 shops/seori 의 ai_send_queue 는 실사용(매장 🤖 AI대행발송)으로 문서가 생길 수 있다.
+            # (피클이 처리하면 지워진다) — 검사가 만든 테스트 문서(pk = T|g:e01/e02/e03)만 없으면 된다.
+            our_keys = {f"{T}|g:e01", f"{T}|g:e02", f"{T}|g:e03", f"{T}|g:e28"}
+            prod_q = rest_list("ai_send_queue", shop="seori")
+            prod_mine = [d["id"] for d in prod_q if d["f"].get("key") in our_keys]
+            ok("★ 운영 shops/seori 에 이번 검사가 만든 ai_send_queue 문서 0건 (실사용 문서는 생길 수 있음)",
+               len(prod_mine) == 0, prod_mine[:5])
+            prod_p = rest_list("photo_items", shop="seori")
+            prod_pmine = [d["id"] for d in prod_p if d["f"].get("pk") in our_keys]
+            ok("★ 운영 shops/seori 에 이번 검사가 만든 photo_items 문서 0건", len(prod_pmine) == 0, prod_pmine[:5])
         except Exception as e:  # noqa: BLE001
             ok("운영 새 컬렉션 읽기(참고)", True, str(e))
         srv.shutdown()

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- 서리놀이터 정산서 v22 (2026-12-19) — ⚡ 원클릭전송 · 🤖 AI대행발송 · 여러 폰 실시간 사진 공유 -->
-<html lang="ko" data-wide data-ver="v22">
+<!-- 서리놀이터 정산서 v23 (2026-12-19) — 3번 탭 고객분류표 개편(AI CS·발송요청) · 2번 탭 일괄 AI대행발송·상태 필터 · ⚡ 원클릭전송 서리놀이터 채팅 직통 -->
+<html lang="ko" data-wide data-ver="v23">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="v22">
+<meta name="app-version" content="v23">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#1C6B4C">
@@ -2069,6 +2069,250 @@
     .sbar .sb-x{width:24px;height:24px;font-size:10px;}
   }
 
+  /* ══════════════════════════════════════════════════════════════════════
+     🎨 v23 시안 (미리보기 전용 · 2026-12-19) : 3번 탭 고객분류표 개편
+     ① 상단 노란 바 반 가르기 : [📒 고객 주소록 8명] [🤖 AI CS·발송요청 7건]
+     ② 접힘 바 : 👥 전체 손님 보기 (38명) ▾  — 평소엔 38명 목록을 숨긴다
+     ③ AI 분류 카드 : 입금확인 · 발송요청 손님만 큼직하게
+     ④ 하단 고정 바 : 전체 선택 · 📥 CJ 송장 엑셀 (N건) · 💾 선택 보관 · 📂 보관함
+     ⑤ 🤖 AI CS·발송요청 보드 시트 + 📤 카카오톡 공유하기
+     초록 #1C6B4C · 크림 #FFFBF0(--card #FFFDF6) · 골드 #B47A12 톤 유지
+     ══════════════════════════════════════════════════════════════════════ */
+
+  /* ① 상단 노란 바 — 반 가르기 (2칸) */
+  #tab-customers .v23top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px;}
+  #tab-customers .v23top .dbopen{
+    width:auto;min-width:0;min-height:56px;margin-top:0;padding:0 8px 0 9px;border-radius:16px;gap:5px;
+    font-size:14.5px;font-weight:900;letter-spacing:-.045em;
+  }
+  #tab-customers .v23top .dbopen .db-i{font-size:17px;}
+  #tab-customers .v23top .dbopen .db-t{flex:1 1 auto;min-width:0;letter-spacing:-.045em;}
+  #tab-customers .v23top .dbopen .db-n{padding:2px 6px;font-size:12px;line-height:1.35;letter-spacing:-.02em;}
+  #tab-customers .v23top .dbopen.v23aics{background:linear-gradient(180deg,#FFF9E0,#FFF1BF);border-color:#E0B93F;}
+  #tab-customers .v23top .dbopen.v23aics .db-n{background:var(--green);border-color:var(--green-d);color:#fff;}
+  #tab-customers .v23top .dbopen:active{transform:translateY(1px);background:#FFF2BE;}
+  #tab-customers .v23top .dbopen.v23aics:active{background:#FFECB0;}
+
+  /* ② 접힘 바 — 전체 손님 보기 (평소 숨김) */
+  .v23fold{
+    width:100%;min-height:44px;margin-top:8px;padding:0 11px;border-radius:13px;
+    display:flex;align-items:center;gap:6px;text-align:left;
+    background:var(--card);border:2px dashed var(--line-2);color:var(--ink);
+    font-size:15px;font-weight:900;letter-spacing:-.03em;line-height:1.2;
+  }
+  .v23fold-ic{flex:0 0 auto;font-size:16px;line-height:1;}
+  .v23fold-t{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .v23fold-t b{color:var(--green-d);font-weight:900;font-variant-numeric:tabular-nums;}
+  .v23fold-go{flex:0 0 auto;font-size:14px;color:var(--sub);line-height:1;}
+  .v23fold[aria-expanded="true"]{background:var(--green-soft);border-style:solid;border-color:rgba(28,107,76,.45);color:var(--green-d);}
+  .v23fold:active{transform:translateY(1px);}
+  #tab-customers .sec-h.v23ai-h{margin-top:10px;}
+  #tab-customers .sec-h.v23all-h{margin-top:14px;}
+
+  /* ③ AI 분류 카드 — 큼직 · 할머니가 한눈에 보고 복붙하기 쉽게 */
+  #custList{display:flex;flex-direction:column;gap:10px;}
+  .v23ai{padding:12px 12px 12px;border-radius:18px;border-width:2px;}
+  .v23ai.ship{border-color:rgba(28,107,76,.42);}
+  .v23ai.pay{border-color:rgba(180,122,18,.52);}
+  .v23ai-top{display:flex;align-items:flex-start;gap:8px;min-width:0;}
+  .v23ai-top .pick{margin-top:3px;}
+  .v23ai-top .pick .ckbox{width:32px;height:32px;border-radius:9px;font-size:18px;border-width:2.5px;}
+  .v23ai-who{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px;}
+  .v23ai-namerow{display:flex;align-items:center;gap:6px;min-width:0;}
+  .v23ai-namerow .cust-name{flex:1 1 auto;min-width:0;font-size:23px;line-height:1.15;letter-spacing:-.02em;}
+  .v23stat{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:999px;
+    font-size:13.5px;font-weight:900;line-height:1.35;letter-spacing:-.02em;white-space:nowrap;
+  }
+  .v23stat.ship{background:var(--green);color:#fff;border:2px solid var(--green-d);}
+  .v23stat.pay{background:linear-gradient(180deg,#FFE58A,#F3C22E);color:#5A3C00;border:2px solid #C08D16;}
+  .v23ai-ids{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;min-width:0;}
+  .v23ai-ids .stag{font-size:13px;padding:2px 8px;line-height:1.4;}
+  .v23sub{
+    display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;line-height:1.4;
+    background:var(--gold-soft);color:var(--gold-d);border:1.5px solid rgba(180,122,18,.42);
+    font-size:12.5px;font-weight:900;white-space:nowrap;
+  }
+  .v23ai-note{margin-top:6px;font-size:13.5px;font-weight:800;color:var(--sub);line-height:1.35;letter-spacing:-.02em;overflow-wrap:anywhere;}
+  .v23buy{margin-top:8px;padding:8px 10px 7px;border-radius:13px;background:var(--paper);border:1.5px solid var(--line);}
+  .v23buy-lab{font-size:13px;font-weight:900;color:var(--sub);letter-spacing:-.02em;line-height:1.3;margin-bottom:5px;}
+  .v23buy-lab b{color:var(--green-d);font-weight:900;}
+  .v23nos{display:flex;flex-wrap:wrap;gap:5px;min-width:0;}
+  .v23nos .cn{display:inline-flex;align-items:baseline;gap:4px;padding:3px 9px;border-radius:10px;background:#fff;border:2px solid rgba(28,107,76,.45);line-height:1.2;}
+  .v23nos .cn b{font-size:18px;font-weight:900;color:var(--green-d);font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
+  .v23nos .cn i{font-style:normal;font-size:13.5px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .v23nos .cn.more{border-style:dashed;border-color:var(--line-2);color:var(--sub);font-size:13px;font-weight:900;}
+  .v23total{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:7px;padding-top:6px;border-top:1.5px dashed var(--line);}
+  .v23total span{font-size:14px;font-weight:900;color:var(--sub);}
+  .v23total b{font-size:25px;font-weight:900;color:var(--green-d);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1;}
+  .v23addr{margin-top:8px;padding:9px 11px;border-radius:13px;background:var(--green-soft);border:2px solid rgba(28,107,76,.26);display:flex;flex-direction:column;gap:3px;}
+  .v23addr-row{display:flex;align-items:flex-start;gap:6px;min-width:0;}
+  .v23addr-ic{flex:0 0 auto;font-size:16px;line-height:1.35;}
+  .v23addr-t{flex:1 1 auto;min-width:0;font-size:18px;font-weight:900;color:#123C2B;line-height:1.35;letter-spacing:-.02em;overflow-wrap:anywhere;}
+  .v23tel{flex:1 1 auto;min-width:0;font-size:21px;font-weight:900;color:var(--green-d);letter-spacing:.01em;font-variant-numeric:tabular-nums;line-height:1.2;}
+  .v23noaddr{margin-top:8px;padding:10px 11px;border-radius:13px;background:var(--gold-soft);border:2px dashed rgba(180,122,18,.55);font-size:15px;font-weight:800;color:#7A5408;line-height:1.35;letter-spacing:-.02em;}
+  .v23noaddr b{font-weight:900;color:var(--gold-d);}
+  .v23copy{
+    width:100%;min-height:54px;margin-top:9px;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    background:linear-gradient(180deg,#238059,var(--green));color:#fff;border:2px solid var(--green-d);
+    font-size:20px;font-weight:900;letter-spacing:-.01em;line-height:1;white-space:nowrap;
+    box-shadow:0 8px 14px -10px rgba(15,75,52,.85);
+  }
+  .v23copy:active{transform:translateY(1px);}
+  .v23copy.done{background:var(--green-d);}
+
+  /* ④ 하단 바 보조 버튼 (선택 보관 · 보관함) */
+  .v23ops{gap:6px;}
+  .v23ops .slimop{height:36px;font-size:13px;letter-spacing:-.03em;gap:3px;border-radius:10px;padding:0 6px;}
+
+  /* ⑤ 🤖 AI CS·발송요청 보드 시트 */
+  #aiCsSheet .sheet-bg{background:rgba(24,20,10,.48);}
+  #aiCsSheet .sheet{gap:7px;padding:12px 13px calc(10px + env(safe-area-inset-bottom));max-height:93vh;overflow:hidden;}
+  .v23cs-sheet .sheet-h{flex:0 0 auto;}
+  .v23cs-sheet .sheet-h h2{display:flex;align-items:center;gap:6px;font-size:19px;}
+  .v23cs-cnt{background:var(--green);border-color:var(--green-d);color:#fff;}
+  .v23cs-sub{flex:0 0 auto;display:flex;align-items:center;flex-wrap:wrap;gap:2px 4px;font-size:12.5px;font-weight:800;color:var(--sub);line-height:1.5;letter-spacing:-.02em;}
+  .v23cs-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:1px 1px 2px;}
+  .v23cs-big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}
+  .v23cs-big > div{border-radius:15px;padding:8px 10px;border:2px solid;display:flex;flex-direction:column;gap:0;min-width:0;}
+  .v23cs-big .ship{background:var(--green-soft);border-color:rgba(28,107,76,.42);color:var(--green-d);}
+  .v23cs-big .pay{background:var(--gold-soft);border-color:rgba(180,122,18,.5);color:var(--gold-d);}
+  .v23cs-big span{font-size:13px;font-weight:900;letter-spacing:-.02em;line-height:1.3;white-space:nowrap;}
+  .v23cs-big b{font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums;}
+  .v23cs-big small{font-size:11.5px;font-weight:800;line-height:1.35;opacity:.95;overflow-wrap:anywhere;}
+  .v23cs-chips{display:flex;flex-wrap:wrap;gap:5px;}
+  .v23cs-chip{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;background:var(--paper);border:1.5px solid var(--line-2);font-size:12.5px;font-weight:900;color:var(--sub);line-height:1.4;white-space:nowrap;letter-spacing:-.02em;}
+  .v23cs-chip b{color:var(--green-d);font-variant-numeric:tabular-nums;}
+  .v23cs-chip.zero{opacity:.62;}
+  .v23cs-sec{display:flex;flex-direction:column;gap:5px;}
+  .v23cs-sec-h{display:flex;align-items:center;gap:6px;margin:1px 1px 0;font-size:15.5px;font-weight:900;letter-spacing:-.02em;color:var(--ink);line-height:1.3;white-space:nowrap;}
+  .v23cs-sec-h .n{flex:0 0 auto;margin-left:auto;padding:1px 8px;border-radius:999px;background:var(--green-soft);color:var(--green-d);font-size:12px;font-weight:900;line-height:1.5;}
+  .v23cs-item{border-radius:14px;padding:8px 10px;background:var(--card);border:2px solid var(--line);display:flex;flex-direction:column;gap:3px;min-width:0;}
+  .v23cs-item.hot{border-color:rgba(28,107,76,.4);}
+  .v23cs-item.warn{border-color:rgba(180,122,18,.45);}
+  .v23cs-name{display:flex;align-items:center;flex-wrap:wrap;gap:3px 5px;font-size:16px;font-weight:900;letter-spacing:-.02em;color:var(--ink);line-height:1.3;}
+  .v23cs-name .who{padding:1px 7px;border-radius:999px;background:var(--gold-soft);color:var(--gold-d);font-size:11.5px;font-weight:800;line-height:1.5;letter-spacing:-.02em;overflow-wrap:anywhere;}
+  .v23cs-line{display:flex;align-items:flex-start;gap:4px;font-size:13.5px;font-weight:800;color:var(--ink);line-height:1.4;letter-spacing:-.01em;overflow-wrap:anywhere;}
+  .v23cs-line.mute{color:var(--sub);font-size:13px;font-weight:700;}
+  .v23cs-line b{font-weight:900;color:var(--green-d);}
+  .v23cs-empty{font-size:13px;font-weight:800;color:var(--sub);padding:7px 10px;border-radius:12px;background:var(--paper);border:1.5px dashed var(--line-2);}
+  .v23cs-foot{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;padding-top:7px;border-top:2px dashed var(--line);}
+  .v23cs-foot-t{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12.5px;font-weight:800;color:var(--sub);line-height:1.3;white-space:nowrap;letter-spacing:-.02em;}
+  .v23cs-foot-t b{color:var(--green-d);font-weight:900;}
+  .v23share{
+    width:100%;min-height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:6px;
+    background:linear-gradient(180deg,#FFE94D,#F6D300);color:#3A2A00;border:2px solid #E0B800;
+    font-size:20px;font-weight:900;letter-spacing:-.02em;line-height:1;white-space:nowrap;
+    box-shadow:0 8px 14px -10px rgba(146,100,8,.9), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .v23share:active{transform:translateY(1px);}
+
+  /* ══════════════════════════════════════════════════════════════════════
+     🎨 v23 시안 ⑥ : 2번 탭(개인정산서) — 전체 선택 · 선택 AI대행발송 · 상태 필터 · 발송 성공/못함 구분
+     ══════════════════════════════════════════════════════════════════════ */
+
+  /* ⑥-1 스티키 툴바 — 검색바 + 전체 선택/선택 AI대행발송 + 필터 칩 + 요청 배너를 한 덩어리로
+     (배너가 sticky 검색바에 가리지 않도록 같은 sticky 묶음 안에 넣는다) */
+  .v23stmt-sticky{
+    position:-webkit-sticky;position:sticky;top:0;z-index:16;
+    margin:0 0 8px;padding:0 0 3px;background:var(--paper);
+    box-shadow:0 10px 12px -12px rgba(60,45,20,.55);
+  }
+  .v23stmt-sticky .sbar{margin:0 0 5px;}
+  .v23bulk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:stretch;}
+  .v23all{
+    display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 11px 0 6px;border-radius:12px;
+    background:var(--card);border:2px solid var(--line-2);color:var(--ink);
+    font-size:14.5px;font-weight:900;letter-spacing:-.03em;white-space:nowrap;line-height:1;
+  }
+  .v23all .ckbox{width:26px;height:26px;border-radius:8px;font-size:14px;border-width:2px;}
+  .v23all[aria-pressed="true"]{background:var(--green-soft);border-color:var(--green);color:var(--green-d);}
+  .v23all[aria-pressed="true"] .ckbox{background:var(--green);border-color:var(--green-d);color:#fff;}
+  .v23all:active{transform:translateY(1px);}
+  .v23bulkai{
+    min-width:0;height:40px;padding:0 8px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px;
+    background:linear-gradient(180deg,#238059,var(--green));color:#fff;border:2px solid var(--green-d);
+    font-size:14.5px;font-weight:900;letter-spacing:-.03em;white-space:nowrap;line-height:1;
+    box-shadow:0 8px 14px -10px rgba(15,75,52,.9);
+  }
+  .v23bulkai b{font-variant-numeric:tabular-nums;font-weight:900;}
+  .v23bulkai:disabled{background:var(--paper);color:#A79B80;border-color:var(--line-2);box-shadow:none;}
+  .v23bulkai:not(:disabled):active{transform:translateY(1px);}
+  .v23filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:5px;}
+  .v23fchip{
+    height:30px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:0 3px;
+    background:var(--card);border:1.5px solid var(--line-2);color:var(--sub);
+    font-size:12.5px;font-weight:900;letter-spacing:-.03em;white-space:nowrap;line-height:1;
+  }
+  .v23fchip b{font-variant-numeric:tabular-nums;font-weight:900;opacity:.95;}
+  .v23fchip.on[data-aifilter="all"]{background:var(--green-soft);border-color:var(--green);color:var(--green-d);}
+  .v23fchip.on[data-aifilter="sent"]{background:var(--green);border-color:var(--green-d);color:#fff;}
+  .v23fchip.on[data-aifilter="failed"]{background:var(--coral-soft);border-color:var(--coral);color:var(--coral-d);}
+  .v23fchip.on[data-aifilter="requested"]{background:var(--gold-soft);border-color:var(--gold);color:var(--gold-d);}
+  .v23fchip:active{transform:translateY(1px);}
+  .v23stmt-sticky .aiqtop{margin:5px 0 0;padding:4px 10px;border-radius:11px;}
+  .v23stmt-sticky .aiqtop-ic{font-size:16px;}
+  .v23stmt-sticky .aiqtop-t b{font-size:13px;line-height:1.3;}
+  .v23stmt-sticky .aiqtop-t span{display:none;}
+
+  /* ⑥-2 손님 카드 — 이름 옆 개별 체크박스 + 상태 배지 */
+  .v23stmt-who{flex:1 1 auto;min-width:0;}
+  .v23stmt-namerow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0;}
+  .v23stmt-namerow .cust-name{flex:0 1 auto;min-width:0;font-size:23px;}
+  .v23pick .ckbox{width:30px;height:30px;border-radius:9px;font-size:16px;border-width:2.5px;}
+  .v23stmt-stats{display:flex;flex-wrap:wrap;gap:4px 5px;margin-top:6px;min-width:0;}
+  .v23aistat{
+    display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;
+    font-size:13px;font-weight:900;letter-spacing:-.02em;line-height:1.35;white-space:nowrap;
+  }
+  .v23aistat.sent{background:var(--green);color:#fff;border:2px solid var(--green-d);}
+  .v23aistat.fail{background:linear-gradient(180deg,#FFE3C7,#FFC9A3);color:#8A3010;border:2px solid #CF5330;}
+  .v23aistat.wait{background:var(--gold-soft);color:var(--gold-d);border:2px solid rgba(180,122,18,.6);}
+
+  /* ⑥-3 ⚠️ 발송못함 — 상태줄 · 🔄 AI 재발송 버튼 */
+  .aiq.fail{background:var(--coral-soft);border-color:rgba(207,83,48,.45);}
+  .aiq.fail .aiq-l1{color:var(--coral-d);}
+  .aiq.fail .aiq-l2{color:#8A5038;}
+  .aiq.fail .aiq-l2 b{color:var(--coral-d);}
+  .sendrow .btn.ai-send.retry{
+    background:linear-gradient(180deg,#FFE9DC,#FFD3BD);border:2px solid #CF5330;color:#8A3010;box-shadow:none;
+  }
+  .sendrow .btn.ai-send.retry:active{transform:translateY(1px);}
+
+  @media (max-width:340px){
+    #tab-customers .v23top{gap:6px;}
+    #tab-customers .v23top .dbopen{font-size:12.5px;padding:0 6px 0 7px;gap:4px;min-height:52px;letter-spacing:-.05em;}
+    #tab-customers .v23top .dbopen .db-i{font-size:15px;}
+    #tab-customers .v23top .dbopen .db-n{font-size:11px;padding:2px 5px;}
+    #tab-customers .v23top .dbopen .db-t{font-size:11.5px;}
+    .v23fold{font-size:14px;min-height:42px;}
+    .v23stat{font-size:12.5px;padding:2px 7px;}
+    .v23ai-namerow .cust-name{font-size:20px;}
+    .v23nos .cn b{font-size:16px;}
+    .v23nos .cn i{font-size:12px;}
+    .v23total b{font-size:22px;}
+    .v23addr-t{font-size:16px;}
+    .v23tel{font-size:19px;}
+    .v23copy{font-size:18px;min-height:50px;}
+    .v23cs-sheet .sheet-h h2{font-size:17.5px;}
+    .v23cs-big b{font-size:21px;}
+    .v23cs-sec-h{font-size:14.5px;}
+    .v23cs-name{font-size:15px;}
+    .v23share{font-size:18px;min-height:52px;}
+    .v23all{font-size:13px;height:40px;padding:0 8px 0 5px;gap:5px;}
+    .v23all .ckbox{width:24px;height:24px;}
+    .v23bulkai{font-size:13px;height:40px;}
+    .v23fchip{font-size:11.5px;height:30px;}
+    .v23aistat{font-size:12.5px;padding:2px 8px;}
+    .v23stmt-namerow .cust-name{font-size:20px;}
+  }
+
+  /* v23: 🤖 AI CS·발송요청 시트 — 서버 문서(ai_cs_board/latest)가 아직 없을 때 ai_send_queue 안내 */
+  .v23cs-note{font-size:13.5px;font-weight:800;color:#7A5408;line-height:1.45;letter-spacing:-.02em;overflow-wrap:anywhere;
+    padding:9px 11px;border-radius:13px;background:var(--gold-soft);border:1.5px dashed rgba(180,122,18,.55);}
+  .v23cs-note b{font-weight:900;color:var(--gold-d);}
+
 </style>
 </head>
 <body>
@@ -2271,19 +2515,39 @@
       </div>
 
       <div class="sec-h stmt-h"><h2>손님별 정산서</h2><span class="hint">사진 붙여 복사·공유</span></div>
-      <!-- 🔍 v20: 손님 카드 바로 위 · 스크롤하면 화면 맨 위에 붙어 따라오는 얇은 검색바 -->
-      <div class="sbar" id="stmtSbar">
-        <span class="sb-ic" aria-hidden="true">🔍</span>
-        <input id="stmtSearch" class="sb-in" type="search" placeholder="손님 이름 · 틱톡 · 카톡 검색" autocomplete="off" enterkeyhint="search" aria-label="손님 이름·틱톡·카톡으로 정산서 검색">
-        <span class="sb-n" id="stmtSbarN">0명</span>
-        <button type="button" class="sb-x" id="stmtSearchX" aria-label="검색어 지우기">✕</button>
-      </div>
-      <!-- 🤖 v22: AI대행발송 요청이 있을 때만 보이는 상단 안내 배너 -->
-      <div class="aiqtop" id="aiBanner" role="status" hidden>
-        <span class="aiqtop-ic" aria-hidden="true">🤖</span>
-        <div class="aiqtop-t">
-          <b id="aiBannerTitle">AI대행발송 요청 1건</b>
-          <span id="aiBannerSub">AI가 카톡 채널 1:1로 정산서를 보내 드려요</span>
+      <!-- ══ v23 시안 ⑥: 2번 탭 스티키 툴바 — 검색바 · 전체 선택/선택 AI대행발송 · 상태 필터 칩 · 요청 배너 ══ -->
+      <div class="v23stmt-sticky" id="stmtTop">
+        <!-- 🔍 v20: 손님 카드 바로 위 · 스크롤하면 화면 맨 위에 붙어 따라오는 얇은 검색바 -->
+        <div class="sbar" id="stmtSbar">
+          <span class="sb-ic" aria-hidden="true">🔍</span>
+          <input id="stmtSearch" class="sb-in" type="search" placeholder="손님 이름 · 틱톡 · 카톡 검색" autocomplete="off" enterkeyhint="search" aria-label="손님 이름·틱톡·카톡으로 정산서 검색">
+          <span class="sb-n" id="stmtSbarN">0명</span>
+          <button type="button" class="sb-x" id="stmtSearchX" aria-label="검색어 지우기">✕</button>
+        </div>
+
+        <!-- ☑️ v23: 전체 선택 + 🤖 선택 AI대행발송 (N명) -->
+        <div class="v23bulk">
+          <button type="button" class="v23all" id="stmtAll" aria-pressed="false" aria-label="손님 전체 선택">
+            <span class="ckbox" aria-hidden="true">✓</span><span>전체 선택</span>
+          </button>
+          <button type="button" class="v23bulkai" id="stmtBulkAi" disabled>🤖 선택 AI대행발송 <b>(0명)</b></button>
+        </div>
+
+        <!-- v23: AI대행발송 상태 필터 칩 — 전체 | ✅ 성공 | ⚠️ 못함 | ⏳ 대기 -->
+        <div class="v23filters" id="stmtFilter" role="group" aria-label="AI대행발송 상태 필터">
+          <button type="button" class="v23fchip on" data-aifilter="all" aria-pressed="true">전체 <b id="fAll">0</b></button>
+          <button type="button" class="v23fchip" data-aifilter="sent" aria-pressed="false">✅ 성공 <b id="fSent">0</b></button>
+          <button type="button" class="v23fchip" data-aifilter="failed" aria-pressed="false">⚠️ 못함 <b id="fFail">0</b></button>
+          <button type="button" class="v23fchip" data-aifilter="requested" aria-pressed="false">⏳ 대기 <b id="fWait">0</b></button>
+        </div>
+
+        <!-- 🤖 v22: AI대행발송 요청이 있을 때만 보이는 상단 안내 배너 (v23: sticky 툴바 안으로 옮겨 검색바에 가리지 않게) -->
+        <div class="aiqtop" id="aiBanner" role="status" hidden>
+          <span class="aiqtop-ic" aria-hidden="true">🤖</span>
+          <div class="aiqtop-t">
+            <b id="aiBannerTitle">AI대행발송 요청 1건</b>
+            <span id="aiBannerSub">AI가 카톡 채널 1:1로 정산서를 보내 드려요</span>
+          </div>
         </div>
       </div>
       <div class="cards" id="stmtList"></div>
@@ -2303,23 +2567,45 @@
         <button type="button" class="sb-x" id="custSearchX" aria-label="검색어 지우기">✕</button>
       </div>
 
-      <!-- 📒 고객 주소록 — 여기서 저장하면 같은 이름의 고객 카드에 주소가 자동으로 연결된다 -->
-      <button type="button" class="dbopen" id="btnAddrDB" aria-label="고객 주소록 열기">
-        <span class="db-i" aria-hidden="true">📒</span>
-        <span class="db-t">고객 주소록</span>
-        <span class="db-n" id="dbCount">0명</span>
-        <span class="db-go" aria-hidden="true">›</span>
+      <!-- ══ v23 시안 ①: 상단 노란 바 반 가르기 — [📒 고객 주소록 8명] | [🤖 AI CS·발송요청 7건] ══ -->
+      <div class="v23top" role="group" aria-label="고객 주소록 · AI CS·발송요청">
+        <button type="button" class="dbopen v23half" id="btnAddrDB" aria-label="고객 주소록 열기">
+          <span class="db-i" aria-hidden="true">📒</span>
+          <span class="db-t">고객 주소록</span>
+          <span class="db-n" id="dbCount">0명</span>
+        </button>
+        <button type="button" class="dbopen v23half v23aics" id="btnAiCs" aria-label="AI CS·발송요청 보드 열기">
+          <span class="db-i" aria-hidden="true">🤖</span>
+          <span class="db-t">AI CS·발송요청</span>
+          <span class="db-n" id="aiCsCount">0건</span>
+        </button>
+      </div>
+
+      <!-- ══ v23 시안 ②: 접힘 바 — 평소엔 38명 전체 목록을 숨긴다 (누르면 펼침) ══ -->
+      <button type="button" class="v23fold" id="btnFoldAll" aria-expanded="false" aria-controls="custAllWrap">
+        <span class="v23fold-ic" aria-hidden="true">👥</span>
+        <span class="v23fold-t">전체 손님 보기 (<b id="foldAllN">0명</b>)</span>
+        <span class="v23fold-go" id="foldAllGo" aria-hidden="true">▾</span>
       </button>
 
-      <div class="sec-h cust-h">
-        <h2>고객분류표 <span class="cust-date" id="custDateLab">오늘 정산</span></h2>
-        <div class="hgrp"><span class="count" id="custCount">0명</span></div>
+      <!-- ══ v23 시안 ③: AI 분류 카드 — 입금확인 · 발송요청 손님만 큼직하게 ══ -->
+      <div class="sec-h cust-h v23ai-h">
+        <h2>🤖 AI 분류 카드 <span class="cust-date" id="custDateLab">오늘 정산</span></h2>
+        <div class="hgrp"><span class="count" id="aiCardCount">0명</span></div>
       </div>
       <div class="msg" id="custMsg" hidden></div>
-
       <div class="cards" id="custList"></div>
 
-      <!-- 📥 CJ 송장 엑셀 · 💾 보관 · 🗑️ 삭제 · ↩️ 복구 · 📂 보관함 — 화면 아래에 떠 있는 바 -->
+      <!-- ══ v23 시안: 전체 손님 38명 — 접힘 바를 누르면 여기 펼쳐진다 (기존 슬림 카드 그대로) ══ -->
+      <div id="custAllWrap" hidden>
+        <div class="sec-h cust-h v23all-h">
+          <h2>전체 손님 <span class="cust-date">오늘 정산</span></h2>
+          <div class="hgrp"><span class="count" id="custCount">0명</span></div>
+        </div>
+        <div class="cards" id="custAllList"></div>
+      </div>
+
+      <!-- ══ v23 시안 ④: 하단 고정 바 — 전체 선택 · 📥 CJ 송장 엑셀 (N건) · 💾 선택 보관 · 📂 보관함 ══ -->
       <div class="cjbar" id="cjBar">
         <div class="cjrow">
           <button type="button" class="cjall" id="cjAll" aria-pressed="false" aria-label="고객 전체 선택" title="고객 카드 전체 선택">
@@ -2327,11 +2613,12 @@
           </button>
           <button type="button" class="cjgo" id="cjGo" disabled>📥 CJ 송장 엑셀 <b>(0건)</b></button>
         </div>
-        <div class="cjrow ops">
+        <div class="cjrow ops v23ops">
           <button type="button" class="slimop keep" id="cjSelKeep" disabled title="보관할 고객을 먼저 체크해 주세요">💾 선택 보관</button>
-          <button type="button" class="slimop del" id="cjSelDel" disabled title="삭제할 고객을 먼저 체크해 주세요">🗑️ 선택 삭제</button>
-          <button type="button" class="slimop undo" id="cjCardUndo" disabled title="되살릴 고객 카드가 없어요">↩️ 복구</button>
           <button type="button" class="slimop box" id="cjArchive" title="보관한 고객 카드 보기">📂 보관함<em id="arcCount" hidden></em></button>
+          <!-- 기존 선택 삭제·복구는 이 시안 바에서는 숨김 (화면에 안 보이고 기능·리스너는 그대로 살아 있음) -->
+          <button type="button" class="slimop del" id="cjSelDel" disabled hidden>🗑️ 선택 삭제</button>
+          <button type="button" class="slimop undo" id="cjCardUndo" disabled hidden>↩️ 복구</button>
         </div>
       </div>
 
@@ -2465,6 +2752,23 @@
     <div class="sheet-btns">
       <button type="button" class="btn ghost" id="pinSheetCancel">취소</button>
       <button type="button" class="btn primary" id="pinSheetSave">바꾸기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 🤖 AI CS·발송요청 보드 (v23 — ai_cs_board/latest + ai_send_queue 실시간) ════════ -->
+<div class="sheet-w" id="aiCsSheet" role="dialog" aria-modal="true" aria-labelledby="aiCsTitle" hidden>
+  <div class="sheet-bg" id="aiCsBg"></div>
+  <div class="sheet v23cs-sheet">
+    <div class="sheet-h">
+      <h2 id="aiCsTitle">🤖 AI CS·발송요청 <span class="ab-count v23cs-cnt" id="aiCsSheetCnt">0건</span></h2>
+      <button type="button" class="sheet-x" id="aiCsX" aria-label="닫기">✕</button>
+    </div>
+    <div class="v23cs-sub" id="aiCsSub"><span aria-hidden="true">🕔</span> 오늘 오후 5시 이후 · ☎ 서리놀이터 카톡 채널</div>
+    <div class="v23cs-scroll" id="aiCsBody"></div>
+    <div class="v23cs-foot">
+      <div class="v23cs-foot-t"><span aria-hidden="true">✅</span> <b>정리 완성</b> · 할머니·단톡방에 바로 보내요</div>
+      <button type="button" class="v23share" id="aiShare">📤 카카오톡 공유하기</button>
     </div>
   </div>
 </div>
@@ -3199,6 +3503,7 @@
     hidWatch();                          /* 지운 단골 숨김 목록도 다른 폰과 맞춘다 (v8) */
     photoWatch();                        /* v22: 정산서 사진(photo_items)도 다른 폰과 실시간 공유 */
     aiWatch();                           /* v22: AI대행발송 요청 큐(ai_send_queue)도 실시간 */
+    aiBoardWatch();                      /* v23: AI CS·발송요청 문서(ai_cs_board/latest)도 실시간 */
     if (lsGet(HID_PEND, '')) hidPush();  /* 못 올렸던 숨김 목록이 있으면 지금 올린다 */
   }
 
@@ -4996,11 +5301,13 @@
     };
   }
   function aiCloudConnected(){ return !MOCK && CL.on && CL.fs && CL.db && navigator.onLine !== false; }
-  function aiRequest(g, pk){
+  function aiRequest(g, pk, opts){
+    opts = opts || {};
     var id = aiDocIdOf(pk);
     var ex = AIQ.items[id];
     if (ex){
       if (String(ex.status || 'requested') === 'sent'){ toast('✅ 이미 AI대행 발송완료된 정산서예요'); return; }
+      if (String(ex.status || 'requested') === 'failed'){ v23AiRetry(g, pk, opts); return; }   /* v23: 못함 → 재요청 */
       aiAskCancel(g, pk);
       return;
     }
@@ -5013,13 +5320,15 @@
     AIQ.items[id] = payload;                     /* 즉시 ⏳ AI대행 요청됨 으로 */
     if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
     else dirty.statement = true;
+    updateAiBanner();
     CL.fs.setDoc(aiDocRef(id), payload, { merge: true }).then(function(){
       if (AIQ.items[id] && AIQ.items[id].requestedAt === payload.requestedAt) AIQ.items[id].status = 'requested';
-      toast('🤖 AI대행발송을 요청했어요 · AI가 카톡 1:1로 보내 드려요');
+      if (!opts.quiet) toast('🤖 AI대행발송을 요청했어요 · AI가 카톡 1:1로 보내 드려요');
     }).catch(function(e){
       console.warn('[ai queue] request', e && e.message);
       if (AIQ.items[id] && AIQ.items[id].requestedAt === payload.requestedAt) delete AIQ.items[id];
       if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+      updateAiBanner();
       toast('⚠️ AI대행 요청을 보내지 못했어요 · 연결을 확인하고 다시 눌러 주세요');
     });
   }
@@ -5054,7 +5363,8 @@
     });
   }
   function aiWatch(){
-    if (MOCK || !CL.fs || !CL.db) return;
+    if (MOCK){ v23MockQueueLoad(); return; }     /* v23: ?mock=1 검사용 — localStorage 검사용 큐 */
+    if (!CL.fs || !CL.db) return;
     var fs = CL.fs;
     var col = fs.collection.apply(null, [CL.db].concat(SHOP, [AI_COL]));
     var un = fs.onSnapshot(fs.query(col), function(qs){
@@ -5064,6 +5374,7 @@
       AIQ.items = items; AIQ.ready = true;
       if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
       updateAiBanner();
+      v23AfterQueueChange();                      /* v23: AI CS 보드·건수 갱신 */
     }, function(e){ warnOnce(e, 'watch ai_send_queue'); });
     CL.unsubs.push(un);
   }
@@ -5530,6 +5841,14 @@
         + '</div>'
       + '</div>';
     }
+    if (String(rq.status || 'requested') === 'failed'){
+      return '<div class="aiq fail" data-act="ai-box">'
+        + '<div class="aiq-txt">'
+          + '<span class="aiq-l1">⚠️ ' + esc(aiFmtTime(rq.failedAt || rq.updatedAt || rq.requestedAt)) + ' 발송못함 · ' + esc(rq.failReason || '대화방 없음') + '</span>'
+          + '<span class="aiq-l2">카톡 채널에 대화방이 없어요 · <b>🔄 AI 재발송</b>으로 다시 요청</span>'
+        + '</div>'
+      + '</div>';
+    }
     return '<div class="aiq" data-act="ai-box">'
       + '<div class="aiq-txt">'
         + '<span class="aiq-l1">' + esc(aiFmtTime(rq.requestedAt)) + ' 요청 · AI가 카톡 1:1로 보내 드려요</span>'
@@ -5544,7 +5863,9 @@
     var rq = aiReqOfPk(pk);
     var st = rq ? String(rq.status || 'requested') : '';
     var aiBtn;
-    if (st === 'sent'){
+    if (st === 'failed'){
+      aiBtn = '<button type="button" class="btn ai-send retry" data-act="v23-ai-retry" title="AI대행발송 다시 요청 — 누르면 ⏳ 요청됨으로 바뀌어요">🔄 AI 재발송</button>';
+    } else if (st === 'sent'){
       aiBtn = '<button type="button" class="btn ai-send done" data-act="ai-send" aria-pressed="true" title="AI대행 발송완료">✅ AI대행 발송완료</button>';
     } else if (rq){
       aiBtn = '<button type="button" class="btn ai-send on" data-act="ai-send" aria-pressed="true" title="AI대행발송 요청됨 — 다시 누르면 요청 취소">⏳ AI대행 요청됨</button>';
@@ -5559,18 +5880,20 @@
   }
   function updateAiBanner(){
     var el = $('#aiBanner');
-    if (!el) return;
+    if (!el){ v23PaintStmtBulk(); return; }
     var pend = [], k;
     for (k in AIQ.items){
       var r = AIQ.items[k];
       if (r && String(r.status || 'requested') !== 'sent') pend.push(r);
     }
-    if (!pend.length){ el.hidden = true; return; }
+    pend.sort(function(a, b){ return (Number(a.requestedAt) || 0) - (Number(b.requestedAt) || 0); });
+    if (!pend.length){ el.hidden = true; v23PaintStmtBulk(); return; }
     var who = pend.length === 1 ? (pend[0].name || '손님') : ((pend[0].name || '손님') + ' 외 ' + (pend.length - 1) + '명');
     var t = $('#aiBannerTitle'), s = $('#aiBannerSub');
     if (t) t.textContent = 'AI대행발송 요청 ' + pend.length + '건 · ' + who;
     if (s) s.textContent = 'AI가 카톡 채널 1:1로 정산서를 보내 드려요';
     el.hidden = false;
+    v23PaintStmtBulk();                          /* v23: 선택 AI대행발송 버튼 · 필터 칩 상태 */
   }
   function statementFilesOf(g, list){
     var out = [];
@@ -5631,7 +5954,7 @@
      · 사진이 없으면 ① → ③ 만
      · 팝업이 막히면(window.open 이 null) 링크 토스트로 바로 열 수 있게 한다
      ══════════════════════════════════════════════════════════════════════ */
-  var BIZ_URL = 'https://business.kakao.com';
+  var BIZ_URL = 'https://business.kakao.com/space/10180313/channel/_rxlxaxln/chats';   /* v23: 서리놀이터 1:1 채팅 목록 직통 */
   function safeFileNameOf(name){ return String(name || '손님').replace(/[\\/:*?"<>|]/g, '_'); }
   function downloadBlobFile(blob, filename){
     return new Promise(function(res){
@@ -5712,6 +6035,9 @@
     });
     var q = stmtQuery;
     var groups = q ? allGroups.filter(function(g){ return stmtHit(g, q); }) : allGroups;
+    v23PaintFilterCounts(allGroups);               /* v23: 상태 필터 칩 건수 (그 날 전체 기준) */
+    if (V23_FILTER !== 'all') groups = groups.filter(function(g){ return v23StatusOf(g) === V23_FILTER; });
+    v23PruneStmtSel(groups);                       /* v23: 화면에 없는 선택은 정리 */
     stmtGroups = groups;
 
     var total = allGroups.reduce(function(a, g){ return a + g.total; }, 0);
@@ -5728,7 +6054,9 @@
     if (!groups.length){
       box.innerHTML = (q && allGroups.length)
         ? '<div class="empty"><b>🔍</b>찾는 손님이 없어요.<br>손님 이름·틱톡·카톡을 다시 확인해 주세요.</div>'
-        : '<div class="empty"><b>🧾</b>' + esc(prettyDate(date)) + '에는<br>판매 내역이 없어요.</div>';
+        : ((V23_FILTER !== 'all' && allGroups.length)                    /* v23: 상태 필터에 걸리는 손님이 없을 때 */
+            ? '<div class="empty"><b>🤖</b>' + esc(v23FilterLabel(V23_FILTER)) + ' 손님이 없어요.<br>다른 필터를 눌러 보세요.</div>'
+            : '<div class="empty"><b>🧾</b>' + esc(prettyDate(date)) + '에는<br>판매 내역이 없어요.</div>');
       updateAiBanner();                           /* v22 */
       return;
     }
@@ -5743,9 +6071,16 @@
         + '<button type="button" class="kcp" data-act="copy-kakao" data-kakao="' + esc(g.kakao) + '"'
         + ' aria-label="카톡 아이디 ' + esc(g.kakao) + ' 복사" title="카톡 아이디 복사">📋 복사</button></span>';
       var fee = shipFeeOf(g.total);
+      /* v23: 이름 옆 개별 체크박스 + 상태 배지 (✅ 발송완료 / ⚠️ 발송못함 · 사유 / ⏳ 요청됨) */
+      var v23pick = '<label class="pick v23pick" title="체크해서 🤖 선택 AI대행발송에 사용">'
+        + '<input type="checkbox" class="stmtck" data-pick="' + esc(g.key) + '" aria-label="' + esc(g.name) + ' 선택"'
+        + (stmtSel[g.key] ? ' checked' : '') + '><span class="ckbox" aria-hidden="true">✓</span></label>';
       return '<article class="card stmt" data-key="' + esc(g.key) + '">'
         + '<div class="stmt-head">'
-          + '<div><h3 class="cust-name">' + esc(g.name) + '</h3><div class="who">' + who + '</div></div>'
+          + '<div class="v23stmt-who">'
+            + '<div class="v23stmt-namerow">' + v23pick + '<h3 class="cust-name">' + esc(g.name) + '</h3>' + v23BadgeHtml(g) + '</div>'
+            + '<div class="who">' + who + '</div>'
+          + '</div>'
           + '<span class="pill-count">' + g.count + '건</span>'
         + '</div>'
         + '<ul class="lines">' + lines + '</ul>'
@@ -5835,6 +6170,8 @@
       if (rq0 && String(rq0.status || 'requested') !== 'sent') aiAskCancel(g, pk);
       return;
     }
+    /* 🔄 v23: ⚠️ 발송못함 → 누르면 즉시 ⏳ 요청됨으로 재요청 */
+    if (act === 'v23-ai-retry'){ v23AiRetry(g, pk); return; }
   });
   /* 실제 파일 선택(카메라·앨범) → 그 카드 사진 목록에 차례로 붙이기 */
   $('#stmtList').addEventListener('change', function(ev){
@@ -6076,13 +6413,17 @@
     var sx = $('#custSearchX');
     if (sx) sx.classList.toggle('on', !!q);
 
-    var cards = $$('#custList .cust');
-    var shown = 0;
+    /* v23: AI 분류 카드(#custList)와 전체 손님(#custAllList)을 함께 거른다 */
+    var cards = $$('#custList .cust, #custAllList .cust');
+    var shown = 0, seenShown = {};
     cards.forEach(function(c){
       var hit = !q || (c.getAttribute('data-search') || '').indexOf(q) !== -1;
       c.hidden = !hit;
-      if (hit) shown++;
+      if (hit){ var sk = c.getAttribute('data-key'); if (!seenShown[sk]){ seenShown[sk] = 1; shown++; } }
     });
+    var aiC = $$('#custList .cust');
+    var aiShown = aiC.filter(function(c){ return !c.hidden; }).length;
+    if ($('#aiCardCount')) $('#aiCardCount').textContent = (q ? aiShown : aiC.length) + '명';
 
     paintCjBar();
     if ($('#custSbarN')) $('#custSbarN').textContent = (q ? shown : custGroups.length) + '명';
@@ -6167,7 +6508,8 @@
     groups.forEach(function(g){ custKeyMap[g.key] = g; });
 
     $('#custCount').textContent = groups.length + '명';
-    var box = $('#custList');
+    if ($('#foldAllN')) $('#foldAllN').textContent = groups.length + '명';
+    var box = $('#custAllList');                   /* v23: 전체 손님 슬림 카드 (접힘 바를 누르면 펼침) */
     if (!groups.length){
       var hidN = hiddenCardList.length;
       var arcN = arcLive.length;
@@ -6177,6 +6519,7 @@
       else if (cdate === TODAY()) empt = '<div class="empty"><b>👥</b>오늘 정산서에 손님이 없어요.<br>판매를 등록하면 여기에 손님이 모여요.</div>';
       else empt = '<div class="empty"><b>👥</b>' + esc(prettyDate(cdate)) + ' 정산서에 손님이 없어요.<br>2번 탭에서 날짜를 오늘로 바꾸면 오늘 손님이 보여요.</div>';
       box.innerHTML = empt;
+      renderAiCards(groups);                       /* v23: 입금확인 · 발송요청 손님만 AI 분류 카드 */
       applyCustSearch();
       return;
     }
@@ -6241,6 +6584,7 @@
         + '</article>';
     }).join('');
 
+    renderAiCards(groups);                         /* v23 */
     applyCustSearch();
   }
 
@@ -6321,7 +6665,7 @@
     var all = $('#cjAll');
     if (all){
       /* 전체 선택 = 목록의 모든 고객 카드 */
-      var pick = $$('#custList .cust');
+      var pick = $$('#custList .cust, #custAllList .cust').filter(function(c){ return c.getClientRects().length > 0; });
       var on = pick.length > 0 && pick.every(function(c){ return cjSel[c.getAttribute('data-key')]; });
       all.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
@@ -6329,7 +6673,7 @@
 
   $('#cjAll').addEventListener('click', function(){
     var pressed = this.getAttribute('aria-pressed') === 'true';
-    var pick = $$('#custList .cust');
+    var pick = $$('#custList .cust, #custAllList .cust').filter(function(c){ return c.getClientRects().length > 0; });
     if (!pick.length){
       cjToast($('#custSearch').value.trim()
         ? '찾은 고객이 없어요'
@@ -6403,12 +6747,13 @@
     toast('고객 카드를 꺼냈어요 · 고객분류표로 돌아왔어요');
   });
 
-  $('#custList').addEventListener('change', function(ev){
+  $('#tab-customers').addEventListener('change', function(ev){
     var inp = ev.target.closest('.ckin');
     if (!inp) return;
     var k = inp.getAttribute('data-pick');
     if (!k) return;
     if (inp.checked) cjSel[k] = 1; else delete cjSel[k];
+    $$('#tab-customers .ckin').forEach(function(x){ if (x !== inp && x.getAttribute('data-pick') === k) x.checked = inp.checked; });
     paintCjBar();
   });
 
@@ -6652,7 +6997,7 @@
     }, ms || 1500);
   }
 
-  $('#custList').addEventListener('click', function(ev){
+  $('#tab-customers').addEventListener('click', function(ev){
     var btn = ev.target.closest('[data-act]');
     if (!btn) return;
     var card = btn.closest('.cust');
@@ -6660,6 +7005,21 @@
     var g = custKeyMap[card.getAttribute('data-key')];
     if (!g) return;
     var act = btn.getAttribute('data-act');
+
+    /* 📋 v23: AI 분류 카드 복사 — 이름 · 구매목록 · 주소 · 전화번호 한 번에 (할머니 복붙용) */
+    if (act === 'v23-copy'){
+      copyText(v23CopyText(g)).then(function(ok){
+        if (!ok){ toast('복사가 안 됐어요 · 다시 한 번 눌러 주세요'); return; }
+        toast('📋 ' + g.name + ' 정보 복사됨 · 바로 붙여넣기 하세요');
+        var orig = btn.getAttribute('data-label') || btn.textContent;
+        btn.setAttribute('data-label', orig);
+        btn.classList.add('done');
+        btn.textContent = '✅ 복사됨!';
+        clearTimeout(btn._t);
+        btn._t = setTimeout(function(){ btn.textContent = orig; btn.classList.remove('done'); }, 1500);
+      });
+      return;
+    }
 
     if (act === 'kakao'){
       openKakaoSheet(g.tiktok);
@@ -8968,6 +9328,8 @@
       draft: { no: uiFieldVal('inpNo'), tiktok: uiFieldVal('inpTikTok'), kakao: uiFieldVal('inpKakao'), price: uiFieldVal('inpPrice') },
       search: { today: uiFieldVal('todaySearch'), stmt: uiFieldVal('stmtSearch'), cust: uiFieldVal('custSearch') },
       sales: { month: SALE_UI.month, selStart: SALE_UI.selStart, selEnd: SALE_UI.selEnd, auto: !!SALE_UI.auto },
+      stmtAiFilter: V23_FILTER,                 /* v23: 2번 탭 AI대행발송 상태 필터 */
+      custAllOpen: !!CUST_ALL_OPEN,             /* v23: 3번 탭 전체 손님 보기 펼침 */
       scroll: { input: uiNum(UI.scroll.input), statement: uiNum(UI.scroll.statement),
                 customers: uiNum(UI.scroll.customers), sales: uiNum(UI.scroll.sales) },
       ts: Date.now()
@@ -9012,6 +9374,8 @@
     if (sa.selStart === null || uiDateOk(sa.selStart)) SALE_UI.selStart = sa.selStart || null;
     if (sa.selEnd === null || uiDateOk(sa.selEnd)) SALE_UI.selEnd = sa.selEnd || null;
     if (typeof sa.auto === 'boolean') SALE_UI.auto = sa.auto;
+    if (saved.stmtAiFilter && V23_FILTERS.indexOf(saved.stmtAiFilter) !== -1) V23_FILTER = saved.stmtAiFilter;
+    if (typeof saved.custAllOpen === 'boolean') CUST_ALL_OPEN = saved.custAllOpen;
     var sc = saved.scroll || {};
     TABS.forEach(function(t){ UI.scroll[t] = uiNum(sc[t]); });
   }
@@ -9140,6 +9504,8 @@
     loadQueues();
     initFold();
     dcLoad();
+    aiBoardWatch();                        /* v23: AI CS·발송요청 문서(ai_cs_board/latest) — ?mock=1 이면 검사용 저장본 */
+    aiWatch();                             /* v22: AI대행발송 큐(ai_send_queue) — ?mock=1 이면 검사용 저장본 */
     hidLoad();                             /* 지운 단골 숨김 목록 (v8) */
     infoLoad();
     initAddrDB();
@@ -9147,6 +9513,7 @@
     DAY_SEEN = TODAY();
     var savedUi = uiLoadSaved();           /* v21: 마지막 화면 상태 (탭·날짜·검색어·초안·매출 필터·스크롤) */
     if (savedUi) uiApplySaved(savedUi);
+    paintFoldAll();                        /* v23: 3번 탭 전체 손님 보기 펼침 상태 복원 */
     showGate(!pinUnlocked());
     renderHeader();
     renderPrices();
@@ -9819,6 +10186,639 @@
       if (ev.key === 'Enter'){ ev.preventDefault(); $('#btnRegSave').click(); }
     });
   });
+
+  /* ══════════════════════════════════════════════════════════════════════
+     🤖 v23 (2026-12-19) — 3번 탭 고객분류표 개편 · AI CS·발송요청 보드 · 2번 탭 일괄 AI대행발송
+     · 상단 노란 바 반 가르기 [📒 고객 주소록 | 🤖 AI CS·발송요청]
+     · 평소 전체 손님은 접힘(👥 전체 손님 보기) · 입금확인·발송요청 손님만 AI 분류 카드
+     · Firestore `shops/seori/ai_cs_board/latest` 실시간 — 문서가 아직 없으면 ai_send_queue + 안내 문구
+     · 2번 탭: 전체 선택 · 선택 AI대행발송 · 상태 필터(전체|성공|못함|대기) · ⚠️ 못함 → 🔄 AI 재발송
+     ══════════════════════════════════════════════════════════════════════ */
+  var AICS_COL = 'ai_cs_board';
+  var AICS_DOC = 'latest';
+  var AICS = { doc: null, ready: false };
+  var AI_CARD_HITS = 0;
+  var CUST_ALL_OPEN = false;            /* 3번 탭 전체 손님 보기 펼침 (seori.ui_state.v1.custAllOpen) */
+  var stmtSel = {};                     /* 2번 탭 개별 체크 (g.key → 1) */
+  var V23_FILTER = 'all';               /* 2번 탭 AI대행발송 상태 필터 (seori.ui_state.v1.stmtAiFilter) */
+  var V23_FILTERS = ['all', 'sent', 'failed', 'requested'];
+  var AICS_CATS = [
+    { key: 'ship',    emoji: '📦', label: '📦 택배(바로배송) 요청', chip: '택배 요청',     share: '📦 택배 요청',     cls: 'hot' },
+    { key: 'pay',     emoji: '💰', label: '💰 입금확인 필요',       chip: '입금확인 필요', share: '💰 입금확인 필요', cls: 'warn' },
+    { key: 'combine', emoji: '🧺', label: '🧺 합배송 요청',         chip: '합배송',        share: '🧺 합배송',        cls: 'hot' },
+    { key: 'nego',    emoji: '💸', label: '💸 네고 요청',           chip: '네고',          share: '💸 네고',          cls: '' },
+    { key: 'cancel',  emoji: '✂️', label: '✂️ 부분취소',            chip: '부분취소',      share: '✂️ 부분취소',      cls: '' }
+  ];
+  var AICS_CAT_ALIAS = {
+    ship: 'ship', shipping: 'ship', send: 'ship', '택배': 'ship', '택배요청': 'ship', '바로배송': 'ship', '바로배송요청': 'ship',
+    pay: 'pay', deposit: 'pay', paid: 'pay', '입금확인': 'pay', '입금확인필요': 'pay',
+    combine: 'combine', '합배송': 'combine', '합배송요청': 'combine',
+    nego: 'nego', '네고': 'nego', '네고요청': 'nego',
+    cancel: 'cancel', partial_cancel: 'cancel', partialcancel: 'cancel', '부분취소': 'cancel', '부분취소요청': 'cancel'
+  };
+
+  /* ── ?mock=1 검사용 저장본 (클라우드 없이 같은 화면을 시험) ─────────────── */
+  function v23MockQueueLoad(){
+    var q = lsJson('seori.aiq.mock.v1', null);
+    var items = {};
+    if (Object.prototype.toString.call(q) === '[object Array]'){
+      q.forEach(function(it){ if (it && it.key) items[aiDocIdOf(it.key)] = it; });
+    } else if (q && typeof q === 'object'){
+      var src = (q.items && typeof q.items === 'object') ? q.items : q;
+      Object.keys(src).forEach(function(k){ if (src[k] && typeof src[k] === 'object') items[k] = src[k]; });
+    }
+    AIQ.items = items; AIQ.ready = true;
+  }
+  function v23MockQueueSave(){
+    /* ?mock=1 검사용 — 재요청 결과를 검사용 저장본에도 남겨 새로고침 뒤에도 유지 */
+    try {
+      var arr = [];
+      Object.keys(AIQ.items).forEach(function(k){ var v = AIQ.items[k]; if (v) arr.push(v); });
+      localStorage.setItem('seori.aiq.mock.v1', JSON.stringify(arr));
+    } catch (e) {}
+  }
+
+  /* ── Firestore `shops/seori/ai_cs_board/latest` 실시간 구독 ───────────────── */
+  function aiBoardDoc(){
+    var d = AICS.doc;
+    return (d && typeof d === 'object' && Object.prototype.toString.call(d) !== '[object Array]') ? d : null;
+  }
+  function aiBoardWatch(){
+    if (MOCK){
+      var m = lsJson('seori.aics.mock.v1', null);
+      AICS.doc = (m && typeof m === 'object' && Object.prototype.toString.call(m) !== '[object Array]') ? m : null;
+      AICS.ready = true;
+      return;
+    }
+    if (!CL.fs || !CL.db) return;
+    var fs = CL.fs;
+    var ref = fs.doc.apply(null, [CL.db].concat(SHOP, [AICS_COL, AICS_DOC]));
+    var un = fs.onSnapshot(ref, function(snap){
+      var ex = !!(snap && (typeof snap.exists === 'function' ? snap.exists() : snap.exists));
+      var v = ex ? (snap.data() || {}) : null;
+      AICS.doc = (v && typeof v === 'object') ? v : null;
+      AICS.ready = true;
+      aiBoardChanged();
+    }, function(e){ warnOnce(e, 'watch ai_cs_board'); });
+    CL.unsubs.push(un);
+  }
+  function aiBoardChanged(){
+    dirty.customers = true;
+    if (currentTab === 'customers'){ renderCustomers(); dirty.customers = false; paintAiCsCounts(); }
+    if ($('#aiCsSheet') && !$('#aiCsSheet').hidden) renderAiCs();
+  }
+  /* 발송요청 · 입금확인 손님 (3번 탭 AI 분류 카드) — doc.customers[] */
+  function aiBoardCustomers(){
+    var d = aiBoardDoc(); if (!d) return [];
+    var list = [];
+    if (Object.prototype.toString.call(d.customers) === '[object Array]') list = d.customers;
+    else if (Object.prototype.toString.call(d.ai) === '[object Array]') list = d.ai;
+    else if (Object.prototype.toString.call(d.cards) === '[object Array]') list = d.cards;
+    var out = [];
+    list.forEach(function(c){
+      if (!c || typeof c !== 'object') return;
+      var name = String(c.name || c.t || c.tiktok || c.kakao || '').trim();
+      if (!name) return;
+      var st = nmKey(c.status || c.st || '');
+      if (st === 'ship' || st === '발송요청' || st === 'send' || st === 'shipping') st = 'ship';
+      else if (st === 'pay' || st === '입금확인' || st === 'deposit' || st === 'paid') st = 'pay';
+      else return;
+      var subs = [];
+      if (Object.prototype.toString.call(c.subs) === '[object Array]') subs = c.subs;
+      else if (Object.prototype.toString.call(c.sub) === '[object Array]') subs = c.sub;
+      else if (Object.prototype.toString.call(c.tags) === '[object Array]') subs = c.tags;
+      else if (typeof c.subs === 'string' && c.subs.trim()) subs = c.subs.split(',');
+      out.push({
+        name: name, tiktok: String(c.tiktok || ''), kakao: String(c.kakao || ''),
+        st: st,
+        subs: subs.map(function(x){ return String(x).trim(); }).filter(Boolean),
+        note: String(c.note || c.msg || c.memo || '').trim()
+      });
+    });
+    return out;
+  }
+  /* 오늘 5시 이후 CS 5분류 — doc.cs = { ship:[], pay:[], combine:[], nego:[], cancel:[] } 또는 [{type:...}] */
+  function aiBoardCsItems(){
+    var d = aiBoardDoc(); if (!d) return null;
+    var out = { ship: [], pay: [], combine: [], nego: [], cancel: [] };
+    function normItem(it){
+      if (it == null) return null;
+      if (typeof it === 'string') return { name: it.trim() || '이름 없음', who: '', addr: '', phone: '', msg: '', time: '' };
+      if (typeof it !== 'object') return null;
+      var nm = String(it.name || it.t || '').trim();
+      return {
+        name: nm || '이름 없음',
+        who: String(it.who || it.handle || '').trim(),
+        addr: String(it.addr || it.address || '').trim(),
+        phone: String(it.phone || it.tel || '').trim(),
+        msg: String(it.msg || it.note || it.message || '').trim(),
+        time: String(it.time || it.at || '').trim()
+      };
+    }
+    var cs = d.cs || d.categories || d.items || null;
+    if (Object.prototype.toString.call(cs) === '[object Array]'){
+      cs.forEach(function(it){
+        if (!it || typeof it !== 'object') return;
+        var k = AICS_CAT_ALIAS[nmKey(it.type || it.cat || it.kind || it.key || '')];
+        if (!k) return;
+        var n = normItem(it); if (n) out[k].push(n);
+      });
+    } else if (cs && typeof cs === 'object'){
+      Object.keys(cs).forEach(function(raw){
+        var k = AICS_CAT_ALIAS[nmKey(raw)]; if (!k) return;
+        var arr = cs[raw];
+        if (Object.prototype.toString.call(arr) !== '[object Array]') arr = arr ? [arr] : [];
+        arr.forEach(function(it){ var n = normItem(it); if (n) out[k].push(n); });
+      });
+    }
+    return out;
+  }
+  function aicsShortDate(ds, withWeekday){
+    var s = /^\d{4}-\d{2}-\d{2}$/.test(String(ds || '')) ? String(ds) : TODAY();
+    var p = s.split('-'), d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    var wd = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+    return Number(p[1]) + '/' + Number(p[2]) + (withWeekday ? ' ' + wd : '');
+  }
+  function aicsSinceText(since){
+    var s = String(since || '17:00'), h = parseInt(s.split(':')[0], 10);
+    if (!isFinite(h)) h = 17;
+    if (h === 0) return '자정'; if (h < 12) return '오전 ' + h + '시'; if (h === 12) return '낮 12시';
+    return '오후 ' + (h - 12) + '시';
+  }
+  function aicsSubLine(){
+    var d = aiBoardDoc(), ds = d && d.date, isToday = !ds || ds === TODAY();
+    return (isToday ? '오늘(' : '') + aicsShortDate(ds, true) + (isToday ? ')' : '') + ' '
+      + aicsSinceText(d && d.since) + ' 이후 · ☎ 서리놀이터 카톡 채널';
+  }
+
+  /* ── 3번 탭 — AI 분류 카드 ─────────────────────────────────────────────── */
+  function v23AiOf(g){
+    var list = aiBoardCustomers();
+    if (!list.length) return null;
+    var keys = [g && g.tiktok, g && g.kakao, g && g.name].map(nmKey).filter(Boolean);
+    for (var i = 0; i < list.length; i++){
+      var a = list[i];
+      var aks = [a.name, a.tiktok, a.kakao].map(nmKey).filter(Boolean);
+      for (var j = 0; j < keys.length; j++){ if (aks.indexOf(keys[j]) !== -1) return { a: a, idx: i }; }
+    }
+    return null;
+  }
+  function v23CopyText(g){
+    var db = dbFindByGroup(g);
+    var items = g.entries.map(function(e){ return '#' + e.no + ' ' + num(e.price) + '원'; }).join(' · ');
+    var lines = [g.name];
+    lines.push(items + ' (합계 ' + won(g.total) + ')');
+    if (db){
+      if (String(db.addr || '').trim()) lines.push(String(db.addr).trim());
+      if (digits(db.phone)) lines.push(String(db.phone).trim());
+    }
+    if (lines.length <= 2) lines.push('주소 없음');
+    return lines.join('\n');
+  }
+  function v23AiCardHtml(g, a){
+    var db = dbFindByGroup(g);
+    var linked = !!(db && addrComplete({ name: db.name || g.name, phone: db.phone, addr: db.addr }));
+    var blob = custSearchBlob(g, db);
+    var picked = !!cjSel[g.key];
+    var pick = '<label class="pick" title="체크해서 CJ 송장 엑셀 · 보관에 사용">'
+      + '<input type="checkbox" class="ckin" data-pick="' + esc(g.key) + '" aria-label="' + esc(g.name) + ' 선택"'
+      + (picked ? ' checked' : '') + '><span class="ckbox" aria-hidden="true">✓</span></label>';
+
+    var nos = g.entries.slice(0, 8).map(function(e){
+      return '<span class="cn"><b>#' + esc(e.no) + '</b><i>(' + num(e.price) + ')</i></span>';
+    }).join('');
+    if (g.entries.length > 8) nos += '<span class="cn more">＋' + (g.entries.length - 8) + '개</span>';
+
+    var stat = (a.st === 'pay')
+      ? '<span class="v23stat pay">💰 입금확인</span>'
+      : '<span class="v23stat ship">📦 발송요청</span>';
+    var subs = (a.subs || []).map(function(s){ return '<span class="v23sub">' + esc(s) + '</span>'; }).join('');
+
+    var addrHtml;
+    if (linked){
+      addrHtml = '<div class="v23addr">'
+        + '<div class="v23addr-row"><span class="v23addr-ic" aria-hidden="true">📮</span><span class="v23addr-t">' + esc(db.addr) + '</span></div>'
+        + '<div class="v23addr-row"><span class="v23addr-ic" aria-hidden="true">☎️</span><span class="v23tel">' + esc(db.phone) + '</span></div>'
+        + '</div>';
+    } else {
+      addrHtml = '<div class="v23noaddr"><span aria-hidden="true">📮</span> 주소 없음 · <b>고객 주소록</b>에 등록해 주세요</div>';
+    }
+
+    return '<article class="card cust v23ai ' + (a.st === 'pay' ? 'pay' : 'ship') + '" data-key="' + esc(g.key)
+        + '" data-ai="' + esc(a.st) + '" data-search="' + esc(blob) + '">'
+      + '<div class="v23ai-top">' + pick
+        + '<div class="v23ai-who">'
+          + '<div class="v23ai-namerow"><h3 class="cust-name">' + esc(g.name) + '</h3>' + stat + '</div>'
+          + '<div class="v23ai-ids">'
+            + (g.tiktok ? '<span class="stag tik">틱톡 ' + esc(g.tiktok) + '</span>' : '')
+            + (g.kakao ? '<span class="stag kak">카톡 ' + esc(g.kakao) + '</span>' : '')
+            + subs
+          + '</div>'
+        + '</div>'
+      + '</div>'
+      + (a.note ? '<div class="v23ai-note"><span aria-hidden="true">💬</span> ' + esc(a.note) + '</div>' : '')
+      + '<div class="v23buy">'
+        + '<div class="v23buy-lab">산 상품 <b>' + g.count + '건</b></div>'
+        + '<div class="v23nos">' + nos + '</div>'
+        + '<div class="v23total"><span>합계</span><b>' + won(g.total) + '</b></div>'
+      + '</div>'
+      + addrHtml
+      + '<button type="button" class="v23copy" data-act="v23-copy" aria-label="' + esc(g.name) + ' 이름·구매목록·주소·전화번호 복사">📋 복사</button>'
+      + '</article>';
+  }
+  function renderAiCards(groups){
+    var box = $('#custList');
+    if (!box) return;
+    var hits = [];
+    (groups || []).forEach(function(g){
+      var m = v23AiOf(g);
+      if (m) hits.push({ g: g, a: m.a, idx: m.idx });
+    });
+    hits.sort(function(x, y){ return x.idx - y.idx || x.g.firstNo - y.g.firstNo; });
+    AI_CARD_HITS = hits.length;
+    if (hits.length){
+      box.innerHTML = hits.map(function(o){ return v23AiCardHtml(o.g, o.a); }).join('');
+    } else {
+      box.innerHTML = '<div class="empty"><b>🤖</b>지금은 AI가 고른 손님이 없어요.<br>입금확인 · 발송요청이 생기면 여기에 크게 보여요.</div>';
+    }
+    if ($('#aiCardCount')) $('#aiCardCount').textContent = hits.length + '명';
+    paintAiCsCounts();
+  }
+  function paintAiCsCounts(){
+    var n = aiBoardDoc() ? AI_CARD_HITS : Object.keys(AIQ.items).length;
+    if ($('#aiCsCount')) $('#aiCsCount').textContent = n + '건';
+    if ($('#aiCsSheetCnt')) $('#aiCsSheetCnt').textContent = n + '건';
+  }
+  function paintFoldAll(){
+    var fold = $('#btnFoldAll'), wrap = $('#custAllWrap'), go = $('#foldAllGo');
+    if (!fold || !wrap) return;
+    fold.setAttribute('aria-expanded', CUST_ALL_OPEN ? 'true' : 'false');
+    wrap.hidden = !CUST_ALL_OPEN;
+    if (go) go.textContent = CUST_ALL_OPEN ? '▴' : '▾';
+  }
+
+  /* ── 🤖 AI CS·발송요청 보드 시트 ───────────────────────────────────────── */
+  function v23QueueItems(){
+    var out = [];
+    Object.keys(AIQ.items).forEach(function(k){
+      var r = AIQ.items[k] || {};
+      if (!r.name && !r.key) return;
+      var st = String(r.status || 'requested');
+      out.push({ id: k, name: String(r.name || '손님'), status: st, failReason: String(r.failReason || '대화방 없음'),
+        requestedAt: Number(r.requestedAt) || 0, sentAt: Number(r.sentAt) || 0, failedAt: Number(r.failedAt) || 0,
+        updatedAt: Number(r.updatedAt) || 0, total: Number(r.total) || 0 });
+    });
+    out.sort(function(a, b){ return (a.requestedAt - b.requestedAt) || a.name.localeCompare(b.name); });
+    return out;
+  }
+  function v23CsItemHtml(it, cat){
+    var lines = '';
+    if (it.addr) lines += '<div class="v23cs-line">📮 ' + esc(it.addr) + '</div>';
+    if (it.phone) lines += '<div class="v23cs-line">☎️ ' + esc(it.phone) + '</div>';
+    if (!it.addr && !it.phone && cat.key === 'ship') lines += '<div class="v23cs-line mute">📮 주소·전화번호 확인 필요</div>';
+    var msg = '';
+    if (it.msg) msg = '<div class="v23cs-line mute">💬 ' + esc(it.msg) + (it.time ? ' · ' + esc(it.time) : '') + '</div>';
+    else if (it.time) msg = '<div class="v23cs-line mute">🕒 ' + esc(it.time) + '</div>';
+    return '<div class="v23cs-item' + (cat.cls ? ' ' + cat.cls : '') + '" data-cs="' + esc(cat.key) + '">'
+      + '<div class="v23cs-name">' + esc(it.name) + (it.who ? ' <span class="who">' + esc(it.who) + '</span>' : '') + '</div>'
+      + lines + msg
+      + '</div>';
+  }
+  function v23QueueItemHtml(it){
+    var st = it.status;
+    var badge = st === 'sent' ? '<span class="v23aistat sent">✅ 발송완료</span>'
+      : st === 'failed' ? '<span class="v23aistat fail">⚠️ 발송못함 · ' + esc(it.failReason) + '</span>'
+      : '<span class="v23aistat wait">⏳ 요청됨</span>';
+    var tm = aiFmtTime(st === 'sent' ? (it.sentAt || it.updatedAt || it.requestedAt)
+      : st === 'failed' ? (it.failedAt || it.updatedAt || it.requestedAt) : it.requestedAt);
+    var line;
+    if (st === 'sent') line = '✅ ' + tm + ' 발송완료';
+    else if (st === 'failed') line = '⚠️ ' + tm + ' 발송못함 · ' + it.failReason;
+    else line = '⏳ ' + tm + ' 요청 · AI가 보낼 차례를 기다려요';
+    if (it.total) line += ' · 최종 입금 ' + won(it.total);
+    return '<div class="v23cs-item' + (st === 'failed' ? ' warn' : (st === 'sent' ? ' hot' : '')) + '" data-q="' + esc(it.id) + '">'
+      + '<div class="v23cs-name">' + esc(it.name) + ' ' + badge + '</div>'
+      + '<div class="v23cs-line mute">' + esc(line) + '</div>'
+      + '</div>';
+  }
+  function renderAiCs(){
+    var body = $('#aiCsBody');
+    if (!body) return;
+    var sub = $('#aiCsSub');
+    if (sub) sub.innerHTML = '<span aria-hidden="true">🕔</span> ' + esc(aicsSubLine());
+    var doc = aiBoardDoc();
+    var html = [];
+    if (doc){
+      var custs = aiBoardCustomers();
+      var shipN = custs.filter(function(c){ return c.st === 'ship'; });
+      var payN = custs.filter(function(c){ return c.st === 'pay'; });
+      var nmOf = function(arr){ return arr.map(function(c){ return c.name; }).filter(Boolean).join(' · '); };
+      html.push('<div class="v23cs-big">'
+        + '<div class="ship"><span>📦 발송요청</span><b>' + shipN.length + '명</b><small>' + esc(nmOf(shipN) || '없음') + '</small></div>'
+        + '<div class="pay"><span>💰 입금확인</span><b>' + payN.length + '명</b><small>' + esc(nmOf(payN) || '없음') + '</small></div>'
+        + '</div>');
+      var cs = aiBoardCsItems();
+      html.push('<div class="v23cs-chips" aria-label="오늘 5시 이후 CS 분류">'
+        + AICS_CATS.map(function(cat){
+            var n = (cs[cat.key] || []).length;
+            return '<span class="v23cs-chip' + (n ? '' : ' zero') + '" data-cs-chip="' + cat.key + '"><span aria-hidden="true">' + cat.emoji + '</span> ' + esc(cat.chip) + ' <b>' + n + '</b></span>';
+          }).join('')
+        + '</div>');
+      AICS_CATS.forEach(function(cat){
+        var arr = cs[cat.key] || [];
+        html.push('<section class="v23cs-sec" data-cs-sec="' + cat.key + '">'
+          + '<h3 class="v23cs-sec-h">' + cat.label + '<span class="n">' + arr.length + '건</span></h3>'
+          + (arr.length
+              ? arr.map(function(it){ return v23CsItemHtml(it, cat); }).join('')
+              : '<div class="v23cs-empty">' + (cat.key === 'cancel' ? '오늘은 부분취소 요청이 없어요.' : (cat.key === 'ship' ? '택배(바로배송) 요청이 없어요.' : esc(cat.chip) + ' 요청이 없어요.')) + '</div>')
+          + '</section>');
+      });
+    } else {
+      /* 서버 문서(ai_cs_board/latest)가 아직 없을 때 — ai_send_queue(🤖 AI대행발송 현황) + 안내 문구 */
+      html.push('<div class="v23cs-note"><b>🤖 오늘 CS 정리 문서가 아직 없어요</b><br>피클(AI)이 오늘 오후 5시 이후 카톡 CS를 정리하면 여기에 자동으로 표시돼요. '
+        + '그때까지는 아래 <b>AI대행발송 현황</b>을 보여 드려요.</div>');
+      var q = v23QueueItems();
+      var waitN = q.filter(function(it){ return it.status !== 'sent' && it.status !== 'failed'; });
+      var sentN = q.filter(function(it){ return it.status === 'sent'; });
+      var failN = q.filter(function(it){ return it.status === 'failed'; });
+      var nmq = function(arr){ return arr.map(function(it){ return it.name; }).filter(Boolean).join(' · '); };
+      html.push('<div class="v23cs-big">'
+        + '<div class="ship"><span>⏳ AI대행 요청중</span><b>' + waitN.length + '명</b><small>' + esc(nmq(waitN) || '없음') + '</small></div>'
+        + '<div class="pay"><span>✅ AI대행 발송완료</span><b>' + sentN.length + '명</b><small>' + esc(nmq(sentN) || '없음') + '</small></div>'
+        + '</div>');
+      if (q.length){
+        html.push('<section class="v23cs-sec" data-cs-sec="queue"><h3 class="v23cs-sec-h">🤖 AI대행발송 현황<span class="n">' + q.length + '건</span></h3>'
+          + q.map(v23QueueItemHtml).join('') + '</section>');
+      } else {
+        html.push('<div class="v23cs-empty">지금은 AI대행발송 요청도 없어요 · 2번 탭 정산서에서 🤖 AI대행발송을 누르면 여기에 표시돼요.</div>');
+      }
+      if (failN.length){
+        html.push('<div class="v23cs-empty">⚠️ 발송못함 ' + failN.length + '명 — ' + esc(failN.map(function(it){ return it.name + ' (' + it.failReason + ')'; }).join(' · ')) + ' · 2번 탭에서 🔄 AI 재발송으로 다시 요청하세요.</div>');
+      }
+    }
+    body.innerHTML = html.join('');
+    paintAiCsCounts();
+  }
+  function openAiCs(){ renderAiCs(); var s = $('#aiCsSheet'); if (s) s.hidden = false; }
+  function closeAiCs(){ var s = $('#aiCsSheet'); if (s) s.hidden = true; }
+
+  /* 📤 카카오톡 공유하기 — navigator.share, 없으면 정리본을 클립보드로 복사 */
+  function aiBoardShareText(){
+    var doc = aiBoardDoc();
+    var dateS = aicsShortDate(doc && doc.date, false);
+    if (doc && typeof doc.shareText === 'string' && doc.shareText.trim()) return doc.shareText.trim();
+    var lines = [];
+    if (doc){
+      var custs = aiBoardCustomers();
+      var cs = aiBoardCsItems();
+      var ship = custs.filter(function(c){ return c.st === 'ship'; });
+      var pay = custs.filter(function(c){ return c.st === 'pay'; });
+      lines.push('[서리놀이터 AI CS·발송요청] ' + dateS + ' ' + aicsSinceText(doc.since) + ' 이후 정리');
+      lines.push('');
+      lines.push('📦 발송요청 ' + ship.length + '명' + (ship.length ? ' — ' + ship.map(function(c){ return c.name; }).join(' · ') : ''));
+      lines.push('💰 입금확인 ' + pay.length + '명' + (pay.length ? ' — ' + pay.map(function(c){ return c.name; }).join(' · ') : ''));
+      lines.push('');
+      AICS_CATS.forEach(function(cat){
+        var arr = cs[cat.key] || [], nm = [];
+        arr.forEach(function(it){ if (it.name && it.name !== '이름 없음' && nm.indexOf(it.name) === -1) nm.push(it.name); });
+        lines.push(cat.share + ' ' + arr.length + '건' + (nm.length ? ' — ' + nm.join(' · ') : ''));
+      });
+    } else {
+      var q = v23QueueItems();
+      lines.push('[서리놀이터 AI대행발송 요청] ' + dateS + ' 현황');
+      lines.push('');
+      if (!q.length){
+        lines.push('지금은 AI대행발송 요청이 없어요.');
+      } else {
+        var w = [], s = [], f = [];
+        q.forEach(function(it){ if (it.status === 'sent') s.push(it); else if (it.status === 'failed') f.push(it); else w.push(it); });
+        lines.push('⏳ 요청됨 ' + w.length + '명' + (w.length ? ' — ' + w.map(function(it){ return it.name; }).join(' · ') : ''));
+        lines.push('✅ 발송완료 ' + s.length + '명' + (s.length ? ' — ' + s.map(function(it){ return it.name; }).join(' · ') : ''));
+        lines.push('⚠️ 발송못함 ' + f.length + '명' + (f.length ? ' — ' + f.map(function(it){ return it.name + '(' + it.failReason + ')'; }).join(' · ') : ''));
+      }
+      lines.push('');
+      lines.push('※ 오늘 ' + aicsSinceText('17:00') + ' 이후 CS 정리 문서는 아직 없어요');
+    }
+    return lines.join('\n');
+  }
+  function aiBoardShare(){
+    var text = aiBoardShareText();
+    function copyFallback(){
+      copyText(text).then(function(ok){
+        toast(ok ? '📋 정리본 복사됨 · 카톡에 붙여넣어 공유하세요' : '공유 문구를 만들지 못했어요');
+      });
+    }
+    if (typeof navigator.share === 'function'){
+      try {
+        var pr = navigator.share({ title: '서리놀이터 AI CS·발송요청', text: text });
+        if (pr && typeof pr.then === 'function'){
+          pr.then(function(){ toast('📤 카카오톡 공유 창을 열었어요'); }, function(err){
+            if (err && err.name === 'AbortError') return;
+            copyFallback();
+          });
+        } else { toast('📤 카카오톡 공유 창을 열었어요'); }
+      } catch (e){ copyFallback(); }
+    } else copyFallback();
+  }
+
+  /* ── 2번 탭 — 개인정산서 AI대행발송 상태 · 체크 · 일괄 · 필터 ─────────────── */
+  function v23StatusOf(g){
+    var rq = aiReqOfPk(photoKeyOf(g));
+    return rq ? String(rq.status || 'requested') : '';
+  }
+  function v23BadgeHtml(g){
+    var rq = aiReqOfPk(photoKeyOf(g));
+    if (!rq) return '';
+    var st = String(rq.status || 'requested');
+    if (st === 'sent') return '<span class="v23aistat sent">✅ 발송완료</span>';
+    if (st === 'failed') return '<span class="v23aistat fail">⚠️ 발송못함 · ' + esc(rq.failReason || '대화방 없음') + '</span>';
+    if (st === 'requested') return '<span class="v23aistat wait">⏳ 요청됨</span>';
+    return '';
+  }
+  function v23FilterLabel(f){
+    return f === 'sent' ? '✅ 성공' : f === 'failed' ? '⚠️ 못함' : f === 'requested' ? '⏳ 대기' : '전체';
+  }
+  function v23PaintFilterCounts(all){
+    var c = { sent: 0, failed: 0, requested: 0 };
+    (all || []).forEach(function(g){ var st = v23StatusOf(g); if (c[st] !== undefined) c[st]++; });
+    var set = function(id, n){ var el = document.getElementById(id); if (el) el.textContent = n; };
+    set('fAll', (all || []).length); set('fSent', c.sent); set('fFail', c.failed); set('fWait', c.requested);
+  }
+  function v23PruneStmtSel(groups){
+    var alive = {};
+    (groups || []).forEach(function(g){ alive[g.key] = 1; });
+    Object.keys(stmtSel).forEach(function(k){ if (!alive[k]) delete stmtSel[k]; });
+  }
+  function v23PaintStmtBulk(){
+    var cards = $$('#stmtList .stmt');
+    var sel = cards.filter(function(c){ return stmtSel[c.getAttribute('data-key')]; });
+    var btn = $('#stmtBulkAi');
+    if (btn){
+      btn.disabled = !sel.length;
+      btn.innerHTML = '🤖 선택 AI대행발송 <b>(' + sel.length + '명)</b>';
+    }
+    var all = $('#stmtAll');
+    if (all) all.setAttribute('aria-pressed', (cards.length > 0 && sel.length === cards.length) ? 'true' : 'false');
+    var f = $('#stmtFilter');
+    if (f) $$('.v23fchip', f).forEach(function(b){
+      var on = b.getAttribute('data-aifilter') === V23_FILTER;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function v23AfterQueueChange(){
+    paintAiCsCounts();
+    if ($('#aiCsSheet') && !$('#aiCsSheet').hidden) renderAiCs();
+  }
+  /* 🔄 AI 재발송 — ⚠️ 발송못함 문서를 ⏳ 요청됨으로 다시 요청 (실패 표시를 지운다) */
+  function v23AiRetry(g, pk, opts){
+    opts = opts || {};
+    pk = pk || photoKeyOf(g);
+    var id = aiDocIdOf(pk);
+    var prev = AIQ.items[id] || null;
+    if (prev && String(prev.status || '') === 'sent'){ toast('✅ 이미 AI대행 발송완료된 정산서예요'); return false; }
+    var dateStr = ($('#stmtDate') && $('#stmtDate').value) || TODAY();
+    var now = Date.now();
+    var base = prev ? JSON.parse(JSON.stringify(prev)) : aiPayloadOf(g, pk, dateStr);
+    var payload = {};
+    Object.keys(base).forEach(function(k){ if (k !== '_id') payload[k] = base[k]; });
+    payload.key = payload.key || pk;
+    payload.date = payload.date || dateStr;
+    payload.name = g.name || payload.name || '';
+    payload.tiktok = g.tiktok || payload.tiktok || '';
+    payload.kakao = g.kakao || payload.kakao || '';
+    payload.status = 'requested';
+    payload.requestedAt = now;
+    payload.updatedAt = now;
+    delete payload.failReason; delete payload.failedAt; delete payload.sentAt;
+    if (MOCK){
+      AIQ.items[id] = payload;                    /* ?mock=1 검사용 — 클라우드 없이 화면 상태만 */
+      v23MockQueueSave();
+      if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+      updateAiBanner();
+      if (!opts.quiet) toast('🔄 ' + (g.name || '손님') + ' AI대행발송을 다시 요청했어요');
+      return true;
+    }
+    if (!aiCloudConnected()){
+      toast('📴 지금은 클라우드에 연결되지 않아 AI대행 요청을 보낼 수 없어요 · 연결되면 다시 눌러 주세요');
+      return false;
+    }
+    AIQ.items[id] = payload;                      /* 즉시 ⏳ 요청됨 */
+    if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+    else dirty.statement = true;
+    updateAiBanner();
+    if (!opts.quiet) toast('🔄 ' + (g.name || '손님') + ' AI대행발송을 다시 요청했어요');
+    var patch = {};
+    ['key', 'date', 'name', 'tiktok', 'kakao', 'text', 'total', 'subtotal', 'shipFee', 'count', 'photoCount'].forEach(function(k){
+      if (payload[k] !== undefined) patch[k] = payload[k];
+    });
+    patch.status = 'requested'; patch.requestedAt = now; patch.updatedAt = now;
+    var df = (CL.fs && typeof CL.fs.deleteField === 'function') ? CL.fs.deleteField() : null;
+    if (df){ patch.failReason = df; patch.failedAt = df; patch.sentAt = df; }
+    else { patch.failReason = ''; patch.failedAt = 0; patch.sentAt = 0; }
+    CL.fs.setDoc(aiDocRef(id), patch, { merge: true }).catch(function(e){
+      console.warn('[ai queue] retry', e && e.message);
+      if (prev) AIQ.items[id] = prev; else delete AIQ.items[id];
+      if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+      updateAiBanner();
+      toast('⚠️ AI대행 재요청을 보내지 못했어요 · 연결을 확인하고 다시 눌러 주세요');
+    });
+    return true;
+  }
+
+  /* ── v23 이벤트 ─────────────────────────────────────────────────────────── */
+  (function(){
+    var fold = document.getElementById('btnFoldAll');
+    if (fold) fold.addEventListener('click', function(){
+      CUST_ALL_OPEN = !CUST_ALL_OPEN;
+      paintFoldAll();
+      applyCustSearch();                          /* 검색어가 있으면 펼친 목록에도 그대로 */
+      uiSaveSoon();
+      if (CUST_ALL_OPEN){ try { window.scrollTo(0, 0); } catch (e) {} }
+    });
+    var csBtn = document.getElementById('btnAiCs');
+    if (csBtn) csBtn.addEventListener('click', openAiCs);
+    var csX = document.getElementById('aiCsX'), csBg = document.getElementById('aiCsBg');
+    if (csX) csX.addEventListener('click', closeAiCs);
+    if (csBg) csBg.addEventListener('click', closeAiCs);
+    var share = document.getElementById('aiShare');
+    if (share) share.addEventListener('click', aiBoardShare);
+    document.addEventListener('keydown', function(ev){
+      if (ev.key === 'Escape' && $('#aiCsSheet') && !$('#aiCsSheet').hidden) closeAiCs();
+    });
+
+    var allBtn = document.getElementById('stmtAll');
+    if (allBtn) allBtn.addEventListener('click', function(){
+      var cards = $$('#stmtList .stmt');
+      var pressed = allBtn.getAttribute('aria-pressed') === 'true';
+      cards.forEach(function(c){
+        var k = c.getAttribute('data-key');
+        if (pressed) delete stmtSel[k]; else stmtSel[k] = 1;
+        var inp = c.querySelector('.stmtck');
+        if (inp) inp.checked = !pressed;
+      });
+      v23PaintStmtBulk();
+    });
+    var bulkBtn = document.getElementById('stmtBulkAi');
+    if (bulkBtn) bulkBtn.addEventListener('click', function(){
+      var cards = $$('#stmtList .stmt');
+      var sel = cards.filter(function(c){ return stmtSel[c.getAttribute('data-key')]; });
+      if (!sel.length) return;
+      var todo = [];
+      sel.forEach(function(c){
+        var g = stmtGroupByKey(c.getAttribute('data-key')); if (!g) return;
+        var st = v23StatusOf(g);
+        if (st === 'sent' || st === 'requested') return;
+        todo.push(g);
+      });
+      if (!todo.length){ toast('이미 발송완료·요청된 손님이에요'); return; }
+      if (MOCK){
+        /* ?mock=1 검사용 — 클라우드가 없어 실제 요청은 못 보낸다. ⚠️ 못함(재요청)만 화면에서 재요청 */
+        var mockOk = todo.filter(function(g){ return v23StatusOf(g) === 'failed'; });
+        if (!mockOk.length){
+          toast('📴 지금은 클라우드에 연결되지 않아 AI대행 요청을 보낼 수 없어요 · 연결되면 다시 눌러 주세요');
+          return;
+        }
+        sel.forEach(function(c){ delete stmtSel[c.getAttribute('data-key')]; });
+        mockOk.forEach(function(g){ v23AiRetry(g, photoKeyOf(g), { quiet: true }); });
+        renderStatement();
+        toast('🤖 선택한 ' + mockOk.length + '명 AI대행발송을 요청했어요');
+        return;
+      }
+      if (!aiCloudConnected()){
+        toast('📴 지금은 클라우드에 연결되지 않아 AI대행 요청을 보낼 수 없어요 · 연결되면 다시 눌러 주세요');
+        return;
+      }
+      sel.forEach(function(c){ delete stmtSel[c.getAttribute('data-key')]; });
+      var n = todo.length;
+      todo.forEach(function(g){
+        var pk = photoKeyOf(g);
+        if (v23StatusOf(g) === 'failed') v23AiRetry(g, pk, { quiet: true });
+        else aiRequest(g, pk, { quiet: true });
+      });
+      renderStatement();
+      toast('🤖 선택한 ' + n + '명 AI대행발송을 요청했어요');
+    });
+    var filterEl = document.getElementById('stmtFilter');
+    if (filterEl) filterEl.addEventListener('click', function(ev){
+      var chip = ev.target.closest ? ev.target.closest('.v23fchip') : null;
+      if (!chip) return;
+      var f = chip.getAttribute('data-aifilter') || 'all';
+      if (V23_FILTERS.indexOf(f) === -1) f = 'all';
+      V23_FILTER = f;
+      renderStatement();
+      uiSaveSoon();                               /* v23: 상태 필터도 저장 */
+    });
+    var listEl = document.getElementById('stmtList');
+    if (listEl) listEl.addEventListener('change', function(ev){
+      var inp = ev.target.closest ? ev.target.closest('.stmtck') : null;
+      if (!inp) return;
+      var k = inp.getAttribute('data-pick');
+      if (!k) return;
+      if (inp.checked) stmtSel[k] = 1; else delete stmtSel[k];
+      v23PaintStmtBulk();
+    });
+  })();
+
 
   init();
 
