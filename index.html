@@ -362,6 +362,20 @@
   .dcrow .dcamt{font-size:13px;font-weight:900;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;margin-left:auto;}
   .dcrow .dcdel{height:22px;padding:0 6px;font-size:11.5px;border-radius:7px;}
 
+  /* ── v17: 선택 날짜 상세 — ↩️ 복구 상자 (초기화 직전 · 저장 시점 · 삭제한 회차) ── */
+  .drbox{margin-top:7px;padding:7px 9px 7px;border-radius:12px;background:var(--green-soft);border:1.5px solid rgba(28,107,76,.26);}
+  .drbox-h{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:900;color:var(--green-d);}
+  .drbox-h span{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--sub);}
+  .drrow{display:flex;align-items:center;gap:6px;margin-top:5px;min-width:0;}
+  .dr-t{flex:0 0 auto;font-size:11.5px;font-weight:900;color:var(--green-d);white-space:nowrap;}
+  .dr-i{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:800;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .dr-b{flex:0 0 auto;height:28px;padding:0 10px;border-radius:9px;border:1.5px solid rgba(28,107,76,.36);background:#fff;color:var(--green-d);font-size:12px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;}
+  .dr-b:active{transform:translateY(1px);}
+  @media (max-width:340px){
+    .dr-t,.dr-i{font-size:10.5px;}
+    .dr-b{height:26px;padding:0 7px;font-size:11px;}
+  }
+
   /* ── ④ 주별(월~일 1~5주차) · 월 매출 ── */
   .wk-card{padding:9px 13px 5px;}
   .wk-top{display:flex;align-items:center;gap:6px;}
@@ -2397,7 +2411,11 @@
   var num = function(n){ return (Number(n) || 0).toLocaleString('ko-KR'); };
   var won = function(n){ return num(n) + '원'; };
   var digits = function(v){ return String(v == null ? '' : v).replace(/[^0-9]/g, ''); };
-  var newId = function(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); };
+  var __newIdSeq = 0;
+  var newId = function(){                 /* v17: 같은 밀리초에 여러 번 만들어도 겹치지 않게 순번을 붙인다 */
+    __newIdSeq = (__newIdSeq + 1) % 1296;
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + ('0' + __newIdSeq.toString(36)).slice(-2);
+  };
   var prettyDate = function(s){
     var p = String(s || '').split('-');
     if (p.length !== 3) return s || '';
@@ -2847,19 +2865,36 @@
   function markPending(kind, id){ CL.pending[kind] = CL.pending[kind] || {}; CL.pending[kind][id] = true; savePending(); }
   function clearPending(kind, id){ if (CL.pending[kind]) delete CL.pending[kind][id]; savePending(); }
 
+  /* v17: 같은 문서를 연달아 올리고/지울 때 늦게 끝난 옛 응답이 새 pending 을 지우지 않도록 순번을 센다 */
+  var WRITE_SEQ = {};
+  function writeSeqOf(kind, id){
+    var k = kind + '/' + id;
+    WRITE_SEQ[k] = (WRITE_SEQ[k] || 0) + 1;
+    return WRITE_SEQ[k];
+  }
+  var FLUSH_RETRY_T = 0;
+  function scheduleFlushRetry(){          /* v17: 쓰기·삭제가 실패해도 12초 뒤에 한 번 더 올린다 */
+    if (FLUSH_RETRY_T) return;
+    FLUSH_RETRY_T = setTimeout(function(){
+      FLUSH_RETRY_T = 0;
+      if (CL.on && navigator.onLine !== false) flushPending();
+    }, 12000);
+  }
   function pushDoc(kind, id, doc){
     /* v10: 올리는 중인 문서는 pending 으로 표시 — 전송이 끝나기 전에 들어온 스냅샷에서
        `서버에 없는 로컬 문서` 로 오해받아 지워지지 않게 한다 */
     markPending(kind, id);
+    var seq = writeSeqOf(kind, id);
     if (!CL.on) return;
     var fs = CL.fs;
     fs.setDoc(docRef(kind, id), doc, { merge: true }).then(function(){
-      clearPending(kind, id);
+      if (WRITE_SEQ[kind + '/' + id] === seq) clearPending(kind, id);   /* 최신 쓰기만 pending 해제 */
       if (CL.synced[kind]) CL.synced[kind][id] = true;
     }).catch(function(e){
-      markPending(kind, id);
+      if (WRITE_SEQ[kind + '/' + id] === seq) markPending(kind, id);
       warnOnce(e, 'write ' + kind);
       setSyncState('local');
+      scheduleFlushRetry();
     });
   }
   function cloudDelete(kind, id){
@@ -2867,15 +2902,18 @@
       console.warn('[guard] entries 서버 삭제 차단 — 사용자 확인 없는 동기화 삭제', id);
       return;
     }
+    var seq = writeSeqOf(kind, id);
     if (!CL.on) { markPending(kind + ':del', id); return; }
     var fs = CL.fs;
     fs.deleteDoc(docRef(kind, id)).then(function(){
+      if (WRITE_SEQ[kind + '/' + id] !== seq) return;   /* 그 사이 같은 문서를 다시 저장했으면 pending 유지 */
       clearPending(kind, id);
       clearPending(kind + ':del', id);
     }).catch(function(e){
-      markPending(kind + ':del', id);
+      if (WRITE_SEQ[kind + '/' + id] === seq) markPending(kind + ':del', id);
       warnOnce(e, 'delete ' + kind);
       setSyncState('local');
+      scheduleFlushRetry();
     });
   }
   function warnOnce(e, where){
@@ -3052,8 +3090,10 @@
               delete ENTRY_DEL_PEND[id];
               if (!ENTRY_LAST_REMOTE || !Object.keys(ENTRY_LAST_REMOTE).length) return;
               if (ENTRY_LAST_REMOTE[id]) return;
+              if (CL.pending.entries && CL.pending.entries[id]) return;   /* v17: 그 사이 이 기기에서 고쳤으면 지우지 않는다 */
               if (lsGet(localKeyOf('entries', id), null) === null) return;
               lsDel(localKeyOf('entries', id));
+              ENTRY_LAST_REMOTE[id] = '';      /* 한 번 지운 줄은 다시 지우지 않게 */
               afterRemoteChange();
             }, 3000);
           });
@@ -3107,8 +3147,11 @@
     migrateAddrToDB();        /* v11: 예전 addrs 주소는 고객 주소록으로 한 번만 옮겨 둔다 */
     renderHeader();
     renderChips();
-    paintRegActs();           /* 단골 초기화 버튼 상태도 칩과 함께 맞춘다 (v8) */
     renderToday();
+    syncNextNo();             /* v17: 다른 폰에서 들어온 번호에 맞춰 다음 순번도 맞춘다 (입력 중이면 그대로) */
+    paintTodayActs();         /* v17: 다른 폰의 초기화·복구에 맞춰 1번 탭 버튼 상태도 갱신 */
+    paintRegActs();           /* 단골 초기화 버튼 상태도 칩과 함께 맞춘다 (v8) */
+    paintDayClose();          /* v17: 매출 탭(달력·상세·주별)도 바로 갱신 */
     markDirty();
     if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
     if (currentTab === 'customers'){ renderCustomers(); dirty.customers = false; }
@@ -3162,7 +3205,9 @@
   });
   window.addEventListener('offline', function(){ setSyncState('local'); });
   document.addEventListener('visibilitychange', function(){
-    if (!document.hidden && CL.on) scheduleFlush();
+    if (document.hidden) return;
+    dayRolloverIfNeeded();          /* v17: 다른 앱에 갔다가 돌아오면 날짜가 바뀌었는지 먼저 본다 */
+    if (CL.on) scheduleFlush();
   });
 
   /* ───────── 고객 묶기 (틱톡·카톡 중 하나라도 같으면 같은 손님) ───────── */
@@ -3755,18 +3800,25 @@
     var t = TODAY();
     var max = 0;
     state.entries.forEach(function(e){
-      if (e.date === t && e.no > max) max = e.no;
+      if (e.date === t && Number(e.no) > max) max = Number(e.no);
     });
     return max + 1;
   }
-  function setNextNo(){ $('#inpNo').value = nextNo(); }
+  function setNextNo(){ var el = $('#inpNo'); if (el) el.value = nextNo(); }
+  /* v17: 다음 순번을 상태에 맞춘다 — 사용자가 순번 칸에 직접 입력 중이면 건드리지 않는다 */
+  function syncNextNo(){
+    var el = $('#inpNo');
+    if (!el || document.activeElement === el) return;
+    var v = String(nextNo());
+    if (el.value !== v) el.value = v;
+  }
 
   function submitEntry(){
     var t = TODAY();
     var tiktok = $('#inpTikTok').value.trim();
     var kakao = $('#inpKakao').value.trim();
     var price = kUnit(Number(digits($('#inpPrice').value)));
-    var no = parseInt($('#inpNo').value, 10);
+    var no = Number(digits($('#inpNo').value)) || 0;
 
     if (!tiktok && !kakao){
       showMsg('#inputMsg', '틱톡이나 카카오톡 이름을 적어주세요', 'err');
@@ -3778,7 +3830,14 @@
       $('#inpPrice').focus();
       return;
     }
+    var noNote = '';
     if (!no || no < 1) no = nextNo();
+    else if (state.entries.some(function(e){ return e.date === t && Number(e.no) === no; })){
+      /* v17: 이미 쓰는 번호(다른 폰에서 들어왔거나 직접 친 번호)는 겹치지 않게 다음 번호로 */
+      var auto = nextNo();
+      noNote = no + '번은 이미 있어서 ' + auto + '번으로 넣었어요';
+      no = auto;
+    }
 
     /* 고객 카톡 기억 — 비어 있는 칸은 기억해 둔 이름으로 채운다 */
     if (tiktok && !kakao){
@@ -3790,7 +3849,7 @@
       if (ts.length === 1){ tiktok = ts[0].value; $('#inpTikTok').value = tiktok; }
     }
 
-    var job = { tiktok: tiktok, kakao: kakao, price: price, no: no, date: t };
+    var job = { tiktok: tiktok, kakao: kakao, price: price, no: no, date: t, note: noNote };
     acClose();
 
     /* 중복이면 마음대로 덮어쓰지 않고 양자택일 */
@@ -3803,6 +3862,7 @@
   }
 
   function finishSubmit(job, kakao, note){
+    if (!note && job && job.note) note = job.note;
     var tiktok = job.tiktok, price = job.price, no = job.no;
     kakao = String(kakao == null ? '' : kakao).trim();
     var res = null;
@@ -3853,8 +3913,8 @@
     return null;
   }
 
-  function edCellInput(e, field){
-    var v = field === 'price' ? String(e.price) : String(e[field] == null ? '' : e[field]);
+  function edCellInput(e, field, liveVal){
+    var v = (liveVal != null) ? String(liveVal) : (field === 'price' ? String(e.price) : String(e[field] == null ? '' : e[field]));
     var numAttr = (field === 'no' || field === 'price') ? ' inputmode="numeric"' : '';
     var ph = field === 'tiktok' ? '이름' : (field === 'kakao' ? '카톡' : (field === 'price' ? '가격' : '번호'));
     return '<input class="cell-in cell-in-' + field + '" data-ed="' + field + '"' + numAttr
@@ -3882,6 +3942,11 @@
     if (field === 'no'){
       var n = Number(digits(r.raw));
       if (!n || n < 1){ showMsg('#inputMsg', '번호는 1 이상 숫자로 넣어 주세요', 'err'); return false; }
+      /* v17: 같은 번호가 오늘 이미 있으면 저장하지 않는다 (오타로 번호가 겹치는 것 방지) */
+      if (n !== e.no && todayRows().some(function(x){ return x.id !== e.id && Number(x.no) === n; })){
+        showMsg('#inputMsg', n + '번은 이미 있어요 · 다른 번호로 넣어 주세요', 'err');
+        return false;
+      }
       rec.no = n;
       msg = '✏️ ' + e.no + '번 → ' + n + '번으로 고쳤어요';
     } else if (field === 'tiktok'){
@@ -3950,6 +4015,20 @@
     /* v13 (#25359): 줄마다 그 손님(틱톡/카톡 기준) 정산서에 찍힌 사진 장수 */
     var pcMap = entryPhotoCountMap(list);
 
+    /* v17: 다시 그리는 중에 인라인 수정 중인 칸은 입력하던 글자·커서 위치를 잃지 않게 기억해 둔다
+       (다른 폰의 동기화·매출 복구 등으로 표가 다시 그려져도 타이핑이 날아가지 않는다) */
+    var liveIn = null, liveVal = null, selS = null, selE = null;
+    if (edCell){
+      var ae = document.activeElement;
+      if (ae && ae.classList && ae.classList.contains('cell-in') && ae.closest){
+        var aerow = ae.closest('.entry');
+        if (aerow && aerow.getAttribute('data-id') === edCell.id && ae.getAttribute('data-ed') === edCell.field){
+          liveIn = ae; liveVal = ae.value;
+          try { selS = ae.selectionStart; selE = ae.selectionEnd; } catch (e0) {}
+        }
+      }
+    }
+
     /* 한 줄에 하나씩 — 칸(번호·틱톡·카톡·가격)을 누르면 그 자리에서 인라인 수정 */
     html += list.map(function(e){
       var conf = (confirmId === e.id);
@@ -3957,10 +4036,11 @@
       var tt = String(e.tiktok || '');
       var kk = String(e.kakao || '');
       var dash = '<i class="dim">-</i>';
+      var live = (liveIn && edCell && edCell.id === e.id) ? liveVal : null;
 
       function cell(field, cls, inner){
         if (ed === field){
-          return '<span class="tc ' + cls + ' editing">' + edCellInput(e, field) + '</span>';
+          return '<span class="tc ' + cls + ' editing">' + edCellInput(e, field, live) + '</span>';
         }
         return '<button type="button" class="tc ' + cls + ' cellbtn" data-act="edit" data-field="' + field + '"'
           + ' aria-label="' + esc(e.no) + '번 ' + ED_LABEL[field] + ' 수정" title="눌러서 바로 수정">' + inner + '</button>';
@@ -4005,10 +4085,16 @@
 
     box.innerHTML = html;
 
-    /* 인라인 수정 중이면 그 칸에 포커스 + 글자 전체 선택 (바로 덮어쓰기) */
+    /* 인라인 수정 중이면 그 칸에 포커스 — 입력 중이던 칸이면 커서 자리를 그대로 둔다 (새로 열었으면 전체 선택) */
     if (edCell){
       var act = box.querySelector('.entry.editing .cell-in');
-      if (act){ try { act.focus(); act.select(); } catch (err) {} }
+      if (act){
+        try {
+          act.focus();
+          if (liveIn && selS != null) act.setSelectionRange(selS, selE);
+          else act.select();
+        } catch (err) {}
+      }
     }
   }
 
@@ -4196,6 +4282,12 @@
   }
   /* ── v13 (#25359): 사진 번호 오름차순 — entryNo 있는 사진이 먼저(번호 작은 순), 없는 사진은 뒤에(찍은 순) ── */
   function phNoOf(p){
+    /* v17: 줄 📷 로 붙인 사진은 entryId 로 지금 번호를 다시 찾는다 — 번호 정리·인라인 수정 뒤에도 배지가 맞는다 */
+    if (p && p.entryId){
+      for (var i = 0; i < state.entries.length; i++){
+        if (state.entries[i].id === p.entryId) return Number(state.entries[i].no) || Infinity;
+      }
+    }
     var v = (p && p.entryNo !== undefined && p.entryNo !== null && p.entryNo !== '') ? Number(p.entryNo) : NaN;
     return (isFinite(v) && v > 0) ? v : Infinity;
   }
@@ -4672,6 +4764,7 @@
     files.forEach(function(f){
       var item = { id: 'ph' + Date.now() + '_' + (++PH_SEQ), url: URL.createObjectURL(f), file: f };
       if (isFinite(eno) && eno > 0) item.entryNo = eno;   /* v13: 그 줄의 상품 번호 — 합본 배지 `#18` · 번호순 정렬 */
+      item.entryId = e.id;                                /* v17: 번호가 바뀌어도 지금 번호로 배지·순서를 찾기 위해 */
       PHOTOS[pk].push(item);
     });
     phSort(PHOTOS[pk]);                        /* v13 (#25359): 상품 번호 오름차순 */
@@ -5989,27 +6082,66 @@
   function todayRows(){
     return state.entries.filter(function(e){ return e.date === TODAY(); });
   }
-  function rawTodayEntries(){                     /* 이 기기에 있는 오늘 내역 원본 (백업용) */
-    var t = TODAY(), out = [];
+  function rawEntriesOn(ds){                     /* 이 기기에 있는 그 날짜 내역 원본 (백업용 · v17 날짜 인자) */
+    var out = [];
     localIdList('entries').forEach(function(id){
       var o = readLocal('entries', id);
-      if (!o || String(o.date || '') !== t) return;
+      if (!o || String(o.date || '') !== ds) return;
       if (!(Number(o.price) > 0) || !(o.tiktok || o.kakao)) return;
-      out.push({ id: String(id), no: Number(o.no) || 0, date: t,
+      out.push({ id: String(id), no: Number(o.no) || 0, date: ds,
                  tiktok: String(o.tiktok || ''), kakao: String(o.kakao || ''),
                  price: Number(o.price) || 0, ts: String(o.ts || '') });
     });
     return out;
   }
-  function backupForToday(){
+  function rawTodayEntries(){ return rawEntriesOn(TODAY()); }
+  function backupForDate(ds){
     var b = lsJson(BAK_KEY, null);
-    return (b && b.date === TODAY() && b.items && b.items.length) ? b : null;
+    return (b && b.date === ds && b.items && b.items.length) ? b : null;
+  }
+  function backupForToday(){ return backupForDate(TODAY()); }
+
+  /* ── v17: 번호(no) 무결성 — 하루 안에서 번호는 1 이상·겹치지 않게 ───────────
+     복구·동기화·직접 수정이 겹쳐도 번호가 꼬이지 않도록 한 곳에서 정리한다.
+     · 번호 오름차순 → ts 오름차순 → id 순으로 훑어, 처음 보는 번호(≥1)는 그대로 두고
+       겹치거나 0인 번호만 가장 큰 번호 뒤로 차례대로 준다. */
+  function noNormMap(rows){
+    var list = rows.slice().sort(function(a, b){
+      return (Number(a.no) || 0) - (Number(b.no) || 0)
+        || String(a.ts || '').localeCompare(String(b.ts || ''))
+        || String(a.id || '').localeCompare(String(b.id || ''));
+    });
+    var used = {}, max = 0, out = {};
+    list.forEach(function(r){ var n = Number(r.no) || 0; if (n > max) max = n; });
+    list.forEach(function(r){
+      var n = Number(r.no) || 0;
+      if (n >= 1 && !used[n]){ used[n] = 1; out[r.id] = n; return; }
+      max++;
+      while (used[max]) max++;
+      used[max] = 1;
+      out[r.id] = max;
+    });
+    return out;
+  }
+  function normalizeDayNos(ds){
+    var d = ds || TODAY();
+    var rows = state.entries.filter(function(e){ return e.date === d; });
+    if (!rows.length) return 0;
+    var map = noNormMap(rows), changed = 0;
+    rows.forEach(function(e){
+      var want = map[e.id];
+      if (Number(e.no) === want) return;
+      saveLocal('entries', e.id, { id: e.id, no: want, date: e.date, tiktok: e.tiktok, kakao: e.kakao, price: e.price, ts: e.ts });
+      changed++;
+    });
+    if (changed) state = loadState();
+    return changed;
   }
 
   /* ══ v11 안전 확인 창 (#24949) ════════════════════════════════════════════════════
      · 오늘 등록 내역 초기화 · 💾 저장 후 초기화 · 그냥 초기화는 모두 이 창을 거친다.
      · 창을 여는 순간 '확인' 버튼을 0.45초 잠가, 여는 손가락이 바로 한 번 더 닿아도 지워지지 않는다.
-     · 창 안의 '확인' 버튼을 눌러야만 doReset / doCloseSave / doCloseWipe 가 실행된다. ══ */
+     · 창 안의 '확인' 버튼을 눌러야만 doReset · 번호 정리 · 복구가 실행된다. ══ */
   var CF = { open: false, onOk: null };
   function openConfirm(o){
     o = o || {};
@@ -6020,6 +6152,7 @@
     $('#cfBody').innerHTML = o.body || '';
     var okBtn = $('#cfOk');
     okBtn.textContent = o.okLabel || '비우기';
+    okBtn.className = 'btn ' + (o.okClass || 'danger');   /* v17: 복구 확인은 초록(primary) 버튼 */
     okBtn.disabled = true;
     $('#confirmSheet').hidden = false;
     clearTimeout(CF._t);
@@ -6053,6 +6186,7 @@
   function doRenumber(){
     var rows = todayByNoAsc();
     if (!rows.length){ toast('오늘 등록 내역이 없어요'); return; }
+    edCell = null; confirmId = null;             /* v17: 번호가 바뀌므로 인라인 수정은 먼저 접는다 */
     var changed = 0;
     rows.forEach(function(e, i){
       var n = i + 1;
@@ -6114,10 +6248,11 @@
     paintV12Acts();
   }
 
-  function todaySnapshot(){
+  function snapForDate(ds){
     var b = closeSnapshot();
-    return (b && b.date === TODAY()) ? b : null;
+    return (b && b.date === ds) ? b : null;
   }
+  function todaySnapshot(){ return snapForDate(TODAY()); }
 
   /* ══ v12 (#25097 · #25102) — 💾 저장 · 초기화 · ↩️ 복구 ═══════════════════════
      · 저장  : 지금 오늘 내역을 스냅샷(seori.dayclose.v1.last, saved:true)에 백업한다 — 아무것도 지우지 않는다.
@@ -6176,7 +6311,9 @@
   function doReset(){
     var items = rawTodayEntries();
     if (!items.length){ showMsg('#inputMsg', '비울 내역이 없어요', 'err'); return; }
-    lsSet(BAK_KEY, JSON.stringify({ date: TODAY(), at: new Date().toISOString(), items: items }));
+    edCell = null; confirmId = null;             /* v17: 초기화하면 인라인 수정도 접는다 */
+    var bakTotal = items.reduce(function(a, x){ return a + (Number(x.price) || 0); }, 0);
+    lsSet(BAK_KEY, JSON.stringify({ date: TODAY(), at: new Date().toISOString(), total: bakTotal, count: items.length, items: items }));
     var back = lsJson(BAK_KEY, null);             /* 백업이 진짜 남았는지 확인한 뒤에만 비운다 */
     if (!back || !back.items || back.items.length !== items.length){
       showMsg('#inputMsg', '백업을 만들지 못해 비우지 않았어요', 'err');
@@ -6189,9 +6326,12 @@
     showMsg('#inputMsg', back.items.length + '건을 비웠어요 · ↩️ 복구로 되살릴 수 있어요', 'ok');
   }
 
-  /* v12: 되돌리기 — 지금 오늘 내역을 백업 시점(src)으로 '대체'한다 (같은 줄을 덧붙여 중복되지 않게) */
-  function applyTodayBackup(src){
-    var cur = rawTodayEntries();
+  /* v12: 되돌리기 — 지금 그 날짜 내역을 백업 시점(src)으로 '대체'한다 (같은 줄을 덧붙여 중복되지 않게).
+     v17: 날짜 인자(ds)를 받아 과거 날짜의 백업·스냅샷도 되살릴 수 있고,
+          복구 뒤 번호(no)가 겹치거나 0 인 줄이 있으면 normalizeDayNos 로 빈 번호를 다시 준다. */
+  function applyTodayBackup(src, ds){
+    var date = ds || (src && src.date) || TODAY();
+    var cur = rawEntriesOn(date);
     var used = {}, added = 0, kept = 0;
     (src.items || []).forEach(function(it){
       if (!it || !(Number(it.price) > 0) || !(it.tiktok || it.kakao)) return;
@@ -6205,14 +6345,31 @@
       if (hit){ used[hit.id] = true; kept++; return; }
       var id = newId();
       saveLocal('entries', id, {
-        id: id, no: Number(it.no) || 0, date: TODAY(),
+        id: id, no: Number(it.no) || 0, date: date,
         tiktok: String(it.tiktok || ''), kakao: String(it.kakao || ''),
         price: Number(it.price) || 0, ts: String(it.ts || new Date().toISOString())
       });
       added++;
     });
     cur.forEach(function(c){ if (!used[c.id]) removeLocal('entries', c.id, true); });
-    return { added: added, kept: kept };
+    state = loadState();
+    var fixed = normalizeDayNos(date);           /* v17: 복구 결과의 번호 겹침·0번을 빈 번호로 정리 */
+    return { added: added, kept: kept, fixed: fixed };
+  }
+
+  /* v17: 복구 실행기 — 1번 탭 ↩️ 복구와 4번 탭 ↩️ 복구가 같은 함수를 쓴다.
+     · 1번 탭 : 직전 초기화 백업(BAK) → 없으면 저장 시점 스냅샷(CLOSE_KEY) 순으로 오늘 내역을 복구
+     · 4번 탭 : 그 날짜의 BAK · 스냅샷을 골라 복구 (과거 날짜 백업도 가능) */
+  function restoreEntrySnapshot(src, opts){
+    opts = opts || {};
+    var date = opts.date || src.date || TODAY();
+    edCell = null; confirmId = null;
+    var res = applyTodayBackup(src, date);
+    if (opts.consumeBak) lsDel(BAK_KEY);          /* 초기화 직전 백업은 한 번 되살리면 소진 */
+    state = loadState();
+    renderAll();
+    setNextNo();
+    return res;
   }
 
   function doRestore(){
@@ -6220,17 +6377,14 @@
     var snap = bak ? null : todaySnapshot();
     var src = bak || snap;
     if (!src){ showMsg('#inputMsg', '되살릴 내역이 없어요', 'err'); return; }
-    var res = applyTodayBackup(src);
-    if (bak) lsDel(BAK_KEY);                    /* 초기화 직전 백업은 한 번 되살리면 소진 */
-    state = loadState();
-    renderAll();
-    setNextNo();
+    var res = restoreEntrySnapshot(src, { date: TODAY(), consumeBak: !!bak });
     var n = res.added + res.kept;
+    var extra = res.fixed ? (' · 번호 겹침 ' + res.fixed + '건 정리') : '';
     if (bak){
-      showMsg('#inputMsg', n + '건을 되살렸어요', 'ok');
+      showMsg('#inputMsg', n + '건을 되살렸어요' + extra, 'ok');
       toast(n + '건을 되살렸어요');
     } else {
-      showMsg('#inputMsg', n + '건을 저장 시점으로 되돌렸어요', 'ok');
+      showMsg('#inputMsg', n + '건을 저장 시점으로 되돌렸어요' + extra, 'ok');
       toast('↩️ ' + n + '건을 저장 시점으로 되돌렸어요');
     }
   }
@@ -6276,67 +6430,6 @@
   function closeTotalOf(){
     return todayRows().reduce(function(a, x){ return a + (Number(x.price) || 0); }, 0);
   }
-  function paintCloseActs(){
-    var n = todayRows().length;
-    var bs = $('#btnCloseSave'), br = $('#btnCloseRestore');
-    if (bs){
-      bs.disabled = n === 0;
-      bs.setAttribute('title', n ? ('오늘 ' + n + '건(' + num(closeTotalOf()) + '원) 마감 저장 또는 그냥 비우기')
-                                  : '비울 내역이 없어요');
-      bs.setAttribute('aria-label', n ? ('오늘 ' + n + '건 저장·초기화') : '오늘 매출 저장·초기화');
-    }
-    var bak = closeSnapshot();
-    if (br){
-      br.disabled = !bak;
-      br.setAttribute('title', bak ? ((bak.date || '') + ' · ' + bak.items.length + '건 · ' + won(bak.total || 0) + ' 되살리기') : '복구할 마감 내역이 없어요');
-    }
-    paintCloseAlt(n);
-  }
-
-  /* 💾 저장·초기화 → 바로 비우지 않고 두 갈래로 묻는다 (#21606) */
-  var closeAltOpen = false;
-  function openCloseAlt(){
-    if (!todayRows().length){ toast('비울 내역이 없어요'); return; }
-    closeAltOpen = true;
-    paintCloseActs();
-  }
-  /* 💾 저장 후 초기화 · 🗑️ 그냥 초기화 → 바로 비우지 않고 안전 확인 창을 거친다 (v11 #24949) */
-  function askCloseSave(){
-    var n = todayRows().length;
-    if (!n){ toast('비울 내역이 없어요'); return; }
-    openConfirm({
-      icon: '💾',
-      title: '오늘 내역을 저장하고 비울까요?',
-      body: '오늘 등록 내역 <b>' + n + '건(' + won(closeTotalOf()) + ')</b>을 매출 탭에 저장한 뒤<br>오늘 등록 내역을 비워요. ↩️ 복구로 되살릴 수 있어요.',
-      okLabel: '확인 — 저장 후 비우기',
-      onOk: doCloseSave
-    });
-  }
-  function askCloseWipe(){
-    var n = todayRows().length;
-    if (!n){ toast('비울 내역이 없어요'); return; }
-    openConfirm({
-      icon: '⚠️',
-      title: '저장하지 않고 정말 비울까요?',
-      body: '오늘 등록 내역 <b>' + n + '건(' + won(closeTotalOf()) + ')</b>을 매출 탭에 저장하지 않고 비워요.<br>비운 내역은 ↩️ 복구로 되살릴 수 있어요.',
-      okLabel: '확인 — 그냥 비우기',
-      onOk: doCloseWipe
-    });
-  }
-  function closeCloseAlt(){
-    closeAltOpen = false;
-    var bar = $('#closeAltBar');
-    if (bar) bar.hidden = true;
-  }
-  function paintCloseAlt(n){
-    var bar = $('#closeAltBar');
-    if (!bar) return;
-    if (n === 0) closeAltOpen = false;
-    bar.hidden = !closeAltOpen;
-    if (!closeAltOpen) return;
-    var msg = $('#closeAltMsg');
-    if (msg) msg.textContent = '오늘 ' + n + '건(' + num(closeTotalOf()) + '원)을 어떻게 할까요?';
-  }
 
   function closeDocRef(){
     var fs = CL.fs;
@@ -6345,6 +6438,11 @@
   function closePush(snap){
     if (!CL.on || !CL.fs){ lsSet(CLOSE_PEND, '1'); return; }
     var payload = dcCloudPayload();
+    /* v17: 이 기기의 회차 목록이 클라우드보다 오래됐으면 recs 를 덮어쓰지 않는다 (목록 경쟁 방지) */
+    if (DC.cloudUp && (Number(DC.upd) || 0) < DC.cloudUp){
+      delete payload.recs;
+      payload.listUpdatedAt = DC.cloudUp;
+    }
     payload.updatedAt = Date.now();
     if (snap && snap.items && snap.items.length){       /* v6 호환 — 마지막 저장분 그대로 */
       payload.date = snap.date; payload.at = snap.at; payload.total = snap.total; payload.count = snap.count;
@@ -6358,81 +6456,6 @@
       warnOnce(e, 'dayclose write');
       setSyncState('local');
     });
-  }
-  function doCloseSave(){
-    var items = rawTodayEntries();
-    closeCloseAlt();
-    if (!items.length){ toast('비울 내역이 없어요'); return; }
-    var total = items.reduce(function(a, x){ return a + (Number(x.price) || 0); }, 0);
-    var snap = {
-      date: TODAY(), at: new Date().toISOString(), total: total, count: items.length, saved: true,
-      items: items.map(function(x){ return { no: x.no, date: x.date, tiktok: x.tiktok, kakao: x.kakao, price: x.price, ts: x.ts }; })
-    };
-    var rec = dcAdd(snap);                /* 매출 탭 목록에 한 회차 쌓기 */
-    snap.recId = rec.id;
-    lsSet(CLOSE_KEY, JSON.stringify(snap));
-    var back = lsJson(CLOSE_KEY, null);
-    if (!back || !back.items || back.items.length !== items.length || !dcFind(back.recId)){
-      if (back && back.recId) dcRemoveLocal(back.recId);
-      lsDel(CLOSE_KEY);
-      toast('마감 저장을 하지 못해 비우지 않았어요');
-      return;
-    }
-    items.forEach(function(it){ removeLocal('entries', it.id, true); });
-    state = loadState();
-    renderAll();
-    setNextNo();
-    closePush(back);
-    showMsg('#inputMsg', items.length + '건 마감 저장했어요 · ' + won(total) + ' · ↩️ 복구로 되살릴 수 있어요', 'ok');
-    toast(items.length + '건 마감 저장했어요');
-  }
-  function doCloseWipe(){                 /* 🗑️ 그냥 초기화 — 저장 없이 오늘 내역만 비움 */
-    var items = rawTodayEntries();
-    closeCloseAlt();
-    if (!items.length){ toast('비울 내역이 없어요'); return; }
-    var total = items.reduce(function(a, x){ return a + (Number(x.price) || 0); }, 0);
-    var snap = {
-      date: TODAY(), at: new Date().toISOString(), total: total, count: items.length, saved: false,
-      items: items.map(function(x){ return { no: x.no, date: x.date, tiktok: x.tiktok, kakao: x.kakao, price: x.price, ts: x.ts }; })
-    };
-    lsSet(CLOSE_KEY, JSON.stringify(snap));
-    var back = lsJson(CLOSE_KEY, null);
-    if (!back || !back.items || back.items.length !== items.length){
-      lsDel(CLOSE_KEY);
-      toast('백업을 만들지 못해 비우지 않았어요');
-      return;
-    }
-    items.forEach(function(it){ removeLocal('entries', it.id, true); });
-    state = loadState();
-    renderAll();
-    setNextNo();
-    showMsg('#inputMsg', items.length + '건을 저장 없이 비웠어요 · ↩️ 복구로 되살릴 수 있어요', 'ok');
-    toast(items.length + '건을 비웠어요');
-  }
-  function doCloseRestore(){
-    var bak = closeSnapshot();
-    if (!bak){ toast('되살릴 마감 내역이 없어요'); return; }
-    closeCloseAlt();
-    var n = 0;
-    bak.items.forEach(function(it){
-      if (!it || !(Number(it.price) > 0) || !(it.tiktok || it.kakao)) return;
-      var id = newId();
-      saveLocal('entries', id, {
-        id: id, no: Number(it.no) || 0, date: bak.date || TODAY(),
-        tiktok: String(it.tiktok || ''), kakao: String(it.kakao || ''),
-        price: Number(it.price) || 0, ts: String(it.ts || new Date().toISOString())
-      });
-      n++;
-    });
-    var undoRec = bak.recId && dcFind(bak.recId);   /* 저장했던 회차는 목록에서도 함께 되돌린다 */
-    if (undoRec) dcRemoveLocal(undoRec.id);
-    lsDel(CLOSE_KEY);
-    state = loadState();
-    renderAll();
-    setNextNo();
-    if (undoRec) closePush(null);
-    showMsg('#inputMsg', n + '건을 되살렸어요' + (bak.total ? ' · ' + won(bak.total) : ''), 'ok');
-    toast(n + '건 마감 내역을 되살렸어요');
   }
 
   /* ══════════════════════════════════════════════════════════════════
@@ -6449,8 +6472,9 @@
      ══════════════════════════════════════════════════════════════════ */
   var DC_KEY = 'seori.dayclose.v1.recs';
   var DC_UPD = 'seori.dayclose.v1.recsUp';
+  var DC_CLOUD = 'seori.dayclose.v1.recsCloudUp';   /* v17: 클라우드에서 마지막으로 본 listUpdatedAt */
   var DC_MAX = 60;
-  var DC = { recs: [], sel: {}, open: {}, upd: 0 };
+  var DC = { recs: [], sel: {}, open: {}, upd: 0, cloudUp: 0 };
 
   function dcTimeLabel(at){
     var d = new Date(String(at || ''));
@@ -6477,6 +6501,7 @@
   function dcSave(){
     lsSet(DC_KEY, JSON.stringify(DC.recs));
     lsSet(DC_UPD, String(DC.upd || 0));
+    lsSet(DC_CLOUD, String(DC.cloudUp || 0));
   }
   function dcSorted(){
     return DC.recs.slice().sort(function(a, b){
@@ -6493,6 +6518,7 @@
     var arr = lsJson(DC_KEY, []);
     DC.recs = Array.isArray(arr) ? arr.filter(dcIsRec).map(dcNormalize) : [];
     DC.upd = Number(lsGet(DC_UPD, '0')) || 0;
+    DC.cloudUp = Number(lsGet(DC_CLOUD, '0')) || 0;
     /* v6 에서 저장해 둔 스냅샷(seori.dayclose.v1.last)은 매출 목록으로 옮겨 둔다 */
     var last = lsJson(CLOSE_KEY, null);
     if (last && last.items && last.items.length && last.saved !== false && !last.recId && !last.v12){
@@ -6566,6 +6592,7 @@
       });
       DC.recs = arr;
       DC.upd = up;
+      DC.cloudUp = Math.max(DC.cloudUp || 0, up);
       dcSave();
       paintDayClose();
     }, function(e){ warnOnce(e, 'dayclose snap'); });
@@ -6794,6 +6821,80 @@
     + '</div>' + items;
   }
 
+  /* ── v17: 📊 매출 상세 — ↩️ 복구 상자 ────────────────────────────────
+     1번 탭의 ↩️ 복구와 같은 복구 실행기(restoreEntrySnapshot)를 쓴다.
+       · 초기화 직전 백업(BAK) · 저장 시점 스냅샷(CLOSE_KEY) → 그 날 판매 입력 내역을 그 시점으로 복구
+       · 삭제한 저장 회차(del=1) → 그 날 회차만 저장 내역으로 되살림
+     복구할 것이 하나도 없으면 빈 자리를 차지하지 않게 아예 안 보인다. */
+  function saleTrashOf(ds){ return dcTrash().filter(function(r){ return r.date === ds; }); }
+  function salesRestoreHtml(ds){
+    var bak = backupForDate(ds), snap = snapForDate(ds), trash = saleTrashOf(ds);
+    if (!bak && !snap && !trash.length) return '';
+    var rows = '';
+    if (bak){
+      var bsum = (typeof bak.total === 'number') ? bak.total : bak.items.reduce(function(a, x){ return a + (Number(x.price) || 0); }, 0);
+      rows += '<div class="drrow" data-dr="bak">'
+        + '<span class="dr-t">초기화 직전</span>'
+        + '<span class="dr-i">' + bak.items.length + '건 · ' + esc(won(bsum)) + '</span>'
+        + '<button type="button" class="dr-b" data-dr-act="bak" data-dr-date="' + esc(ds) + '" aria-label="초기화 직전 백업 ' + bak.items.length + '건 되살리기">↩️ 복구</button>'
+        + '</div>';
+    }
+    if (snap){
+      var ssum = (typeof snap.total === 'number') ? snap.total : snap.items.reduce(function(a, x){ return a + (Number(x.price) || 0); }, 0);
+      rows += '<div class="drrow" data-dr="snap">'
+        + '<span class="dr-t">저장 시점</span>'
+        + '<span class="dr-i">' + snap.items.length + '건 · ' + esc(won(ssum)) + '</span>'
+        + '<button type="button" class="dr-b" data-dr-act="snap" data-dr-date="' + esc(ds) + '" aria-label="저장 시점 ' + snap.items.length + '건으로 되돌리기">↩️ 복구</button>'
+        + '</div>';
+    }
+    if (trash.length){
+      var tsum = trash.reduce(function(a, r){ return a + (Number(r.total) || 0); }, 0);
+      rows += '<div class="drrow" data-dr="trash">'
+        + '<span class="dr-t">삭제한 회차</span>'
+        + '<span class="dr-i">' + trash.length + '회 · ' + esc(won(tsum)) + '</span>'
+        + '<button type="button" class="dr-b" data-dr-act="trash" data-dr-date="' + esc(ds) + '" aria-label="삭제한 저장 회차 ' + trash.length + '회 되살리기">↩️ 복구 ' + trash.length + '</button>'
+        + '</div>';
+    }
+    return '<div class="drbox" id="restoreBox" role="group" aria-label="복구">'
+      + '<div class="drbox-h">↩️ 복구 <span>확인 창을 거쳐 되살려요</span></div>' + rows + '</div>';
+  }
+  function askSalesRestore(kind, ds){
+    ds = ds || TODAY();
+    if (kind === 'trash'){
+      var tr = saleTrashOf(ds);
+      if (!tr.length){ toast('되살릴 삭제 회차가 없어요'); return; }
+      openConfirm({
+        icon: '↩️',
+        title: '삭제한 저장 회차를 되살릴까요?',
+        body: esc(saleMdKo(ds)) + ' 저장 회차 <b>' + tr.length + '회</b>를 저장 내역으로 되돌려요.<br>매출 합계에 다시 더해져요.',
+        okLabel: '확인 — 되살리기',
+        okClass: 'primary',
+        onOk: function(){ dcRestoreTrash(ds); }
+      });
+      return;
+    }
+    var src = kind === 'bak' ? backupForDate(ds) : snapForDate(ds);
+    if (!src){ toast('되살릴 내역이 없어요'); return; }
+    var n = (src.items || []).length;
+    var stot = (typeof src.total === 'number') ? src.total : (src.items || []).reduce(function(a, x){ return a + (Number(x.price) || 0); }, 0);
+    var label = kind === 'bak' ? '초기화 직전 백업' : '저장 시점 스냅샷';
+    openConfirm({
+      icon: '↩️',
+      title: kind === 'bak' ? '초기화 직전 내역을 되살릴까요?' : '저장 시점으로 되돌릴까요?',
+      body: esc(saleMdKo(ds)) + ' <b>' + label + ' ' + n + '건(' + won(stot) + ')</b>으로 판매 입력 내역을 되돌려요.<br>'
+        + '지금 입력 내역에서 이 백업에 없는 줄은 지워지고, 번호는 겹치지 않게 정리돼요.',
+      okLabel: '확인 — 되살리기',
+      okClass: 'primary',
+      onOk: function(){
+        var res = restoreEntrySnapshot(src, { date: ds, consumeBak: kind === 'bak' });
+        var cnt = res.added + res.kept;
+        var extra = res.fixed ? (' · 번호 겹침 ' + res.fixed + '건 정리') : '';
+        toast((kind === 'bak' ? ('↩️ ' + cnt + '건을 되살렸어요') : ('↩️ ' + cnt + '건을 저장 시점으로 되돌렸어요')) + extra);
+        showMsg('#inputMsg', (kind === 'bak' ? (cnt + '건을 되살렸어요') : (cnt + '건을 저장 시점으로 되돌렸어요')) + extra, 'ok');
+      }
+    });
+  }
+
   /* ③ 선택한 날짜(또는 기간) 상세 */
   function paintDetail(){
     var box = $('#detailCard'); if (!box) return;
@@ -6814,6 +6915,7 @@
             + '</div>';
       html += '<div class="d-amt">' + num(st.total) + '<small>원</small></div>';
       html += '<div class="d-sub"><b>' + st.count + '건</b> · <b>' + st.rounds + '회</b> · 손님 <b>' + st.cust + '명</b></div>';
+      html += salesRestoreHtml(lo);              /* v17: ↩️ 복구 상자 (초기화 직전 · 저장 시점 · 삭제한 회차) */
 
       /* 입력 내역 — 시간별 */
       html += '<div class="d-tcap">📝 입력 내역<span>' + st.entries.length + '건</span></div>';
@@ -6833,28 +6935,20 @@
         html += '<div class="d-none">이 날 입력 내역은 없어요</div>';
       }
 
-      /* 저장 내역 — 마감별 회차 (체크 · 선택 삭제 · ↩️ 복구 — v7 그대로) */
-      var trash = dcTrash();
+      /* 저장 내역 — 마감별 회차 (체크 · 선택 삭제 — v17: 삭제분 복구는 위 ↩️ 복구 상자) */
+      var trash = saleTrashOf(lo);
       html += '<div class="d-tcap">💾 저장 내역 (마감별)<span>' + st.recs.length + '회 · ' + st.recItems + '건</span></div>';
-      if (st.recs.length || trash.length){
+      if (st.recs.length){
         var selN = st.recs.filter(function(r){ return DC.sel[r.id]; }).length;
         html += '<div class="dctools">'
-          + '<label class="dcall"><input type="checkbox" id="dcAll" aria-label="이 날 저장 내역 전체 선택"' + (st.recs.length && selN === st.recs.length ? ' checked' : '') + '>전체 선택</label>'
+          + '<label class="dcall"><input type="checkbox" id="dcAll" aria-label="이 날 저장 내역 전체 선택"' + (selN === st.recs.length ? ' checked' : '') + '>전체 선택</label>'
           + '<button type="button" class="tinypill rd sm" id="btnDcDel"' + (selN ? '' : ' disabled')
             + ' title="' + esc(selN ? (selN + '건 삭제 · ↩️ 복구로 되살릴 수 있어요') : '삭제할 저장분을 먼저 골라 주세요') + '">'
             + (selN ? '선택 삭제 ' + selN : '선택 삭제') + '</button>'
-          + '<button type="button" class="tinypill bk sm" id="btnDcRestore"' + (trash.length ? '' : ' disabled')
-            + ' title="' + esc(trash.length ? ('삭제한 저장 내역 ' + trash.length + '회 되살리기') : '되살릴 삭제 기록이 없어요') + '"'
-            + ' aria-label="' + esc(trash.length ? ('삭제한 일매출 ' + trash.length + '건 복구') : '복구할 삭제 기록이 없어요') + '">'
-            + '↩️ 복구' + (trash.length ? ' ' + trash.length : '') + '</button>'
           + '</div>';
-        if (st.recs.length){
-          html += '<div class="dcgroups" id="dcList">' + st.recs.map(saleRecRow).join('') + '</div>';
-        } else {
-          html += '<div class="d-none">이 날 저장된 마감 내역은 없어요' + (trash.length ? ' · 삭제한 저장 내역 ' + trash.length + '회는 ↩️ 복구로 되살릴 수 있어요' : '') + '</div>';
-        }
+        html += '<div class="dcgroups" id="dcList">' + st.recs.map(saleRecRow).join('') + '</div>';
       } else {
-        html += '<div class="d-none">이 날 저장된 마감 내역은 없어요</div>';
+        html += '<div class="d-none">이 날 저장된 마감 내역은 없어요' + (trash.length ? ' · 삭제한 회차 ' + trash.length + '회는 위 ↩️ 복구로 되살릴 수 있어요' : '') + '</div>';
       }
     } else {
       /* 기간 — 시작일 ~ 종료일 */
@@ -6947,15 +7041,17 @@
     closePush(closeSavedSnapshot());
     toast(n + '건 삭제했어요 · ↩️ 복구로 되살릴 수 있어요');
   }
-  function dcRestoreTrash(){
-    var tr = dcTrash();
-    if (!tr.length){ toast('되살릴 삭제 기록이 없어요'); return; }
+  function dcRestoreTrash(ds){
+    /* v17: 그 날짜의 삭제된 회차만 되살린다 (예전에는 다른 날짜 것까지 한꺼번에 되살렸다) */
+    var tr = saleTrashOf(ds || TODAY());
+    if (!tr.length){ toast('되살릴 삭제 기록이 없어요'); return 0; }
     tr.forEach(function(r){ r.del = false; r.delAt = ''; });
     DC.upd = Date.now();
     dcSave();
     paintDayClose();
     closePush(closeSavedSnapshot());
     toast(tr.length + '건을 되살렸어요');
+    return tr.length;
   }
 
   /* ── ② 단골 수정 · 초기화 (v8 — 복구 버튼 없이 숨김 기억으로) ───────── */
@@ -7245,6 +7341,8 @@
     tab.addEventListener('click', function(ev){
       var tg = ev.target;
       if (!tg || !tg.closest) return;
+      var drb = tg.closest('[data-dr-act]');        /* v17: ↩️ 복구 상자 (초기화 직전 · 저장 시점 · 삭제한 회차) */
+      if (drb){ askSalesRestore(drb.getAttribute('data-dr-act'), drb.getAttribute('data-dr-date')); return; }
       var del = tg.closest('[data-act="dc-del"]');
       if (del){ dcDelete([del.getAttribute('data-id')]); return; }
       var main = tg.closest('[data-act="dc-open"]');
@@ -7261,7 +7359,6 @@
         dcDelete(ids);
         return;
       }
-      if (tg.closest('#btnDcRestore')){ dcRestoreTrash(); return; }
       if (tg.closest('#clearRange')){ SALE_UI.selEnd = null; SALE_UI.auto = false; paintDayClose(); return; }
       if (tg.closest('#prevM')){ saleMoveMonth(-1); return; }
       if (tg.closest('#nextM')){ saleMoveMonth(1); return; }
@@ -7537,9 +7634,34 @@
     paintTodayActs();
     paintRegActs();
     paintPriceActs();
-    paintCloseActs();
     paintDayClose();
+    syncNextNo();            /* v17: 어떤 변경 뒤에도 다음 순번이 상태와 맞도록 */
     markDirty();
+  }
+
+  /* ══ v17: 자정을 넘기면 '오늘' 기준을 새 날짜로 맞춘다 ══════════════════════
+     앱을 켜 둔 채 자정이 지나면 TODAY() 만 새 날짜가 되어, 2·3번 탭 날짜(#stmtDate)와
+     매출 달력 선택·첫 순번이 어제 기준으로 남는다 → 한 번만 새 날짜로 맞춘다. */
+  var DAY_SEEN = TODAY();
+  function dayRolloverIfNeeded(){
+    var t = TODAY();
+    if (t === DAY_SEEN) return false;
+    var prev = DAY_SEEN;
+    DAY_SEEN = t;
+    var sd = $('#stmtDate');
+    if (sd && (!sd.value || sd.value === prev)){
+      sd.value = t;
+      dirty.statement = true; dirty.customers = true;
+    }
+    if (SALE_UI.auto || !SALE_UI.selStart || SALE_UI.selStart === prev || SALE_UI.selEnd === prev){
+      SALE_UI.month = t.slice(0, 7); SALE_UI.selStart = t; SALE_UI.selEnd = null; SALE_UI.auto = true;
+    }
+    state = loadState();
+    renderAll();
+    setNextNo();
+    if (currentTab === 'statement' && dirty.statement){ renderStatement(); dirty.statement = false; }
+    if (currentTab === 'customers' && dirty.customers){ renderCustomers(); dirty.customers = false; }
+    return true;
   }
 
   function init(){
@@ -7550,6 +7672,7 @@
     infoLoad();
     initAddrDB();
     $('#stmtDate').value = TODAY();
+    DAY_SEEN = TODAY();
     showGate(!pinUnlocked());
     renderHeader();
     renderPrices();
@@ -7558,7 +7681,6 @@
     renderToday();
     paintTodayActs();
     paintRegActs();
-    paintCloseActs();
     paintDayClose();
     setNextNo();
     renderStatement();
@@ -7569,6 +7691,8 @@
     paintAcct();
     paintPinNote();
     bootCloud();
+    setInterval(dayRolloverIfNeeded, 60000);   /* v17: 자정 넘김 확인 (1분마다) */
+    window.addEventListener('focus', dayRolloverIfNeeded);
   }
 
 
@@ -8187,11 +8311,14 @@
   });
   window.addEventListener('resize', function(){ acClose(); });
 
+  /* v17: 중복 input 리스너 정리 — 자동완성(acRun)은 acBind 가 이미 듣고 있다 */
   $('#inpTikTok').addEventListener('input', function(){ syncChipSelection(); hideMsg('#inputMsg'); });
   $('#inpKakao').addEventListener('input', function(){ syncChipSelection(); hideMsg('#inputMsg'); });
-  $('#inpTikTok').addEventListener('input', function(){ syncChipSelection(); hideMsg('#inputMsg'); acRun(); });
-  $('#inpKakao').addEventListener('input', function(){ syncChipSelection(); hideMsg('#inputMsg'); });
-  $('#inpNo').addEventListener('input', function(){ hideMsg('#inputMsg'); });
+  $('#inpNo').addEventListener('input', function(){
+    var d = digits(this.value).slice(0, 4);      /* v17: 순번은 숫자 4자리까지 — 오타 문자는 지운다 */
+    if (d !== this.value) this.value = d;
+    hideMsg('#inputMsg');
+  });
   $('#btnSubmit').addEventListener('click', submitEntry);
 
   ['inpNo', 'inpTikTok', 'inpKakao', 'inpPrice'].forEach(function(id){
