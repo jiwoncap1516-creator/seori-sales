@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- 서리놀이터 정산서 v24 (2026-12-20) — ⚡ 원클릭전송 사진 전체(개별) 650ms 순차 저장 + 시분초 타임스탬프(_HHMMSS·같은 초 -2,-3) · ⬇️ 사진만 다운로드(카드 하단 1줄 3칸) · 2번 탭 콜라주 UI 제거(첨부·다운로드만) · 비즈파트너/재진입 뒤 화면 상태 유지(펼친 사진·상태 필터·체크 선택·스크롤 보호) -->
-<html lang="ko" data-wide data-ver="v24">
+<!-- 서리놀이터 정산서 v25 (2026-12-20) — 🗂️ CS 확인 보드(한 명씩 크게 보기 · shops/seori/cs_items 실시간 · 해결/보류/삭제 모든 폰 동기화 · 아줌마 전달용) + v24 원클릭전송·⬇️ 사진만 다운로드·2번 탭 3칸·콜라주 UI 제거·화면 상태 유지 그대로 -->
+<html lang="ko" data-wide data-ver="v25">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="v24">
+<meta name="app-version" content="v25">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#1C6B4C">
@@ -2323,6 +2323,172 @@
     padding:9px 11px;border-radius:13px;background:var(--gold-soft);border:1.5px dashed rgba(180,122,18,.55);}
   .v23cs-note b{font-weight:900;color:var(--gold-d);}
 
+
+  /* ══════════════════════════════════════════════════════════════════════
+     🗂️ v25 (2026-12-20) — 서리놀이터 CS 확인 보드 (한 명씩 크게 보기 · 승인 시안 그대로)
+     · 3번 탭 🤖 AI CS·발송요청 버튼 → 전체 화면 #csBoard
+     · Firestore shops/seori/cs_items 실시간 — 해결 · 보류 · 삭제가 모든 폰에 동기화
+     · 시안 work/_seori_cs_board_preview/index.html 의 CSS 를 #csBoard 안으로 스코프한 것
+     ══════════════════════════════════════════════════════════════════════ */
+  #csBoard{
+    position:fixed;inset:0;z-index:90;height:100vh;height:100dvh;overflow:hidden;
+    display:flex;flex-direction:column;color:var(--ink);
+    font-family:'Pretendard','Noto Sans KR','Apple SD Gothic Neo','Noto Sans CJK KR',-apple-system,BlinkMacSystemFont,sans-serif;
+    font-size:18px;line-height:1.35;font-weight:500;
+    background:
+      radial-gradient(560px 240px at 12% -60px, rgba(28,107,76,.12), transparent 70%),
+      radial-gradient(420px 220px at 100% 0%, rgba(207,83,48,.08), transparent 70%),
+      var(--paper);
+    -webkit-font-smoothing:antialiased;
+    word-break:keep-all;overflow-wrap:break-word;
+  }
+  /* 버튼 기본 리셋은 앱 전역 button 규칙을 그대로 쓴다 (#csBoard button 처럼 ID 특이도를 높이면 .csb-btn 배경·테두리를 덮어쓴다) */
+
+  /* ── 상단 바 ─────────────────────────────── */
+  .csb-top{flex:0 0 auto;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:calc(8px + env(safe-area-inset-top)) 7px 8px 10px;}
+  .csb-brand{display:flex;align-items:center;gap:5px;min-width:0;flex:0 1 auto;}
+  .csb-logo{width:24px;height:24px;border-radius:8px;background:linear-gradient(160deg,#238059,var(--green-d));display:grid;place-items:center;font-size:13px;flex:0 0 auto;box-shadow:0 3px 8px -4px rgba(15,75,52,.7);}
+  .csb-brand h1{margin:0;font-size:14px;font-weight:900;letter-spacing:-.03em;color:var(--green-d);white-space:nowrap;}
+  .csb-acts{flex:0 0 auto;display:flex;align-items:center;gap:3px;}
+  .csb-share{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;height:28px;padding:0 7px;border-radius:999px;border:1.5px solid rgba(180,122,18,.38);background:var(--gold-soft);color:var(--gold-d);font-size:10.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;}
+  .csb-delall{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;height:28px;padding:0 7px;border-radius:999px;border:1.5px solid rgba(207,83,48,.36);background:var(--coral-soft);color:var(--coral-d);font-size:10.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;}
+  .csb-delall:disabled{opacity:.4;}
+  .csb-x{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--card);border:1.5px solid var(--line-2);color:var(--sub);font-size:11px;font-weight:900;display:grid;place-items:center;line-height:1;}
+
+  /* ── 필터 (해결 1건 이상일 때만 나타남) ─────── */
+  .csb-seg{flex:0 0 auto;display:flex;gap:3px;margin:0 12px 6px;padding:3px;background:var(--card);border:1.5px solid var(--line);border-radius:13px;height:38px;}
+  .csb-seg button{flex:1;border-radius:9px;font-size:14px;font-weight:900;color:var(--sub);display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;}
+  .csb-seg button.on{background:var(--green);color:#fff;box-shadow:0 4px 9px -5px rgba(15,75,52,.7);}
+  .csb-seg button .cnt{font-variant-numeric:tabular-nums;}
+
+  /* ── 진행 표시 ───────────────────────────── */
+  .csb-prog{flex:0 0 auto;height:40px;display:grid;grid-template-columns:38px 1fr 38px;align-items:center;gap:8px;padding:0 14px;}
+  .csb-arrow{width:38px;height:38px;border-radius:50%;background:var(--card);border:1.5px solid var(--line-2);color:var(--green-d);font-size:15px;font-weight:900;display:grid;place-items:center;box-shadow:var(--shadow);}
+  .csb-arrow:disabled{opacity:.32;box-shadow:none;}
+  .csb-prog-txt{text-align:center;font-size:14.5px;font-weight:900;color:var(--ink);white-space:nowrap;letter-spacing:-.01em;font-variant-numeric:tabular-nums;}
+  .csb-prog-txt b{font-size:26px;font-weight:900;color:var(--green-d);letter-spacing:-.03em;line-height:1;margin-right:1px;}
+  .csb-prog-txt .sd{padding:0 3px;color:var(--line-2);font-weight:900;}
+  .csb-prog-txt .un{color:var(--coral-d);}
+
+  /* ── 1~N 점프 알약 ───────────────────────── */
+  .csb-pills{flex:0 0 auto;display:flex;gap:3px;padding:2px 12px 5px;height:33px;}
+  .csb-pills.many{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .csb-pills.many .csb-pill{flex:1 0 26px;}
+  .csb-pill{flex:1 1 0;min-width:0;height:26px;border-radius:8px;border:1.5px solid var(--line-2);background:var(--card);color:var(--sub);font-size:11.5px;font-weight:900;display:grid;place-items:center;font-variant-numeric:tabular-nums;transition:transform .12s;}
+  .csb-pill.on{background:var(--green);border-color:var(--green-d);color:#fff;box-shadow:0 4px 8px -4px rgba(15,75,52,.75);transform:translateY(-1px);}
+
+  /* ── 방금 해결 안내 ──────────────────────── */
+  .csb-notice{flex:0 0 auto;margin:0 12px 5px;height:28px;border-radius:10px;background:var(--green-soft);border:1.5px solid rgba(28,107,76,.24);color:var(--green-d);font-size:12.5px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px;}
+
+  /* ── 카드 영역 ───────────────────────────── */
+  .csb-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:2px 12px 4px;}
+  .csb-card{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:12px 14px 13px;position:relative;overflow:hidden;}
+  .csb-who{display:flex;align-items:center;gap:5px;white-space:nowrap;min-width:0;overflow:hidden;}
+  .csb-plat{flex:0 0 auto;font-size:11px;font-weight:900;line-height:1.1;padding:3px 6px;border-radius:6px;letter-spacing:.02em;}
+  .csb-plat.tk{background:#1F2C25;color:#fff;}
+  .csb-plat.kk{background:#FEE500;color:#3B2E00;}
+  .csb-nick{font-weight:900;line-height:1.12;letter-spacing:-.03em;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;}
+  .csb-nick.big{font-size:27px;}
+  .csb-nick.mid{font-size:21px;letter-spacing:-.02em;}
+  .csb-nick.long{font-size:18.5px;}
+  .csb-who .csb-sep{flex:0 0 auto;color:var(--line-2);font-weight:900;font-size:17px;margin:0 1px;}
+
+  .csb-who-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap;}
+  .csb-chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;font-size:12px;font-weight:900;padding:3px 9px;line-height:1.15;letter-spacing:-.01em;}
+  .csb-chip.warn{background:var(--coral-soft);color:var(--coral-d);border:1.5px solid rgba(207,83,48,.34);}
+  .csb-chip.ok{background:var(--green-soft);color:var(--green-d);border:1.5px solid rgba(28,107,76,.34);}
+  .csb-last{font-size:12.5px;font-weight:800;color:var(--sub);font-variant-numeric:tabular-nums;}
+
+  .csb-box{flex:0 0 auto;background:var(--green-soft);border:1.5px solid rgba(28,107,76,.20);border-left:5px solid var(--green);border-radius:13px;padding:7px 12px 9px 10px;}
+  .csb-lab{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:900;color:var(--green);letter-spacing:.02em;}
+  .csb-main{margin-top:1px;font-size:19px;font-weight:900;line-height:1.28;letter-spacing:-.025em;color:var(--ink);overflow-wrap:anywhere;}
+  .csb-sub{margin-top:2px;font-size:15px;font-weight:800;line-height:1.3;letter-spacing:-.015em;color:#2E5B48;overflow-wrap:anywhere;}
+
+  .csb-cap-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 2px;margin-top:1px;white-space:nowrap;}
+  .csb-cap-head .l{font-size:12.5px;font-weight:900;color:var(--sub);letter-spacing:.01em;}
+  .csb-cap-head .r{font-size:12px;font-weight:900;color:var(--green);}
+  .csb-cap-head .r.none{color:var(--sub);opacity:.7;}
+  .csb-frame{flex:1 1 auto;min-height:0;position:relative;border-radius:15px;border:1.5px solid var(--line-2);overflow:hidden;background:#EDEFF3;cursor:pointer;}
+  .csb-frame img{position:absolute;top:0;left:0;width:100%;height:auto;display:block;pointer-events:none;}
+  .csb-frame.csb-nocap{display:flex;align-items:center;justify-content:center;background:var(--paper);border-style:dashed;cursor:default;color:var(--sub);font-size:13px;font-weight:800;padding:12px;text-align:center;}
+  .csb-fade{position:absolute;left:0;right:0;bottom:0;height:58px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:0 11px 9px;background:linear-gradient(to top, rgba(16,30,24,.92) 0%, rgba(16,30,24,.62) 45%, rgba(16,30,24,0) 100%);color:#fff;font-size:12.5px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;}
+  .csb-fade .zoom{display:inline-flex;align-items:center;gap:4px;}
+  .csb-fade .ct{opacity:.86;font-weight:800;}
+
+  /* ── 빈 화면 / 해결됨 ─────────────────────── */
+  .csb-emptybox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:var(--sub);font-weight:800;}
+  .csb-emptybox .big{font-size:46px;}
+  .csb-emptybox b{font-size:19px;color:var(--green-d);font-weight:900;}
+  .csb-legacy{margin-top:6px;height:40px;padding:0 14px;border-radius:12px;background:var(--gold-soft);border:1.5px solid rgba(180,122,18,.5);color:var(--gold-d);font-size:13.5px;font-weight:900;letter-spacing:-.02em;}
+
+  /* ── 하단 액션 바 (1줄 3칸: 보류·다음 / 🗑️ 삭제 / 해결 완료) ── */
+  .csb-bar{flex:0 0 auto;display:flex;gap:7px;padding:6px 12px calc(12px + env(safe-area-inset-bottom));}
+  .csb-btn{height:58px;border-radius:16px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:6px;letter-spacing:-.02em;white-space:nowrap;}
+  .csb-btn:active{transform:translateY(1px);}
+  .csb-btn.skip{flex:0 0 108px;background:var(--card);border:2px solid var(--line-2);color:var(--sub);font-size:15px;}
+  .csb-btn.del{flex:0 0 52px;width:52px;flex-direction:column;gap:1px;border-radius:14px;background:var(--coral-soft);border:2px solid rgba(207,83,48,.40);color:var(--coral-d);font-size:10.5px;line-height:1;letter-spacing:-.01em;}
+  .csb-btn.del .ic{font-size:18px;line-height:1;}
+  .csb-btn.done{flex:1 1 auto;background:linear-gradient(160deg,#238059,var(--green-d));color:#fff;font-size:17px;box-shadow:0 9px 16px -10px rgba(15,75,52,.85);}
+  .csb-btn.undo{flex:1 1 auto;background:var(--card);border:2px solid var(--green);color:var(--green-d);font-size:16.5px;}
+
+  /* ── 강제 삭제 2차 확인 모달 ────────────────── */
+  .csb-scrim{position:fixed;inset:0;z-index:95;background:rgba(14,26,20,.56);display:flex;align-items:center;justify-content:center;padding:0 24px;}
+  .csb-confirm{width:100%;max-width:332px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:20px 18px 16px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:9px;box-shadow:0 24px 48px -18px rgba(0,0,0,.55);}
+  .csb-cf-ic{width:52px;height:52px;border-radius:50%;background:var(--coral-soft);border:1.5px solid rgba(207,83,48,.30);display:grid;place-items:center;font-size:24px;line-height:1;}
+  .csb-cf-title{font-size:19px;font-weight:900;line-height:1.32;letter-spacing:-.025em;color:var(--ink);text-wrap:balance;}
+  .csb-cf-who{display:inline-flex;align-items:center;justify-content:center;max-width:100%;padding:4px 11px;border-radius:999px;background:var(--gold-soft);border:1.5px solid rgba(180,122,18,.30);color:var(--gold-d);font-size:12.5px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .csb-cf-sub{font-size:12.5px;font-weight:800;line-height:1.35;color:var(--sub);text-wrap:balance;}
+  .csb-cf-btns{display:flex;gap:8px;width:100%;margin-top:6px;}
+  .csb-cf-btns .csb-btn{flex:1 1 0;height:52px;border-radius:15px;font-size:16.5px;}
+  .csb-btn.csb-cfCancel{background:var(--card);border:2px solid var(--line-2);color:var(--sub);}
+  .csb-btn.csb-cfDel{background:linear-gradient(160deg,#D65A34,var(--coral-d));color:#fff;box-shadow:0 8px 14px -9px rgba(156,54,25,.85);}
+
+  /* ── 전체 확대 모달 ───────────────────────── */
+  .csb-zoom{position:fixed;inset:0;z-index:92;background:#101E18;display:flex;flex-direction:column;}
+  .csb-zm-top{flex:0 0 auto;min-height:52px;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top)) 10px 0;color:#fff;background:#16271F;}
+  .csb-zm-top button{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:16px;font-weight:900;display:grid;place-items:center;flex:0 0 auto;}
+  .csb-zm-title{flex:1;font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 0;}
+  .csb-zm-count{flex:0 0 auto;font-size:12px;font-weight:800;color:#BFD6C9;padding-right:4px;}
+  .csb-zm-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#EDEFF3;}
+  .csb-zm-body img{display:block;width:100%;height:auto;}
+
+  /* ── 전달용 요약 시트 ─────────────────────── */
+  .csb-sheet-scrim{position:fixed;inset:0;z-index:94;background:rgba(14,26,20,.48);display:flex;align-items:flex-end;}
+  .csb-sheet{width:100%;background:var(--card);border-radius:22px 22px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:82vh;}
+  .csb-sh-h{display:flex;align-items:center;justify-content:space-between;}
+  .csb-sh-h b{font-size:17px;font-weight:900;color:var(--green-d);}
+  .csb-sh-h button{width:34px;height:34px;border-radius:50%;background:var(--green-soft);color:var(--green-d);font-weight:900;}
+  #csbShText{width:100%;height:250px;border:1.5px solid var(--line-2);border-radius:13px;padding:10px 11px;font-size:13px;line-height:1.55;font-weight:700;color:var(--ink);background:#fff;resize:none;font-family:inherit;}
+  .csb-sh-btns{display:flex;gap:8px;}
+  .csb-sh-btns .csb-btn{height:50px;font-size:16px;}
+
+  /* ── 토스트 ───────────────────────────────── */
+  .csb-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:96;background:rgba(15,34,26,.92);color:#fff;font-size:13.5px;font-weight:900;padding:10px 16px;border-radius:999px;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 10px 24px -10px rgba(0,0,0,.6);}
+
+  @media (max-width:350px){
+    .csb-top{gap:3px;padding:calc(8px + env(safe-area-inset-top)) 5px 8px 6px;}
+    .csb-brand{gap:0;}
+    .csb-logo{display:none;}
+    .csb-brand h1{font-size:11.5px;letter-spacing:-.04em;}
+    .csb-acts{gap:2px;}
+    .csb-share{height:26px;padding:0 5px;font-size:9px;gap:1px;}
+    .csb-delall{height:26px;padding:0 5px;font-size:9px;gap:1px;}
+    .csb-x{width:22px;height:22px;font-size:10px;}
+    .csb-nick.big{font-size:24px;}
+    .csb-nick.mid{font-size:19px;}
+    .csb-nick.long{font-size:17px;}
+    .csb-main{font-size:17px;}
+    .csb-sub{font-size:14px;}
+    .csb-bar{gap:5px;padding-left:8px;padding-right:8px;}
+    .csb-btn.done{font-size:14.5px;gap:4px;}
+    .csb-btn.skip{flex-basis:86px;font-size:13px;gap:3px;}
+    .csb-btn.del{flex-basis:48px;width:48px;font-size:9.5px;}
+    .csb-btn.del .ic{font-size:16px;}
+    .csb-cf-title{font-size:18px;}
+    .csb-cf-btns .csb-btn{font-size:15px;}
+    .csb-emptybox b{font-size:17px;}
+  }
+
 </style>
 </head>
 <body>
@@ -2781,6 +2947,85 @@
       <button type="button" class="v23share" id="aiShare">📤 카카오톡 공유하기</button>
     </div>
   </div>
+</div>
+
+<!-- ════════ 🗂️ CS 확인 보드 (v25 — 한 명씩 크게 보기 · shops/seori/cs_items 실시간) ════════ -->
+<div class="csb" id="csBoard" role="dialog" aria-modal="true" aria-labelledby="csbTitle" hidden>
+  <header class="csb-top">
+    <div class="csb-brand"><span class="csb-logo" aria-hidden="true">🧺</span><h1 id="csbTitle">서리놀이터 CS 확인</h1></div>
+    <div class="csb-acts">
+      <button type="button" class="csb-delall" id="csbDelAll">🗑️ 전체 삭제</button>
+      <button type="button" class="csb-share" id="csbShare">📤 아줌마 전달용</button>
+      <button type="button" class="csb-x" id="csbClose" aria-label="CS 확인 보드 닫기">✕</button>
+    </div>
+  </header>
+
+  <div class="csb-seg" id="csbSeg" role="group" aria-label="미해결 · 해결됨 필터" hidden>
+    <button type="button" id="csbSegTodo" class="on" aria-pressed="true"><span>미해결</span> <span class="cnt" id="csbCntTodo">0</span></button>
+    <button type="button" id="csbSegDone" aria-pressed="false"><span>해결됨</span> <span class="cnt" id="csbCntDone">0</span></button>
+  </div>
+
+  <div class="csb-prog" id="csbProg">
+    <button type="button" class="csb-arrow" id="csbPrev" aria-label="이전 손님">◀</button>
+    <div class="csb-prog-txt" id="csbProgTxt"></div>
+    <button type="button" class="csb-arrow" id="csbNext" aria-label="다음 손님">▶</button>
+  </div>
+
+  <div class="csb-pills" id="csbPills"></div>
+  <div class="csb-notice" id="csbNotice" hidden></div>
+
+  <main class="csb-stage" id="csbStage"></main>
+
+  <div class="csb-bar" id="csbBar"></div>
+
+  <!-- 전체 확대 -->
+  <div class="csb-zoom" id="csbZoom" hidden>
+    <div class="csb-zm-top">
+      <button type="button" id="csbZmClose" aria-label="닫기">✕</button>
+      <div class="csb-zm-title" id="csbZmTitle"></div>
+      <div class="csb-zm-count" id="csbZmCount">전체 1장</div>
+    </div>
+    <div class="csb-zm-body" id="csbZmBody"></div>
+  </div>
+
+  <!-- 강제 삭제 2차 확인 -->
+  <div class="csb-scrim" id="csbDelConfirm" hidden>
+    <div class="csb-confirm" role="alertdialog" aria-modal="true" aria-labelledby="csbDelTitle">
+      <div class="csb-cf-ic" aria-hidden="true">🗑️</div>
+      <div class="csb-cf-title" id="csbDelTitle">이 CS 건을 해결하지 않고 삭제할까요?</div>
+      <div class="csb-cf-who" id="csbDelWho"></div>
+      <div class="csb-cf-sub">삭제한 CS 건은 되돌릴 수 없어요.</div>
+      <div class="csb-cf-btns">
+        <button type="button" class="csb-btn csb-cfCancel" id="csbDelCancel">취소</button>
+        <button type="button" class="csb-btn csb-cfDel" id="csbDelOk">🗑️ 강제 삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 오늘 CS 전체 삭제 확인 -->
+  <div class="csb-scrim" id="csbDelAllConfirm" hidden>
+    <div class="csb-confirm" role="alertdialog" aria-modal="true" aria-labelledby="csbDelAllTitle">
+      <div class="csb-cf-ic" aria-hidden="true">🗑️</div>
+      <div class="csb-cf-title" id="csbDelAllTitle"></div>
+      <div class="csb-cf-sub">오늘 CS 보드가 모두 비워지고, 되돌릴 수 없어요.</div>
+      <div class="csb-cf-btns">
+        <button type="button" class="csb-btn csb-cfCancel" id="csbDelAllCancel">취소</button>
+        <button type="button" class="csb-btn csb-cfDel" id="csbDelAllOk">🗑️ 전부 삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 아줌마 전달용 요약 -->
+  <div class="csb-sheet-scrim" id="csbShareSheet" hidden>
+    <div class="csb-sheet" role="dialog" aria-modal="true" aria-labelledby="csbShTitle">
+      <div class="csb-sh-h"><b id="csbShTitle">📤 아줌마 전달용 CS 요약</b><button type="button" id="csbShClose" aria-label="닫기">✕</button></div>
+      <textarea id="csbShText" readonly aria-label="아줌마 전달용 CS 요약 문구"></textarea>
+      <div class="csb-sh-btns"><button type="button" class="csb-btn done" id="csbShCopy">📋 복사</button></div>
+    </div>
+  </div>
+
+  <!-- 토스트 -->
+  <div class="csb-toast" id="csbToast" role="status" aria-live="polite" hidden></div>
 </div>
 
 <!-- ════════ 📒 고객 주소록 (v11 — 큰 통합 1칸 · 저장하면 고객 카드에 자동 연결) ════════ -->
@@ -3514,6 +3759,7 @@
     photoWatch();                        /* v22: 정산서 사진(photo_items)도 다른 폰과 실시간 공유 */
     aiWatch();                           /* v22: AI대행발송 요청 큐(ai_send_queue)도 실시간 */
     aiBoardWatch();                      /* v23: AI CS·발송요청 문서(ai_cs_board/latest)도 실시간 */
+    csWatch();                           /* v25: CS 확인 보드(cs_items)도 실시간 */
     if (lsGet(HID_PEND, '')) hidPush();  /* 못 올렸던 숨김 목록이 있으면 지금 올린다 */
   }
 
@@ -9707,6 +9953,7 @@
     dcLoad();
     aiBoardWatch();                        /* v23: AI CS·발송요청 문서(ai_cs_board/latest) — ?mock=1 이면 검사용 저장본 */
     aiWatch();                             /* v22: AI대행발송 큐(ai_send_queue) — ?mock=1 이면 검사용 저장본 */
+    csWatch();                             /* v25: CS 확인 보드(cs_items) — ?mock=1 이면 검사용 저장본 */
     hidLoad();                             /* 지운 단골 숨김 목록 (v8) */
     infoLoad();
     initAddrDB();
@@ -10647,8 +10894,12 @@
   }
   function paintAiCsCounts(){
     var n = aiBoardDoc() ? AI_CARD_HITS : Object.keys(AIQ.items).length;
-    if ($('#aiCsCount')) $('#aiCsCount').textContent = n + '건';
     if ($('#aiCsSheetCnt')) $('#aiCsSheetCnt').textContent = n + '건';
+    /* v25: CS 확인 보드(cs_items)에 오늘 CS 건이 있으면 3번 탭 배지 = 미해결 CS 건수 */
+    if (CSB.ready && CSB.items.length){
+      n = CSB.items.filter(function(i){ return i.status !== 'done'; }).length;
+    }
+    if ($('#aiCsCount')) $('#aiCsCount').textContent = n + '건';
   }
   function paintFoldAll(){
     var fold = $('#btnFoldAll'), wrap = $('#custAllWrap'), go = $('#foldAllGo');
@@ -10926,6 +11177,621 @@
     return true;
   }
 
+  /* ══════════════════════════════════════════════════════════════════════
+     🗂️ v25 (2026-12-20) — 서리놀이터 CS 확인 보드 (한 명씩 크게 보기)
+     · Firestore `shops/seori/cs_items/{id}` 실시간 — 손님별 CS 건 1개 = 문서 1개
+       { date:'YYYY-MM-DD', order:1, tiktok:'다솜', kakao:'다솜정임순',
+         cs:['네고 요청 (진도 머플러 3.5 → 3.0)', '새벽 1:17 "답이 없으시네요" 재촉'],
+         last:'12/20 01:17', capture:'data:image/jpeg;base64,...', status:'open'|'done',
+         held:false, heldAt:0, doneAt:0, createdAt, updatedAt }
+     · 피클/아침 8시 스케줄이 cs_items 문서를 추가하면 모든 폰에 즉시 반영
+     · 해결(status:'done') · 보류(held:true, heldAt) · 삭제(deleteDoc / 전체 삭제) 모두 Firestore 동기화
+     · ?mock=1 검사용 저장본은 localStorage `seori.cs.mock.v1`
+     ══════════════════════════════════════════════════════════════════════ */
+  var CS_COL = 'cs_items';
+  var CSB = {
+    raw: {}, all: [], items: [], activeDate: '', ready: false,
+    cur: 0, filter: 'todo', notice: '', solvedPick: '', emptyReason: '',
+    delTargetId: '', delAllOpen: false, zoomId: '', histPushed: false
+  };
+
+  function csToMs(v){
+    if (v == null || v === '') return 0;
+    if (typeof v === 'number') return isFinite(v) ? v : 0;
+    if (typeof v === 'object' && typeof v.toMillis === 'function'){ try { return v.toMillis(); } catch (e){ return 0; } }
+    if (typeof v === 'string'){
+      if (/^\d+$/.test(v)) return Number(v);
+      var t = Date.parse(v);
+      return isFinite(t) ? t : 0;
+    }
+    return 0;
+  }
+  function csP2(n){ return (n < 10 ? '0' : '') + n; }
+  function csFmtMD(ts){
+    if (!ts) return '';
+    var d = new Date(ts);
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + csP2(d.getHours()) + ':' + csP2(d.getMinutes());
+  }
+  function csYmdOf(ts){
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + csP2(d.getMonth() + 1) + '-' + csP2(d.getDate());
+  }
+  function csCleanImage(v){
+    if (typeof v !== 'string') return '';
+    var s = v.trim();
+    if (/^data:image\/[a-z0-9.+-]+;base64,/i.test(s) || /^https?:\/\//i.test(s)) return s;
+    return '';
+  }
+  function csSplitTitle(s){
+    var m = String(s || '').trim().match(/^\s*(.*?)\s*\(([^()]*)\)\s*$/);
+    if (m) return { kakao: m[1].trim(), tiktok: m[2].trim() };
+    return { kakao: String(s || '').trim(), tiktok: '' };
+  }
+  /* 문서 하나 → 보드 항목 (여러 별칭 필드도 읽는다 — 피클이 올리는 형식이 조금 달라도 OK) */
+  function csNorm(id, raw){
+    if (!raw || typeof raw !== 'object') return null;
+    var stRaw = String(raw.status || raw.state || '').trim().toLowerCase();
+    if (stRaw === 'deleted' || stRaw === 'removed' || raw.deleted === true || raw.removed === true) return null;
+    var done = (stRaw === 'done' || stRaw === 'solved' || stRaw === 'resolved' || stRaw === 'complete' || stRaw === 'completed' || raw.done === true);
+    var kakao = String(raw.kakao || raw.kk || raw.kakaoNick || raw.kakaotalk || '').trim();
+    var tiktok = String(raw.tiktok || raw.tk || raw.tiktokNick || '').trim();
+    if (!tiktok && !kakao && raw.title){ var pt = csSplitTitle(raw.title); kakao = pt.kakao; tiktok = pt.tiktok; }
+    if (!tiktok && !kakao && raw.name){ var pn = csSplitTitle(raw.name); kakao = pn.kakao; tiktok = pn.tiktok; }
+    var lines = [];
+    function pushLines(v){
+      if (v == null) return;
+      if (Object.prototype.toString.call(v) === '[object Array]'){ v.forEach(pushLines); return; }
+      var s = String(v).replace(/\r/g, '').trim();
+      if (!s) return;
+      s.split('\n').forEach(function(x){ x = x.trim(); if (x) lines.push(x); });
+    }
+    pushLines(raw.cs != null ? raw.cs : (raw.custCs != null ? raw.custCs : raw.content));
+    if (!lines.length){
+      pushLines(raw.csMain); pushLines(raw.csSub);
+      if (!lines.length){ pushLines(raw.summary); pushLines(raw.msg); pushLines(raw.note); pushLines(raw.message); }
+    }
+    var capRaw = raw.capture;
+    if (capRaw == null) capRaw = raw.image;
+    if (capRaw == null) capRaw = raw.dataUrl;
+    if (capRaw == null) capRaw = raw.captureDataUrl;
+    if (capRaw == null) capRaw = raw.img;
+    if (capRaw == null) capRaw = raw.photo;
+    if (capRaw == null) capRaw = raw.captures;
+    var caps = [];
+    if (Object.prototype.toString.call(capRaw) === '[object Array]'){
+      capRaw.forEach(function(x){ var c = csCleanImage(x); if (c) caps.push(c); });
+    } else {
+      var c1 = csCleanImage(capRaw); if (c1) caps.push(c1);
+    }
+    var last = String(raw.last || raw.lastTimeText || '').trim();
+    if (!last){
+      var lts = csToMs(raw.lastAt != null ? raw.lastAt : (raw.lastTs != null ? raw.lastTs : raw.ts));
+      if (lts) last = csFmtMD(lts);
+    }
+    var order = Number(raw.order != null ? raw.order : (raw.no != null ? raw.no : raw.seq));
+    if (!isFinite(order)) order = 9999;
+    var heldAt = csToMs(raw.heldAt);
+    var held = (raw.held === true) || (raw.held !== false && heldAt > 0);
+    var date = String(raw.date || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)){
+      var dts = csToMs(raw.createdAt != null ? raw.createdAt : raw.ts);
+      date = dts ? csYmdOf(dts) : TODAY();
+    }
+    return {
+      id: id, date: date, order: order,
+      tiktok: tiktok, kakao: kakao, cs: lines, caps: caps,
+      last: last, status: done ? 'done' : 'open', held: held,
+      heldAt: heldAt, doneAt: csToMs(raw.doneAt != null ? raw.doneAt : raw.solvedAt),
+      createdAt: csToMs(raw.createdAt), updatedAt: csToMs(raw.updatedAt)
+    };
+  }
+  function csNameOf(it){ return String((it && (it.tiktok || it.kakao)) || '손님'); }
+  function csFullTitle(it){
+    if (it && it.kakao && it.tiktok) return it.kakao + '(' + it.tiktok + ')';
+    return String((it && (it.kakao || it.tiktok)) || '손님');
+  }
+  function csOpenQueue(){
+    var open = CSB.items.filter(function(i){ return i.status !== 'done'; });
+    return open.slice().sort(function(a, b){
+      var ah = a.held ? 1 : 0, bh = b.held ? 1 : 0;
+      if (ah !== bh) return ah - bh;
+      if (ah === 1) return (a.heldAt - b.heldAt) || (a.order - b.order) || a.id.localeCompare(b.id);
+      return (a.order - b.order) || (a.createdAt - b.createdAt) || a.id.localeCompare(b.id);
+    });
+  }
+  function csDoneList(){
+    return CSB.items.filter(function(i){ return i.status === 'done'; }).slice()
+      .sort(function(a, b){ return (a.doneAt - b.doneAt) || (a.order - b.order) || a.id.localeCompare(b.id); });
+  }
+  /* 문서들 → 활성 날짜(가장 최근 날짜)의 CS 건들 */
+  function csDerive(){
+    var all = [];
+    Object.keys(CSB.raw).forEach(function(id){
+      var n = csNorm(id, CSB.raw[id]);
+      if (n) all.push(n);
+    });
+    all.sort(function(a, b){ return (a.order - b.order) || (a.createdAt - b.createdAt) || a.id.localeCompare(b.id); });
+    CSB.all = all;
+    var dates = all.map(function(i){ return i.date; }).sort();
+    var nextDate = dates.length ? dates[dates.length - 1] : TODAY();
+    var dateChanged = CSB.ready && nextDate !== CSB.activeDate;
+    if (!CSB.ready || dateChanged){
+      CSB.cur = 0; CSB.filter = 'todo'; CSB.notice = ''; CSB.solvedPick = ''; CSB.emptyReason = '';
+    }
+    CSB.activeDate = nextDate;
+    CSB.items = all.filter(function(i){ return i.date === CSB.activeDate; });
+    CSB.ready = true;
+  }
+  function csMockLoad(){
+    var raw = {};
+    var m = lsJson('seori.cs.mock.v1', null);
+    if (Object.prototype.toString.call(m) === '[object Array]'){
+      m.forEach(function(it){ if (it && typeof it === 'object' && it.id) raw[String(it.id)] = it; });
+    } else if (m && typeof m === 'object'){
+      var src = (m.items && typeof m.items === 'object' && !m.items.id && !m.items.tiktok) ? m.items : m;
+      Object.keys(src).forEach(function(k){
+        var v = src[k];
+        if (v && typeof v === 'object'){
+          var o = JSON.parse(JSON.stringify(v));
+          if (!o.id) o.id = k;
+          raw[k] = o;
+        }
+      });
+    }
+    CSB.raw = raw;
+    CSB.ready = false;
+    csDerive();
+  }
+  function csMockSave(){
+    try {
+      var out = {};
+      Object.keys(CSB.raw).forEach(function(k){ out[k] = CSB.raw[k]; });
+      localStorage.setItem('seori.cs.mock.v1', JSON.stringify(out));
+    } catch (e) {}
+  }
+  /* ── 실시간 구독 ───────────────────────────────────────────────────────── */
+  function csWatch(){
+    if (MOCK){ csMockLoad(); return; }
+    if (!CL.fs || !CL.db) return;
+    var fs = CL.fs;
+    var col = fs.collection.apply(null, [CL.db].concat(SHOP, [CS_COL]));
+    var un = fs.onSnapshot(fs.query(col), function(qs){
+      if (!qs) return;
+      var raw = {};
+      qs.forEach(function(d){ raw[d.id] = d.data() || {}; });
+      CSB.raw = raw;
+      csDerive();
+      csBoardChanged();
+    }, function(e){ warnOnce(e, 'watch cs_items'); });
+    CL.unsubs.push(un);
+  }
+  function csDocRef(id){ return CL.fs.doc.apply(null, [CL.db].concat(SHOP, [CS_COL, String(id)])); }
+  function csCloudOk(){
+    if (MOCK) return true;
+    return !!(CL.on && CL.fs && CL.db && navigator.onLine !== false);
+  }
+  function csApplyLocal(id, patch){
+    var prev = CSB.raw[id] || null;
+    var next = {};
+    if (prev) Object.keys(prev).forEach(function(k){ next[k] = prev[k]; });
+    if (patch) Object.keys(patch).forEach(function(k){ next[k] = patch[k]; });
+    CSB.raw[id] = next;
+    csDerive();
+    return prev;
+  }
+  function csRevertLocal(id, prev){
+    if (prev) CSB.raw[id] = prev; else delete CSB.raw[id];
+    csDerive();
+    csBoardChanged();
+  }
+  var csbToastTimer = 0;
+  function csbToast(msg){
+    var el = document.getElementById('csbToast');
+    if (!el){ toast(msg); return; }
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(csbToastTimer);
+    csbToastTimer = setTimeout(function(){ el.hidden = true; }, 2000);
+  }
+
+  /* ── 동작 — 해결 · 보류 · 삭제 · 되돌리기 ───────────────────────────────── */
+  function csSolve(item){
+    if (!item) return;
+    if (!csCloudOk()){ csbToast('📴 지금은 클라우드에 연결되지 않아 해결 처리할 수 없어요'); return; }
+    var id = item.id, now = Date.now(), nm = csNameOf(item);
+    var prev = csApplyLocal(id, { status: 'done', doneAt: now, held: false, heldAt: 0, updatedAt: now });
+    var q = csOpenQueue();
+    if (CSB.cur >= q.length) CSB.cur = 0;
+    CSB.notice = nm; CSB.solvedPick = id; CSB.filter = 'todo'; CSB.emptyReason = '';
+    if (MOCK){ csMockSave(); csBoardChanged(); return; }
+    csRender();
+    CL.fs.setDoc(csDocRef(id), { status: 'done', doneAt: now, held: false, heldAt: 0, updatedAt: now }, { merge: true }).catch(function(e){
+      console.warn('[cs board] solve', e && e.message);
+      csRevertLocal(id, prev);
+      csbToast('⚠️ 해결 처리를 저장하지 못했어요 · 연결을 확인하고 다시 눌러 주세요');
+    });
+  }
+  function csHold(item){
+    if (!item) return;
+    if (!csCloudOk()){ csbToast('📴 지금은 클라우드에 연결되지 않아 보류할 수 없어요'); return; }
+    var id = item.id, now = Date.now();
+    var prev = csApplyLocal(id, { held: true, heldAt: now, updatedAt: now });
+    CSB.notice = '';
+    if (MOCK){ csMockSave(); csBoardChanged(); return; }
+    csRender();
+    CL.fs.setDoc(csDocRef(id), { held: true, heldAt: now, updatedAt: now }, { merge: true }).catch(function(e){
+      console.warn('[cs board] hold', e && e.message);
+      csRevertLocal(id, prev);
+      csbToast('⚠️ 보류를 저장하지 못했어요 · 연결을 확인하고 다시 눌러 주세요');
+    });
+  }
+  function csUndoDone(id){
+    if (!id){
+      var dl = csDoneList();
+      id = CSB.solvedPick || (dl.length ? dl[dl.length - 1].id : '');
+    }
+    if (!id || !CSB.raw[id]) return;
+    if (!csCloudOk()){ csbToast('📴 지금은 클라우드에 연결되지 않아 되돌릴 수 없어요'); return; }
+    var now = Date.now();
+    var prev = csApplyLocal(id, { status: 'open', held: false, heldAt: 0, doneAt: 0, updatedAt: now });
+    CSB.filter = 'todo'; CSB.notice = ''; CSB.solvedPick = ''; CSB.emptyReason = '';
+    var q = csOpenQueue(), idx = -1;
+    for (var i = 0; i < q.length; i++){ if (q[i].id === id){ idx = i; break; } }
+    CSB.cur = idx >= 0 ? idx : 0;
+    if (MOCK){ csMockSave(); csBoardChanged(); return; }
+    csRender();
+    CL.fs.setDoc(csDocRef(id), { status: 'open', held: false, heldAt: 0, doneAt: 0, updatedAt: now }, { merge: true }).catch(function(e){
+      console.warn('[cs board] undo', e && e.message);
+      csRevertLocal(id, prev);
+      csbToast('⚠️ 되돌리기를 저장하지 못했어요 · 연결을 확인하고 다시 눌러 주세요');
+    });
+  }
+  function csOpenDelConfirm(it){
+    if (!it) return;
+    CSB.delTargetId = it.id;
+    var who = [];
+    if (it.tiktok) who.push('틱톡 ' + it.tiktok);
+    if (it.kakao) who.push('카톡 ' + it.kakao);
+    document.getElementById('csbDelWho').textContent = who.join(' · ') || '손님';
+    document.getElementById('csbDelConfirm').hidden = false;
+  }
+  function csCloseDelConfirm(){
+    var el = document.getElementById('csbDelConfirm');
+    if (el) el.hidden = true;
+    CSB.delTargetId = '';
+  }
+  function csForceDelete(){
+    var id = CSB.delTargetId;
+    csCloseDelConfirm();
+    if (!id || !CSB.raw[id]) return;
+    if (!csCloudOk()){ csbToast('📴 지금은 클라우드에 연결되지 않아 삭제할 수 없어요'); return; }
+    var it = csNorm(id, CSB.raw[id]);
+    var nm = csNameOf(it);
+    var prev = CSB.raw[id];
+    delete CSB.raw[id];
+    csDerive();
+    if (CSB.cur >= csOpenQueue().length) CSB.cur = 0;
+    CSB.notice = '';
+    CSB.emptyReason = '';
+    if (MOCK){ csMockSave(); csBoardChanged(); csbToast('🗑️ ' + nm + '님 CS 건을 삭제했어요'); return; }
+    csRender();
+    csbToast('🗑️ ' + nm + '님 CS 건을 삭제했어요');
+    CL.fs.deleteDoc(csDocRef(id)).catch(function(e){
+      console.warn('[cs board] delete', e && e.message);
+      CSB.raw[id] = prev;
+      csDerive();
+      csBoardChanged();
+      csbToast('⚠️ 삭제하지 못했어요 · 연결을 확인하고 다시 눌러 주세요');
+    });
+  }
+  function csOpenDelAllConfirm(){
+    var n = CSB.items.length;
+    if (!n) return;
+    document.getElementById('csbDelAllTitle').textContent = '오늘 CS 건(' + n + '건)\u2060을 전부 삭제할까요?';
+    document.getElementById('csbDelAllConfirm').hidden = false;
+    CSB.delAllOpen = true;
+  }
+  function csCloseDelAllConfirm(){
+    var el = document.getElementById('csbDelAllConfirm');
+    if (el) el.hidden = true;
+    CSB.delAllOpen = false;
+  }
+  function csDeleteAllToday(){
+    csCloseDelAllConfirm();
+    var ids = CSB.items.map(function(i){ return i.id; });
+    var n = ids.length;
+    if (!n) return;
+    if (!csCloudOk()){ csbToast('📴 지금은 클라우드에 연결되지 않아 삭제할 수 없어요'); return; }
+    var prevRaw = {};
+    ids.forEach(function(id){ prevRaw[id] = CSB.raw[id]; delete CSB.raw[id]; });
+    csDerive();
+    CSB.cur = 0; CSB.filter = 'todo'; CSB.notice = ''; CSB.solvedPick = ''; CSB.emptyReason = 'deleted';
+    if (MOCK){ csMockSave(); csBoardChanged(); csbToast('🗑️ 오늘 CS ' + n + '건을 전부 삭제했어요'); return; }
+    csRender();
+    csbToast('🗑️ 오늘 CS ' + n + '건을 전부 삭제했어요');
+    Promise.all(ids.map(function(id){ return CL.fs.deleteDoc(csDocRef(id)); })).catch(function(e){
+      console.warn('[cs board] delete all', e && e.message);
+      Object.keys(prevRaw).forEach(function(id){ CSB.raw[id] = prevRaw[id]; });
+      CSB.emptyReason = '';
+      csDerive();
+      csBoardChanged();
+      csbToast('⚠️ 전부 삭제하지 못했어요 · 연결을 확인하고 다시 눌러 주세요');
+    });
+  }
+
+  /* ── 화면 ───────────────────────────────────────────────────────────────── */
+  function csWhoHtml(it){
+    var tk = it.tiktok || '', kk = it.kakao || '', html = '';
+    if (tk) html += '<span class="csb-plat tk">틱톡</span><b class="csb-nick big">' + esc(tk) + '</b>';
+    if (tk && kk) html += '<span class="csb-sep">·</span>';
+    if (kk) html += '<span class="csb-plat kk">카톡</span><b class="csb-nick mid' + (kk.length >= 8 ? ' long' : '') + '">' + esc(kk) + '</b>';
+    if (!tk && !kk) html += '<b class="csb-nick big">손님</b>';
+    return html;
+  }
+  function csCardHtml(it, solved){
+    var csMain = it.cs.length ? it.cs[0] : 'CS 내용이 없어요';
+    var csSub = it.cs.length > 1 ? it.cs.slice(1).join(' · ') : '';
+    var capHtml;
+    if (it.caps.length){
+      capHtml = '<div class="csb-frame" id="csbCapFrame" role="button" tabindex="0" aria-label="채팅 캡처 전체 크게 보기">'
+        + '<img id="csbCapImg" src="' + esc(it.caps[0]) + '" alt="' + esc(csFullTitle(it)) + ' 카톡 채팅 캡처">'
+        + '<div class="csb-fade"><span class="zoom">🔍 눌러서 전체 크게 보기</span><span class="ct">전체 ' + it.caps.length + '장</span></div>'
+        + '</div>';
+    } else {
+      capHtml = '<div class="csb-frame csb-nocap" id="csbCapFrame" aria-disabled="true"><span>📷 카톡 캡처본이 없어요</span></div>';
+    }
+    return ''
+      + '<div class="csb-card" data-id="' + esc(it.id) + '">'
+        + '<div class="csb-who">' + csWhoHtml(it) + '</div>'
+        + '<div class="csb-who-sub">'
+          + (solved ? '<span class="csb-chip ok">✅ 해결됨</span>' : '<span class="csb-chip warn">⚠️ 미답변 CS</span>')
+          + (it.last ? '<span class="csb-last">🕐 마지막 ' + esc(it.last) + '</span>' : '')
+        + '</div>'
+        + '<div class="csb-box">'
+          + '<div class="csb-lab">💬 CS 내용</div>'
+          + '<div class="csb-main">' + esc(csMain) + '</div>'
+          + (csSub ? '<div class="csb-sub">' + esc(csSub) + '</div>' : '')
+        + '</div>'
+        + '<div class="csb-cap-head">'
+          + '<span class="l">📷 카톡 채팅 캡처본</span>'
+          + (it.caps.length ? '<span class="r">전체 크게 보기 ⤢</span>' : '<span class="r none">캡처 없음</span>')
+        + '</div>'
+        + capHtml
+      + '</div>';
+  }
+  function csBindCap(it){
+    var f = document.getElementById('csbCapFrame');
+    if (!f || !it || !it.caps.length) return;
+    f.onclick = function(){ csOpenZoom(it); };
+    f.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); csOpenZoom(it); } };
+  }
+  function csEmptyHtml(anyDone){
+    var b, span;
+    if (anyDone){ b = '미해결 CS를 다 처리했어요'; span = '해결됨 탭에서 다시 되돌릴 수 있어요'; }
+    else if (CSB.emptyReason === 'deleted'){ b = '남은 CS가 없어요'; span = '모든 CS 건을 삭제했어요'; }
+    else { b = '남은 CS가 없어요'; span = '오늘 아침 미답변 CS가 생기면 여기에 표시돼요'; }
+    return '<div class="csb-card"><div class="csb-emptybox"><div class="big">🎉</div><b>' + b + '</b><span>' + span + '</span>'
+      + (!anyDone && CSB.emptyReason !== 'deleted' ? '<button type="button" class="csb-legacy" id="csbLegacyAi">🤖 AI CS·발송요청 정리 보기</button>' : '')
+      + '</div></div>';
+  }
+  function csRender(){
+    var board = document.getElementById('csBoard');
+    if (!board || board.hidden) return;
+    var q = csOpenQueue();
+    var done = csDoneList();
+    var nOpen = q.length, nDone = done.length, total = CSB.items.length;
+    var delAllBtn = document.getElementById('csbDelAll');
+    if (delAllBtn) delAllBtn.disabled = total === 0;
+
+    var seg = document.getElementById('csbSeg');
+    if (nDone > 0){
+      seg.hidden = false;
+      document.getElementById('csbCntTodo').textContent = nOpen;
+      document.getElementById('csbCntDone').textContent = nDone;
+      document.getElementById('csbSegTodo').classList.toggle('on', CSB.filter !== 'done');
+      document.getElementById('csbSegDone').classList.toggle('on', CSB.filter === 'done');
+      document.getElementById('csbSegTodo').setAttribute('aria-pressed', CSB.filter !== 'done' ? 'true' : 'false');
+      document.getElementById('csbSegDone').setAttribute('aria-pressed', CSB.filter === 'done' ? 'true' : 'false');
+    } else {
+      seg.hidden = true;
+      CSB.filter = 'todo';
+    }
+
+    var stage = document.getElementById('csbStage');
+    var bar = document.getElementById('csbBar');
+    var prog = document.getElementById('csbProg');
+    var pills = document.getElementById('csbPills');
+    var notice = document.getElementById('csbNotice');
+
+    if (CSB.filter === 'done' && nDone > 0){
+      prog.style.visibility = 'hidden';
+      pills.hidden = true; notice.hidden = true;
+      var p = done[done.length - 1];
+      if (CSB.solvedPick){
+        for (var di = 0; di < done.length; di++){ if (done[di].id === CSB.solvedPick){ p = done[di]; break; } }
+      }
+      stage.innerHTML = csCardHtml(p, true);
+      bar.innerHTML = '<button type="button" class="csb-btn undo" id="csbUndoBtn">↩️ 미해결로 되돌리기</button>';
+      document.getElementById('csbUndoBtn').onclick = function(){ csUndoDone(p.id); };
+      csBindCap(p);
+      return;
+    }
+
+    if (nOpen === 0){
+      prog.style.visibility = 'hidden';
+      pills.hidden = true; notice.hidden = true;
+      stage.innerHTML = csEmptyHtml(nDone > 0);
+      if (nDone > 0){
+        bar.innerHTML = '<button type="button" class="csb-btn undo" id="csbUndoBtn">↩️ 마지막 손님 되돌리기</button>';
+        document.getElementById('csbUndoBtn').onclick = function(){ csUndoDone(done[done.length - 1].id); };
+      } else {
+        bar.innerHTML = '';
+      }
+      var lg = document.getElementById('csbLegacyAi');
+      if (lg) lg.onclick = function(){ csCloseBoard(); openAiCs(); };
+      return;
+    }
+
+    if (CSB.cur < 0 || CSB.cur >= nOpen) CSB.cur = 0;
+    var it = q[CSB.cur];
+
+    prog.style.visibility = 'visible';
+    pills.hidden = false;
+    pills.classList.toggle('many', nOpen > 16);
+    document.getElementById('csbProgTxt').innerHTML = '<b>' + (CSB.cur + 1) + '</b> / ' + nOpen + '명<span class="sd">·</span><span class="un">미해결 ' + nOpen + '건</span>';
+    document.getElementById('csbPrev').disabled = nOpen <= 1;
+    document.getElementById('csbNext').disabled = nOpen <= 1;
+
+    pills.innerHTML = q.map(function(x, i){
+      return '<button type="button" class="csb-pill' + (i === CSB.cur ? ' on' : '') + '" data-i="' + i + '" aria-label="' + (i + 1) + '번째 손님">' + (i + 1) + '</button>';
+    }).join('');
+    var pbs = pills.querySelectorAll('.csb-pill');
+    for (var pi = 0; pi < pbs.length; pi++){
+      pbs[pi].onclick = (function(idx){ return function(){ CSB.cur = idx; csRender(); }; })(+pbs[pi].getAttribute('data-i'));
+    }
+
+    if (CSB.notice){
+      notice.hidden = false;
+      notice.textContent = '✅ ' + CSB.notice + '님 해결 완료 · 다음 손님으로 넘어왔어요';
+    } else {
+      notice.hidden = true;
+    }
+
+    stage.innerHTML = csCardHtml(it, false);
+    bar.innerHTML = ''
+      + '<button type="button" class="csb-btn skip" id="csbSkipBtn">⏭️ 보류·다음</button>'
+      + '<button type="button" class="csb-btn del" id="csbDelBtn" aria-label="이 CS 건 강제 삭제"><span class="ic" aria-hidden="true">🗑️</span>삭제</button>'
+      + '<button type="button" class="csb-btn done" id="csbDoneBtn">✅ 해결 완료 → 다음</button>';
+    document.getElementById('csbSkipBtn').onclick = function(){ csHold(it); };
+    document.getElementById('csbDelBtn').onclick = function(){ csOpenDelConfirm(it); };
+    document.getElementById('csbDoneBtn').onclick = function(){ csSolve(it); };
+    csBindCap(it);
+  }
+
+  /* ── 전체 확대 ──────────────────────────────────────────────────────────── */
+  function csOpenZoom(it){
+    if (!it || !it.caps.length) return;
+    CSB.zoomId = it.id;
+    document.getElementById('csbZmTitle').textContent = csFullTitle(it) + ' · 카톡 캡처';
+    document.getElementById('csbZmCount').textContent = '전체 ' + it.caps.length + '장';
+    document.getElementById('csbZmBody').innerHTML = it.caps.map(function(src){
+      return '<img src="' + esc(src) + '" alt="' + esc(csFullTitle(it)) + ' 카톡 채팅 캡처">';
+    }).join('');
+    document.getElementById('csbZoom').hidden = false;
+    document.getElementById('csbZmBody').scrollTop = 0;
+  }
+  function csCloseZoom(){
+    var el = document.getElementById('csbZoom');
+    if (el) el.hidden = true;
+    CSB.zoomId = '';
+  }
+
+  /* ── 아줌마 전달용 요약 ─────────────────────────────────────────────────── */
+  function csShareText(){
+    var q = csOpenQueue();
+    var d = new Date();
+    var stamp = CSB.activeDate + ' ' + csP2(d.getHours()) + ':' + csP2(d.getMinutes()) + ' 기준';
+    var lines = ['[서리놀이터 미답변 CS ' + q.length + '명 · ' + stamp + ']'];
+    if (!q.length) lines.push('지금은 미답변 CS가 없어요.');
+    q.forEach(function(it, i){
+      var shortTxt = it.cs.length ? it.cs.join(' · ') : '내용 없음';
+      lines.push((i + 1) + '. ' + (it.tiktok || '—') + '(틱톡) / ' + (it.kakao || '—') + '(카톡) — ' + shortTxt);
+    });
+    return lines.join('\n');
+  }
+  function csOpenShare(){
+    document.getElementById('csbShText').value = csShareText();
+    document.getElementById('csbShareSheet').hidden = false;
+  }
+  function csCloseShare(){
+    var el = document.getElementById('csbShareSheet');
+    if (el) el.hidden = true;
+  }
+  function csCopyShare(){
+    var ta = document.getElementById('csbShText');
+    var txt = ta ? ta.value : '';
+    copyText(txt).then(function(ok){
+      if (ok){ csbToast('📋 전달용 문구를 복사했어요'); return; }
+      try {
+        ta.focus(); ta.select();
+        var ok2 = document.execCommand('copy');
+        csbToast(ok2 ? '📋 전달용 문구를 복사했어요' : '길게 눌러 복사해 주세요');
+      } catch (e){ csbToast('길게 눌러 복사해 주세요'); }
+    });
+  }
+
+  /* ── 열기 · 닫기 · 변경 반영 ───────────────────────────────────────────── */
+  function csIsOpen(){
+    var el = document.getElementById('csBoard');
+    return !!(el && !el.hidden);
+  }
+  function csOpenBoard(){
+    var el = document.getElementById('csBoard');
+    if (!el) return;
+    el.hidden = false;
+    try {
+      if (!CSB.histPushed){ history.pushState({ csBoard: 1 }, ''); CSB.histPushed = true; }
+    } catch (e) {}
+    csRender();
+  }
+  function csCloseBoard(fromPop){
+    var el = document.getElementById('csBoard');
+    if (!el || el.hidden) return;
+    csCloseZoom(); csCloseDelConfirm(); csCloseDelAllConfirm(); csCloseShare();
+    el.hidden = true;
+    if (!fromPop && CSB.histPushed){ try { history.back(); } catch (e) {} }
+    CSB.histPushed = false;
+  }
+  function csBoardChanged(){
+    paintAiCsCounts();
+    if (!csIsOpen()) return;
+    if (CSB.delTargetId && !CSB.raw[CSB.delTargetId]) csCloseDelConfirm();
+    if (CSB.zoomId && !CSB.raw[CSB.zoomId]) csCloseZoom();
+    csRender();
+  }
+
+  /* ── v25 이벤트 ─────────────────────────────────────────────────────────── */
+  (function(){
+    var b = document.getElementById('csbClose'); if (b) b.addEventListener('click', function(){ csCloseBoard(); });
+    var da = document.getElementById('csbDelAll'); if (da) da.addEventListener('click', csOpenDelAllConfirm);
+    var sh = document.getElementById('csbShare'); if (sh) sh.addEventListener('click', csOpenShare);
+    var prev = document.getElementById('csbPrev'); if (prev) prev.addEventListener('click', function(){
+      var q = csOpenQueue(); if (!q.length) return;
+      CSB.cur = (CSB.cur - 1 + q.length) % q.length; csRender();
+    });
+    var next = document.getElementById('csbNext'); if (next) next.addEventListener('click', function(){
+      var q = csOpenQueue(); if (!q.length) return;
+      CSB.cur = (CSB.cur + 1) % q.length; csRender();
+    });
+    var st = document.getElementById('csbSegTodo'); if (st) st.addEventListener('click', function(){ CSB.filter = 'todo'; csRender(); });
+    var sd = document.getElementById('csbSegDone'); if (sd) sd.addEventListener('click', function(){ CSB.filter = 'done'; csRender(); });
+    var dc = document.getElementById('csbDelCancel'); if (dc) dc.addEventListener('click', csCloseDelConfirm);
+    var dk = document.getElementById('csbDelOk'); if (dk) dk.addEventListener('click', csForceDelete);
+    var dcs = document.getElementById('csbDelConfirm'); if (dcs) dcs.addEventListener('click', function(e){ if (e.target === dcs) csCloseDelConfirm(); });
+    var ac = document.getElementById('csbDelAllCancel'); if (ac) ac.addEventListener('click', csCloseDelAllConfirm);
+    var ak = document.getElementById('csbDelAllOk'); if (ak) ak.addEventListener('click', csDeleteAllToday);
+    var acs = document.getElementById('csbDelAllConfirm'); if (acs) acs.addEventListener('click', function(e){ if (e.target === acs) csCloseDelAllConfirm(); });
+    var zm = document.getElementById('csbZmClose'); if (zm) zm.addEventListener('click', csCloseZoom);
+    var zv = document.getElementById('csbZoom'); if (zv) zv.addEventListener('click', function(e){
+      if (e.target === zv || e.target === document.getElementById('csbZmBody')) csCloseZoom();
+    });
+    var sc = document.getElementById('csbShClose'); if (sc) sc.addEventListener('click', csCloseShare);
+    var ss = document.getElementById('csbShareSheet'); if (ss) ss.addEventListener('click', function(e){ if (e.target === ss) csCloseShare(); });
+    var cp = document.getElementById('csbShCopy'); if (cp) cp.addEventListener('click', csCopyShare);
+    document.addEventListener('keydown', function(ev){
+      if (ev.key !== 'Escape' || !csIsOpen()) return;
+      if (!document.getElementById('csbZoom').hidden){ csCloseZoom(); return; }
+      if (!document.getElementById('csbDelConfirm').hidden){ csCloseDelConfirm(); return; }
+      if (!document.getElementById('csbDelAllConfirm').hidden){ csCloseDelAllConfirm(); return; }
+      if (!document.getElementById('csbShareSheet').hidden){ csCloseShare(); return; }
+      csCloseBoard();
+    });
+    window.addEventListener('popstate', function(){
+      if (csIsOpen()) csCloseBoard(true);
+    });
+  })();
+
+
   /* ── v23 이벤트 ─────────────────────────────────────────────────────────── */
   (function(){
     var fold = document.getElementById('btnFoldAll');
@@ -10937,7 +11803,7 @@
       if (CUST_ALL_OPEN){ try { window.scrollTo(0, 0); } catch (e) {} }
     });
     var csBtn = document.getElementById('btnAiCs');
-    if (csBtn) csBtn.addEventListener('click', openAiCs);
+    if (csBtn) csBtn.addEventListener('click', csOpenBoard);   /* v25: 한 명씩 크게 보는 CS 확인 보드 */
     var csX = document.getElementById('aiCsX'), csBg = document.getElementById('aiCsBg');
     if (csX) csX.addEventListener('click', closeAiCs);
     if (csBg) csBg.addEventListener('click', closeAiCs);

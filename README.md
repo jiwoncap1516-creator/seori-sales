@@ -15,6 +15,62 @@
 | 👥 고객분류표 | **정산 대상 날짜(2번 탭 날짜 · 기본 오늘)의 정산서 손님만** · 총 구매·총 금액·**산 상품 번호**(`#3 (10,000)`)·주소 요약, 틱톡·카톡·전화번호 검색 |
 | 📊 매출 | 하단 탭바 맨 오른쪽 **아주 작은 네 번째 탭** (v15) — 맨 위 **오늘 매출 sticky 고정** → **큰 달력(월~일 · `◀ ▶` 전달/다음달)** → 날짜 1번 클릭 = 그 날 상세(입력 내역 시간별 표 + 저장 내역 마감별 회차 · `전체 선택` · `선택 삭제` · `🗑️` · `↩️ 복구`) · 다른 날 1번 더 = 기간 매출(`✕ 기간 해제`) → **주별(월~일 1~5주차) · 월 매출** |
 
+## v25 에서 바뀐 것 (2026-12-20) — 🗂️ CS 확인 보드 (한 명씩 크게 보기 · `cs_items` 실시간 · 해결/보류/삭제 모든 폰 동기화)
+
+승인된 시안(`work/_seori_cs_board_preview/`) 그대로 3번 탭 `🤖 AI CS·발송요청` 버튼을 **전체 화면 CS 확인 보드**(`#csBoard`)로 구현. **v24 원클릭전송·⬇️ 사진만 다운로드·2번 탭 3칸·콜라주 UI 제거·화면 상태 유지, v23 이하 기능은 그대로.**
+
+### ① 화면 (시안 그대로)
+- **상단**: `🧺 서리놀이터 CS 확인` + 연빨간 `🗑️ 전체 삭제` + `📤 아줌마 전달용` + 닫기 `✕` (폰에서 돌아오기용 · 시안에 없던 닫기만 추가). Android 뒤로가기(`history.pushState`/`popstate`)·`Esc`로도 닫힌다.
+- **필터** (해결 건이 1건 이상일 때만): `미해결 N` | `해결됨 N`.
+- **진행**: `◀ 1 / N명 · 미해결 N건 ▶` + `1..N` 번호 점프 알약(현재 초록 · 17명 넘으면 가로 스크롤).
+- **단일 큰 카드**: `틱톡 {tiktok}`(검정 배지) · `카톡 {kakao}`(카카오 노랑 배지) + `⚠️ 미답변 CS` 칩(해결됨은 `✅ 해결됨`) + `🕐 마지막 {last}` → `💬 CS 내용` 초록 박스(main + sub) → `📷 카톡 채팅 캡처본`(카드 안에 크게 + `🔍 눌러서 전체 크게 보기` 페이드 · 누르면 전체 확대 모달 · `전체 1장`).
+- **하단 1줄 3칸**: `[ ⏭️ 보류·다음 ]`(108px — 대기열 맨 뒤로 보내고 다음 손님) · 가운데 작은 연빨간 `[ 🗑️ 삭제 ]`(52px → 2차 확인 모달 `이 CS 건을 해결하지 않고 삭제할까요?` `[취소]` / `[🗑️ 강제 삭제]` → 완전 삭제, 해결됨에 남지 않음) · 오른쪽 큰 초록 `[ ✅ 해결 완료 → 다음 ]`(해결 후 다음 손님 · `✅ OO님 해결 완료 · 다음 손님으로 넘어왔어요` 안내 띠).
+- **`🗑️ 전체 삭제`** → `오늘 CS 건(N건)을 전부 삭제할까요?` 2차 확인(`[취소]` / `[🗑️ 전부 삭제]`) → 오늘 CS 전부 삭제(빈 화면 `🎉 남은 CS가 없어요`).
+- **`해결됨` 탭**: `✅ 해결됨` 카드 + `↩️ 미해결로 되돌리기`(제자리 복귀).
+- **`📤 아줌마 전달용`**: `[서리놀이터 미답변 CS N명 · YYYY-MM-DD HH:MM 기준]` + `1. 틱톡(틱톡) / 카톡(카톡) — CS 내용` 요약 시트 + `📋 복사`.
+- **320px**: 로고 숨김·제목 11.5px·하단 `⏭️ 보류·다음` 86 / `🗑️ 삭제` 48 / `✅ 해결 완료 → 다음` 나머지 — 넘침·잘림 0.
+- 3번 탭 `🤖 AI CS·발송요청` 배지 = 오늘 CS 건이 있으면 **미해결 CS 건수**, 없으면 기존(AI 카드 수 / `ai_send_queue` 수). 기존 v23 AI CS·발송요청 보드(`#aiCsSheet` · `ai_cs_board/latest` · `📤 카카오톡 공유하기`)는 코드 그대로 보존 — 빈 보드의 `🤖 AI CS·발송요청 정리 보기` 버튼으로 연다.
+
+### ② 실시간 동기화 — Firestore `shops/{shopId}/cs_items` (손님 1명 = 문서 1개)
+`onSnapshot` 으로 구독하고, 해결·보류·삭제 모두 Firestore 에 쓰므로 **지원님 폰·다른 폰에서 새로고침 없이** 상태가 같아진다.
+
+| 필드 | 뜻 |
+|---|---|
+| `date` | `YYYY-MM-DD` — 보드는 **가장 최근 날짜**의 CS 건만 보여준다(오늘 것이 있으면 오늘만 · 날짜가 바뀌면 처음부터) |
+| `order` | 번호(1..N) — 대기열 순서 (보류한 건은 `held`·`heldAt` 기준으로 맨 뒤) |
+| `tiktok` · `kakao` | 틱톡 닉네임 · 카톡 닉네임 (캡처 제목 `카톡닉(틱톡닉)` 대신 `title` 도 읽는다) |
+| `cs` | CS 내용 — 문자열 배열 `[주요, 보조]` (문자열 하나·`
+` 줄바꿈·`csMain`/`csSub` 도 읽는다) |
+| `last` | 마지막 메시지 표시 `12/20 01:17` (`lastAt` 밀리초로도 된다) |
+| `capture` | 카톡 채팅 캡처 **dataURL** (`data:image/jpeg;base64,…` · http(s) URL 도 된다 · `captures` 배열도 된다) |
+| `status` | `open`(없어도 open) · `done` (그 밖에 `deleted`/`removed` 는 보드에서 숨김) |
+| `held` · `heldAt` | 보류 — `held:true` + `heldAt`(ms) 이면 대기열 맨 뒤 |
+| `doneAt` · `createdAt` · `updatedAt` | 해결 시각 · 생성 · 갱신 (ms) |
+
+- 앱이 쓰는 필드: 해결 → `{status:'done', doneAt, held:false, heldAt:0}` · 보류 → `{held:true, heldAt}` · 되돌리기 → `{status:'open', held:false, heldAt:0, doneAt:0}` · 강제 삭제/전체 삭제 → 문서 삭제(`deleteDoc`).
+- `?mock=1` 검사용 저장본은 `localStorage` `seori.cs.mock.v1` (문서 id → 문서 맵 또는 배열).
+- 오프라인이면 해결·보류·삭제를 하지 않고 `📴 지금은 클라우드에 연결되지 않아 …` 안내 토스트만 띄운다(상태 유지).
+
+### ③ 아침 8시 스케줄 · 피클이 CS 건 올리기 — `tools/push_cs_items.py`
+매니페스트(JSON)를 읽어 캡처 PNG 를 **폭 780px 이하 JPEG(품질 72 · dataURL)** 로 압축해(popup 캡처 16장 = 83~239KB) `cs_{YYYYMMDD}_{order:02d}` 문서로 올린다. `updateMask` 로 올리는 필드만 PATCH 하므로 다시 올려도 해결/보류 상태는 유지된다.
+
+```bash
+# 검사 구역에서 먼저
+python3 tools/push_cs_items.py --manifest downloads/seori_cs_captures_20261220/_cs_items.json --shop seori-test
+# 운영 (--shop seori 를 꼭 적어야 운영에 쓴다)
+python3 tools/push_cs_items.py --manifest downloads/seori_cs_captures_20261220/_cs_items.json --shop seori
+# 미리보기
+python3 tools/push_cs_items.py --manifest ... --shop seori --dry-run
+```
+매니페스트 형식과 별칭 필드는 `tools/push_cs_items.py` 머리 주석 참고. `📸-아침-8시-서리놀이터-미답변-cs-캡처-보고` 스케줄은 캡처를 만든 뒤 매니페스트(`_cs_items.json`)와 함께 이 스크립트를 부르면 된다.
+
+### ④ 검증
+- `sw.js` 캐시 **`seori-sales-v25`** · `index.html` `data-ver="v25"` / `<meta name="app-version" content="v25">` · v14 아이콘 `?v=14` ASSETS 그대로.
+- `tests/test_v25_cs_board.py` **57/57** — `?mock=1` 390px(보드 열기 · 헤더/카드/3칸 바 치수·색 · 알약 점프 · 보류 · 삭제 2차 확인(취소/강제) · 해결 완료·필터·안내 띠·해결됨 탭·되돌리기 · 전체 삭제 2차 확인 · reload 유지 · 아줌마 전달용 복사 · 캡처 확대 모달 · Esc/✕ 닫기 · 빈 보드→기존 AI CS 보드) · 320px(네 화면 넘침/잘림 0) · v24 3버튼/콜라주 0 회귀 · 콘솔 오류 0. 스크린샷 `_test/v25/`.
+- `tests/test_v25_cloud_sync.py` **45/45** — 실제 Firestore `shops/seori-test` 두 폰 A·B: `cs_items` 5개(+어제 1개) → A·B 배지 5건·보드 `1 / 5명` → A 해결 → B 실시간 4명·필터 4/1 → B 보류 → A 실시간 맨 뒤로 → A 강제 삭제 → 문서 삭제·B 3명 → B 되돌리기 → A 4명 → 피클 PATCH(cs 내용 수정) 두 폰 반영 → 피클 새 문서 추가 → 두 폰 5명 → 오프라인 해결 안내·Firestore 무변경 → A 전체 삭제 → `cs_items` 0건·A·B 빈 화면. 운영 `shops/seori` 요청 0건 · 끝나면 `shops/seori-test` 비움.
+- `tests/test_v25_live_readonly.py` — 배포 주소 읽기 전용: 라이브 `index.html`·`sw.js` md5 일치 · 캐시 `seori-sales-v25` · v25 마커 · 비밀번호 1515로 열어 보기만(운영 `shops/seori` 쓰기 0 · 앞뒤 문서 지문 동일 · `cs_items` 포함) · 390/320 보드(운영 `?mock=1` 16명 시드 포함) 넘침/잘림 0 · 스크린샷 `_test/v25_live/`.
+- 회귀: `test_v24_photo_save_state.py` **49/49** · `test_v23_ui.py` **81/81** (🤖 AI CS·발송요청 버튼 → CS 확인 보드 → 빈 보드의 `🤖 AI CS·발송요청 정리 보기` 로 기존 `#aiCsSheet` 검사하도록 4곳만 조정, 정적 v25 표기 갱신) · `test_v22_biz_send.py` **34/34** · `test_v21_persist_state.py` **60/60** · `test_v20_searchbar.py` **50/50** · `test_v19_photo_persist.py` **61/61** · `test_v18.py` **89/89** (정적 캐시·버전 표기만 v25 로 갱신, 기능 회귀 0).
+
 ## v24 에서 바뀐 것 (2026-12-20) — ⚡ 원클릭전송 당근식 전체 사진 저장 · ⬇️ 사진만 다운로드 · 2번 탭 사진 영역 단순화 · 화면 상태 유지 보강
 
 **v23 고객분류표·AI CS·일괄 AI대행발송, v22 AI대행발송·여러 폰 사진 공유, v21 화면·스크롤 유지, v20 검색바, v19 사진 영구 저장, v18 이하 기능은 그대로.** (v24에서 바뀐 점: 2번 탭 카드에서 콜라주 UI를 표시하지 않고, 카드 하단에 ⬇️ 사진만 다운로드 버튼이 추가됨.)
@@ -539,7 +595,11 @@
 ```
 index.html              앱 전체 (화면 + 저장 + 실시간 동기화)
 manifest.webmanifest    홈 화면 설치 정보
-sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v24`
+sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v25`
+tools/push_cs_items.py  ★ v25 — 미답변 CS 캡처를 `shops/{shop}/cs_items` 로 올리기 (아침 8시 스케줄·피클용 · JPEG 780px q72 dataURL · updateMask PATCH)
+tests/test_v25_cs_board.py ★ v25 로컬 검사 (?mock=1 · seori.cs.mock.v1) — CS 확인 보드 390/320 · 보류/삭제/해결/되돌리기/전체 삭제 · 아줌마 전달용 · 확대 모달 · v24 회귀 — 57개
+tests/test_v25_cloud_sync.py ★ v25 실제 Firestore 검사 (shops/seori-test 두 폰 A·B — cs_items 실시간 해결/보류/삭제/되돌리기/피클 수정·추가/전체 삭제/오프라인) — 45개
+tests/test_v25_live_readonly.py ★ v25 배포 주소 읽기 전용 검사 (md5 · v25 마커 · 운영 데이터 불변 · 390/320 스크린샷)
 tests/test_v24_photo_save_state.py ★ v24 로컬 검사 (?mock=1 · seori.aiq.mock.v1 · seori.aics.mock.v1) — 원클릭전송 시분초+650ms 전체 순차 저장 · ⬇️ 사진만 다운로드 · 3칸 레이아웃 390/320 · 콜라주 UI 0 · phOpen·stmtAiFilter·stmtSel·cjSel·스크롤 유지(원클릭/재진입/renderStatement/reload) — 49개
 tests/test_v24_live_readonly.py ★ v24 배포 주소 읽기 전용 검사 (md5 · v24 마커 · 3칸 버튼 · 콜라주 UI 0 · 운영 데이터 불변 · 390/320 스크린샷)
 tests/test_v23_ui.py     ★ v23 로컬 검사 (?mock=1 · 검사용 localStorage seori.aics.mock.v1 · seori.aiq.mock.v1) — 3번 탭 반 가르기·접힘·AI 카드·📋 복사 · AI CS 시트·공유 · 2번 탭 일괄·필터·재발송 · fallback · 390/320 — 81개

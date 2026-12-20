@@ -298,10 +298,10 @@ def main():
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
 
     # ── A. 정적 ───────────────────────────────────────────────
-    ok("정적 — index.html v24 표기 (data-ver · meta app-version · 주석)",
-       'data-ver="v24"' in src and '<meta name="app-version" content="v24">' in src and "서리놀이터 정산서 v24" in src)
-    ok("정적 — sw.js 캐시 seori-sales-v24 · 옛 캐시 없음 · v14 아이콘 ASSETS 유지",
-       "const CACHE = 'seori-sales-v24';" in sw and all(f"seori-sales-v{n}" not in sw for n in (23, 22, 21, 20, 19, 18, 17, 16, 15, 14))
+    ok("정적 — index.html v25 표기 (data-ver · meta app-version · 주석)",
+       'data-ver="v25"' in src and '<meta name="app-version" content="v25">' in src and "서리놀이터 정산서 v25" in src)
+    ok("정적 — sw.js 캐시 seori-sales-v25 · 옛 캐시 없음 · v14 아이콘 ASSETS 유지",
+       "const CACHE = 'seori-sales-v25';" in sw and all(f"seori-sales-v{n}" not in sw for n in (24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14))
        and all(f"'./{f}?v=14'" in sw for f in ["manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "icon-180.png"]))
     ok("정적 — 원클릭전송 당근 구조 (시분초 타임스탬프 · 같은 초 -2,-3 · 650ms 순차 · blob 60초 유지)",
        all(x in src for x in ["function dlTimeStamp()", "DL_STAMP_SEQ += 1", "function dlStampFileName(", "function downloadJobsSeq(",

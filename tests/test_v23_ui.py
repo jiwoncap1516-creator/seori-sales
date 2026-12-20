@@ -178,6 +178,17 @@ def toast_text(page):
     return page.evaluate("() => { const el = document.querySelector('#toast'); return el ? el.textContent : ''; }")
 
 
+def open_legacy_ai_cs(page):
+    """v25 부터 3번 탭 🤖 AI CS·발송요청 버튼은 CS 확인 보드(#csBoard)를 연다.
+    v23 검사에는 cs_items 검사 자료가 없어 빈 보드가 뜨고, 빈 보드의
+    '🤖 AI CS·발송요청 정리 보기' 버튼으로 기존 #aiCsSheet(v23 AI CS·발송요청 보드)를 연다 — v23 기능 보존 검사."""
+    page.click("#btnAiCs")
+    page.wait_for_timeout(400)
+    if page.evaluate("() => { const s = document.querySelector('#aiCsSheet'); return !!(s && s.hidden); }"):
+        page.click("#csbLegacyAi")
+        page.wait_for_timeout(400)
+
+
 def fit(page):
     return page.evaluate(r"""() => {
       const de = document.documentElement;
@@ -359,11 +370,11 @@ def main():
     # A. 정적 검사
     # ═══════════════════════════════════════════════════════════════════
     print("\n===== A. 정적 검사 =====")
-    ok("정적 — index.html v24 표기 (data-ver · meta app-version · 주석)",
-       'data-ver="v24"' in src and '<meta name="app-version" content="v24">' in src and "서리놀이터 정산서 v24" in src)
-    ok("정적 — sw.js 캐시 seori-sales-v24 · 옛 캐시 없음 · v14 아이콘 ASSETS 유지",
-       "const CACHE = 'seori-sales-v24';" in sw
-       and all(f"seori-sales-v{n}" not in sw for n in (23, 22, 21, 20, 19, 18, 17, 16, 15, 14))
+    ok("정적 — index.html v25 표기 (data-ver · meta app-version · 주석)",
+       'data-ver="v25"' in src and '<meta name="app-version" content="v25">' in src and "서리놀이터 정산서 v25" in src)
+    ok("정적 — sw.js 캐시 seori-sales-v25 · 옛 캐시 없음 · v14 아이콘 ASSETS 유지",
+       "const CACHE = 'seori-sales-v25';" in sw
+       and all(f"seori-sales-v{n}" not in sw for n in (24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14))
        and all(f"'./{f}?v=14'" in sw for f in ["manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "icon-180.png"]))
     ok("정적 — v23 3번 탭 마커 (반 가르기 · 접힘 바 · AI 분류 카드 · 📋 복사 · cjSel 공유)",
        all(x in src for x in ['id="btnAiCs"', 'class="v23top"', 'id="btnFoldAll"', 'id="custAllWrap"', 'id="custAllList"',
@@ -552,7 +563,7 @@ def main():
                 # ── D. 🤖 AI CS·발송요청 시트 ──────────────────────────
                 print("\n===== D. 🤖 AI CS·발송요청 보드 시트 =====")
                 page.evaluate("() => window.scrollTo(0, 0)")
-                page.click("#btnAiCs")
+                open_legacy_ai_cs(page)
                 page.wait_for_timeout(450)
                 sh = sheet_state(page)
                 report["sheet_390"] = {"cnt": sh["cnt"], "big": sh["big"], "chips": sh["chips"]}
@@ -604,7 +615,7 @@ def main():
                 page.click("#aiCsX")
                 page.wait_for_timeout(250)
                 ok("시트 ✕ 닫기 → hidden", sheet_state(page)["hidden"] is True)
-                page.click("#btnAiCs")
+                open_legacy_ai_cs(page)
                 page.wait_for_timeout(300)
                 page.keyboard.press("Escape")
                 page.wait_for_timeout(250)
@@ -763,7 +774,7 @@ def main():
                 ok("문서 없음 — 3번 탭 AI 카드 0명 안내 · 🤖 AI CS·발송요청 4건(ai_send_queue 기준) · 접힘 13명",
                    len(s3["aiCards"]) == 0 and "AI가 고른 손님이 없어요" in s3["empty"] and s3["aiCardCount"] == "0명"
                    and s3["aiCsCount"] == "4건" and s3["foldN"] == "13명", (s3["empty"], s3["aiCsCount"]))
-                page.click("#btnAiCs")
+                open_legacy_ai_cs(page)
                 page.wait_for_timeout(400)
                 sh = sheet_state(page)
                 ok("문서 없음 — 시트 맨 위 안내 문구 '🤖 오늘 CS 정리 문서가 아직 없어요 … 피클(AI)이 … 정리하면 여기에 자동으로 표시돼요'",
@@ -810,7 +821,7 @@ def main():
                                       "#custList .v23addr-t", "#custList .v23tel", "#custList .v23copy", "#custList .v23ai-note"]),
                    clipped(page, ["#custList .v23stat", "#custList .v23nos .cn", "#custList .v23copy"]))
                 shot(page, "v23_local_320_tab3.png")
-                page.click("#btnAiCs")
+                open_legacy_ai_cs(page)
                 page.wait_for_timeout(450)
                 sh = sheet_state(page)
                 fn = fit(page)
