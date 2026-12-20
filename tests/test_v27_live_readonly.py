@@ -71,6 +71,13 @@ def unlock(page, pin="1515"):
     return wait_until(lambda: page.evaluate("() => document.querySelector('#pinGate').hidden"), 20000)
 
 
+def clean_err(e):
+    # set_offline(True) 로 일부러 끊은 동안 브라우저가 남기는 자원 실패 로그는 제외 (그 밖의 오류는 0이어야 한다)
+    return not any(x in str(e) for x in ("favicon", "Quota", "quota", "429", "ERR_INTERNET_DISCONNECTED",
+                                          "ERR_NETWORK_CHANGED", "Failed to load resource: net::ERR",
+                                          "Could not reach Cloud Firestore backend"))
+
+
 def tab(page, name, wait=800):
     page.click(f".tabbar .tb[data-tab='{name}']")
     page.wait_for_timeout(wait)
@@ -267,16 +274,20 @@ def main():
             st["prod_live_pill"] = m["pillText"]
 
             tab(page, "statement", 900)
+            wait_until(lambda: page.evaluate(NET_JS)["cards"] > 0, 20000, 300)
+            page.wait_for_timeout(200)
             s2 = page.evaluate(NET_JS)
             st["prod_cards"] = s2["cards"]
             ok("★ 390 라이브 2번 탭 — 운영 오늘 정산서 카드 %d장 · 알약 실시간 · 넘침/잘림 0" % s2["cards"],
                s2["cards"] > 0 and s2["pillText"] == "실시간" and not s2["overflow"] and not s2["clipped"] and not s2["docOverflowX"],
                (s2["cards"], s2["overflow"], s2["clipped"]))
+            ok("390 운영 실시간 상태 콘솔 오류 0 (오프라인 끊김 시뮬레이션 전)", not [e for e in errs if clean_err(e)], errs[:4])
             page.evaluate("() => window.scrollTo(0, 0)")
 
             # ── 오프라인 → 끊김 알약 + 노란 배너 ──
             ctx.set_offline(True)
             off = wait_until(lambda: (lambda s: s if s["pillText"] == "끊김" and not s["barHidden"] else None)(page.evaluate(NET_JS)), 10000, 200)
+            page.wait_for_timeout(350)        # 색 전환(transition .15s)이 끝난 뒤 색 확인
             s3 = page.evaluate(NET_JS)
             ok("★ 390 라이브 오프라인 → [🔄 ● 끊김](노란) + 배너 `⚠️ 끊김 → 🔄 누르면 바로 복구` (헤더 바로 아래) · body.net-off · 넘침/잘림 0",
                bool(off) and s3["barText"] == "⚠️ 끊김 → 🔄 누르면 바로 복구" and "net-off" in s3["bodyCls"]
@@ -325,7 +336,8 @@ def main():
             page.evaluate("() => window.scrollTo(0, 0)")
             page.wait_for_timeout(150)
             page.screenshot(path=p4); print("SHOT", p4)
-            ok("390 운영 콘솔 오류 0", not [e for e in errs if not any(x in e for x in ("favicon", "Quota", "quota", "429"))], errs[:5])
+            ok("390 운영 콘솔 오류 0 (set_offline 로 일부러 끊은 동안의 자원 실패 로그 제외)",
+               not [e for e in errs if clean_err(e)], [e for e in errs if clean_err(e)][:5])
         ctx.close()
 
         # ══════════ 2. 라이브 ?v=27 320×568 — 읽기 전용 ══════════
@@ -349,6 +361,7 @@ def main():
         p3p.screenshot(path=q1); print("SHOT", q1)
         ctx3.set_offline(True)
         off3 = wait_until(lambda: (lambda s: s if s["pillText"] == "끊김" and not s["barHidden"] else None)(p3p.evaluate(NET_JS)), 10000, 200)
+        p3p.wait_for_timeout(350)
         m4 = p3p.evaluate(NET_JS)
         ok("★ 320×568 라이브 오프라인 — 노란 알약 + 배너 · 헤더 바로 아래 · 넘침/잘림 0",
            bool(off3) and m4["barBelowHeader"] and not m4["overflow"] and not m4["clipped"] and not m4["docOverflowX"],
@@ -357,7 +370,8 @@ def main():
         p3p.screenshot(path=q2); print("SHOT", q2)
         ctx3.set_offline(False)
         p3p.wait_for_timeout(500)
-        ok("320 라이브 콘솔 오류 0", not [e for e in errs3 if not any(x in e for x in ("favicon", "Quota", "quota", "429"))], errs3[:5])
+        ok("320 라이브 콘솔 오류 0 (set_offline 로 일부러 끊은 동안의 자원 실패 로그 제외)",
+           not [e for e in errs3 if clean_err(e)], [e for e in errs3 if clean_err(e)][:5])
         ctx3.close()
 
         # ══════════ 3. 운영 무변경 확인 ══════════
