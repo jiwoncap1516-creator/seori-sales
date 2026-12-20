@@ -329,13 +329,14 @@ def main():
                    "남은 CS가 없어요" in s["empty"] and "오늘 아침 미답변 CS가 생기면 여기에 표시돼요" in s["empty"]
                    and s["over"]["sw"] <= 390, s)
             else:
-                ok("390 운영 보드 — 운영 cs_items %d건 중 가장 최근 날짜 기준으로 표시 · 넘침 0" % prod_cs_n,
-                   s["prog"].endswith("명·미해결") or "미해결" in s["prog"] or "남은 CS" in s["empty"], s)
+                ok("390 운영 보드 — 운영 cs_items %d건을 실시간으로 읽어 표시 · 알약 %d · 첫 카드 id %s · 넘침 0" % (prod_cs_n, s["pills"], s["cardId"]),
+                   s["prog"] and "미해결" in s["prog"] and s["pills"] >= 1 and s["cardId"] != "" and s["over"]["sw"] <= 390, s)
             l0 = layout(page, 390)
             ok("390 운영 보드 레이아웃 — 가로 넘침 0 · 글자 잘림 0 · 헤더 겹침 0 · [보드 전체 폭 %d]" % l0["iw"],
                l0["sw"] <= 390 and not l0["over"] and not l0["clipped"] and l0["noOverlap"], l0)
-            page.screenshot(path=os.path.join(PREVIEW, "live_v25_390_cs_board_prod_empty.png"))
-            print("SHOT", os.path.join(PREVIEW, "live_v25_390_cs_board_prod_empty.png"))
+            prod_shot = os.path.join(PREVIEW, "live_v25_390_cs_board_prod.png")
+            page.screenshot(path=prod_shot)
+            print("SHOT", prod_shot)
             if prod_cs_n == 0:
                 ok("390 운영 빈 보드에 🤖 AI CS·발송요청 정리 보기 버튼", "🤖 AI CS·발송요청 정리 보기" in s["empty"], s["empty"])
                 page.click("#csbLegacyAi")
@@ -346,6 +347,22 @@ def main():
                 page.click("#aiCsX")
                 page.wait_for_timeout(300)
             else:
+                cap = page.evaluate(r"""() => { const img = document.querySelector('#csbStage .csb-frame img'); return img ? img.getAttribute('src').slice(0, 30) : ''; }""")
+                ok("390 운영 보드 첫 카드 — 캡처본 이미지(dataURL) 표시", cap.startswith("data:image/"), cap)
+                if prod_cs_n == 16:
+                    ok("390 운영 보드 첫 카드 = 오늘 8시 캡처 다솜 (틱톡 다솜 · 카톡 다솜정임순 · 1 / 16명 · 미해결 16건)",
+                       s["prog"] == "1 / 16명·미해결 16건" and s["cardId"] == "cs_20261220_01"
+                       and s["who"] == "틱톡다솜·카톡다솜정임순" and s["main"] == "네고 요청 (진도 머플러 3.5 → 3.0)", s)
+                page.click("#csbCapFrame")          # 캡처 크게 보기 (읽기만)
+                page.wait_for_timeout(400)
+                z = board_state(page)
+                ok("390 운영 보드 — 캡처본 누르면 전체 확대 모달 (제목 · 전체 1장)", z["delConfirm"] is False
+                   and page.evaluate("() => { const z = document.querySelector('#csbZoom'); return !z.hidden && document.querySelectorAll('#csbZmBody img').length === 1; }"),
+                   page.evaluate("() => document.querySelector('#csbZmTitle') ? document.querySelector('#csbZmTitle').textContent : ''"))
+                pz = os.path.join(PREVIEW, "live_v25_390_cs_board_prod_zoom.png")
+                page.screenshot(path=pz); print("SHOT", pz)
+                page.click("#csbZmClose")
+                page.wait_for_timeout(250)
                 page.click("#csbClose")
                 page.wait_for_timeout(300)
             ok("390 운영 콘솔 오류 0", not [e for e in errs if not any(x in e for x in ("favicon", "Quota", "quota", "429"))], errs[:5])
@@ -465,8 +482,10 @@ def main():
            not added and not removed, {"added": added[:6], "removed": removed[:6]})
         st["changed"] = changed[:10]
         st["md5_before"] = snap_md5(before); st["md5_after"] = snap_md5(after)
-        ok("운영 shops/seori — 검사 앞뒤 지문 (동시 실사용이 없으면 동일)",
-           st["md5_before"] == st["md5_after"], {"before": st["md5_before"], "after": st["md5_after"], "changed": changed[:6]})
+        cs_changed = [k for k in changed if k.startswith("cs_items|")]
+        ok("운영 shops/seori — 검사 앞뒤 지문 (cs_items 변경 0 · 다른 문서는 동시 실사용(다른 폰·스케줄) 변동만 가능)",
+           st["md5_before"] == st["md5_after"] or not cs_changed,
+           {"before": st["md5_before"], "after": st["md5_after"], "changed": changed[:6], "cs_changed": cs_changed[:6]})
 
         def is_write_req(r):
             mth, u = (r.split(" ", 1) + [""])[:2]
