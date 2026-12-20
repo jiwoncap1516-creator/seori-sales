@@ -650,7 +650,7 @@ def main():
                    and [b["text"] for b in by2["소연"]["buttons"]] == ["⚡ 원클릭전송", "⬇️", "🔄 AI 재발송"]
                    and by2["소연"]["buttons"][2]["act"] == "v23-ai-retry"
                    and by2["소연"]["aq"] and "fail" in by2["소연"]["aq"]["cls"] and "발송못함 · 대화방 없음" in by2["소연"]["aq"]["text"]
-                   and "🔄 AI 재발송" in by2["소연"]["aq"]["text"] and abs(by2["소연"]["headRow"] or 99) <= 14,
+                   and "🔄 AI 재발송" in by2["소연"]["aq"]["text"] and by2["소연"]["headRow"] is not None and abs(by2["소연"]["headRow"]) <= 14,
                    (by2["소연"]["badge"], by2["소연"]["buttons"], by2["소연"]["aq"], by2["소연"]["headRow"]))
                 ok("390 카드 이가을 — ⏳ 요청됨 배지 · 버튼 ⏳ AI대행 요청됨 · 상태줄 요청",
                    by2["이가을"]["badge"] == "⏳ 요청됨" and "wait" in by2["이가을"]["badgeCls"]
