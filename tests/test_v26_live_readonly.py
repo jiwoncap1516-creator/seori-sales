@@ -413,6 +413,28 @@ def main():
             page.wait_for_timeout(150)
             page.screenshot(path=p3); print("SHOT", p3)
             ok("390 운영 콘솔 오류 0", not [e for e in errs if not any(x in e for x in ("favicon", "Quota", "quota", "429"))], errs[:5])
+
+            # 어제(전날) 정산서 보기 — 달력 날짜 탭은 이 기기 화면만 바꾼다(읽기 전용 · Firestore 쓰기 없음)
+            yday = (datetime.datetime.now(KST).date() - datetime.timedelta(days=1)).strftime("%Y-%m-%d")
+            has_y = page.evaluate("(d) => !!document.querySelector('#kkcal2 .kcell[data-kkcal=\"' + d + '\"]')", yday)
+            if has_y:
+                page.click(f"#kkcal2 .kcell[data-kkcal='{yday}']")
+                page.wait_for_timeout(600)
+                y = page.evaluate(STATE_JS)
+                st["prod_yday"] = yday
+                st["prod_yday_cards"] = len(y["cards"])
+                st["prod_yday_saved"] = sum(1 for c in y["cards"] if "kk26-saved" in c["fieldCls"])
+                st["prod_yday_cands"] = sum(len(c["cands"]) for c in y["cards"])
+                ok("★ 390 운영 어제(%s) 정산서 — 카드 %d장 · 카드마다 카톡 인라인 칸/저장 칩(저장 %d · 후보 %d) · 넘침/잘림 0"
+                   % (yday, len(y["cards"]), st["prod_yday_saved"], st["prod_yday_cands"]),
+                   len(y["cards"]) > 0 and all((c["fieldCls"] != "" and c["fieldInCard"]) for c in y["cards"])
+                   and not y["overflow"] and not y["clipped"] and not y["docOverflowX"]
+                   and all(not c["out"] for c in y["cards"]),
+                   (len(y["cards"]), y["cards"][:3], y["overflow"], y["clipped"]))
+                py = os.path.join(PREVIEW, "live_v26_390_prod_tab2_yday.png")
+                page.evaluate("() => window.scrollTo(0, 0)")
+                page.wait_for_timeout(150)
+                page.screenshot(path=py); print("SHOT", py)
         ctx.close()
 
         # ══════════ 2. 라이브 ?v=26&mock=1 — 6명 검사 자료 ══════════
