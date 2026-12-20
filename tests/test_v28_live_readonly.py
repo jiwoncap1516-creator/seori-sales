@@ -85,6 +85,16 @@ def tab(page, name, wait=800):
     page.wait_for_timeout(wait)
 
 
+def wait_log(page, logs, marker="복구 — 서버에서 다시 읽어", timeout=60000):
+    """[ls-gc] 콘솔 로그가 들어올 때까지 — Playwright 이벤트를 펌프하려고 page.wait_for_timeout 을 섞는다"""
+    end = time.time() + timeout / 1000
+    while time.time() < end:
+        if any(marker in x for x in logs):
+            return True
+        page.wait_for_timeout(400)
+    return False
+
+
 def on_console(m, errs, logs):
     txt = m.text or ""
     if "[ls-gc]" in txt:
@@ -293,7 +303,8 @@ def main():
                bool(rows_ok) and m2["rows"] >= max(1, len(prod_today) - 5) and m2["entLocal"] >= 1,
                (m2["rows"], len(prod_today), m2["sumText"], m2["entLocal"]))
             ok("★ 390 운영 — [ls-gc] 복구 로그에 '서버에서 다시 읽어 오늘 entries' 기록",
-               any("복구 — 서버에서 다시 읽어" in x for x in logs), [x for x in logs if "[ls-gc]" in x][:5])
+               wait_log(page, logs),
+               [x for x in logs if "[ls-gc]" in x][:5])
             p1 = os.path.join(PREVIEW, "live_v28_390_prod_recovered.png")
             page.screenshot(path=p1); print("SHOT", p1)
             tab(page, "statement", 900)
@@ -324,9 +335,11 @@ def main():
         if opened2:
             live2 = wait_until(lambda: page2.evaluate(NET_JS)["pillText"] == "실시간", 30000, 300)
             rows2 = wait_until(lambda: (lambda x: x if x["rows"] > 0 and x["sumText"] != "0원" else None)(page2.evaluate(NET_JS)), 25000, 300)
+            wait_log(page2, logs2)
             m3 = page2.evaluate(NET_JS)
-            ok("★ 390 운영(5MB 꽉 참) — 부팅 자동 정리로 archives 찌꺼기 삭제 · 다른 앱 filler 유지",
-               live2 and m3["arch"] == 0 and m3["unus"] >= 30 and any("[ls-gc] init" in x for x in logs2),
+            ok("★ 390 운영(5MB 꽉 참) — 부팅 자동 정리로 archives 찌꺼기 삭제 · 다른 앱 filler 유지 · [ls-gc] init·복구 로그",
+               live2 and m3["arch"] == 0 and m3["unus"] >= 30 and any("[ls-gc] init" in x for x in logs2)
+               and any("복구 — 서버에서 다시 읽어" in x for x in logs2),
                (m3["arch"], m3["unus"], [x for x in logs2 if "[ls-gc]" in x][:5]))
             ok("★ 390 운영(5MB 꽉 참) — 자동 정리 뒤 서버 오늘 entries 저장·렌더: 오늘 %d줄(서버 %d건) · 합계 %s · 보호 키 유지"
                % (m3["rows"], len(prod_today), m3["sumText"]),
@@ -349,6 +362,7 @@ def main():
         p3p.wait_for_timeout(1200)
         ok("320 라이브 ?v=28 비밀번호 1515 로 열림", unlock(p3p))
         live3 = wait_until(lambda: p3p.evaluate(NET_JS)["pillText"] == "실시간", 30000, 300)
+        wait_until(lambda: p3p.evaluate(NET_JS)["rows"] > 0, 25000, 300)
         m4 = p3p.evaluate(NET_JS)
         ok("★ 320×568 라이브 — 실시간 · 가로 넘침 0 · 오늘 %d줄" % m4["rows"],
            live3 and not m4["docOverflowX"] and m4["rows"] > 0, (m4["pillText"], m4["docOverflowX"], m4["rows"]))

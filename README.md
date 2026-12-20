@@ -15,6 +15,38 @@
 | 👥 고객분류표 | **정산 대상 날짜(2번 탭 날짜 · 기본 오늘)의 정산서 손님만** · 총 구매·총 금액·**산 상품 번호**(`#3 (10,000)`)·주소 요약, 틱톡·카톡·전화번호 검색 |
 | 📊 매출 | 하단 탭바 맨 오른쪽 **아주 작은 네 번째 탭** (v15) — 맨 위 **오늘 매출 sticky 고정** → **큰 달력(월~일 · `◀ ▶` 전달/다음달)** → 날짜 1번 클릭 = 그 날 상세(입력 내역 시간별 표 + 저장 내역 마감별 회차 · `전체 선택` · `선택 삭제` · `🗑️` · `↩️ 복구`) · 다른 날 1번 더 = 기간 매출(`✕ 기간 해제`) → **주별(월~일 1~5주차) · 월 매출** |
 
+## v28 에서 바뀐 것 (2026-12-20) — 🧹 localStorage 저장공간 자동 정리 · 기록 복구 (QuotaExceededError · 옛 화면 0원 멈춤 해결)
+
+지원님 폰의 일반 크롬/홈 화면 앱에서 `localStorage`(약 5MB = 5.2M 글자, `jiwoncap1516-creator.github.io` 도메인 공유)가 꽉 차면 `localStorage.setItem` 이 `QuotaExceededError` 를 내는데, v27까지는 이를 `try/catch` 로 조용히 삼켰다. 그래서 서버의 오늘 61건을 받아와도 기기에 저장하지 못하고 옛 화면(`0원`)에 멈추며 새 기록도 저장되지 않았다. **v28 은 저장 실패 시 안전한 오래된 찌꺼기만 골라 자동 정리한 뒤 다시 저장하고, 그래도 공간이 없으면 이번 화면 세션 메모리에라도 들고 있어 화면 표시·클라우드 저장이 계속되게 한다.** v27 실시간 알약·끊김 배너·자동 재구독, v26 이하 기능은 그대로.
+
+### ① 저장 실패 처리 — `lsSet` (재시도 → 안전 정리 → 순차 비움 → 메모리)
+1. `setItem` 성공 → 그대로 저장(이전에 메모리에 있던 같은 키는 해제).
+2. `QuotaExceededError` → `LS_GC.quota = true · pressure = true` 로 기록하고
+   - ① `gcLocalStorage('safe')` — 아래 **자동 정리 대상**만 골라 삭제 → 재시도
+   - ② 그래도 실패하면 `gcLocalStorage('hard', k, v)` — **오늘·어제가 아닌 entries 를 가장 오래된 날짜부터 하나씩** 지우며 `setItem(k, v)` 이 통과하는 순간 멈춘다
+   - ③ 끝내 공간이 없으면(다른 앱 몫까지 꽉 참) 이번 화면 세션 동안 `LS_MEM[k]` 에 보관 — `lsGet · lsAllKeys · readObjects · localIdList` 가 localStorage 와 메모리를 합쳐 읽으므로 **오늘 목록·정산서·달력은 그대로 보이고, 새 판매는 `saveLocal → pushDoc` 으로 Firestore 에 기록된다**(다음에 서버에서 다시 받으므로 잃지 않는다). 같은 순간 쏟아지는 실패(스냅샷 수십 건)는 0.8초 안에 한 번만 정리하고 곧바로 메모리로 간다.
+3. `localStorage` 이전 코드는 모두 이 블록의 `lsGet/lsSet/lsDel/lsJson` 을 쓰고, 항목 나열(`readObjects · loadState addrs · localIdList`)은 `lsAllKeys()`(localStorage ∪ LS_MEM)로 바꿨다.
+
+### ② 자동 정리 대상 (서버 `shops/seori` 에 이미 있는 사본만)
+- `seori.archives.v1.*` — 💾 보관함 로컬 사본 (아직 못 올린 pending archives 는 남긴다)
+- 7일 이상 지난 날짜의 `seori.entry.v1.*` (날짜 ≤ 오늘−7일) — pending entries · **오늘 · 어제**는 절대 남긴다
+- `seori.photo_items*` · `seori.photos.cache*` — 있을 때만. 실제 정산서 사진은 IndexedDB(`seori_photos_v1`) + Firestore(`photo_items`)에 있어 localStorage 에는 없음을 확인했고, 혹시 남아 있으면 정리한다.
+- **절대 삭제 금지**: `seori.pending.v1` · `seori.tomb.v1` · `seori.pin.v1` · `seori.pinok.v1` · `seori.dev.v1` · `seori.ui_state.v1` · 오늘·어제 `entries` · `seori.regular.v1.*` · `seori.addrdb.v1.*`(legacy 포함) · `seori.addr.v1.*` · `seori.hiddenCards.v1.*` · `seori.dayclose.*` · `seori.prices.*` · `seori.shopinfo.*` · `seori.regular.*` · `seori.entry.bak.*` · `*mock*` 저장본(`lsIsProtectedKey`). 다른 앱(`other_app_*` · `sb_*` · `dkpw_*` 등)의 키는 건드리지 않는다.
+
+### ③ 부팅 · 재연결 자동 정리 + 서버 데이터 강제 복구
+- `lsBootCheck(reason)` — `init()` 첫 줄(`'init'`) · `bootCloud()` 성공 직후(`'boot'`) · `netReconnect()`(`'reconnect'`)에서 전체 사용량이 **4.2M 글자 이상**(한도 5.2M의 80%)이거나 서리놀이터 몫이 **1.2M 글자 이상**, 또는 이번에 `QuotaExceededError` 를 겪었으면 `pressure = true` 로 두고 `gcLocalStorage('safe')` 실행.
+- `pressure` 인 동안에는 서버 스냅샷이 와도 7일 넘은 entries · archives 는 localStorage 에 다시 쓰지 않고 메모리(`LS_MEM`)에만 둔다 — 정리한 찌꺼기가 스냅샷마다 되돌아와 다시 꽉 차는 것을 막고, 화면(달력·정산서)에는 그대로 보인다.
+- `lsBootRecover()` — 부팅 때 `QuotaExceededError` 를 한 번이라도 겪었거나 **오늘 entries 가 기기에 0건이면** `gcLocalStorage('safe')` 뒤 `netPullFromServer()` → `renderAll()` (`lsPullAndRender`)로 서버 데이터를 즉시 채워 그린다. 성공하면 콘솔에 `[ls-gc] 복구 — 서버에서 다시 읽어 오늘 entries N건` 기록.
+- 진단용 `[ls-gc]` 콘솔(info) 로그와 `LS_GC`(quota·pressure·freed·runs·mem·pulled·recovered·log) — 화면·레이아웃 변경은 없다.
+
+### ④ 버전 · 파일 · 검증
+- `sw.js` 캐시 **`seori-sales-v28`** · `index.html` `data-ver="v28"` / `<meta name="app-version" content="v28">` / `서리놀이터 정산서 v28` · v14 아이콘 `?v=14` ASSETS 그대로.
+- `tests/test_v28_ls_gc.py` **31/31** — 로컬 `?mock=1`: 정적 마커 · 390 **5MB 꽉 찬 상태** 부팅 자동 정리(archives 4개 삭제·아직 못 올린 pending arc1 유지 · 10·12일 전 entries 20개 삭제·pending o1 유지 · photo_items 사본 삭제 · 다른 앱 filler 유지 · 오늘 6·어제 3·보호 키 8종 유지) → 정리 뒤 새 판매 저장·7줄 67,000원 렌더 · **QuotaExceededError 경로**(꽉 찬 저장공간에서 판매 저장 → safe→hard 정리로 사흘 전→그제 entries 순차 비움 → 새 판매 localStorage 저장·4줄 30,000원) · **다른 앱만 5MB 사용**(서리 찌꺼기 0 → 메모리(LS_MEM)로 새 판매 3줄 21,000원 표시·다른 앱 filler 0개 삭제) · 사용량 낮으면 옛 entries 유지 · 320×568 넘침 0 · 콘솔 오류 0. 스크린샷 `_test/v28/`.
+- `tests/test_v28_cloud_sync.py` **27/27** — 실제 Firestore **`shops/seori-test28`** (운영 `shops/seori` 요청 0건 · 끝나면 검사 구역 비움): 시드(오늘 5·어제 2·12일 전 2·regulars·addrdb·archives 3·photo_items·cs_items) → **폰 A(정상)**: 오늘 entries 로컬 0건 → 부팅 강제 복구 `pulled·recovered` → 오늘 5줄 45,000원·2번 탭 카드 5장·localStorage 9·archives 3·12일 전 entries 도 유지(압박 아님) → **폰 B(5MB 꽉 참 + archives·옛 entries 찌꺼기)**: 부팅 자동 정리 → archives 3·옛 로컬 entries 정리 · 오늘 5건 localStorage 저장·45,000원 렌더 · 옛 entries·archives 는 메모리에만(memKeys 5) · 보호 키·어제 로컬·filler·오늘 유지 → **폰 C(다른 앱 filler 로만 꽉 참)**: `quota true` · 오늘 5건 전부 표시(로컬 2 + 메모리 3) · 저장공간 꽉 찬 채 새 판매 '서버복구손님' 9,000원 등록 → 화면 6줄 54,000원 · **Firestore 에 기록 · 폰 A 실시간 수신** · 다른 앱 filler 0개 삭제. 스크린샷 `_test/v28_cloud/`.
+- `tests/test_v28_live_readonly.py` **23/23** — 배포 주소(`?v=28`) 읽기 전용: 라이브 `index.html`·`sw.js` md5 일치 · 캐시 `seori-sales-v28` · v28/v27/v26/v25/v24 마커 · 검사용 훅 없음 · 운영 스냅샷 428개 앞뒤 추가/삭제 0 · `cs_items` 변경 0 · **운영 Firestore 쓰기 요청 0건** · **390 운영(정상 저장공간)**: `[ls-gc] 복구 — 서버에서 다시 읽어 오늘 entries 63건` → 오늘 **63줄 · 637,000원** · 2번 탭 카드 30장 · `[🔄 ● 실시간]` (0원 멈춤 없음) · **390 운영(5MB 꽉 참)**: `[ls-gc] init` 으로 archives 찌꺼기 3개(120k 글자) 정리 · filler 유지 · 오늘 63줄 637,000원 복구(보호 키 유지) · 320×568 실시간 · 넘침 0 · 콘솔 오류 0. 스크린샷 `_test/v28_live/live_v28_390_prod_recovered.png` · `live_v28_390_prod_fullgc.png` · `live_v28_320_prod.png`.
+- 회귀: `test_v27_ui.py` **28/28** · `test_v26_ui.py` **61/61** · `test_v25_cs_board.py` **57/57** · `test_v24_photo_save_state.py` **49/49** · `test_v23_ui.py` **81/81** · `test_v22_biz_send.py` **34/34** · `test_v21_persist_state.py` **60/60** · `test_v20_searchbar.py` **50/50** · `test_v19_photo_persist.py` **61/61** · `test_v18.py` **89/89** (정적 버전 표기만 v28 로 갱신, 기능 회귀 0).
+- 참고: 운영 서버 데이터 기준 서리놀이터 자체 localStorage 몫은 작다(entries 191건 · addrdb 47건 · 12-20 오후 기준). 5MB 를 크게 쓰는 것은 같은 도메인의 다른 앱들일 수 있어, v28 은 **서리놀이터 몫 찌꺼기만** 지우고 다른 앱 키는 건드리지 않으며, 공간이 끝내 없어도 메모리 폴백으로 오늘 내역 표시·Firestore 저장이 계속된다. 다른 앱이 잡고 있는 공간을 비우려면 그 앱의 정리(또는 크롬 사이트 데이터 정리)가 함께 필요하다.
+
 ## v27 에서 바뀐 것 (2026-12-20) — 🔄 서버 재연결·새로고침 알약 + 끊김 배너 (자동 재구독 · getDocsFromServer 재반영)
 
 승인된 시안(`work/_reconnect_btn_preview/README.md` · `preview_seori_reconnect_390.png` · `_check_seori_offline_390.png` · `_check_seori_reconnecting_390.png`) 그대로 구현. **v26 💬 카톡 인라인·후보 칩·📅 미니 달력, v25 CS 확인 보드, v24 원클릭전송 이하 기능은 그대로.**
