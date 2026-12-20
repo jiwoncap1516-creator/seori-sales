@@ -391,8 +391,8 @@ def main():
             # A. 정적 검사
             # ═══════════════════════════════════════════════════════════════
             print("\n===== A. 정적 검사 =====")
-            ok("정적 — sw.js 캐시 seori-sales-v23 · 옛 v21~v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
-               "const CACHE = 'seori-sales-v23';" in sw and "seori-sales-v21" not in sw and "seori-sales-v20" not in sw and "seori-sales-v19" not in sw
+            ok("정적 — sw.js 캐시 seori-sales-v24 · 옛 v23~v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
+               "const CACHE = 'seori-sales-v24';" in sw and "seori-sales-v23" not in sw and "seori-sales-v21" not in sw and "seori-sales-v20" not in sw and "seori-sales-v19" not in sw
                and "seori-sales-v18" not in sw
                and "seori-sales-v17" not in sw
                and "seori-sales-v16" not in sw and "seori-sales-v15" not in sw and "seori-sales-v14" not in sw
@@ -537,60 +537,41 @@ def main():
                 row_cam(C, 20, imgs[:3])
                 tab(C, "statement")
                 c0 = card_info(C, "스텔라")
-                ok("줄 📷 3장 → 2번 탭 스텔라 카드 3장 · 합치기 버튼",
-                   c0 and c0["thumbs"] == 3 and c0["hasBtn"] and not c0["hasRes"], str(c0))
-                fills_reset(C)
-                merge_card(C, "스텔라")
-                f1 = [f["t"] for f in fills(C) if f["t"].startswith("#")]
-                c1 = card_info(C, "스텔라")
-                ok("콜라주 3컷 → 배지 #20 ×3 · 1080×1054 · 결과 카드",
-                   f1 == ["#20", "#20", "#20"] and c1["hasRes"] and c1["imgW"] == 1080 and c1["imgH"] == 1054, f"{f1} {c1}")
+                ok("줄 📷 3장 → 2번 탭 스텔라 카드 3장 · v24 콜라주 버튼/합본 없음 (단순 사진 UI)",
+                   c0 and c0["thumbs"] == 3 and not c0["hasBtn"] and not c0["hasRes"], str(c0))
+                pids0 = c0["thumbPids"]
 
-                # ② 인라인 번호 수정 20 → 5 → 사진 순서·콜라주 자동 재합성
+                # ② 인라인 번호 수정 20 → 5 → 사진 그대로 유지
                 tab(C, "input")
-                fills_reset(C)
-                edit_inline(C, 20, "no", "5", wait=900)
+                edit_inline(C, 20, "no", "5", wait=600)
                 e20 = [e for e in today_entries(C) if e.get("id") == "e20"]
                 ok("인라인 번호 수정 20 → 5 저장 · 다음 순번 28 유지",
                    e20 and e20[0]["no"] == 5 and C.input_value("#inpNo") == "28", str(e20))
-                f2 = [f["t"] for f in fills(C)]
-                ok("★ 번호 수정 직후 콜라주 자동 재합성 — 배지 #5 ×3 (옛 #20 배지 캐시 사라짐)",
-                   [t for t in f2 if t.startswith("#")] == ["#5", "#5", "#5"], f2[:8])
                 tab(C, "statement")
                 c2 = card_info(C, "스텔라")
-                ok("2번 탭 스텔라 카드 — 결과 카드 유지 · 이미지 새로 합성 · 사진 3장",
-                   c2["hasRes"] and c2["hasBtn"] is False and c2["imgSrc"] and c2["imgSrc"] != c1["imgSrc"] and c2["thumbs"] == 3, str(c2))
-                C.screenshot(path=os.path.join(PREVIEW, "v18_390_collage_after_nochange.png"))
-
-                # 사진 추가 → 새 번호 순서(#5 먼저) 확인
+                ok("2번 탭 스텔라 카드 — 번호 수정 뒤에도 사진 3장 그대로 · 콜라주 UI 없음",
+                   c2 and c2["thumbs"] == 3 and c2["thumbPids"] == pids0 and not c2["hasBtn"] and not c2["hasRes"], str(c2))
+                # 사진 추가 → 4장
                 tab(C, "input")
                 row_cam(C, 5, imgs[3:4])
                 tab(C, "statement")
                 c3 = card_info(C, "스텔라")
-                ok("사진 추가 → 합본 무효화('한 장으로 합치기' 4장 → 1장)",
-                   c3["hasBtn"] and not c3["hasRes"] and "4장 → 1장" in c3["btnTxt"], str(c3))
-                fills_reset(C)
-                merge_card(C, "스텔라")
-                f3 = [f["t"] for f in fills(C) if f["t"].startswith("#")]
-                ok("4장 재합성 — 배지 #5 ×4 (정렬·배지 모두 새 번호)",
-                   f3 == ["#5", "#5", "#5", "#5"], f3)
+                ok("사진 추가 → 썸네일 4장 · 콜라주 버튼/합본 없음",
+                   c3 and c3["thumbs"] == 4 and not c3["hasBtn"] and not c3["hasRes"], str(c3))
 
-                # 🔢 번호 정리 → 1..10 → 콜라주 배지 자동 갱신
+                # 🔢 번호 정리 → 1..10 → 사진 4장 그대로
                 tab(C, "input")
-                fills_reset(C)
                 C.click("#btnNoSort"); C.wait_for_timeout(180)
                 cfr = C.evaluate("() => ({ hidden: document.querySelector('#confirmSheet').hidden, title: document.querySelector('#cfTitle').textContent })")
                 C.wait_for_timeout(420)
-                C.click("#cfOk"); C.wait_for_timeout(950)
+                C.click("#cfOk"); C.wait_for_timeout(800)
                 nos_after = sorted(e["no"] for e in today_entries(C) if e.get("id") != "e01y")
-                f4 = [f["t"] for f in fills(C) if f["t"].startswith("#")]
-                ok("🔢 번호 정리 확인 창 → 번호 1~10 · 콜라주 자동 재합성 배지 #1 ×4(5번→1번)",
-                   cfr["hidden"] is False and "번호를 1부터" in cfr["title"]
-                   and nos_after == list(range(1, 11)) and f4 == ["#1", "#1", "#1", "#1"], f"{nos_after} {f4} {cfr}")
+                ok("🔢 번호 정리 확인 창 → 번호 1~10",
+                   cfr["hidden"] is False and "번호를 1부터" in cfr["title"] and nos_after == list(range(1, 11)), f"{nos_after} {cfr}")
                 tab(C, "statement")
                 c4 = card_info(C, "스텔라")
-                ok("번호 정리 뒤 2번 탭 — 결과 카드 유지(새 이미지) · 사진 4장", c4["hasRes"] and c4["thumbs"] == 4 and c4["imgW"] == 1080 and c4["imgH"] == 1268, str(c4))
-                C.screenshot(path=os.path.join(PREVIEW, "v18_390_collage_after_renumber.png"))
+                ok("번호 정리 뒤 2번 탭 — 사진 4장 · 콜라주 버튼 없음", c4 and c4["thumbs"] == 4 and not c4["hasBtn"] and not c4["hasRes"], str(c4))
+                C.screenshot(path=os.path.join(PREVIEW, "v18_390_simple_photos.png"))
                 ok("C 콘솔 오류 0", not errs, errs[:5])
             except Exception:  # noqa: BLE001
                 traceback.print_exc()
@@ -628,11 +609,8 @@ def main():
                 cT = card_info(D, "스텔라")
                 ok("첫 줄(18번) ❌ 삭제 — 그 줄 사진 1장만 정리, 19번 줄 사진 2장은 그대로 남음",
                    cT is not None and cT["thumbs"] == 2, str(cT))
-                fills_reset(D)
-                merge_card(D, "스텔라")
-                f5 = [f["t"] for f in fills(D) if f["t"].startswith("#")]
-                ok("첫 줄 삭제 뒤 재합성 — 남은 사진 배지 #19 ×2 (지운 18번 배지 없음)",
-                   f5 == ["#19", "#19"], f5)
+                ok("첫 줄 삭제 뒤 — 남은 사진 2장 그대로 · 콜라주 버튼 없음",
+                   cT["thumbs"] == 2 and not cT["hasBtn"] and not cT["hasRes"], str(cT))
                 ok("C-2 콘솔 오류 0", not errs, errs[:5])
             except Exception:  # noqa: BLE001
                 traceback.print_exc()
@@ -650,9 +628,8 @@ def main():
                 row_cam(E, 20, imgs[:3])
                 tab(E, "statement")
                 ok("시드 스텔라 사진 3장", card_info(E, "스텔라")["thumbs"] == 3)
-                fills_reset(E)
-                merge_card(E, "스텔라")
                 c0 = card_info(E, "스텔라")
+                pidsE = c0["thumbPids"]
 
                 # 인라인 틱톡 이름 수정 스텔라 → 스텔라B
                 tab(E, "input")
@@ -660,12 +637,12 @@ def main():
                 tab(E, "statement")
                 names = card_names(E)
                 cB = card_info(E, "스텔라B")
-                ok("★ 인라인 틱톡 이름 수정(스텔라→스텔라B) — 카드 이름만 바뀌고 사진 3장·합본 그대로 유지",
+                ok("★ 인라인 틱톡 이름 수정(스텔라→스텔라B) — 카드 이름만 바뀌고 사진 3장 그대로 유지",
                    names[0] == "스텔라B" and "스텔라" not in names
-                   and cB and cB["thumbs"] == 3 and "3장" in cB["toggle"] and cB["hasRes"]
-                   and "3장" in cB["share"], f"names={names} card={cB}")
-                ok("이름 수정 뒤 합본 이미지 그대로(사진 키 유지)",
-                   cB and cB["imgSrc"] == c0["imgSrc"] and cB["imgW"] == 1080, cB and (cB["imgSrc"], cB["imgW"]))
+                   and cB and cB["thumbs"] == 3 and "3장" in cB["toggle"] and cB["thumbPids"] == pidsE
+                   and not cB["hasBtn"] and not cB["hasRes"], f"names={names} card={cB}")
+                ok("이름 수정 뒤 사진 키 유지 (같은 썸네일 그대로 · 콜라주 UI 없음)",
+                   cB and cB["thumbPids"] == pidsE and not cB["hasRes"], cB)
                 E.screenshot(path=os.path.join(PREVIEW, "v18_390_rename_photos_kept.png"))
 
                 # 단골 수정(renameCustomer) 경로
@@ -682,8 +659,8 @@ def main():
                 E.click("#btnRegEdit"); E.wait_for_timeout(250)
                 tab(E, "statement")
                 cC = card_info(E, "스텔라C")
-                ok("단골 ✏️ 수정(스텔라B→스텔라C) — 사진 3장·합본 유지",
-                   cC is not None and cC["thumbs"] == 3 and cC["hasRes"] and "스텔라C" in card_names(E), str(cC))
+                ok("단골 ✏️ 수정(스텔라B→스텔라C) — 사진 3장 유지 · 콜라주 UI 없음",
+                   cC is not None and cC["thumbs"] == 3 and not cC["hasBtn"] and not cC["hasRes"] and "스텔라C" in card_names(E), str(cC))
 
                 # 초기화(진짜 비우기) → 세션 사진 메모리 비움: 같은 이름으로 새로 넣어도 이전 사진 안 붙음
                 tab(E, "input")
@@ -807,21 +784,10 @@ def main():
                 add_entry(G, 40, long_name, "", "15000")
                 row_cam(G, 40, imgs[2:4])
                 tab(G, "statement")
-                fills_reset(G)
-                merge_card(G, long_name)
-                fs = fills(G)
-                hdr = [f for f in fs if f["t"].startswith(long_name[:5])]
-                pill = [f for f in fs if f["t"].startswith("사진 ")]
-                pill_left = 1080 - 32 - (pill[0]["w"] + 44) if pill else None
-                ok("★ 40자 넘는 긴 이름 콜라주 — 헤더에 말줄임(…) · 오른쪽 '사진 2장' 알약과 겹치지 않음",
-                   bool(hdr) and bool(pill) and hdr[0]["t"].endswith("…") and "…" in hdr[0]["t"]
-                   and hdr[0]["x"] + hdr[0]["w"] <= pill_left - 8, f"hdr={[(f['t'], f['x'], f['w']) for f in hdr]} pill_left={pill_left}")
-                sub = [f for f in fs if "서리놀이터 정산서" in f["t"]]
-                ok("긴 이름이어도 날짜 줄('12월 19일 · 서리놀이터 정산서')은 그대로",
-                   bool(sub) and "서리놀이터 정산서" in sub[0]["t"], [f["t"] for f in sub])
                 cL = card_info(G, long_name)
-                ok("긴 이름 콜라주 결과 카드 표시(1080×745)", cL and cL["hasRes"] and cL["imgW"] == 1080 and cL["imgH"] == 745, str(cL))
-                G.screenshot(path=os.path.join(PREVIEW, "v18_390_longname_collage.png"))
+                ok("긴 이름 카드 — 사진 2장 · v24 콜라주 버튼/합본 없음 (단순 사진 UI)",
+                   cL and cL["thumbs"] == 2 and not cL["hasBtn"] and not cL["hasRes"], str(cL))
+                G.screenshot(path=os.path.join(PREVIEW, "v18_390_longname_simple.png"))
                 ok("G-긴이름 콘솔 오류 0", not errs, errs[:5])
             except Exception:  # noqa: BLE001
                 traceback.print_exc()
@@ -835,18 +801,14 @@ def main():
                 G2.evaluate(FILL_HOOK)
                 row_cam(G2, 20, imgs[:3])
                 tab(G2, "statement")
-                fills_reset(G2)
-                merge_card(G2, "스텔라")
-                fs = [f["t"] for f in fills(G2)]
-                ok("짧은 이름 헤더는 말줄임 없이 그대로 '스텔라 · 3건'", "스텔라 · 3건" in fs and not any(t.endswith("…") for t in fs), fs[:6])
+                cS = card_info(G2, "스텔라")
+                ok("스텔라 카드 사진 3장 · 콜라주 UI 없음", cS and cS["thumbs"] == 3 and not cS["hasBtn"] and not cS["hasRes"], str(cS))
                 tab(G2, "input")
                 row_cam(G2, 25, imgs[2:4])
                 tab(G2, "statement")
-                fills_reset(G2)
-                merge_card(G2, "ชมพู")
-                fs2 = [f["t"] for f in fills(G2)]
-                ok("태국어 이름 헤더 'ชมพู · 1건' 그대로 · 2장 콜라주 1080×745",
-                   "ชมพู · 1건" in fs2 and card_info(G2, "ชมพู")["imgH"] == 745, fs2[:6])
+                cT = card_info(G2, "ชมพู")
+                ok("태국어 이름 ชมพู 카드 사진 2장 · 콜라주 UI 없음",
+                   cT and cT["thumbs"] == 2 and not cT["hasBtn"] and not cT["hasRes"], str(cT))
                 ok("G2 콘솔 오류 0", not errs, errs[:5])
             except Exception:  # noqa: BLE001
                 traceback.print_exc()

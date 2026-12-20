@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- 서리놀이터 정산서 v23 (2026-12-19) — 3번 탭 고객분류표 개편(AI CS·발송요청) · 2번 탭 일괄 AI대행발송·상태 필터 · ⚡ 원클릭전송 서리놀이터 채팅 직통 -->
-<html lang="ko" data-wide data-ver="v23">
+<!-- 서리놀이터 정산서 v24 (2026-12-20) — ⚡ 원클릭전송 사진 전체(개별) 650ms 순차 저장 + 시분초 타임스탬프(_HHMMSS·같은 초 -2,-3) · ⬇️ 사진만 다운로드(카드 하단 1줄 3칸) · 2번 탭 콜라주 UI 제거(첨부·다운로드만) · 비즈파트너/재진입 뒤 화면 상태 유지(펼친 사진·상태 필터·체크 선택·스크롤 보호) -->
+<html lang="ko" data-wide data-ver="v24">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="v23">
+<meta name="app-version" content="v24">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#1C6B4C">
@@ -1877,11 +1877,13 @@
   }
   .padd b{font-size:22px;font-weight:900;color:var(--green-d);line-height:1;margin-bottom:1px;}
   .padd:active{transform:translateY(1px);}
-  /* ══ v22(2026-12-19): 개인정산서 카드 하단 전송줄 — 기존 1줄 2칸 자리 그대로 교체 ══════
-     왼쪽  (📋 복사 자리) ⚡ 원클릭전송  — 글 자동 복사 + 사진 1장 합본 저장 + 카카오비즈니스 파트너센터 열기 (카카오 옐로 톤)
-     오른쪽(📤 공유 자리) 🤖 AI대행발송  — 누르면 ⏳ AI대행 요청됨 / ✅ AI대행 발송완료 상태로 표시 */
-  .sendrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch;margin-top:11px;}
-  .sendrow .btn.oneclick,.sendrow .btn.ai-send{
+  /* ══ v24: 개인정산서 카드 하단 전송줄 — 1줄 3칸 ══════
+     왼쪽 ⚡ 원클릭전송  — 글 자동 복사 + 사진 전체 각각 순차 저장 + 카카오비즈니스 파트너센터 열기 (카카오 옐로 톤)
+     가운데 ⬇️ 사진만 다운로드 — 아주 작은 48px 버튼 (글 복사·창 열기 없이 첨부 사진만 저장)
+     오른쪽 🤖 AI대행발송  — 누르면 ⏳ AI대행 요청됨 / ✅ AI대행 발송완료 상태로 표시 */
+  /* v24: 1줄 3칸 — ⚡ 원클릭전송 | ⬇️ 사진만 다운로드(아주 작은 가운데 버튼) | 🤖 AI대행발송 */
+  .sendrow{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);gap:6px;align-items:stretch;margin-top:11px;}
+  .sendrow .btn.oneclick,.sendrow .btn.dlonly,.sendrow .btn.ai-send{
     width:auto;min-width:0;margin-top:0;height:54px;border-radius:15px;padding:0 6px;flex:none;
     display:inline-flex;align-items:center;justify-content:center;gap:5px;
     font-size:18px;font-weight:900;letter-spacing:-.02em;line-height:1;white-space:nowrap;
@@ -1891,11 +1893,18 @@
     background:linear-gradient(180deg,#FFDF5C,#F3C22E);
     box-shadow:0 8px 14px -10px rgba(146,100,8,.85), inset 0 1px 0 rgba(255,255,255,.55);
   }
-  .sendrow .btn.ai-send{
-    color:var(--green-d);border:2px solid var(--green);background:#fff;font-size:17.5px;
+  .sendrow .btn.dlonly{
+    width:100%;padding:0;font-size:21px;color:var(--green-d);
+    border:2px solid rgba(28,107,76,.45);background:linear-gradient(180deg,#FFFFFF,#EDF5EE);
     box-shadow:0 1px 0 rgba(40,30,10,.06);
   }
-  .sendrow .btn.oneclick:active,.sendrow .btn.ai-send:active{transform:translateY(1px);}
+  .sendrow .btn.ai-send{
+    color:var(--green-d);border:2px solid var(--green);background:#fff;font-size:16px;padding:0 4px;
+    box-shadow:0 1px 0 rgba(40,30,10,.06);
+  }
+  /* 3칸이 되어 좁아진 오른쪽 버튼 — 상태 문구(⏳ 요청됨 · ✅ 발송완료 · 🔄 재발송)도 한 줄에 꼭 들어가게 */
+  .sendrow .btn.ai-send.on,.sendrow .btn.ai-send.done,.sendrow .btn.ai-send.retry{font-size:14.5px;letter-spacing:-.035em;gap:3px;}
+  .sendrow .btn.oneclick:active,.sendrow .btn.dlonly:active,.sendrow .btn.ai-send:active{transform:translateY(1px);}
   .sendrow .btn.ai-send.on{
     background:linear-gradient(180deg,#FFF8E6,#FCF1D8);border:2px solid rgba(180,122,18,.62);color:var(--gold-d);box-shadow:none;
   }
@@ -1941,10 +1950,11 @@
     .photo-toggle .pt-meta{font-size:11.5px;}
     .pbtn{font-size:12.5px;gap:4px;height:42px;}
     .pthumb,.padd{width:68px;height:68px;}
-    .sendrow{gap:6px;}
-    .sendrow .btn.oneclick{font-size:15.5px;height:50px;padding:0 3px;gap:3px;}
-    .sendrow .btn.ai-send{font-size:15px;height:50px;padding:0 3px;gap:3px;}
-    .sendrow .btn.ai-send.on,.sendrow .btn.ai-send.done{font-size:13px;letter-spacing:-.04em;gap:2px;}
+    .sendrow{gap:6px;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);}
+    .sendrow .btn.oneclick{font-size:14.5px;height:50px;padding:0 2px;gap:2px;letter-spacing:-.04em;}
+    .sendrow .btn.ai-send{font-size:14.5px;height:50px;padding:0 2px;gap:2px;letter-spacing:-.04em;}
+    .sendrow .btn.dlonly{font-size:19px;height:50px;}
+    .sendrow .btn.ai-send.on,.sendrow .btn.ai-send.done{font-size:12.5px;letter-spacing:-.045em;gap:2px;}
     .aiq{gap:6px;padding:7px 7px 7px 9px;}
     .aiq-l1,.aiq-l2{font-size:11.5px;white-space:normal;word-break:keep-all;}
     .aiq-cancel{height:36px;padding:0 11px;font-size:13px;}
@@ -3614,6 +3624,8 @@
   }
 
   function afterRemoteChange(){
+    var _keepScroll = uiKeepScrollStart();          /* v24: 실시간 스냅샷 재렌더에도 보던 위치 유지 */
+    try {
     state = loadState();
     refreshAddrDB();          /* 주소록도 다른 폰에서 들어온 것을 바로 반영 */
     migrateAddrToDB();        /* v11: 예전 addrs 주소는 고객 주소록으로 한 번만 옮겨 둔다 */
@@ -3628,6 +3640,10 @@
     if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
     if (currentTab === 'customers'){ renderCustomers(); dirty.customers = false; }
     uiReapplyBootScroll();               /* v21: 클라우드 데이터가 그려진 뒤에도 복원한 스크롤 위치로 */
+    uiReapplyCurrentScroll();            /* v24: 복원 잠금이 끝난 뒤에도 실시간 재렌더에 스크롤 유지 */
+    } finally {
+      uiKeepScrollEnd(_keepScroll);
+    }
   }
 
   function flushPending(){
@@ -4478,6 +4494,8 @@
       || String(e.kakao || '').toLowerCase().indexOf(q) !== -1;
   }
   function renderToday(){
+    var _keepScroll = uiKeepScrollStart();          /* v24: 실시간 재렌더에도 스크롤 유지 */
+    try {
     var t = TODAY();
     /* v11 (#25000): 표는 항상 번호(no) 내림차순 — 중간에 빠진 번호를 나중에 넣어도 제자리에 들어간다 */
     var allToday = state.entries.filter(function(e){ return e.date === t; })
@@ -4590,6 +4608,9 @@
           else act.select();
         } catch (err) {}
       }
+    }
+    } finally {
+      uiKeepScrollEnd(_keepScroll);
     }
   }
 
@@ -4713,8 +4734,8 @@
      · PH_OPEN[photoKey] — 카드 안 사진 영역을 펴 둔 상태 (기본 접힘 · 누르면 펴고 다시 누르면 접힘)
      · 📸 연속 찍기    : <input type=file accept=image/* capture=environment multiple>
      · 🖼️ 여러 장 올리기: <input type=file accept=image/* multiple>
-     · 📋 복사        : 정산서 글만 클립보드로
-     · 📤 공유 (N장)  : navigator.share({ files, text }) — 파일 공유가 안 되면 글만 공유/복사로 대체
+     · ⚡ 원클릭전송 / ⬇️ 사진만 다운로드 : 첨부 사진 전체를 시분초 파일명으로 650ms 간격 저장
+     · 2번 탭 카드에서는 콜라주(한 장으로 합치기·합본 미리보기) UI를 표시하지 않는다 (v24)
      ════════════════════════════════════════════════════════════════════════ */
   var PHOTOS = {};
   var PH_OPEN = {};
@@ -5822,8 +5843,8 @@
           + '<button type="button" class="pbtn pick" data-act="photo-pick" title="앨범에서 사진 여러 장을 한 번에 고르기">🖼️ 여러 장 올리기</button>'
         + '</div>'
         + (n ? ('<div class="photo-strip" role="list" aria-label="첨부한 사진 ' + n + '장">' + thumbs + addTile + '</div>') : '')
-        + collageBtnHtml(g, n)                      /* v13 (#25371): 2장 이상 → 🖼️ 한 장으로 합치기 */
-        + collageResultHtml(g)                     /* v13 (#25371): 합친 1장 미리보기 + 💾 저장 | 📤 공유 */
+        /* v24: 2번 탭 카드에서는 콜라주(한 장으로 합치기·합본 미리보기) UI를 표시하지 않는다 —
+           사진 첨부·썸네일 삭제·원클릭전송(사진 전체 순차 저장)·사진만 다운로드만 */
         + '<input type="file" class="photo-in cam" accept="image/*" capture="environment" multiple hidden aria-hidden="true" tabindex="-1">'
         + '<input type="file" class="photo-in pick" accept="image/*" multiple hidden aria-hidden="true" tabindex="-1">'
       + '</div>'
@@ -5873,7 +5894,8 @@
       aiBtn = '<button type="button" class="btn ai-send" data-act="ai-send" title="AI가 카톡 채널 1:1로 정산서를 대신 보내 달라고 요청">🤖 AI대행발송</button>';
     }
     return '<div class="sendrow">'
-      + '<button type="button" class="btn oneclick" data-act="oneclick-send" title="정산서 글 복사 + 사진 1장 저장 + 카카오비즈니스 파트너센터 열기">⚡ 원클릭전송</button>'
+      + '<button type="button" class="btn oneclick" data-act="oneclick-send" title="정산서 글 복사 + 사진 전체 저장 + 카카오비즈니스 파트너센터 열기">⚡ 원클릭전송</button>'
+      + '<button type="button" class="btn dlonly" data-act="photo-download" aria-label="첨부 사진만 다운로드" title="글 복사·비즈파트너 열기 없이 첨부 사진만 저장">⬇️</button>'
       + aiBtn
       + '</div>'
       + aiReqStripHtml(g, rq);
@@ -5950,12 +5972,33 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════════
-     ⚡ v22 원클릭전송 — ① 정산서 글 복사 → ② 사진 1장 저장(2장 이상은 콜라주) → ③ 카카오비즈니스 파트너센터 열기
-     · 사진이 없으면 ① → ③ 만
-     · 팝업이 막히면(window.open 이 null) 링크 토스트로 바로 열 수 있게 한다
+     ⚡ v24 원클릭전송 — 당근(⬇️ 전체 저장)과 같은 구조
+       ① 정산서 글 복사 → ② 첨부 사진 전체를 650ms 간격으로 하나씩 저장
+       → ③ 카카오비즈니스 파트너센터(서리놀이터 1:1 채팅 목록) 열기
+     · 파일 이름 끝에 시분초(_HHMMSS) — 같은 초에 연속 다운로드하면 -2, -3
+       → 안드로이드 크롬 "파일을 다시 다운로드하시겠습니까?" 확인 창 방지
+     · 2장 이상도 콜라주 1장으로 합치지 않고, 첨부한 사진을 각각 저장한다
+     · 사진이 없으면 ① → ③ 만 · 팝업이 막히면(window.open 이 null) 링크 토스트
      ══════════════════════════════════════════════════════════════════════ */
   var BIZ_URL = 'https://business.kakao.com/space/10180313/channel/_rxlxaxln/chats';   /* v23: 서리놀이터 1:1 채팅 목록 직통 */
+  var ONE_CLICK_BUSY = false;                          /* v24: 사진 순차 저장 중 중복 클릭 방지 */
+  var DL_STAMP_LAST = '', DL_STAMP_SEQ = 0;           /* v24: 같은 초 연속 다운로드 -2, -3 */
   function safeFileNameOf(name){ return String(name || '손님').replace(/[\\/:*?"<>|]/g, '_'); }
+  /* 'A001_cut_01.jpg' → 'A001_cut_01_163012.jpg' (확장자 유지 · 당근 shareStampFileName 과 같은 규칙) */
+  function dlTimeStamp(){
+    var d = new Date();
+    var p = function(n){ return n < 10 ? '0' + n : String(n); };
+    var s = p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+    if (s === DL_STAMP_LAST){ DL_STAMP_SEQ += 1; s = s + '-' + (DL_STAMP_SEQ + 1); }
+    else { DL_STAMP_LAST = s; DL_STAMP_SEQ = 0; }
+    return s;
+  }
+  function dlStampFileName(name, stamp){
+    var s = String(name || 'photo');
+    var m = s.match(/^(.*?)(\.[A-Za-z0-9]+)$/);
+    var base = m ? m[1] : s, ext = m ? m[2] : '';
+    return base + '_' + (stamp || dlTimeStamp()) + ext;
+  }
   function downloadBlobFile(blob, filename){
     return new Promise(function(res){
       try {
@@ -5968,30 +6011,96 @@
         a.style.display = 'none';
         document.body.appendChild(a);
         a.click();
-        setTimeout(function(){
-          try { a.remove(); } catch (e) {}
-          if (revoke){ try { URL.revokeObjectURL(url); } catch (e) {} }
-        }, 1500);
+        setTimeout(function(){ try { a.remove(); } catch (e) {} }, 500);
+        if (revoke){
+          /* 저장이 끝나기 전에 blob 주소가 사라지지 않게 넉넉히 유지 (당근 방식 60초) */
+          setTimeout(function(){ try { URL.revokeObjectURL(url); } catch (e) {} }, 60000);
+        }
         res(true);
       } catch (e){ res(false); }
     });
   }
-  function oneClickSend(g, btn){
+  function oneClickJobsOf(g, list){
+    var stamp = dlTimeStamp();                        /* 한 번 누른 사진들은 모두 같은 시분초 */
+    var used = {};
+    return Promise.all(list.map(function(p){ return itemBlobOf(p); })).then(function(blobs){
+      var jobs = [];
+      list.forEach(function(p, i){
+        var bl = blobs[i];
+        if (!bl) return;
+        var ext = blobExtOf(bl.type || (p.file && p.file.type) || '');
+        var no = phNoOf(p);
+        var base = '정산서_' + safeFileNameOf(g.name) + (no !== Infinity ? ('_' + no + '번') : (list.length > 1 ? ('_' + (i + 1)) : ''));
+        var k = (used[base] || 0) + 1;
+        used[base] = k;
+        if (k > 1) base += '_' + k;
+        jobs.push({ blob: bl, name: dlStampFileName(base + '.' + ext, stamp) });
+      });
+      return jobs;
+    });
+  }
+  /* 팝업 없이 바로 저장 — 폰이 연속 다운로드를 막지 않게 650ms 간격으로 차례로 넣는다 (당근 shareDownloadAll) */
+  function downloadJobsSeq(jobs, onOne, onDone){
+    var i = 0, saved = 0, n = jobs.length;
+    function step(){
+      if (i >= n){ if (onDone) onDone(saved); return; }
+      var job = jobs[i];
+      downloadBlobFile(job.blob, job.name).then(function(ok){
+        if (ok) saved++;
+        i++;
+        if (onOne) onOne(i, n, saved);
+        if (i < n) setTimeout(step, 650);
+        else if (onDone) onDone(saved);
+      });
+    }
+    step();
+  }
+  /* ⬇️ v24: 가운데 작은 버튼 — 글 복사·비즈파트너 열기 없이 첨부 사진만 당근 방식으로 저장 */
+  function photoDownloadOnly(g, btn){
+    if (ONE_CLICK_BUSY) return;
     if (btn && btn._busy) return;
+    uiSaveNowWithScroll();
+    var list = phList(g).slice();
+    if (!list.length){ toast('첨부된 사진이 없어요'); return; }
+    ONE_CLICK_BUSY = true;
     if (btn) btn._busy = true;
+    function release(){ ONE_CLICK_BUSY = false; if (btn) btn._busy = false; }
+    oneClickJobsOf(g, list).then(function(jobs){
+      if (!jobs.length){ release(); toast('사진을 읽지 못했어요'); return; }
+      downloadJobsSeq(jobs, function(i, total){
+        if (i < total) toast('💾 사진 ' + i + '/' + total + '장 저장 중…');
+      }, function(saved){
+        release();
+        if (saved >= jobs.length) toast('💾 사진 ' + saved + '장 저장 완료! 다운로드 폴더');
+        else if (saved > 0) toast('💾 사진 ' + saved + '/' + jobs.length + '장 저장!');
+        else toast('사진 저장에 실패했어요');
+      });
+    }, function(){ release(); toast('사진을 읽지 못했어요'); });
+  }
+  function oneClickSend(g, btn){
+    if (ONE_CLICK_BUSY) return;
+    if (btn && btn._busy) return;
+    ONE_CLICK_BUSY = true;
+    if (btn) btn._busy = true;
+    /* v24: 비즈파트너로 떠나기 직전 현재 화면(탭·스크롤·펼친 사진·필터·체크)을 즉시 저장 */
+    uiSaveNowWithScroll();
     var dateStr = ($('#stmtDate') && $('#stmtDate').value) || TODAY();
     var txt = statementText(g, dateStr);
     var list = phList(g).slice();
     var n = list.length;
-    var result = { copied: false, saved: false, err: '' };
+    var result = { copied: false, saved: 0, total: n, err: '' };
     function done(){
+      ONE_CLICK_BUSY = false;
       if (btn) btn._busy = false;
       var opened = null;
       try { opened = window.open(BIZ_URL, '_blank', 'noopener'); } catch (e) { opened = null; }
       var msg;
-      if (n > 0 && result.saved && result.copied) msg = '📋 글 복사 + 사진 저장 완료! 비즈파트너 채팅방에 붙여넣기 하세요';
-      else if (n > 0 && result.saved && !result.copied) msg = '💾 사진 저장 완료! 글 복사가 안 됐어요 — 정산서를 직접 복사해 주세요';
-      else if (n > 0 && !result.saved) msg = result.copied ? '📋 글 복사 완료! 사진 저장은 실패했어요 — 사진을 직접 첨부해 주세요' : '복사·사진 저장이 안 됐어요 — 다시 한 번 눌러 주세요';
+      var sv = result.saved;
+      if (n > 0 && sv >= n && result.copied) msg = '📋 글 복사 + 사진 ' + n + '장 저장 완료! 비즈파트너 채팅방에 붙여넣기 하세요';
+      else if (n > 0 && sv > 0 && result.copied) msg = '📋 글 복사 + 사진 ' + sv + '/' + n + '장 저장! 비즈파트너 채팅방에 붙여넣기 하세요';
+      else if (n > 0 && sv >= n && !result.copied) msg = '💾 사진 ' + n + '장 저장 완료! 글 복사가 안 됐어요 — 정산서를 직접 복사해 주세요';
+      else if (n > 0 && sv > 0 && !result.copied) msg = '💾 사진 ' + sv + '/' + n + '장 저장! 글 복사도 안 됐어요 — 정산서를 직접 복사해 주세요';
+      else if (n > 0 && !sv) msg = result.copied ? '📋 글 복사 완료! 사진 저장은 실패했어요 — 사진을 직접 첨부해 주세요' : '복사·사진 저장이 안 됐어요 — 다시 한 번 눌러 주세요';
       else if (result.copied) msg = '📋 글 복사 완료! 비즈파트너 채팅방에 붙여넣기 하세요';
       else msg = '복사가 안 됐어요 — 다시 한 번 눌러 주세요';
       if (!opened){
@@ -6001,26 +6110,24 @@
         toast(msg);
       }
     }
+    function runPhotos(){
+      if (!n) return Promise.resolve();
+      return oneClickJobsOf(g, list).then(function(jobs){
+        if (!jobs.length){ result.err = '사진을 읽지 못했어요'; return; }
+        return new Promise(function(res){
+          downloadJobsSeq(jobs, function(i, total){
+            if (i < total) toast('💾 사진 ' + i + '/' + total + '장 저장 중…');
+          }, function(saved){
+            result.saved = saved;
+            res();
+          });
+        });
+      });
+    }
     copyText(txt).then(function(ok){
       result.copied = !!ok;
-      if (!n) return null;
-      if (n >= 2){
-        var ex = collageOf(g);
-        var job = ex ? Promise.resolve(ex) : buildCollage(g).catch(function(err){ result.err = (err && err.message) || ''; return null; });
-        return job.then(function(c){
-          if (!c){ result.err = result.err || '합치지 못했어요'; return; }
-          var fname = c.name || ('정산서_' + safeFileNameOf(g.name) + '_합본.png');
-          return downloadBlobFile(c.blob, fname).then(function(ok2){ result.saved = !!ok2; });
-        });
-      }
-      return itemBlobOf(list[0]).then(function(bl){
-        if (!bl){ result.err = '사진을 읽지 못했어요'; return; }
-        var ext = blobExtOf(bl.type || (list[0].file && list[0].file.type) || '');
-        var no = phNoOf(list[0]);
-        var fname = '정산서_' + safeFileNameOf(g.name) + (no !== Infinity ? ('_' + no + '번') : '') + '.' + ext;
-        return downloadBlobFile(bl, fname).then(function(ok2){ result.saved = !!ok2; });
-      });
-    }, function(){ result.copied = false; }).then(done, done);
+      return runPhotos();
+    }, function(){ result.copied = false; return runPhotos(); }).then(done, function(e){ result.err = (e && e.message) || ''; done(); });
   }
 
   var stmtQuery = '';   /* 🔍 v20: 2번 탭 개인정산서 검색어 (이름 · 틱톡 · 카톡) */
@@ -6028,6 +6135,8 @@
     return ((g.tiktok || '') + ' ' + (g.kakao || '') + ' ' + (g.name || '')).toLowerCase().indexOf(q) !== -1;
   }
   function renderStatement(){
+    var _keepScroll = uiKeepScrollStart();          /* v24: 실시간 재렌더에도 보던 스크롤 위치 유지 */
+    try {
     var date = $('#stmtDate').value || TODAY();
     var list = state.entries.filter(function(e){ return e.date === date; });
     var allGroups = groupEntries(list).sort(function(a, b){
@@ -6037,7 +6146,8 @@
     var groups = q ? allGroups.filter(function(g){ return stmtHit(g, q); }) : allGroups;
     v23PaintFilterCounts(allGroups);               /* v23: 상태 필터 칩 건수 (그 날 전체 기준) */
     if (V23_FILTER !== 'all') groups = groups.filter(function(g){ return v23StatusOf(g) === V23_FILTER; });
-    v23PruneStmtSel(groups);                       /* v23: 화면에 없는 선택은 정리 */
+    /* v24: 상태 필터·검색에 가려도 체크 선택은 유지 — 그 날짜 손님 전체 기준으로만 없는 선택을 정리 */
+    if (list.length) v23PruneStmtSel(allGroups);
     stmtGroups = groups;
 
     var total = allGroups.reduce(function(a, g){ return a + g.total; }, 0);
@@ -6092,6 +6202,9 @@
         + '</article>';
     }).join('');
     updateAiBanner();                             /* v22: AI대행발송 요청 배너 */
+    } finally {
+      uiKeepScrollEnd(_keepScroll);
+    }
   }
 
   function stmtGroupByKey(key){
@@ -6119,6 +6232,7 @@
       PH_OPEN[pk] = !PH_OPEN[pk];
       phPersistKeys(pk);                           /* v19: 펴 둔 상태도 IndexedDB 에 저장 */
       renderStatement();
+      uiSaveNowWithScroll();                       /* v24: 펼친 사진 박스 상태를 localStorage 에도 즉시 저장 */
       return;
     }
     /* ── v12: 사진 빼기 ── */
@@ -6161,8 +6275,10 @@
     if (act === 'collage-share'){ shareCollage(g); return; }
     if (act === 'copy-stmt'){ flashCopy(el, statementText(g, $('#stmtDate').value || TODAY()), '✅ 복사됨'); return; }
     if (act === 'share-stmt'){ shareStatement(g); return; }
-    /* ⚡ v22: 원클릭전송 — 글 복사 + 사진 1장(콜라주) 저장 + 비즈파트너 열기 */
+    /* ⚡ v22/v24: 원클릭전송 — 글 복사 + 사진 전체(개별 650ms 순차) 저장 + 비즈파트너 열기 */
     if (act === 'oneclick-send'){ oneClickSend(g, el); return; }
+    /* ⬇️ v24: 사진만 다운로드 — 글 복사·비즈파트너 열기 없이 첨부 사진만 저장 */
+    if (act === 'photo-download'){ photoDownloadOnly(g, el); return; }
     /* 🤖 v22: AI대행발송 — 요청 · (다시 누르면) 취소 확인 */
     if (act === 'ai-send'){ aiRequest(g, pk); return; }
     if (act === 'ai-cancel'){
@@ -6199,6 +6315,7 @@
     photoCompressAndUpload(addedItems, gpk);   /* v22: 960px·JPEG 0.72 압축 → Firestore photo_items */
     renderStatement();
     renderToday();                             /* v13: 1번 탭 줄 배지 숫자 맞춤 */
+    uiSaveSoon();                              /* v24: 펼친 사진 박스 상태 저장 */
     toast(files.length + '장 붙였어요 · ⚡ 원클릭전송으로 정산서와 함께 보내요');
   });
 
@@ -6233,6 +6350,7 @@
     renderToday();
     dirty.statement = true;                    /* v13: 1번 탭에서 찍은 사진이 2번 탭에 보이도록 */
     if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+    uiSaveSoon();                              /* v24: 사진 박스 펼침 상태 저장 */
     toast('📷 ' + g.name + ' 정산서에 사진 ' + files.length + '장을 붙였어요 · 지금 ' + PHOTOS[pk].length + '장');
   });
 
@@ -6464,6 +6582,8 @@
   }
 
   function renderCustomers(){
+    var _keepScroll = uiKeepScrollStart();          /* v24: 실시간 재렌더에도 스크롤 유지 */
+    try {
     migrateAddrToDB();
     paintDBBadge();
     var cdate = custDate();
@@ -6586,6 +6706,9 @@
 
     renderAiCards(groups);                         /* v23 */
     applyCustSearch();
+    } finally {
+      uiKeepScrollEnd(_keepScroll);
+    }
   }
 
   /* ══════════════════════════════════════════════════════════════════
@@ -6687,6 +6810,7 @@
       if (inp) inp.checked = !pressed;
     });
     paintCjBar();
+    uiSaveNowWithScroll();                     /* v24: 3번 탭 체크 선택 저장 */
     cjToast(pressed ? '선택을 풀었어요' : pick.length + '명 선택했어요');
   });
 
@@ -6695,6 +6819,7 @@
     var keys = selCardKeys();
     if (!keys.length){ cjToast('보관할 고객을 먼저 체크해 주세요'); return; }
     var n = arcHideKeys(keys, Date.now());
+    if (n) uiSaveSoon();                        /* v24: 체크 선택에서 빠진 고객 저장 */
     if (n) toast('고객 카드 ' + n + '명을 보관함에 넣었어요 · 📂 보관함에서 꺼낼 수 있어요');
   });
 
@@ -6702,6 +6827,7 @@
     var keys = selCardKeys();
     if (!keys.length){ cjToast('전체 선택하거나 지울 고객을 먼저 체크해 주세요'); return; }
     var n = hcHideKeys(keys, Date.now());
+    if (n) uiSaveSoon();                        /* v24: 체크 선택에서 빠진 고객 저장 */
     if (n) toast('고객 카드 ' + n + '명을 지웠어요 · ↩️ 복구로 되돌릴 수 있어요');
   });
 
@@ -6755,6 +6881,7 @@
     if (inp.checked) cjSel[k] = 1; else delete cjSel[k];
     $$('#tab-customers .ckin').forEach(function(x){ if (x !== inp && x.getAttribute('data-pick') === k) x.checked = inp.checked; });
     paintCjBar();
+    uiSaveNowWithScroll();                     /* v24: 3번 탭 체크 선택 저장 */
   });
 
   $('#custSearchX').addEventListener('click', function(){
@@ -9315,6 +9442,13 @@
   function uiNum(v){ var n = Number(v); return (isFinite(n) && n > 0) ? Math.round(n) : 0; }
   function uiDateOk(s){ return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
   function uiMonthOk(s){ return /^\d{4}-\d{2}$/.test(String(s || '')); }
+  function uiTrueKeys(map){
+    var out = [];
+    try {
+      Object.keys(map || {}).sort().forEach(function(k){ if (k && map[k]) out.push(String(k)); });
+    } catch (e) {}
+    return out;
+  }
   function uiLoadSaved(){
     var s = lsJson(UI_KEY, null);
     return (s && typeof s === 'object') ? s : null;
@@ -9330,6 +9464,9 @@
       sales: { month: SALE_UI.month, selStart: SALE_UI.selStart, selEnd: SALE_UI.selEnd, auto: !!SALE_UI.auto },
       stmtAiFilter: V23_FILTER,                 /* v23: 2번 탭 AI대행발송 상태 필터 */
       custAllOpen: !!CUST_ALL_OPEN,             /* v23: 3번 탭 전체 손님 보기 펼침 */
+      phOpen: uiTrueKeys(PH_OPEN),              /* v24: 2번 탭 펼쳐 둔 사진 박스 (pk) */
+      stmtSel: uiTrueKeys(stmtSel),             /* v24: 2번 탭 체크한 손님 (g.key) */
+      cjSel: uiTrueKeys(cjSel),                 /* v24: 3번 탭 체크한 손님 (g.key) */
       scroll: { input: uiNum(UI.scroll.input), statement: uiNum(UI.scroll.statement),
                 customers: uiNum(UI.scroll.customers), sales: uiNum(UI.scroll.sales) },
       ts: Date.now()
@@ -9351,6 +9488,12 @@
     var s = uiSnapshot();
     lsSet(UI_KEY, JSON.stringify(s));
     return s;
+  }
+  /* v24: 지금 scrollY 까지 잡아서 즉시 저장 (원클릭전송 직전 · 체크/필터/펼침 클릭 때) */
+  function uiSaveNowWithScroll(){
+    if (!UI.ready) return null;
+    uiCaptureScroll();
+    return uiSaveNow();
   }
   function uiFlush(){
     if (UI.target){
@@ -9376,8 +9519,58 @@
     if (typeof sa.auto === 'boolean') SALE_UI.auto = sa.auto;
     if (saved.stmtAiFilter && V23_FILTERS.indexOf(saved.stmtAiFilter) !== -1) V23_FILTER = saved.stmtAiFilter;
     if (typeof saved.custAllOpen === 'boolean') CUST_ALL_OPEN = saved.custAllOpen;
+    uiApplySavedSelections(saved);
     var sc = saved.scroll || {};
     TABS.forEach(function(t){ UI.scroll[t] = uiNum(sc[t]); });
+  }
+  /* v24: 펼친 사진 박스(PH_OPEN) · 체크한 손님(stmtSel · cjSel) 복원 */
+  function uiApplySavedSelections(saved){
+    if (!saved) return;
+    var arrOf = function(v){ return Object.prototype.toString.call(v) === '[object Array]' ? v : []; };
+    PH_OPEN = {};
+    arrOf(saved.phOpen).forEach(function(k){ if (typeof k === 'string' && k) PH_OPEN[k] = true; });
+    stmtSel = {};
+    arrOf(saved.stmtSel).forEach(function(k){ if (typeof k === 'string' && k) stmtSel[k] = 1; });
+    cjSel = {};
+    arrOf(saved.cjSel).forEach(function(k){ if (typeof k === 'string' && k) cjSel[k] = 1; });
+  }
+  /* v24: 다시 그리기 전에 현재 scrollY 를 잡아 두고, 끝나면 되돌린다 (실시간 스냅샷 재렌더링에도 맨 위로 안 튀게) */
+  function uiScrollYNow(){ return Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0)); }
+  function uiKeepScrollStart(){
+    if (!UI.ready || TABS.indexOf(currentTab) === -1) return null;
+    if (UI.target) return { tab: currentTab, y: uiNum(UI.scroll[UI.target.tab]), target: true };
+    return { tab: currentTab, y: uiScrollYNow() };
+  }
+  function uiKeepScrollEnd(k){
+    if (!k || !UI.ready) return;
+    if (uiTabOf(currentTab) !== k.tab) return;
+    if (UI.target){ uiReapplyBootScroll(); return; }
+    if (uiScrollYNow() === k.y) return;
+    UI.quietUntil = Date.now() + 140;
+    try { window.scrollTo(0, k.y); } catch (e) {}
+  }
+  function uiReapplyCurrentScroll(){
+    if (!UI.ready || TABS.indexOf(currentTab) === -1) return;
+    if (UI.target){ uiReapplyBootScroll(); return; }
+    var y = uiNum(UI.scroll[currentTab]);
+    if (uiScrollYNow() === y) return;
+    UI.quietUntil = Date.now() + 140;
+    try { window.scrollTo(0, y); } catch (e) {}
+  }
+  /* v24: bfcache 로 돌아온 경우 — 저장본의 펼침·필터·체크를 다시 맞추고 그 화면을 다시 그린다 */
+  function uiRestoreViewAfterReturn(){
+    if (!UI.ready) return;
+    var saved = uiLoadSaved();
+    if (saved){
+      if (saved.stmtAiFilter && V23_FILTERS.indexOf(saved.stmtAiFilter) !== -1) V23_FILTER = saved.stmtAiFilter;
+      if (typeof saved.custAllOpen === 'boolean') CUST_ALL_OPEN = saved.custAllOpen;
+      uiApplySavedSelections(saved);
+    }
+    paintFoldAll();
+    if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+    if (currentTab === 'customers'){ renderCustomers(); dirty.customers = false; }
+    uiReapplyCurrentScroll();
+    requestAnimationFrame(function(){ uiReapplyCurrentScroll(); });
   }
   /* 1번 탭 판매 입력 초안 — setNextNo 뒤에 넣는다 */
   function uiApplyDraft(saved){
@@ -9457,7 +9650,15 @@
   window.addEventListener('pagehide', uiFlush);
   document.addEventListener('visibilitychange', function(){
     if (document.visibilityState === 'hidden') uiFlush();
-    else uiSaveNow();                         /* 돌아왔을 때도 한 번 더 */
+    else {
+      uiReapplyCurrentScroll();               /* v24: 다른 앱・비즈파트너에 다녀와도 보던 위치 그대로 */
+      uiSaveNow();                            /* 돌아왔을 때도 한 번 더 */
+    }
+  });
+  window.addEventListener('pageshow', function(ev){
+    if (!UI.ready) return;
+    if (ev && ev.persisted) uiRestoreViewAfterReturn();   /* v24: bfcache 재진입 */
+    else uiReapplyCurrentScroll();
   });
   window.addEventListener('load', function(){ uiReapplyBootScroll(); });
 
@@ -10757,6 +10958,7 @@
         if (inp) inp.checked = !pressed;
       });
       v23PaintStmtBulk();
+      uiSaveNowWithScroll();                   /* v24: 2번 탭 체크 선택 저장 */
     });
     var bulkBtn = document.getElementById('stmtBulkAi');
     if (bulkBtn) bulkBtn.addEventListener('click', function(){
@@ -10781,6 +10983,7 @@
         sel.forEach(function(c){ delete stmtSel[c.getAttribute('data-key')]; });
         mockOk.forEach(function(g){ v23AiRetry(g, photoKeyOf(g), { quiet: true }); });
         renderStatement();
+        uiSaveNowWithScroll();                 /* v24: 선택 해제 저장 */
         toast('🤖 선택한 ' + mockOk.length + '명 AI대행발송을 요청했어요');
         return;
       }
@@ -10796,6 +10999,7 @@
         else aiRequest(g, pk, { quiet: true });
       });
       renderStatement();
+      uiSaveNowWithScroll();                   /* v24: 선택 해제 저장 */
       toast('🤖 선택한 ' + n + '명 AI대행발송을 요청했어요');
     });
     var filterEl = document.getElementById('stmtFilter');
@@ -10806,7 +11010,7 @@
       if (V23_FILTERS.indexOf(f) === -1) f = 'all';
       V23_FILTER = f;
       renderStatement();
-      uiSaveSoon();                               /* v23: 상태 필터도 저장 */
+      uiSaveNowWithScroll();                      /* v23/v24: 상태 필터 즉시 저장 */
     });
     var listEl = document.getElementById('stmtList');
     if (listEl) listEl.addEventListener('change', function(ev){
@@ -10816,6 +11020,7 @@
       if (!k) return;
       if (inp.checked) stmtSel[k] = 1; else delete stmtSel[k];
       v23PaintStmtBulk();
+      uiSaveNowWithScroll();                   /* v24: 2번 탭 체크 선택 저장 */
     });
   })();
 

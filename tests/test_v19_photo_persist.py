@@ -395,8 +395,8 @@ def main():
             # A. 정적 검사
             # ═══════════════════════════════════════════════════════════════
             print("\n===== A. 정적 검사 =====")
-            ok("정적 — sw.js 캐시 seori-sales-v23 · 옛 v21~v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
-               "const CACHE = 'seori-sales-v23';" in sw and "seori-sales-v21" not in sw and "seori-sales-v20" not in sw and "seori-sales-v19" not in sw
+            ok("정적 — sw.js 캐시 seori-sales-v24 · 옛 v23~v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
+               "const CACHE = 'seori-sales-v24';" in sw and "seori-sales-v23" not in sw and "seori-sales-v21" not in sw and "seori-sales-v20" not in sw and "seori-sales-v19" not in sw
                and "seori-sales-v18" not in sw
                and "seori-sales-v17" not in sw and "seori-sales-v16" not in sw
                and "seori-sales-v15" not in sw and "seori-sales-v14" not in sw
@@ -450,12 +450,12 @@ def main():
                 # 2번 탭 개인정산서에서 왕자 카드에 2장 추가
                 tab(P, "statement")
                 cS0 = card_info(P, "스텔라")
-                ok("2번 탭 스텔라 카드 — 썸네일 2장 · 🖼️ 한 장으로 합치기 버튼 있음 (펴진 상태)",
-                   cS0 and cS0["thumbs"] == 2 and cS0["hasBtn"] and cS0["open"] and "2장 → 1장" in cS0["btnTxt"], str(cS0))
+                ok("2번 탭 스텔라 카드 — 썸네일 2장 · 펴진 상태 · v24 콜라주 버튼/합본 없음 (단순 사진 UI)",
+                   cS0 and cS0["thumbs"] == 2 and not cS0["hasBtn"] and not cS0["hasRes"] and cS0["open"], str(cS0))
                 card_pick_files(P, "왕자", imgs[2:4])
                 cW0 = card_info(P, "왕자")
-                ok("★ 2번 탭 왕자 카드에 🖼️ 여러 장 올리기로 2장 추가 — 썸네일 2장 · 합치기 버튼",
-                   cW0 and cW0["thumbs"] == 2 and cW0["hasBtn"] and cW0["open"], str(cW0))
+                ok("★ 2번 탭 왕자 카드에 🖼️ 여러 장 올리기로 2장 추가 — 썸네일 2장 · 콜라주 UI 없음",
+                   cW0 and cW0["thumbs"] == 2 and not cW0["hasBtn"] and not cW0["hasRes"] and cW0["open"], str(cW0))
                 idb2 = idb_info(P)
                 ok("2번 탭 추가도 IndexedDB 에 즉시 저장 — 버킷 2 · 사진 4", idb2.get("buckets") == 2 and idb2.get("items") == 4, idb2)
 
@@ -485,34 +485,28 @@ def main():
                 tab(P, "statement")
                 cS1 = card_info(P, "스텔라")
                 cW1 = card_info(P, "왕자")
-                ok("★ reload 뒤 2번 탭 스텔라 카드 — 사진 영역 펴짐 유지 · 썸네일 2장 · 🖼️ 한 장으로 합치기 버튼",
-                   cS1 and cS1["thumbs"] == 2 and cS1["hasBtn"] and cS1["open"] and "2장 → 1장" in cS1["btnTxt"], str(cS1))
-                ok("★ reload 뒤 2번 탭 왕자 카드 — 썸네일 2장 · 🖼️ 한 장으로 합치기 버튼 유지",
-                   cW1 and cW1["thumbs"] == 2 and cW1["hasBtn"] and cW1["open"], str(cW1))
+                ok("★ reload 뒤 2번 탭 스텔라 카드 — 사진 영역 펴짐 유지 · 썸네일 2장 · 콜라주 UI 없음",
+                   cS1 and cS1["thumbs"] == 2 and not cS1["hasBtn"] and not cS1["hasRes"] and cS1["open"], str(cS1))
+                ok("★ reload 뒤 2번 탭 왕자 카드 — 썸네일 2장 · 콜라주 UI 없음",
+                   cW1 and cW1["thumbs"] == 2 and not cW1["hasBtn"] and not cW1["hasRes"] and cW1["open"], str(cW1))
                 im_ok = [im for im in (cS1["thumbImgs"] + cW1["thumbImgs"]) if im and im["src"].startswith("blob:") and im["nw"] > 0]
                 ok("★ reload 뒤 썸네일 이미지가 실제로 렌더링됨 (blob URL · naturalWidth > 0 · 4장 모두)",
                    len(im_ok) == 4, (cS1["thumbImgs"], cW1["thumbImgs"]))
                 ok("reload 뒤 사진 2장 표시 유지 (토글)", "2장" in cS1["share"] and "2장" in cW1["share"], (cS1["share"], cW1["share"]))
                 P.screenshot(path=os.path.join(PREVIEW, "v19_390_after_reload_tab2.png"))
 
-                # 복원된 사진으로 콜라주 합치기 — v13/v18 buildCollage 호환
-                click_card_act(P, "스텔라", ".colbtn")
-                P.wait_for_timeout(1100)
-                cS2 = card_info(P, "스텔라")
-                ok("★ reload 뒤 복원된 사진 2장으로 콜라주 합치기 — 결과 카드 1080×745 · '2컷'",
-                   cS2["hasRes"] and cS2["imgW"] == 1080 and cS2["imgH"] == 745 and "2컷" in cS2["head"], str(cS2))
-                click_card_act(P, "왕자", ".colbtn")
-                P.wait_for_timeout(1100)
-                cW2 = card_info(P, "왕자")
-                ok("reload 뒤 왕자 카드(2번 탭 추가 사진)도 콜라주 1080×745", cW2["hasRes"] and cW2["imgW"] == 1080 and cW2["imgH"] == 745, str(cW2))
-                P.screenshot(path=os.path.join(PREVIEW, "v19_390_after_reload_collage.png"))
+                # v24: 2번 탭 카드에는 콜라주(한 장으로 합치기 · 합본 미리보기) UI가 표시되지 않는다
+                no_col = P.evaluate("() => ({ btn: document.querySelectorAll('#stmtList .colbtn').length, res: document.querySelectorAll('#stmtList .colres').length })")
+                ok("★ reload 뒤에도 2번 탭 카드에는 콜라주 버튼·합본 미리보기 0 (단순 사진 첨부 UI만)",
+                   no_col["btn"] == 0 and no_col["res"] == 0, no_col)
+                P.screenshot(path=os.path.join(PREVIEW, "v19_390_after_reload_tab2.png"))
 
-                # 한 번 더 reload — 콜라주는 다시 만들면 되고 사진은 그대로
+                # 한 번 더 reload — 사진은 그대로
                 reload_app(P)
                 tab(P, "statement")
-                ok("두 번째 reload 뒤에도 스텔라 2장 · 왕자 2장 유지 (합치기 버튼 다시 표시)",
-                   card_info(P, "스텔라")["thumbs"] == 2 and card_info(P, "스텔라")["hasBtn"]
-                   and card_info(P, "왕자")["thumbs"] == 2 and card_info(P, "왕자")["hasBtn"])
+                ok("두 번째 reload 뒤에도 스텔라 2장 · 왕자 2장 유지 · 콜라주 UI 없음",
+                   card_info(P, "스텔라")["thumbs"] == 2 and not card_info(P, "스텔라")["hasBtn"] and not card_info(P, "스텔라")["hasRes"]
+                   and card_info(P, "왕자")["thumbs"] == 2 and not card_info(P, "왕자")["hasBtn"] and not card_info(P, "왕자")["hasRes"])
 
                 # ── 개별 사진 ✕ 삭제 → reload 시 삭제 유지 ──
                 pids0 = card_info(P, "스텔라")["thumbPids"]
@@ -536,7 +530,7 @@ def main():
                 ok("★ ✕ 삭제 뒤 reload — 스텔라 사진 1장 그대로 · 삭제한 사진은 돌아오지 않음 · 합치기 버튼 없음",
                    cS4["thumbs"] == 1 and not cS4["hasBtn"] and not cS4["hasRes"]
                    and cS4["thumbPids"] and cS4["thumbPids"][0] in pids0, str(cS4))
-                ok("✕ 삭제 뒤 reload — 왕자 사진 2장은 그대로 · 합치기 버튼", card_info(P, "왕자")["thumbs"] == 2 and card_info(P, "왕자")["hasBtn"])
+                ok("✕ 삭제 뒤 reload — 왕자 사진 2장은 그대로 · 콜라주 버튼 없음", card_info(P, "왕자")["thumbs"] == 2 and not card_info(P, "왕자")["hasBtn"] and not card_info(P, "왕자")["hasRes"])
 
                 # ── 초기화 → reload 시 사진 비워짐 ──
                 tab(P, "input")
@@ -605,8 +599,8 @@ def main():
                 ok("② 첫 줄 삭제 뒤 reload — 1번 탭 19번 줄 📷2 배지 유지", wait_restored(C, 19, 2) and row_badges(C).get("19") == "2", row_badges(C))
                 tab(C, "statement")
                 cC2 = card_info(C, "스텔라")
-                ok("② 첫 줄 삭제 뒤 reload — 스텔라 사진 2장 · 합치기 버튼(2장 → 1장) 유지",
-                   cC2["thumbs"] == 2 and cC2["hasBtn"] and "2장 → 1장" in cC2["btnTxt"], str(cC2))
+                ok("② 첫 줄 삭제 뒤 reload — 스텔라 사진 2장 유지 · 콜라주 UI 없음",
+                   cC2["thumbs"] == 2 and not cC2["hasBtn"] and not cC2["hasRes"], str(cC2))
 
                 # v18 호환 — 인라인 이름 수정(photoKeyOf g.key) 뒤 reload에도 사진 유지
                 tab(C, "input")
@@ -614,8 +608,8 @@ def main():
                 reload_app(C)
                 tab(C, "statement")
                 cCB = card_info(C, "스텔라B")
-                ok("③ 인라인 이름 수정(스텔라→스텔라B) 뒤 reload — 카드 이름만 바뀌고 사진 2장·합치기 버튼 유지",
-                   cCB is not None and cCB["thumbs"] == 2 and cCB["hasBtn"] and "스텔라" not in card_names(C), str(cCB))
+                ok("③ 인라인 이름 수정(스텔라→스텔라B) 뒤 reload — 카드 이름만 바뀌고 사진 2장 유지 · 콜라주 UI 없음",
+                   cCB is not None and cCB["thumbs"] == 2 and not cCB["hasBtn"] and not cCB["hasRes"] and "스텔라" not in card_names(C), str(cCB))
 
                 # v18 호환 — 인라인 번호 수정(19→5) 뒤 reload — 배지·순서 새 번호
                 tab(C, "input")
@@ -624,7 +618,7 @@ def main():
                 ok("④ 번호 수정 19→5 뒤 reload — 1번 탭 5번 줄 📷2 배지 유지", wait_restored(C, 5, 2), row_badges(C))
                 tab(C, "statement")
                 cC4 = card_info(C, "스텔라B")
-                ok("④ 번호 수정 뒤 reload — 스텔라B 사진 2장 · 합치기 버튼 유지", cC4 and cC4["thumbs"] == 2 and cC4["hasBtn"], str(cC4))
+                ok("④ 번호 수정 뒤 reload — 스텔라B 사진 2장 유지 · 콜라주 UI 없음", cC4 and cC4["thumbs"] == 2 and not cC4["hasBtn"] and not cC4["hasRes"], str(cC4))
 
                 # v18 호환 — 매출 탭 '저장 시점' 복구(remapPhotosAfterRestore) — 같은 줄 유지 + IndexedDB 반영
                 tab(C, "input")
@@ -658,10 +652,7 @@ def main():
                 ok("IDB 없어도 줄 📷 사진 2장 — 1번 탭 배지 📷2 (메모리 동작)", row_badges(D).get("20") == "2", row_badges(D))
                 tab(D, "statement")
                 cD = card_info(D, "스텔라")
-                ok("IDB 없어도 2번 탭 스텔라 사진 2장 · 합치기 버튼", cD["thumbs"] == 2 and cD["hasBtn"], str(cD))
-                click_card_act(D, "스텔라", ".colbtn")
-                D.wait_for_timeout(1000)
-                ok("IDB 없어도 콜라주 합치기 동작 (1080×745)", card_info(D, "스텔라")["imgW"] == 1080 and card_info(D, "스텔라")["hasRes"])
+                ok("IDB 없어도 2번 탭 스텔라 사진 2장 · 콜라주 UI 없음", cD["thumbs"] == 2 and not cD["hasBtn"] and not cD["hasRes"], str(cD))
                 tab(D, "input")
                 reset_today(D)
                 ok("IDB 없어도 초기화 정상 — 0건", len(today_entries(D)) == 0)
@@ -690,7 +681,7 @@ def main():
                 ok("320 1번 탭 사진 복원 뒤 가로 넘침 0", f1["sw"] <= 320 and not f1["over"], f1)
                 tab(E, "statement")
                 cE = card_info(E, "스텔라")
-                ok("320 2번 탭 복원 — 사진 3장 · 합치기 버튼", cE["thumbs"] == 3 and cE["hasBtn"], str(cE))
+                ok("320 2번 탭 복원 — 사진 3장 · 콜라주 버튼 없음", cE["thumbs"] == 3 and not cE["hasBtn"] and not cE["hasRes"], str(cE))
                 f2 = fit(E)
                 ok("320 2번 탭 사진 펴진 상태 가로 넘침 0", f2["sw"] <= 320 and not f2["over"], f2)
                 E.screenshot(path=os.path.join(PREVIEW, "v19_320_tab2_restored.png"))

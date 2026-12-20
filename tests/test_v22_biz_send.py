@@ -4,7 +4,7 @@
 ?mock=1 (클라우드 접속 0). 검증:
   A. 정적 — v22 표기 · 새 버튼 마커 · window.open(BIZ_URL, '_blank', 'noopener') · 960px/JPEG 0.72 ·
      photo_items/ai_send_queue 경로 · 기존 copy-stmt/share-stmt 호환 · sw 캐시 seori-sales-v22
-  B. 2번 탭 카드 하단 .sendrow — 1줄 2버튼(⚡ 원클릭전송 | 🤖 AI대행발송) · 390/320px 글자 잘림·줄바꿈·넘침 0
+  B. 2번 탭 카드 하단 .sendrow — v24 1줄 3버튼(⚡ 원클릭전송 | ⬇️ 사진만 다운로드 | 🤖 AI대행발송) · 390/320px 글자 잘림·줄바꿈·넘침 0
      · 상태 문구(⏳ AI대행 요청됨 / ✅ AI대행 발송완료)도 390/320px 안 잘림
   C. ⚡ 원클릭전송 — ① 글 복사(클립보드) → ② 사진 1장 다운로드(1장은 원본 · 2장 이상은 콜라주 1장)
      → ③ window.open(BIZ_URL(서리놀이터 1:1 채팅 직통), '_blank', 'noopener') · 안내 토스트
@@ -23,6 +23,7 @@ import http.server
 import json
 import os
 import random
+import re
 import threading
 
 from PIL import Image, ImageDraw
@@ -264,15 +265,15 @@ def main():
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
 
     # ── A. 정적 ───────────────────────────────────────────────
-    ok("정적 — index.html v23 표기 (data-ver · meta app-version) — v22 기능은 그대로",
-       'data-ver="v23"' in src and '<meta name="app-version" content="v23">' in src and "서리놀이터 정산서 v23" in src)
+    ok("정적 — index.html v24 표기 (data-ver · meta app-version) — v22 기능은 그대로",
+       'data-ver="v24"' in src and '<meta name="app-version" content="v24">' in src and "서리놀이터 정산서 v24" in src)
     ok("정적 — ⚡ 원클릭전송 · 🤖 AI대행발송 버튼 마커",
        all(x in src for x in ['data-act="oneclick-send"', "⚡ 원클릭전송", 'data-act="ai-send"', "🤖 AI대행발송",
                               "⏳ AI대행 요청됨", "✅ AI대행 발송완료"]))
     ok("정적 — 원클릭전송 window.open(BIZ_URL=서리놀이터 1:1 채팅 직통, '_blank', 'noopener') · 안내 토스트 문구",
        "var BIZ_URL = 'https://business.kakao.com/space/10180313/channel/_rxlxaxln/chats';" in src
        and "window.open(BIZ_URL, '_blank', 'noopener')" in src
-       and "📋 글 복사 + 사진 저장 완료! 비즈파트너 채팅방에 붙여넣기 하세요" in src
+       and "장 저장 완료! 비즈파트너 채팅방에 붙여넣기 하세요" in src
        and "toastLinkToast(" in src)
     ok("정적 — 사진 압축 960px · JPEG 0.72 · photo_items 1장 1문서 · onSnapshot 실시간 · 삭제 동기화",
        all(x in src for x in ["var PH_CLOUD_COL = 'photo_items';", "var PH_MAX_SIDE = 960;", "var PH_JPEG_Q = 0.72;",
@@ -286,8 +287,8 @@ def main():
     ok("정적 — 기존 copy-stmt / share-stmt 핸들러 · shareStatement 호환 유지 (UI 버튼만 교체)",
        "if (act === 'copy-stmt')" in src and "if (act === 'share-stmt')" in src and "function shareStatement(g)" in src
        and '.sendrow .btn.copy{' not in src and '.sendrow .btn.share{' not in src)
-    ok("정적 — sw.js 캐시 seori-sales-v23 · 옛 캐시 없음 · v14 아이콘 ASSETS 유지",
-       "const CACHE = 'seori-sales-v23';" in sw and all(f"seori-sales-v{n}" not in sw for n in (22, 21, 20, 19, 18, 17, 16, 15, 14))
+    ok("정적 — sw.js 캐시 seori-sales-v24 · 옛 캐시 없음 · v14 아이콘 ASSETS 유지",
+       "const CACHE = 'seori-sales-v24';" in sw and all(f"seori-sales-v{n}" not in sw for n in (23, 22, 21, 20, 19, 18, 17, 16, 15, 14))
        and all(f"'./{f}?v=14'" in sw for f in ["manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "icon-180.png"]))
 
     srv = serve()
@@ -299,16 +300,18 @@ def main():
         ctx, page = open_app(b, width=390, errs=errs)
         tab(page, "statement", 600)
         c0 = card(page, "마미")
-        ok("390 마미 카드 — .sendrow 버튼 2개 · 왼쪽 ⚡ 원클릭전송 · 오른쪽 🤖 AI대행발송",
-           c0 and [x["act"] for x in c0["buttons"]] == ["oneclick-send", "ai-send"]
-           and c0["buttons"][0]["text"] == "⚡ 원클릭전송" and c0["buttons"][1]["text"] == "🤖 AI대행발송", c0)
+        ok("390 마미 카드 — .sendrow 버튼 3개 · 왼쪽 ⚡ 원클릭전송 · 가운데 ⬇️ 사진만 다운로드 · 오른쪽 🤖 AI대행발송",
+           c0 and [x["act"] for x in c0["buttons"]] == ["oneclick-send", "photo-download", "ai-send"]
+           and [x["text"] for x in c0["buttons"]] == ["⚡ 원클릭전송", "⬇️", "🤖 AI대행발송"], c0)
         ok("390 — 옛 📋 복사 / 📤 공유 버튼 없음 (카드 안)",
            page.evaluate("() => !document.querySelector('#stmtList [data-act=\"copy-stmt\"], #stmtList [data-act=\"share-stmt\"]')"))
         m390 = measure_fit(page)
         bts = m390["buttons"]
-        pairs390 = [bts[i:i + 2] for i in range(0, len(bts), 2)]
-        ok("390 — 카드마다 1줄 2버튼 (같은 y · 나란히 왼쪽→오른쪽) · 가로 넘침 0",
-           bts and len(bts) % 2 == 0 and all(p[0]["y"] == p[1]["y"] and p[0]["x"] < p[1]["x"] for p in pairs390)
+        triples390 = [bts[i:i + 3] for i in range(0, len(bts), 3)]
+        ok("390 — 카드마다 1줄 3버튼 (같은 y · 왼쪽→가운데 48px→오른쪽 · 높이 동일) · 가로 넘침 0",
+           bts and len(bts) % 3 == 0
+           and all(p[0]["y"] == p[1]["y"] == p[2]["y"] and p[0]["x"] < p[1]["x"] < p[2]["x"]
+                   and p[0]["h"] == p[1]["h"] == p[2]["h"] and 44 <= p[1]["w"] <= 48 for p in triples390)
            and m390["sw"] <= 390 and not m390["over"], m390)
         ok("390 — 모든 버튼 글자 잘림/줄바꿈 0 (white-space nowrap · textW ≤ contentW · scrollWidth == clientWidth)",
            bts and all(x["fits"] and x["whiteSpace"] == "nowrap" and x["sw"] <= x["cw"] for x in bts), bts[:4])
@@ -323,9 +326,11 @@ def main():
         tab(page3, "statement", 600)
         m320 = measure_fit(page3)
         bts3 = m320["buttons"]
-        pairs320 = [bts3[i:i + 2] for i in range(0, len(bts3), 2)]
-        ok("320 — 카드마다 1줄 2버튼 · 가로 넘침 0 · 글자 잘림/줄바꿈 0",
-           bts3 and len(bts3) % 2 == 0 and all(p[0]["y"] == p[1]["y"] and p[0]["x"] < p[1]["x"] for p in pairs320)
+        triples320 = [bts3[i:i + 3] for i in range(0, len(bts3), 3)]
+        ok("320 — 카드마다 1줄 3버튼 (가운데 44~48px) · 가로 넘침 0 · 글자 잘림/줄바꿈 0",
+           bts3 and len(bts3) % 3 == 0
+           and all(p[0]["y"] == p[1]["y"] == p[2]["y"] and p[0]["x"] < p[1]["x"] < p[2]["x"]
+                   and p[0]["h"] == p[1]["h"] == p[2]["h"] and 44 <= p[1]["w"] <= 48 for p in triples320)
            and m320["sw"] <= 320 and not m320["over"]
            and all(x["fits"] and x["whiteSpace"] == "nowrap" and x["sw"] <= x["cw"] for x in bts3), m320)
         # 상태 문구(⏳ AI대행 요청됨 / ✅ AI대행 발송완료)도 320px 에서 안 잘리는지 — 같은 클래스로 잠깐 바꿔 측정
@@ -366,30 +371,37 @@ def main():
         ok("원클릭(사진 0장) — 토스트 '📋 글 복사 완료! 비즈파트너 채팅방에 붙여넣기 하세요'",
            "📋 글 복사 완료! 비즈파트너 채팅방에 붙여넣기 하세요" in toast_text(page), toast_text(page))
 
-        # C2. 사진 2장 — ① 복사 ② 콜라주 1장 다운로드 ③ 비즈파트너 열기 + 안내 토스트
+        # C2. 사진 2장 — v24: ① 복사 ② 첨부 사진 2장 각각 650ms 간격 순차 다운로드(시분초) ③ 비즈파트너 열기 + 안내 토스트
         card_pick(page, "마미", [imgs["big_a.jpg"], imgs["big_b.jpg"]], wait=1300)
         c1 = card(page, "마미")
-        ok("마미 사진 2장 붙임 — 썸네일 2장 · 🖼️ 한 장으로 합치기 버튼",
-           c1 and c1["thumbs"] == 2 and c1["hasCol"], c1)
+        ok("마미 사진 2장 붙임 — 썸네일 2장 · v24 콜라주 버튼/합본 없음 (단순 사진 UI)",
+           c1 and c1["thumbs"] == 2 and not c1["hasCol"] and not c1["colRes"], c1)
         page.evaluate("() => { window.__opens = []; }")
-        with page.expect_download(timeout=8000) as dl:
-            card_click(page, "마미", '[data-act="oneclick-send"]')
-        d = dl.value
-        dpath = os.path.join(TMP, "dl_collage.png")
-        d.save_as(dpath)
-        dbytes = open(dpath, "rb").read()
-        page.wait_for_timeout(500)
-        ok("원클릭(사진 2장) — 콜라주 합본 1장 파일 다운로드 (정산서_마미_합본.png · PNG · 1MB 미만)",
-           d.suggested_filename == "정산서_마미_합본.png" and dbytes[:8] == b"\x89PNG\r\n\x1a\n" and 10000 < len(dbytes) < 5000000,
-           (d.suggested_filename, len(dbytes), dbytes[:8]))
+        dls = []
+        def _grab(dl):
+            dls.append(dl)
+        page.on("download", _grab)
+        card_click(page, "마미", '[data-act="oneclick-send"]')
+        for _ in range(60):
+            if len(dls) >= 2:
+                break
+            page.wait_for_timeout(100)
+        page.remove_listener("download", _grab)
+        names = [d.suggested_filename for d in dls]
+        ok("원클릭(사진 2장) — v24: 콜라주 1장이 아니라 첨부 사진 2장을 각각 순차 다운로드 (정산서_마미_1/2_HHMMSS.jpg)",
+           len(dls) == 2 and all(re.match(r"^정산서_마미_[12]_\d{6}\.jpg$", n) for n in names)
+           and names[0].split("_")[-1] == names[1].split("_")[-1], names)
+        for i, d in enumerate(dls[:2]):
+            d.save_as(os.path.join(TMP, f"dl_multi_{i}.jpg"))
+        page.wait_for_timeout(300)
         clip2 = page.evaluate("() => navigator.clipboard.readText()")
         opens2 = page.evaluate("() => window.__opens")
         ok("원클릭(사진 2장) — 클립보드 복사 · 비즈파트너 새 탭 호출 · 안내 토스트",
            "[마미 정산서]" in clip2 and opens2 == [["https://business.kakao.com/space/10180313/channel/_rxlxaxln/chats", "_blank", "noopener"]]
-           and "📋 글 복사 + 사진 저장 완료! 비즈파트너 채팅방에 붙여넣기 하세요" in toast_text(page),
+           and "📋 글 복사 + 사진 2장 저장 완료! 비즈파트너 채팅방에 붙여넣기 하세요" in toast_text(page),
            (clip2[:60], opens2, toast_text(page)))
 
-        # C3. 사진 1장 — 원본 사진 파일 그대로 다운로드
+        # C3. 사진 1장 — 원본 사진 파일 그대로 다운로드 + 시분초 타임스탬프
         card_pick(page, "스텔라", [imgs["small.png"]], wait=1100)
         with page.expect_download(timeout=8000) as dl2:
             card_click(page, "스텔라", '[data-act="oneclick-send"]')
@@ -399,10 +411,11 @@ def main():
         d2bytes = open(d2path, "rb").read()
         orig = open(imgs["small.png"], "rb").read()
         page.wait_for_timeout(400)
-        ok("원클릭(사진 1장) — 콜라주 없이 그 사진 1장 다운로드 (정산서_스텔라.png · 원본과 동일)",
-           d2.suggested_filename == "정산서_스텔라.png" and d2bytes == orig, (d2.suggested_filename, len(d2bytes), len(orig)))
-        ok("원클릭(사진 1장) — 토스트 '📋 글 복사 + 사진 저장 완료! ...'",
-           "📋 글 복사 + 사진 저장 완료!" in toast_text(page), toast_text(page))
+        ok("원클릭(사진 1장) — 타임스탬프 파일명 정산서_스텔라_HHMMSS.png · 원본과 동일",
+           re.match(r"^정산서_스텔라_\d{6}\.png$", d2.suggested_filename) and d2bytes == orig,
+           (d2.suggested_filename, len(d2bytes), len(orig)))
+        ok("원클릭(사진 1장) — 토스트 '📋 글 복사 + 사진 1장 저장 완료! ...'",
+           "📋 글 복사 + 사진 1장 저장 완료!" in toast_text(page), toast_text(page))
 
         # C4. 팝업 차단(window.open → null) → 링크 토스트
         page.evaluate("() => { window.__winReturn = 'null'; window.__opens = []; }")
@@ -420,7 +433,7 @@ def main():
         ok("원클릭 — 팝업 차단(null) 시 링크 토스트 (a[href=서리놀이터 1:1 채팅 직통] · target _blank · rel noopener · 클릭 가능)",
            link["on"] and link["href"] == "https://business.kakao.com/space/10180313/channel/_rxlxaxln/chats" and link["target"] == "_blank"
            and "noopener" in link["rel"] and link["pe"] == "auto"
-           and "글 복사 + 사진 저장 완료" in link["text"], link)
+           and "글 복사 + 사진 1장 저장 완료" in link["text"], link)
         page.evaluate("() => { window.__winReturn = 'object'; }")
 
         # ── D. 사진 압축 → IndexedDB 저장 → 새로고침 유지 → 삭제 ─────────
@@ -455,7 +468,7 @@ def main():
         cR = card(page, "마미")
         ok("reload 뒤 — 마미 사진 2장 · 스텔라 1장 유지 (IndexedDB 복원) · 새 버튼 그대로",
            cR and cR["thumbs"] == 2 and card(page, "스텔라")["thumbs"] == 1
-           and [x["text"] for x in cR["buttons"]] == ["⚡ 원클릭전송", "🤖 AI대행발송"], cR)
+           and [x["text"] for x in cR["buttons"]] == ["⚡ 원클릭전송", "⬇️", "🤖 AI대행발송"], cR)
         rb = row_badges(page)
         ok("reload 뒤 1번 탭 줄 📷 배지 — 마미 줄(1·28) 2 · 스텔라 줄(2) 1",
            rb.get("1") == "2" and rb.get("28") == "2" and rb.get("2") == "1" and rb.get("3") == "", rb)
@@ -479,7 +492,7 @@ def main():
         page.wait_for_timeout(400)
         ok("mock(클라우드 없음) — AI대행발송 누르면 오프라인 안내 토스트 · 버튼 그대로 🤖 AI대행발송",
            "클라우드에 연결되지 않아" in toast_text(page)
-           and card(page, "마미")["buttons"][1]["text"] == "🤖 AI대행발송", (toast_text(page), card(page, "마미")))
+           and card(page, "마미")["buttons"][2]["text"] == "🤖 AI대행발송", (toast_text(page), card(page, "마미")))
         ok("mock — AI 요청 배너 숨김 · 요청 상태줄 없음",
            page.evaluate("() => document.querySelector('#aiBanner').hidden && !document.querySelector('#stmtList .aiq')"))
 

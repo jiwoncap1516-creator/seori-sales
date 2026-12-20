@@ -11,9 +11,38 @@
 | 탭 | 내용 |
 |---|---|
 | ✏️ 판매 입력 | 1 단골(칩마다 `✕` 삭제 · 가로 3줄, 넘치면 `＋ N명 더 보기`) → 2 가격(5,000~20,000) → 3 **한 줄 판매 입력**(순번·틱톡·카톡·가격) · 제목 아래 `💾 저장` \| `초기화` \| `↩️ 복구` → 오늘 등록 내역(줄마다 **📷 정산서 사진 + ❌ 삭제** · 사진 찍힌 손님 줄은 초록 배지 `📷N`) |
-| 🧾 개인정산서 | 날짜별 총 금액·건수·손님 수, 손님마다 번호별 내역(**상품 번호는 골드 테두리 칩** — v16) · 접었다 펴는 `📷 사진 추가`(연속 찍기·여러 장 올리기) · 사진 2장 이상은 **`🖼️ 한 장으로 합치기`(콜라주 1장 · `💾 저장` \| `📤 공유`)** · 카드 맨 아래 **`⚡ 원클릭전송` \| `🤖 AI대행발송`** (v22) — 사진은 폰(IndexedDB) + 서버(`photo_items`) 실시간 공유 |
+| 🧾 개인정산서 | 날짜별 총 금액·건수·손님 수, 손님마다 번호별 내역(**상품 번호는 골드 테두리 칩** — v16) · 접었다 펴는 `📷 사진 추가`(`📸 연속 찍기` · `🖼️ 여러 장 올리기` · `＋ 추가` · 썸네일 `✕`) · 카드 맨 아래 **`⚡ 원클릭전송` \| `⬇️`(사진만 다운로드) \| `🤖 AI대행발송`** (v24 1줄 3칸) — 사진은 폰(IndexedDB) + 서버(`photo_items`) 실시간 공유 |
 | 👥 고객분류표 | **정산 대상 날짜(2번 탭 날짜 · 기본 오늘)의 정산서 손님만** · 총 구매·총 금액·**산 상품 번호**(`#3 (10,000)`)·주소 요약, 틱톡·카톡·전화번호 검색 |
 | 📊 매출 | 하단 탭바 맨 오른쪽 **아주 작은 네 번째 탭** (v15) — 맨 위 **오늘 매출 sticky 고정** → **큰 달력(월~일 · `◀ ▶` 전달/다음달)** → 날짜 1번 클릭 = 그 날 상세(입력 내역 시간별 표 + 저장 내역 마감별 회차 · `전체 선택` · `선택 삭제` · `🗑️` · `↩️ 복구`) · 다른 날 1번 더 = 기간 매출(`✕ 기간 해제`) → **주별(월~일 1~5주차) · 월 매출** |
+
+## v24 에서 바뀐 것 (2026-12-20) — ⚡ 원클릭전송 당근식 전체 사진 저장 · ⬇️ 사진만 다운로드 · 2번 탭 사진 영역 단순화 · 화면 상태 유지 보강
+
+**v23 고객분류표·AI CS·일괄 AI대행발송, v22 AI대행발송·여러 폰 사진 공유, v21 화면·스크롤 유지, v20 검색바, v19 사진 영구 저장, v18 이하 기능은 그대로.** (v24에서 바뀐 점: 2번 탭 카드에서 콜라주 UI를 표시하지 않고, 카드 하단에 ⬇️ 사진만 다운로드 버튼이 추가됨.)
+
+### ① ⚡ 원클릭전송 — 당근(`⬇️ 전체 저장`)과 같은 구조
+- **파일명 끝에 시분초 타임스탬프** `_HHMMSS` (예: `정산서_마미_1_143012.jpg`) — 같은 초에 연속으로 받으면 `_143012-2`, `_143012-3` → 안드로이드 크롬 "파일을 다시 다운로드하시겠습니까?" 확인 창 방지 (`dlTimeStamp` · `dlStampFileName`).
+- **2장 이상도 콜라주 1장으로 합치지 않고, 첨부한 사진을 각각 `650ms` 간격으로 순차 다운로드** (`oneClickJobsOf` · `downloadJobsSeq` · `downloadBlobFile` / `<a download>`). 한 번 누른 사진들은 모두 같은 시분초를 쓰고, blob 주소는 60초 유지.
+- 흐름은 그대로 **① 정산서 글 복사 → ② 사진 저장 → ③ `BIZ_URL`(서리놀이터 1:1 채팅 직통) 열기**. 사진이 0장이면 ① → ③만, 팝업 차단 시 링크 토스트. 1장도 타임스탬프 파일명. 안내 토스트: `📋 글 복사 + 사진 N장 저장 완료! 비즈파트너 채팅방에 붙여넣기 하세요`.
+
+### ② ⬇️ 사진만 다운로드 — 카드 하단 가운데 작은 버튼
+- `.sendrow` **1줄 3칸** `grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr)` · gap `6px` — 왼쪽 `⚡ 원클릭전송`, 가운데 `⬇️`(높이 54px 동일 · 폭 48px), 오른쪽 `🤖 AI대행발송`. 340px 이하: 가운데 44px · 높이 50px · 폰트/패딩 미세 조정으로 320px에서도 양쪽 버튼 상태 문구(`⏳ AI대행 요청됨` · `✅ AI대행 발송 완료` · `🔄 AI 재발송`)까지 잘림/줄바꿈 0.
+- `data-act="photo-download"` (`photoDownloadOnly`) — **글 복사·비즈파트너 열기 없이** 첨부 사진만 원클릭전송과 같은 방식(시분초 + 650ms 간격)으로 저장. 사진이 0장이면 `'첨부된 사진이 없어요'` 토스트.
+
+### ③ 2번 탭 사진 영역 단순화 — 콜라주 UI 제거
+- 2번 탭 카드(`photoBoxHtml`)에서 `🖼️ 한 장으로 합치기` 버튼(`collageBtnHtml`)과 합본 미리보기(`collageResultHtml`)를 **표시하지 않는다** — 사진 영역은 `📸 연속 찍기` · `🖼️ 여러 장 올리기` · `＋ 추가` · 썸네일 `✕` 삭제만.
+- `🤖 AI대행발송` 요청 시 첨부 사진이 서버 `photo_items` 로 동기화되고 IndexedDB 에 영구 저장되는 기능은 그대로.
+
+### ④ 화면 상태 유지 보강 — “서리(비즈파트너) 다녀와도 보고 있던 것 그대로”
+- `seori.ui_state.v1` 에 **`phOpen`**(2번 탭 펼쳐 둔 사진 박스 pk 배열) · **`stmtSel`**(2번 탭 체크한 손님) · **`cjSel`**(3번 탭 체크한 손님) 추가. 기존 활성 탭·날짜·검색어 3종·매출 필터·탭별 `scrollY`·초안 4칸·`stmtAiFilter`·`custAllOpen` 그대로.
+- **`uiSaveNowWithScroll()`** — `oneClickSend` 클릭 직전, 상태 필터 칩, 2번 탭 전체 선택/개별 체크, 선택 AI대행발송 해제, 3번 탭 전체 선택/개별 체크, 사진 박스 펼침/접기에서 현재 `scrollY`까지 즉시 저장.
+- **실시간 스냅샷 재렌더링 보호** — `uiKeepScrollStart/End` 로 `renderStatement` · `renderToday` · `renderCustomers` · `afterRemoteChange` 를 감싸 다시 그려도 보던 `scrollY` 로 되돌린다. `v23PruneStmtSel` 은 화면에 보이는 필터 결과가 아니라 그 날짜 전체 손님 기준으로 정리해, 상태 필터에 가려진 체크 선택도 유지.
+- **`visibilitychange`(visible) · `pageshow`** — 돌아오면 `uiReapplyCurrentScroll()` 로 보던 위치 복원, bfcache 재진입(`pageshow persisted`)은 `uiRestoreViewAfterReturn()` 로 저장본의 펼침·필터·체크를 다시 맞추고 `renderStatement`/`renderCustomers` 후 스크롤을 되돌린다.
+
+### ⑤ 검증
+- `sw.js` 캐시 **`seori-sales-v24`** · `index.html` `data-ver="v24"` / `<meta name="app-version" content="v24">` · v14 아이콘 `?v=14` ASSETS 그대로.
+- `tests/test_v24_photo_save_state.py` **49/49** — 정적 마커 · 390/320 1줄 3칸(48px/44px · 높이 동일 · 상태 문구까지 잘림/줄바꿈 0) · ⬇️(0·1·2장: 복사/새 탭 없이 타임스탬프+650ms) · 원클릭(2장 개별 순차 · `_HHMMSS` · 같은 초 `-2`, `-3` · 원본과 동일 바이트 · 팝업 차단 링크 토스트) · 2번 탭 콜라주 UI 0 · `oneClickSend` 직전 즉시 저장 · visibilitychange/pageshow/renderStatement 뒤 스크롤·펼친 사진·필터·체크 유지 · reload 복원 · 3번 탭 `cjSel` reload 유지.
+- `tests/test_v24_live_readonly.py` — 배포 주소 읽기 전용: 라이브 `index.html`·`sw.js` md5 일치 · 캐시 `seori-sales-v24` · v24 마커 · 390/320 3칸 버튼 잘림 0 · 콜라주 UI 0 · 운영 `shops/seori` 쓰기 0건(앞뒤 지문) · 스크린샷 2장.
+- 회귀: `test_v18.py` **89/89** · `test_v19_photo_persist.py` **61/61** · `test_v20_searchbar.py` **50/50** · `test_v21_persist_state.py` **60/60** · `test_v22_biz_send.py` **34/34** · `test_v23_ui.py` **81/81** — v24 3버튼 레이아웃·콜라주 UI 제거에 맞춰 이전 콜라주 전용 단언만 단순 사진 UI(콜라주 버튼/합본 0) 검사로 대체, 나머지 기능 회귀 0.
 
 ## v23 에서 바뀐 것 (2026-12-19) — 3번 탭 고객분류표 개편(AI CS·발송요청) · 2번 탭 일괄 AI대행발송·상태 필터 · ⚡ 원클릭전송 서리놀이터 채팅 직통
 
@@ -510,7 +539,9 @@
 ```
 index.html              앱 전체 (화면 + 저장 + 실시간 동기화)
 manifest.webmanifest    홈 화면 설치 정보
-sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v23`
+sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v24`
+tests/test_v24_photo_save_state.py ★ v24 로컬 검사 (?mock=1 · seori.aiq.mock.v1 · seori.aics.mock.v1) — 원클릭전송 시분초+650ms 전체 순차 저장 · ⬇️ 사진만 다운로드 · 3칸 레이아웃 390/320 · 콜라주 UI 0 · phOpen·stmtAiFilter·stmtSel·cjSel·스크롤 유지(원클릭/재진입/renderStatement/reload) — 49개
+tests/test_v24_live_readonly.py ★ v24 배포 주소 읽기 전용 검사 (md5 · v24 마커 · 3칸 버튼 · 콜라주 UI 0 · 운영 데이터 불변 · 390/320 스크린샷)
 tests/test_v23_ui.py     ★ v23 로컬 검사 (?mock=1 · 검사용 localStorage seori.aics.mock.v1 · seori.aiq.mock.v1) — 3번 탭 반 가르기·접힘·AI 카드·📋 복사 · AI CS 시트·공유 · 2번 탭 일괄·필터·재발송 · fallback · 390/320 — 81개
 tests/test_v23_cloud_sync.py ★ v23 실제 Firestore 검사 (shops/seori-test 두 폰 — ai_cs_board/latest · ai_send_queue · 재발송 · 일괄 · sent 전파 · 필터 유지 · fallback)
 tests/test_v23_live_readonly.py ★ v23 배포 주소 읽기 전용 검사 (md5 · v23 마커 · 운영 데이터 불변 · 390px 스크린샷 3장)

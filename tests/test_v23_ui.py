@@ -359,11 +359,11 @@ def main():
     # A. 정적 검사
     # ═══════════════════════════════════════════════════════════════════
     print("\n===== A. 정적 검사 =====")
-    ok("정적 — index.html v23 표기 (data-ver · meta app-version · 주석)",
-       'data-ver="v23"' in src and '<meta name="app-version" content="v23">' in src and "서리놀이터 정산서 v23" in src)
-    ok("정적 — sw.js 캐시 seori-sales-v23 · 옛 캐시 없음 · v14 아이콘 ASSETS 유지",
-       "const CACHE = 'seori-sales-v23';" in sw
-       and all(f"seori-sales-v{n}" not in sw for n in (22, 21, 20, 19, 18, 17, 16, 15, 14))
+    ok("정적 — index.html v24 표기 (data-ver · meta app-version · 주석)",
+       'data-ver="v24"' in src and '<meta name="app-version" content="v24">' in src and "서리놀이터 정산서 v24" in src)
+    ok("정적 — sw.js 캐시 seori-sales-v24 · 옛 캐시 없음 · v14 아이콘 ASSETS 유지",
+       "const CACHE = 'seori-sales-v24';" in sw
+       and all(f"seori-sales-v{n}" not in sw for n in (23, 22, 21, 20, 19, 18, 17, 16, 15, 14))
        and all(f"'./{f}?v=14'" in sw for f in ["manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "icon-180.png"]))
     ok("정적 — v23 3번 탭 마커 (반 가르기 · 접힘 바 · AI 분류 카드 · 📋 복사 · cjSel 공유)",
        all(x in src for x in ['id="btnAiCs"', 'class="v23top"', 'id="btnFoldAll"', 'id="custAllWrap"', 'id="custAllList"',
@@ -636,22 +636,22 @@ def main():
                    st["n"] == 13 and all(c["hasCk"] for c in st["cards"]))
                 ok("390 카드 소연 — ⚠️ 발송못함 · 대화방 없음 배지(이름과 같은 줄) · 버튼 🔄 AI 재발송 · 상태줄 .aiq.fail",
                    "발송못함 · 대화방 없음" in by2["소연"]["badge"] and "fail" in by2["소연"]["badgeCls"]
-                   and [b["text"] for b in by2["소연"]["buttons"]] == ["⚡ 원클릭전송", "🔄 AI 재발송"]
-                   and by2["소연"]["buttons"][1]["act"] == "v23-ai-retry"
+                   and [b["text"] for b in by2["소연"]["buttons"]] == ["⚡ 원클릭전송", "⬇️", "🔄 AI 재발송"]
+                   and by2["소연"]["buttons"][2]["act"] == "v23-ai-retry"
                    and by2["소연"]["aq"] and "fail" in by2["소연"]["aq"]["cls"] and "발송못함 · 대화방 없음" in by2["소연"]["aq"]["text"]
                    and "🔄 AI 재발송" in by2["소연"]["aq"]["text"] and abs(by2["소연"]["headRow"] or 99) <= 14,
                    (by2["소연"]["badge"], by2["소연"]["buttons"], by2["소연"]["aq"], by2["소연"]["headRow"]))
                 ok("390 카드 이가을 — ⏳ 요청됨 배지 · 버튼 ⏳ AI대행 요청됨 · 상태줄 요청",
                    by2["이가을"]["badge"] == "⏳ 요청됨" and "wait" in by2["이가을"]["badgeCls"]
-                   and by2["이가을"]["buttons"][1]["text"] == "⏳ AI대행 요청됨"
+                   and by2["이가을"]["buttons"][2]["text"] == "⏳ AI대행 요청됨"
                    and by2["이가을"]["aq"] and "요청" in by2["이가을"]["aq"]["text"], (by2["이가을"]["badge"], by2["이가을"]["buttons"]))
                 ok("390 카드 제퍼링 — ✅ 발송완료 배지 · 버튼 ✅ AI대행 발송완료 · 상태줄 발송완료(.ok)",
                    by2["제퍼링"]["badge"] == "✅ 발송완료" and "sent" in by2["제퍼링"]["badgeCls"]
-                   and by2["제퍼링"]["buttons"][1]["text"] == "✅ AI대행 발송완료"
+                   and by2["제퍼링"]["buttons"][2]["text"] == "✅ AI대행 발송완료"
                    and by2["제퍼링"]["aq"] and "ok" in by2["제퍼링"]["aq"]["cls"] and "발송완료" in by2["제퍼링"]["aq"]["text"],
                    (by2["제퍼링"]["badge"], by2["제퍼링"]["buttons"], by2["제퍼링"]["aq"]))
                 ok("390 카드 마미(요청 없음) — 상태 배지 없음 · 버튼 ⚡ 원클릭전송 | 🤖 AI대행발송 · 상태줄 없음",
-                   by2["마미"]["badge"] == "" and [b["text"] for b in by2["마미"]["buttons"]] == ["⚡ 원클릭전송", "🤖 AI대행발송"] and by2["마미"]["aq"] is None,
+                   by2["마미"]["badge"] == "" and [b["text"] for b in by2["마미"]["buttons"]] == ["⚡ 원클릭전송", "⬇️", "🤖 AI대행발송"] and by2["마미"]["aq"] is None,
                    (by2["마미"]["badge"], by2["마미"]["buttons"]))
                 ok("390 카드 머리 넘침 0 · 툴바 버튼/칩 글자 잘림 0",
                    not clipped(page, ["#stmtAll", "#stmtBulkAi", ".v23fchip", "#aiBannerTitle", ".v23aistat", ".sendrow .btn"]),
@@ -683,7 +683,7 @@ def main():
                 ok("필터 ⏳ 대기 → 3명 (이가을 · 화령 · 소연) — 소연 배지 ⏳ 요청됨으로 바뀜 · 버튼 ⏳ AI대행 요청됨",
                    sw_["n"] == 3 and sorted(c["name"] for c in sw_["cards"]) == ["소연", "이가을", "화령"]
                    and [c for c in sw_["cards"] if c["name"] == "소연"][0]["badge"] == "⏳ 요청됨"
-                   and [c for c in sw_["cards"] if c["name"] == "소연"][0]["buttons"][1]["text"] == "⏳ AI대행 요청됨",
+                   and [c for c in sw_["cards"] if c["name"] == "소연"][0]["buttons"][2]["text"] == "⏳ AI대행 요청됨",
                    [(c["name"], c["badge"]) for c in sw_["cards"]])
                 # 필터 설정 저장 → reload 유지
                 stored = page.evaluate("() => JSON.parse(localStorage.getItem('seori.ui_state.v1') || 'null')")
@@ -734,7 +734,7 @@ def main():
                 ss = stmt_state(page)
                 ok("필터 ✅ 성공 → 1명(제퍼링) · ✅ 발송완료 배지 · ✅ AI대행 발송완료 버튼",
                    ss["n"] == 1 and ss["cards"][0]["name"] == "제퍼링" and ss["cards"][0]["badge"] == "✅ 발송완료"
-                   and ss["cards"][0]["buttons"][1]["text"] == "✅ AI대행 발송완료", ([c["name"] for c in ss["cards"]],))
+                   and ss["cards"][0]["buttons"][2]["text"] == "✅ AI대행 발송완료", ([c["name"] for c in ss["cards"]],))
                 shot(page, "v23_local_390_tab2_filter_sent.png")
                 # 스크롤 시 검색바가 화면 맨 위에 붙는지 (v20 고정 그대로)
                 page.click('#stmtFilter .v23fchip[data-aifilter="all"]')

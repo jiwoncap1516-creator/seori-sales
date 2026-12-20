@@ -545,9 +545,11 @@ def main():
                wait_until(lambda: cloud_live(A) and cloud_live(B), 25000))
 
             tab(A, "statement", 800); tab(B, "statement", 800)
-            ok("A · B — 마미 카드에 ⚡ 원클릭전송 | 🤖 AI대행발송 버튼",
+            ok("A · B — 마미 카드에 ⚡ 원클릭전송 | ⬇️ 사진만 다운로드 | 🤖 AI대행발송 버튼",
                card(A, "마미")["buttons"][0]["text"] == "⚡ 원클릭전송"
-               and card(B, "마미")["buttons"][1]["text"] == "🤖 AI대행발송", (card(A, "마미"), card(B, "마미")))
+               and card(A, "마미")["buttons"][1]["text"] == "⬇️"
+               and card(B, "마미")["buttons"][1]["text"] == "⬇️"
+               and card(B, "마미")["buttons"][2]["text"] == "🤖 AI대행발송", (card(A, "마미"), card(B, "마미")))
 
             # ══════════ 1. A 사진 2장 → Firestore photo_items → B 실시간 ══════════
             card_pick(A, "마미", [imgs["big_a.jpg"], imgs["big_b.jpg"]], wait=1200)
@@ -571,20 +573,18 @@ def main():
             # B 실시간 (새로고침 없이)
             b_ok = wait_until(lambda: card(B, "마미")["thumbs"] == 2, 30000)
             cb = card(B, "마미")
-            ok("★ B(다른 폰) — 새로고침 없이 마미 사진 2장 실시간 반영 (dataUrl 썸네일)",
+            ok("★ B(다른 폰) — 새로고침 없이 마미 사진 2장 실시간 반영 (dataUrl 썸네일) · v24 콜라주 UI 없음",
                bool(b_ok) and cb["thumbs"] == 2 and all(s.startswith("data:image/jpeg") for s in cb["thumbSrcs"])
-               and "2장" in cb["toggle"] and cb["hasCol"], cb)
+               and "2장" in cb["toggle"] and not cb["hasCol"] and not cb["hasRes"], cb)
             ok("★ B — 1번 탭 줄 📷 배지 실시간 2 (마미 줄 e01·e28)",
                wait_until(lambda: row_badges(B).get("e01") == "2" and row_badges(B).get("e28") == "2", 20000), row_badges(B))
             ok("★ B — 사진이 없던 스텔라 줄은 배지 없음 (e02='')", row_badges(B).get("e02") == "", row_badges(B))
 
-            # B: 원격으로 받은 사진 2장으로 콜라주 합성
-            card_click(B, "마미", ".colbtn")
-            col_ok = wait_until(lambda: card(B, "마미")["hasRes"] and card(B, "마미")["colW"] == 1080, 20000)
-            cbc = card(B, "마미")
-            ok("★ B — 원격 사진 2장으로 콜라주 합성 (1080×745 · 2컷)",
-               bool(col_ok) and cbc["colW"] == 1080 and cbc["colH"] == 745 and "2컷" in cbc["colHead"], cbc)
-            B.evaluate("() => { const c = document.querySelector('#stmtList .colres') || document.querySelector('#stmtList .sendrow'); if (c) window.scrollTo(0, Math.max(0, c.getBoundingClientRect().top + window.scrollY - 240)); }")
+            # B: v24 — 2번 탭 카드에는 콜라주 UI 없이 사진 첨부·썸네일만 표시
+            no_col = B.evaluate("() => ({ btn: document.querySelectorAll('#stmtList .colbtn').length, res: document.querySelectorAll('#stmtList .colres').length })")
+            ok("★ B — 원격으로 받은 사진 2장이 단순 썸네일로 표시 (콜라주 버튼·합본 미리보기 0)",
+               no_col["btn"] == 0 and no_col["res"] == 0, no_col)
+            B.evaluate("() => { const c = document.querySelector('#stmtList .sendrow'); if (c) window.scrollTo(0, Math.max(0, c.getBoundingClientRect().top + window.scrollY - 240)); }")
             B.wait_for_timeout(350)
             B.screenshot(path=os.path.join(PREVIEW, "cloud_390_B_remote_photos.png"))
             print("SHOT", os.path.join(PREVIEW, "cloud_390_B_remote_photos.png"))

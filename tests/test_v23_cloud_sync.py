@@ -700,10 +700,10 @@ def main():
             sa = stmt(A); byA = {c["name"]: c for c in sa["cards"]}
             ok("A 카드 — 소연 ⚠️ 발송못함 · 대화방 없음 + 🔄 AI 재발송 버튼 + .aiq.fail · 이가을 ⏳ 요청됨 · 제퍼링 ✅ 발송완료 · 마미 🤖 AI대행발송",
                sa["n"] == 13
-               and byA["소연"]["badge"] == "⚠️ 발송못함 · 대화방 없음" and byA["소연"]["btn"][1]["text"] == "🔄 AI 재발송"
-               and byA["소연"]["btn"][1]["act"] == "v23-ai-retry" and byA["소연"]["aq"] and "fail" in byA["소연"]["aq"]["cls"]
+               and byA["소연"]["badge"] == "⚠️ 발송못함 · 대화방 없음" and byA["소연"]["btn"][2]["text"] == "🔄 AI 재발송"
+               and byA["소연"]["btn"][2]["act"] == "v23-ai-retry" and byA["소연"]["aq"] and "fail" in byA["소연"]["aq"]["cls"]
                and byA["이가을"]["badge"] == "⏳ 요청됨" and byA["제퍼링"]["badge"] == "✅ 발송완료"
-               and byA["마미"]["btn"][1]["text"] == "🤖 AI대행발송" and byA["마미"]["badge"] == "",
+               and byA["마미"]["btn"][2]["text"] == "🤖 AI대행발송" and byA["마미"]["badge"] == "",
                (byA["소연"], byA["이가을"], byA["제퍼링"], byA["마미"]))
             ok("★ B 실시간 — 같은 상태 (건수 13/1/1/2 · 소연 ⚠️ 발송못함 · 제퍼링 ✅ 발송완료)",
                wait_until(lambda: stmt(B)["counts"] == {"all": "13", "sent": "1", "fail": "1", "wait": "2"}, 25000)
