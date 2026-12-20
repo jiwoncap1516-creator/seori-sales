@@ -192,12 +192,12 @@ def store_js(page):
 def checks_static():
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
-    ok("A1 v27 표기 — data-ver=\"v27\" · app-version v27 · 주석 '서리놀이터 정산서 v27'",
-       'data-ver="v27"' in src and '<meta name="app-version" content="v27">' in src and "서리놀이터 정산서 v27" in src)
-    ok("A2 sw.js 캐시 seori-sales-v27 · 옛 캐시(v26~v14) 없음 · v14 아이콘 ASSETS 유지",
-       "const CACHE = 'seori-sales-v27';" in sw
-       and all(f"seori-sales-v{n}" not in sw for n in range(14, 27))
-       and 'seori-sales-v27' in sw
+    ok("A1 v28 표기 — data-ver=\"v28\" · app-version v28 · 주석 '서리놀이터 정산서 v28'",
+       'data-ver="v28"' in src and '<meta name="app-version" content="v28">' in src and "서리놀이터 정산서 v28" in src)
+    ok("A2 sw.js 캐시 seori-sales-v28 · 옛 캐시(v27~v14) 없음 · v14 아이콘 ASSETS 유지",
+       "const CACHE = 'seori-sales-v28';" in sw
+       and all(f"seori-sales-v{n}" not in sw for n in range(14, 28))
+       and 'seori-sales-v28' in sw
        and all((f"'./{f}?v=14'") in sw for f in ["manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "icon-180.png"]),
        sw[:200])
     ok("A3 v27 CSS 마커 — .brand-meta · .netpill/dot/ic/tx · netspin · body.net-off/busy · .netbar[hidden] · .offbar 숨김",

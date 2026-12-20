@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- 서리놀이터 정산서 v27 (2026-12-20) — 🔄 헤더 날짜 옆 [🔄 ● 실시간/끊김/연결 중…] 알약 + 끊김 배너 · 다시 보면 자동 재구독 · 알약·배너 탭 → seori-sales- 캐시만 비우고 getDocsFromServer 로 서버 최신 데이터 재반영(사진·입력값 유지) + v26 카톡 인라인·후보 칩·📅 미니 달력 그대로 -->
-<html lang="ko" data-wide data-ver="v27">
+<!-- 서리놀이터 정산서 v28 (2026-12-20) — 🧹 localStorage 저장공간 자동 정리 · 기록 복구: lsSet QuotaExceededError 시 안전한 찌꺼기(archives · 7일 넘은 entries · photo_items 사본)만 골라 gcLocalStorage() → 재시도 → 필요 시 오늘·어제 외 오래된 entries 부터 순차 제거 → 그래도 안 되면 메모리(LS_MEM)로 화면·클라우드 저장 계속 · 부팅·재연결 때 사용량 높으면 자동 정리 + QuotaExceededError·오늘 entries 0건이면 netPullFromServer 로 즉시 복구(renderAll) + v27 실시간 알약·끊김 배너·자동 재구독 그대로 -->
+<html lang="ko" data-wide data-ver="v28">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="v27">
+<meta name="app-version" content="v28">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#1C6B4C">
@@ -3360,13 +3360,280 @@
     archives: 'seori.archives.v1.'         /* v11: 💾 보관함에 넣은 고객 카드 — 한 사람 = 한 문서 */
   };
 
+  /* ══════════════════════════════════════════════════════════════════
+     🧹 v28 (2026-12-20) — localStorage 저장공간 자동 정리 · 기록 복구
+     · 서리놀이터·드림 앱들이 같은 주소(jiwoncap1516-creator.github.io)의
+       localStorage 5MB(약 5.2M 글자)를 함께 쓴다. 공간이 꽉 차면 setItem 이
+       QuotaExceededError 를 내는데 v27까지는 이를 조용히 삼켜서, 서버의 오늘 내역이
+       기기에 저장되지 못하고 옛 화면(0원)에 멈췄다.
+     · lsSet: QuotaExceededError 가 나면
+         ① 오래된 캐시 찌꺼기만 골라 정리(gcLocalStorage('safe')) → 재시도
+         ② 그래도 안 되면 오늘·어제를 뺀 가장 오래된 날짜 entries 부터 하나씩
+            비우며(gcLocalStorage('hard', k, v)) 저장될 때까지 재시도
+         ③ 끝내 저장공간이 없으면 이번 화면 세션 동안 메모리(LS_MEM)에 들고 있다 —
+            화면 표시·달력은 그대로 되고 클라우드 저장도 계속된다(다음에 서버에서 다시 받음).
+     · 자동 정리 대상(서버 shops/seori 에 이미 있는 사본만):
+         - seori.archives.v1.*  (아직 못 올린 pending archives 는 남긴다)
+         - 7일 이상 지난 날짜의 seori.entry.v1.* (pending · 오늘 · 어제는 절대 남긴다)
+         - seori.photo_items* / seori.photos.cache* (있을 때만 — 실제 사진은 IndexedDB+Firestore)
+     · 절대 삭제 금지: pending · tomb · pin · pinOk · dev · ui_state · 오늘·어제 entries ·
+       regulars · addrdb(legacy 포함) · addrs · hiddenCards · dayclose · prices · shopinfo ·
+       entry.bak · regular.hidden · *mock* 저장본.
+     · 부팅(init·bootCloud) · 재연결(netReconnect) 때 사용량이 높으면(전체 4.2M 글자↑ 또는
+       서리놀이터 몫 1.2M 글자↑) gcLocalStorage('safe'). QuotaExceededError 를 한 번이라도
+       겪었거나 오늘 entries 가 기기에 0건이면 정리 뒤 netPullFromServer() → renderAll() 로
+       서버 데이터를 즉시 채운다.
+     ══════════════════════════════════════════════════════════════════ */
+  var LS_MEM = {};                 /* 저장공간이 꽉 차 localStorage 에 못 넣은 값(이 화면 세션 동안만) */
+  var LS_GC = {
+    quota: false,                  /* 이번 화면에서 QuotaExceededError 를 한 번이라도 겪음 */
+    pressure: false,               /* 저장공간이 빠듯 — 7일 넘은 entries · archives 는 메모리에만 둔다 */
+    busy: false, runs: 0, freed: 0, lastAt: 0, lastFailAt: 0, mem: 0,
+    pulling: null, pulled: false, recovered: false, bootUsage: 0,
+    log: []                        /* 최근 정리 기록(진단용, 최대 20줄) */
+  };
+  var LS_QUOTA_CHARS = 5242880;    /* 크롬 localStorage 한도(약 5.2M 글자 = key+value 길이 합) */
+  var LS_HIGH_ALL = 4200000;       /* 이 이상 차면 부팅 · 재연결 때 정리 */
+  var LS_HIGH_SEORI = 1200000;     /* 서리놀이터 몫만 이 이상이어도 정리 */
+  var LS_KEEP_DAYS = 7;            /* 최근 7일(오늘 포함) entries 는 로컬에 남긴다 */
+
+  function lsMemKey(k){ return !!LS_MEM && Object.prototype.hasOwnProperty.call(LS_MEM, k); }
+  function lsMemDel(k){ if (lsMemKey(k)) delete LS_MEM[k]; }
+  function lsGet(k, d){
+    if (lsMemKey(k)) return LS_MEM[k];
+    try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; }
+  }
+  function lsDel(k){ lsMemDel(k); try { localStorage.removeItem(k); } catch (e) {} }
+  function lsJson(k, d){ try { var v = lsGet(k, ''); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function lsAllKeys(){
+    var out = [], seen = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (k && !seen[k]){ seen[k] = 1; out.push(k); }
+      }
+    } catch (e) {}
+    if (LS_MEM) for (var m in LS_MEM){
+      if (Object.prototype.hasOwnProperty.call(LS_MEM, m) && !seen[m]){ seen[m] = 1; out.push(m); }
+    }
+    return out;
+  }
+  function lsIsQuota(e){
+    if (!e) return false;
+    var n = String(e.name || ''), m = String(e.message || '');
+    return n === 'QuotaExceededError' || n === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014 || /quota/i.test(n + ' ' + m);
+  }
+  function lsUsage(){
+    var all = 0, seori = 0, n = 0;
+    try {
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i); if (!k) continue;
+        var v = localStorage.getItem(k) || '';
+        var sz = k.length + v.length;
+        all += sz; n++;
+        if (k.indexOf('seori.') === 0) seori += sz;
+      }
+    } catch (e) {}
+    return { all: all, seori: seori, keys: n };
+  }
+  function lsDayOffset(days){
+    var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + days);
+    return ymd(d);
+  }
+  function lsCutoffDate(){ return lsDayOffset(-LS_KEEP_DAYS); }   /* 이 날짜 이하(7일 이상 지난 날)가 정리 대상 */
+  function lsEntryDateOf(k){
+    try { var o = JSON.parse(lsGet(k, '') || 'null'); return (o && typeof o === 'object') ? String(o.date || '') : ''; }
+    catch (e) { return ''; }
+  }
+  function lsEntryIsOld(date){
+    if (!date) return false;
+    var t = TODAY(), y = lsDayOffset(-1);
+    if (date === t || date === y) return false;         /* 오늘·어제는 절대 정리 대상 아님 */
+    return date <= lsCutoffDate();
+  }
+  function lsPendingIds(kind){
+    var m = {};
+    try {
+      var p = JSON.parse(lsGet(P.pending, '') || '{}');
+      if (p && p[kind]) Object.keys(p[kind]).forEach(function(id){ m[id] = 1; });
+    } catch (e) {}
+    if (CL && CL.pending && CL.pending[kind]) Object.keys(CL.pending[kind]).forEach(function(id){ m[id] = 1; });
+    return m;
+  }
+  function lsIsProtectedKey(k){
+    if (!k) return true;
+    if (k === P.pending || k === P.tomb || k === P.pin || k === P.pinOk || k === P.dev) return true;
+    if (k === 'seori.ui_state.v1') return true;
+    if (k.indexOf('seori.regular.v1.') === 0 || k.indexOf('seori.regular.') === 0) return true;
+    if (k.indexOf('seori.addrdb.v1.') === 0 || k.indexOf('seori.addrdb.legacy.v1') === 0) return true;
+    if (k.indexOf('seori.addr.v1.') === 0) return true;
+    if (k.indexOf('seori.hiddenCards.v1.') === 0) return true;
+    if (k.indexOf('seori.dayclose.') === 0 || k.indexOf('seori.prices.') === 0 || k.indexOf('seori.shopinfo.') === 0) return true;
+    if (k.indexOf('seori.entry.bak.') === 0) return true;
+    if (k.indexOf('mock') >= 0) return true;
+    return false;
+  }
+  function lsGcLog(msg){
+    LS_GC.log.push(String(msg));
+    if (LS_GC.log.length > 20) LS_GC.log.shift();
+    try { console.info('[ls-gc] ' + msg); } catch (e) {}
+  }
+  function lsRemoveForGc(k){
+    var v = null;
+    try { v = localStorage.getItem(k); } catch (e) {}
+    var sz = (k ? k.length : 0) + (v ? v.length : 0);
+    lsDel(k);
+    LS_GC.freed += sz;
+    return sz;
+  }
+  /* gcLocalStorage(mode) — 안전한 찌꺼기만 정리한다.
+       'safe' : archives · 7일 이상 지난 entries · photo_items 사본 (서버에 이미 있는 것)
+       'hard' : 위 + 오늘·어제가 아닌 entries 를 가장 오래된 날짜부터 하나씩 비우며
+                probeK/probeV 저장이 통과하는 순간 멈춘다 (호출자가 probe 를 넘긴 경우) */
+  function gcLocalStorage(mode, probeK, probeV){
+    if (LS_GC.busy) return false;
+    LS_GC.busy = true;
+    var freed0 = LS_GC.freed, removed = 0;
+    try {
+      var pendingEntries = lsPendingIds('entries');
+      var pendingArch = lsPendingIds('archives');
+
+      /* ① seori.photo_items* / 사진 캐시 사본 — 실제 사진은 IndexedDB+Firestore 라 여기 있으면 찌꺼기 */
+      lsAllKeys().forEach(function(k){
+        if (k.indexOf('seori.photo_items') !== 0 && k.indexOf('seori.photos.cache') !== 0) return;
+        if (lsIsProtectedKey(k)) return;
+        lsRemoveForGc(k); removed++;
+      });
+
+      /* ② 💾 보관함 로컬 사본 — 서버 shops/seori/archives 에 있음 (아직 못 올린 pending 만 남긴다) */
+      lsAllKeys().forEach(function(k){
+        if (k.indexOf(K.archives) !== 0) return;
+        var id = k.slice(K.archives.length);
+        if (pendingArch[id] || lsIsProtectedKey(k)) return;
+        lsRemoveForGc(k); removed++;
+      });
+
+      /* ③ 7일 이상 지난 날짜 entries 로컬 사본 — pending · 오늘 · 어제는 건드리지 않는다 */
+      lsAllKeys().forEach(function(k){
+        if (k.indexOf(K.entry) !== 0) return;
+        var id = k.slice(K.entry.length);
+        if (pendingEntries[id] || lsIsProtectedKey(k)) return;
+        if (lsEntryIsOld(lsEntryDateOf(k))){ lsRemoveForGc(k); removed++; }
+      });
+      if (removed) lsGcLog((mode === 'hard' ? 'hard' : 'safe') + ' — 찌꺼기 ' + removed + '개 정리 (' + Math.round((LS_GC.freed - freed0) / 1000) + 'k 글자)');
+
+      /* ④ hard — 7일 안쪽이지만 오늘·어제는 아닌 entries 를 가장 오래된 날짜부터 하나씩 비우며
+            probe 저장이 되는지 확인. 저장이 되면 그 자리에서 멈춘다. */
+      if (mode === 'hard'){
+        var td = TODAY(), yd = lsDayOffset(-1), cands = [];
+        lsAllKeys().forEach(function(k){
+          if (k.indexOf(K.entry) !== 0) return;
+          var id = k.slice(K.entry.length);
+          if (pendingEntries[id] || lsIsProtectedKey(k)) return;
+          var date = lsEntryDateOf(k);
+          if (!date || date === td || date === yd) return;
+          cands.push({ k: k, date: date });
+        });
+        cands.sort(function(a, b){ return a.date.localeCompare(b.date) || a.k.localeCompare(b.k); });
+        for (var i = 0; i < cands.length; i++){
+          lsRemoveForGc(cands[i].k); removed++;
+          if (probeK !== undefined){
+            try {
+              localStorage.setItem(probeK, probeV);
+              lsMemDel(probeK);
+              LS_GC.busy = false;
+              lsGcLog('hard — ' + cands[i].date + ' entries ' + (i + 1) + '개 비우고 저장 성공');
+              return true;
+            } catch (e) {}
+          }
+        }
+        if (cands.length) lsGcLog('hard — 오늘·어제 외 entries ' + cands.length + '개 비움');
+      }
+    } catch (e) {}
+    LS_GC.busy = false;
+    return false;
+  }
+  function lsSet(k, v){
+    v = String(v);
+    try { localStorage.setItem(k, v); lsMemDel(k); return true; }
+    catch (e){
+      if (!lsIsQuota(e)){ LS_MEM = LS_MEM || {}; LS_MEM[k] = v; LS_GC.mem++; return false; }
+      LS_GC.quota = true; LS_GC.pressure = true; LS_GC.lastAt = Date.now(); LS_GC.runs++;
+      /* 같은 순간에 쏟아지는 실패(스냅샷 수십 건)는 정리를 한 번만 하고 곧바로 메모리로 */
+      if (!LS_GC.lastFailAt || Date.now() - LS_GC.lastFailAt > 800){
+        /* ① 오래된 캐시 찌꺼기 정리 → 재시도 */
+        gcLocalStorage('safe');
+        try { localStorage.setItem(k, v); lsMemDel(k); return true; } catch (e2) {}
+        /* ② 그래도 안 되면 오늘·어제 외 가장 오래된 entries 부터 하나씩 비우며 재시도 */
+        if (gcLocalStorage('hard', k, v)) return true;
+        LS_GC.lastFailAt = Date.now();
+      }
+      /* ③ 다른 앱 몫까지 꽉 차 저장 자체가 안 되면 — 이번 화면 세션 동안 메모리에 들고
+            화면 표시 · 클라우드 저장은 계속된다 (다음에 서버에서 다시 받으므로 잃지 않는다) */
+      LS_MEM = LS_MEM || {};
+      LS_MEM[k] = v; LS_GC.mem++;
+      return false;
+    }
+  }
+  /* 부팅 · 재연결 때 — 사용량이 높거나 저장 실패를 겪었으면 안전 정리하고 '압박' 상태를 남긴다 */
+  function lsBootCheck(reason){
+    var u = lsUsage();
+    LS_GC.bootUsage = u.all;
+    if (u.all >= LS_HIGH_ALL || u.seori >= LS_HIGH_SEORI || LS_GC.quota){
+      LS_GC.pressure = true;
+      var f = LS_GC.freed;
+      gcLocalStorage('safe');
+      lsGcLog((reason || 'boot') + ' — 사용량 ' + Math.round(u.all / 1000) + 'k/' + Math.round(LS_QUOTA_CHARS / 1000) + 'k (서리 ' + Math.round(u.seori / 1000) + 'k) · 정리 ' + Math.round((LS_GC.freed - f) / 1000) + 'k');
+      return true;
+    }
+    return false;
+  }
+  function lsTodayEntryCount(){
+    var n = 0, t = TODAY();
+    lsAllKeys().forEach(function(k){
+      if (k.indexOf(K.entry) !== 0) return;
+      if (lsEntryDateOf(k) === t) n++;
+    });
+    return n;
+  }
+  /* v28: 서버 데이터 강제 복구 — QuotaExceededError 를 겪었거나 오늘 entries 가 기기에 0건이면
+     정리한 뒤 서버에서 직접 다시 읽어(netPullFromServer) 채우고 바로 그린다(renderAll). */
+  function lsPullAndRender(){
+    if (MOCK || !CL.on || !CL.fs || !CL.db) return Promise.resolve(false);
+    if (LS_GC.pulling) return LS_GC.pulling;
+    LS_GC.pulling = netPullFromServer().then(function(){
+      try {
+        state = loadState();
+        refreshAddrDB();
+        renderAll();
+        if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+        if (currentTab === 'customers'){ renderCustomers(); dirty.customers = false; }
+      } catch (e) {}
+      LS_GC.pulled = true; LS_GC.recovered = true; LS_GC.pulling = null;
+      lsGcLog('복구 — 서버에서 다시 읽어 오늘 entries ' + lsTodayEntryCount() + '건');
+      return true;
+    }, function(e){
+      LS_GC.pulling = null;
+      try { console.warn('[ls-gc] 복구 읽기 실패', e && e.message); } catch (e2) {}
+      return false;
+    });
+    return LS_GC.pulling;
+  }
+  function lsBootRecover(){
+    if (MOCK || !CL.on || !CL.fs || !CL.db) return Promise.resolve(false);
+    if (!LS_GC.quota && lsTodayEntryCount() > 0) return Promise.resolve(false);
+    if (LS_GC.pulled || LS_GC.pulling) return LS_GC.pulling || Promise.resolve(false);
+    if (!LS_GC.quota) gcLocalStorage('safe');     /* 오늘 0건 → 서버에 있는지 직접 확인하러 간다 */
+    return lsPullAndRender();
+  }
+
   function readObjects(prefix){
-    var out = [];
-    for (var i = 0; i < localStorage.length; i++){
-      var k = localStorage.key(i);
+    var out = [], keys = lsAllKeys();
+    for (var i = 0; i < keys.length; i++){
+      var k = keys[i];
       if (!k || k.indexOf(prefix) !== 0) continue;
       try {
-        var v = JSON.parse(localStorage.getItem(k));
+        var v = JSON.parse(lsGet(k));
         if (v && typeof v === 'object'){
           v.__key = k.slice(prefix.length);
           out.push(v);
@@ -3402,11 +3669,12 @@
     });
 
     var addrs = {};
-    for (var i = 0; i < localStorage.length; i++){
-      var k = localStorage.key(i);
+    var _addrKeys = lsAllKeys();
+    for (var i = 0; i < _addrKeys.length; i++){
+      var k = _addrKeys[i];
       if (!k || k.indexOf(K.addr) !== 0) continue;
       try {
-        var v = JSON.parse(localStorage.getItem(k));
+        var v = JSON.parse(lsGet(k));
         if (!v || typeof v !== 'object') continue;
         /* 문서 id 는 base64url 이라 키에서 되돌릴 수 없다 → 기록 안의 alias 를 쓴다 */
         var alias = String(v.alias || '');
@@ -3590,10 +3858,7 @@
   var ENTRY_DEL_PEND = {};      /* id → setTimeout handle */
   var ENTRY_LAST_REMOTE = {};   /* 마지막으로 본 서버 entries 스냅샷 */
 
-  function lsGet(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
-  function lsSet(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
-  function lsDel(k){ try { localStorage.removeItem(k); } catch (e) {} }
-  function lsJson(k, d){ try { var v = lsGet(k, ''); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  /* v28: lsGet · lsSet · lsDel · lsJson 은 위 🧹 저장공간 자동 정리 블록에 있다 */
 
   function loadQueues(){
     var p = lsJson(P.pending, null) || {};
@@ -3685,13 +3950,11 @@
   }
   function localKeyOf(kind, id){ return prefixOf(kind) + id; }
   function localIdList(kind){
-    var pre = prefixOf(kind), out = [];
-    try {
-      for (var i = 0; i < localStorage.length; i++){
-        var k = localStorage.key(i);
-        if (k && k.indexOf(pre) === 0) out.push(k.slice(pre.length));
-      }
-    } catch (e) {}
+    var pre = prefixOf(kind), out = [], keys = lsAllKeys();
+    for (var i = 0; i < keys.length; i++){
+      var k = keys[i];
+      if (k && k.indexOf(pre) === 0) out.push(k.slice(pre.length));
+    }
     return out;
   }
   function readLocal(kind, id){
@@ -3898,6 +4161,8 @@
       flushPending();
       setSyncState('live');
       netPaint();
+      lsBootCheck('boot');                                /* v28: 부팅 때 사용량 높으면 안전 정리 */
+      lsBootRecover();                                    /* v28: QuotaExceededError·오늘 0건이면 서버에서 강제 복구 */
     }).catch(function(e){
       CL.booting = false;
       warnOnce(e, 'boot');
@@ -4063,7 +4328,15 @@
       var remoteClearedWins = !!(r.cleared && cur && cur.src === 'db' && !cur.confirmed);
       if (!cur || lUp < rUp || remoteClearedWins){
         if (!remoteClearedWins && CL.pending[kind][id] && lUp >= rUp) return;
-        lsSet(localKeyOf(kind, id), JSON.stringify(cleanDoc(kind, id, r)));
+        var _lsk = localKeyOf(kind, id), _lsv = JSON.stringify(cleanDoc(kind, id, r));
+        /* v28: 저장공간이 빠듯하면 서버에 있는 옛 사본(7일 넘은 entries · archives)은 localStorage 에
+           다시 쓰지 않고 이번 화면 세션 메모리에만 둔다 — 달력·정산서에는 그대로 보인다 */
+        if (LS_GC.pressure && ((kind === 'entries' && lsEntryIsOld(String(r.date || ''))) || kind === 'archives')){
+          try { localStorage.removeItem(_lsk); } catch (e) {}
+          LS_MEM[_lsk] = _lsv; LS_GC.mem++;
+        } else {
+          lsSet(_lsk, _lsv);
+        }
         changed = true;
       }
       sync[id] = true;
@@ -4366,6 +4639,7 @@
       })
       .then(function(ok){
         if (!ok) throw new Error('cloud not connected');
+        lsBootCheck('reconnect');        /* v28: 재연결 때도 사용량 높거나 저장 실패를 겪었으면 안전 정리 */
         netTeardown();                   /* 죽은 구독 정리 — 서버에서 직접 읽은 뒤 새로 구독 */
         return netPullFromServer();
       })
@@ -10436,6 +10710,7 @@
   }
 
   function init(){
+    lsBootCheck('init');                   /* v28: 부팅 때 localStorage 사용량이 높으면 안전한 찌꺼기부터 정리 */
     loadQueues();
     initFold();
     dcLoad();
