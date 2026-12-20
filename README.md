@@ -23,10 +23,10 @@
 - 카드의 `[틱톡 ○○]` 배지 **바로 오른쪽 옆** 노란 알약 `[💬 카톡 …]` — 빈칸이면 점선 입력칸(placeholder `닉네임 입력 (예: 김승희콩타작 스텔라)`), 값을 적으면 초록 `✓` 버튼이 나타난다.
 - **Enter 또는 ✓ = 저장**, **Esc = 원래 값으로 복구**. 저장되면 노란 칩 `[💬 닉네임 ✎ 📋 복사]` — 칩을 누르면 그 자리에서 다시 입력칸(값 미리 채움), `📋 복사`는 카톡 아이디만 복사.
 - **저장하면 한 번에** — ① 이 손님의 판매 줄 전부 `entries.kakao` ② 같은 틱톡 `regulars.kakao`(있으면) ③ `addrdb` 고객 주소록 `kakao`(같은 이름 줄이 있으면 **주소·전화는 그대로 두고 kakao만 교체**, 없으면 새 줄 `name = 틱톡 이름`) → `renderAll()` 로 **1번 탭 오늘 등록 내역 · 3번 탭 고객분류표(주소록)** 에 즉시 반영. 평소와 같은 `saveLocal`/`addrDBSave` 경로라 실시간 동기화·오프라인 대기 그대로다.
-- **동명이인 후보 칩** — 발송못함(`status:'failed'`)이고 AI대행발송 큐 문서(`ai_send_queue`)의 `cand[]` 배열이 있으면 후보 방을 **전부** 칩으로(줄바꿈, 2개든 6개든). `cand[]` 가 없는 예전 문서는 `failReason` 괄호 안 후보를 fallback 파싱(`동명이인 후보 2개 방(김승희콩타작 스텔라 등)` → `김승희콩타작 스텔라`).
+- **동명이인 후보 칩** — 발송못함(`status:'failed'`)이고 AI대행발송 큐 문서(`ai_send_queue`)의 `cand[]` 배열이 있으면 후보 방을 **전부** 칩으로(줄바꿈, 2개든 6개든). `cand[]` 가 없으면(지금 운영 문서는 전부 `cand` 없음) `failReason` 의 `후보 … 방(…)` 부분을 fallback 파싱 — `·` 로 이어진 후보를 각각 칩으로(`…방(김승희콩타작 스텔라·박명옥스텔라) — 카톡 닉네임 없어 확정 불가` → 2칩), 방 이름 안의 괄호(`후보 2개 방(이가을(이가을)·가을향기)`)도 살리고, 끝의 `등` 은 뗀다(`율사랑❤️김하늘 등` → 1칩). `첨부 사진이 서버(photo_items)에 없어…` 같은 후보가 아닌 괄호는 칩으로 만들지 않는다.
 - 후보 칩 한 번 탭 → 그 값으로 **자동 입력 + 즉시 저장** → 칩이 초록 `✓`로 바뀌고 **🔄 AI 재발송 버튼이 골드 링으로 강조**(`.kk26-ready` · `@keyframes kk26glow`) + 상태줄 `💾 저장됨 · 이제 🔄 AI 재발송만 누르면 돼요`. 재발송(`v23AiRetry`)은 저장된 새 `kakao` 를 payload 에 실어 요청한다.
 - 채널 대화방 없음 등 후보가 없으면 입력칸에 직접 타이핑 → Enter/✓ → 똑같이 저장·강조. 입력 중에는 상태줄 `✏️ 입력 중 · ✓ 저장 누르면 바로 🔄 AI 재발송`, 빈 값 저장은 `카톡 닉네임을 적어 주세요` 로 막는다.
-- ≤340px 좁은 폰에서는 `⚠️ 발송못함` 배지(`.v23aistat`)가 카드 밖으로 넘치지 않게 줄바꿈 허용.
+- `⚠️ 발송못함` 배지(`.v23aistat.fail`)는 긴 `failReason`(운영 12/19 실데이터)에서도 카드 밖으로 넘치지 않게 **모든 폭에서 줄바꿈 허용**(≤340px 는 전체 배지 줄바꿈). 짧은 배지(✅ 발송완료 · ⏳ 요청됨)는 그대로 한 줄.
 
 ### ② 📅 미니 달력 (1번 탭 · 2번 탭 상단 · 기본 접힘)
 - **1번 탭**: 맨 위 `📅 오늘 판매 입력 / 12월 20일 일요일 [📅 달력 ▾]` 바. **2번 탭**: 날짜 줄 `날짜 2026년 12월 20일 일요일 [📅 달력 ▾]` (날짜를 바꾸면 글자도 같이 바뀐다).
@@ -35,7 +35,7 @@
 
 ### ③ 버전 · 파일
 - `sw.js` 캐시 **`seori-sales-v26`** · `index.html` `data-ver="v26"` / `<meta name="app-version" content="v26">` / `서리놀이터 정산서 v26` · v14 아이콘 `?v=14` ASSETS 그대로.
-- `tests/test_v26_ui.py` **55/55** — `?mock=1` 390×844·320×568: 정적 마커(v26 · 미리보기 전용 없음 · v25/v24/v23 보존) · 후보 칩(cand[] 2개 · 6개 2줄 · failReason fallback 2개/‘등’ 제거 1개) · 후보 탭 저장 칩+🔄 강조 · entries/regulars/addrdb 동시 저장(주소·전화 유지 · 새 줄) · 1번 탭 `tc-kk`·3번 탭 고객 카드 즉시 반영 · 직접 입력 Enter/✓ · Esc 복구 · 저장 칩 탭 수정 · 📋 복사(수정모드 아님) · 빈 값 차단 · 🔄 AI 재발송 → mock 큐 requested+새 kakao · reload 유지 · 📅 미니 달력(기본 접힘 · 건수 · ◀▶ · 1번→2번 탭 이동 · 2번→그날 정산서 · 오늘 버튼) · 390/320 넘침·잘림 0 · 콘솔 오류 0. 스크린샷 `_test/v26/`.
+- `tests/test_v26_ui.py` **61/61** — `?mock=1` 390×844·320×568: 정적 마커(v26 · 미리보기 전용 없음 · v25/v24/v23 보존) · 후보 칩(cand[] 2개 · 6개 2줄 · failReason fallback 2개/‘등’ 제거 1개 · 운영 failReason 형식 `·` 구분 2칩 · 중첩 괄호 `이가을(이가을)` · `(photo_items)` 오해 0 · 긴 배지 390 줄바꿈) · 후보 탭 저장 칩+🔄 강조 · entries/regulars/addrdb 동시 저장(주소·전화 유지 · 새 줄) · 1번 탭 `tc-kk`·3번 탭 고객 카드 즉시 반영 · 직접 입력 Enter/✓ · Esc 복구 · 저장 칩 탭 수정 · 📋 복사(수정모드 아님) · 빈 값 차단 · 🔄 AI 재발송 → mock 큐 requested+새 kakao · reload 유지 · 📅 미니 달력(기본 접힘 · 건수 · ◀▶ · 1번→2번 탭 이동 · 2번→그날 정산서 · 오늘 버튼) · 390/320 넘침·잘림 0 · 콘솔 오류 0. 스크린샷 `_test/v26/`.
 - `tests/test_v26_cloud_sync.py` **30/30** — 실제 Firestore **`shops/seori-test26`** 두 폰 A·B: entries 4건·regulars·addrdb·ai_send_queue 3건 → A·B 후보 칩(cand[] 2 · failReason 2) → A 후보 탭 → entries.kakao · regulars.kakao · addrdb.kakao(전화·주소 유지) → B 실시간 저장 칩·후보 ✓·🔄 강조·3번 탭 카톡 태그 → B fallback 후보 탭 → entries/addrdb 새 줄 → A 실시간 → B 직접 입력 Enter → addrdb 새 줄 → A 실시간 → A 마미 수정 저장 → B 실시간 → A 🔄 AI 재발송 → ai_send_queue status=requested · 새 kakao · failReason 삭제 → B ⏳ 요청됨. 운영 `shops/seori` 요청 0 · 끝나면 `shops/seori-test26` 비움.
 - `tests/test_v26_live_readonly.py` — 배포 주소(`?v=26`) 읽기 전용 검사 (아래 결과).
 - 회귀: `test_v25_cs_board.py` **57/57** · `test_v24_photo_save_state.py` **49/49** · `test_v23_ui.py` **81/81** · `test_v22_biz_send.py` **34/34** · `test_v21_persist_state.py` **60/60** · `test_v20_searchbar.py` **50/50** · `test_v19_photo_persist.py` **61/61** · `test_v18.py` **89/89** (정적 버전 표기만 v26 으로 갱신, 기능 회귀 0).
@@ -624,7 +624,7 @@ index.html              앱 전체 (화면 + 저장 + 실시간 동기화)
 manifest.webmanifest    홈 화면 설치 정보
 sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v26`
 tools/push_cs_items.py  ★ v25 — 미답변 CS 캡처를 `shops/{shop}/cs_items` 로 올리기 (아침 8시 스케줄·피클용 · JPEG 780px q72 dataURL · updateMask PATCH)
-tests/test_v26_ui.py   ★ v26 로컬 검사 (?mock=1) — 2번 탭 💬 카톡 인라인·후보 칩·저장 칩·Esc 복구·entries/regulars/addrdb 동시 저장·미니 달력 390/320 — 55개
+tests/test_v26_ui.py   ★ v26 로컬 검사 (?mock=1) — 2번 탭 💬 카톡 인라인·후보 칩·저장 칩·Esc 복구·entries/regulars/addrdb 동시 저장·운영 failReason 형식·미니 달력 390/320 — 61개
 tests/test_v26_cloud_sync.py ★ v26 실제 Firestore 검사 (shops/seori-test26 두 폰 A·B — 후보 칩·저장 실시간 동기화·AI 재발송) — 30개
 tests/test_v26_live_readonly.py ★ v26 배포 주소 읽기 전용 검사 (md5 · v26 마커 · 운영 데이터 불변 · 390/320 스크린샷)
 tests/test_v25_cs_board.py ★ v25 로컬 검사 (?mock=1 · seori.cs.mock.v1) — CS 확인 보드 390/320 · 보류/삭제/해결/되돌리기/전체 삭제 · 아줌마 전달용 · 확대 모달 · v24 회귀 — 57개

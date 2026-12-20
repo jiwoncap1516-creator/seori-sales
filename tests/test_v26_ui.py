@@ -426,8 +426,9 @@ def checks_static():
     ok("A9 v24·v23 마커 보존 (원클릭전송 650ms · ⬇️ 사진만 · 콜라주 UI 0 · AI_COL = 'ai_send_queue')",
        "setTimeout(step, 650)" in src and 'data-act="photo-download"' in src and 'data-act="oneclick-send"' in src
        and "+ collageBtnHtml(g, n)" not in src and "var AI_COL = 'ai_send_queue';" in src)
-    ok("A10 failReason fallback 파서 — 괄호 안 후보 분리(쉼표·등) 코드 존재",
-       "rq.failReason || '').match(/\\(([^)]*)\\)/)" in src and "replace(/\\s*등\\s*$/, '')" in src)
+    ok("A10 failReason fallback 파서 — '후보 … 방(' 문장만 · '·' 구분 · 중첩 괄호 · '등' 제거 · CSS 긴 발송못함 배지 줄바꿈",
+       "fr.match(/후보[^()]*방\\s*\\(/)" in src and "fr.lastIndexOf(')')" in src and "split(/[·,、\\/]/)" in src
+       and "replace(/\\s*등\\s*$/, '')" in src and ".v23aistat.fail{white-space:normal;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;}" in src)
 
 
 def run_ui_390(browser):
@@ -829,6 +830,75 @@ def run_320(browser):
         ctx.close()
 
 
+def prod_seed_js(now_ms: int) -> str:
+    """운영 12/19 ai_send_queue failed 문서의 실제 failReason 형식 재현 (cand[] 없음)."""
+    def pk(eid):
+        return f"{TODAY}|g:{eid}"
+    rows = [
+        ("kp10", 10, "스텔라", "동명이인 후보 2개 방(김승희콩타작 스텔라·박명옥스텔라) — 카톡 닉네임 없어 확정 불가"),
+        ("kp20", 20, "가을", "후보 2개 방(이가을(이가을)·가을향기) — 이가을과 구분 불가"),
+        ("kp30", 30, "아리산", "첨부 사진 1장이 서버(photo_items)에 없어 미발송 — 사진 다시 첨부 후 재요청"),
+        ("kp40", 40, "하늘", "동명이인 후보 여러 방(율사랑❤️김하늘 등) — 확정 불가"),
+    ]
+    entries = [{"id": eid, "no": no, "tiktok": tk, "kakao": "", "price": 10000, "date": TODAY} for eid, no, tk, _ in rows]
+    aiq = [{"key": pk(eid), "date": TODAY, "name": tk, "tiktok": tk, "kakao": "", "status": "failed",
+            "failReason": fr, "requestedAt": now_ms - 900000, "failedAt": now_ms - 800000, "updatedAt": now_ms - 800000}
+           for eid, _, tk, fr in rows]
+    data = {"pin": PIN_HASH, "today": TODAY, "entries": entries, "aiq": aiq}
+    return r"""
+(function(){
+  try { if (sessionStorage.getItem('__v26_prod_seeded')) return; sessionStorage.setItem('__v26_prod_seeded', '1'); } catch (e) {}
+  try { localStorage.clear(); } catch (e) {}
+  var S = __SEED__;
+  localStorage.setItem('seori.pin.v1', S.pin);
+  localStorage.setItem('seori.pinok.v1', S.pin);
+  S.entries.forEach(function(e){
+    localStorage.setItem('seori.entry.v1.' + e.id, JSON.stringify({
+      id: e.id, no: e.no, date: e.date, tiktok: e.tiktok, kakao: '', price: e.price,
+      ts: e.date + 'T10:00:00', updatedAt: e.no
+    }));
+  });
+  localStorage.setItem('seori.aiq.mock.v1', JSON.stringify(S.aiq));
+  localStorage.setItem('seori.dayclose.v1.recs', '[]');
+})();
+""".replace("__SEED__", json.dumps(data, ensure_ascii=False))
+
+
+def run_prod_fallback(browser):
+    """운영 실데이터 failReason 형식(12/19 ai_send_queue failed 12건) 그대로 — fallback 파싱 · 긴 배지 줄바꿈."""
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
+                              locale="ko-KR", timezone_id="Asia/Seoul", service_workers="block")
+    ctx.add_init_script(prod_seed_js(int(datetime.datetime.now(KST).timestamp() * 1000)))
+    page = ctx.new_page()
+    errs = []
+    page.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+    page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
+    try:
+        open_tab2(page, wait_cards=4)
+        d = page.evaluate(MEASURE_JS)
+        cm = card_map(d)
+        ok("E1 운영 failReason '후보 2개 방(A·B)' → '·' 로 나눠 후보 칩 2개 [김승희콩타작 스텔라, 박명옥스텔라]",
+           [c["text"] for c in cm["스텔라"]["cands"]] == ["김승희콩타작 스텔라", "박명옥스텔라"], cm["스텔라"]["cands"])
+        ok("E2 운영 failReason '후보 2개 방(이가을(이가을)·가을향기)' 중첩 괄호 → 후보 칩 2개 [이가을(이가을), 가을향기]",
+           [c["text"] for c in cm["가을"]["cands"]] == ["이가을(이가을)", "가을향기"], cm["가을"]["cands"])
+        ok("E3 운영 failReason '첨부 사진 1장이 서버(photo_items)에 없어…' → 후보 칩 0개 (괄호를 후보로 오해 안 함)",
+           len(cm["아리산"]["cands"]) == 0, cm["아리산"]["cands"])
+        ok("E4 운영 failReason '동명이인 후보 여러 방(율사랑❤️김하늘 등)' → '등' 떼고 후보 칩 1개 [율사랑❤️김하늘]",
+           [c["text"] for c in cm["하늘"]["cands"]] == ["율사랑❤️김하늘"], cm["하늘"]["cands"])
+        badge_wrap = page.evaluate("""() => [...document.querySelectorAll('#stmtList .v23aistat')].map(b => {
+            const card = b.closest('.stmt').getBoundingClientRect(), r = b.getBoundingClientRect();
+            return { text: b.textContent.trim().slice(0, 30), inCard: r.right <= card.right + 0.5 && r.left >= card.left - 0.5,
+                     fits: b.scrollWidth <= b.clientWidth + 1, right: Math.round(r.right) }; })""")
+        ok("E5 긴 ⚠️ 발송못함 배지 — 390px 에서도 카드 안 · 줄바꿈으로 잘림 0 · 화면 가로 넘침 0 · 카드 밖 넘침 0",
+           all(x["inCard"] and x["fits"] for x in badge_wrap) and not d["overflow"] and not d["clipped"] and not d["docOverflowX"]
+           and all(not c["out"] for c in d["cards"]), (badge_wrap, d["overflow"], d["clipped"]))
+        page.screenshot(path=os.path.join(PREVIEW, "v26_390_prod_fallback.png"), full_page=True)
+        ok("E6 운영 failReason 형식 콘솔 오류 0", not errs, errs[:4])
+    finally:
+        ctx.close()
+
+
+
 def main():
     srv = serve()
     try:
@@ -838,6 +908,7 @@ def main():
             try:
                 run_ui_390(browser)
                 run_calendar(browser)
+                run_prod_fallback(browser)
                 run_320(browser)
             finally:
                 browser.close()

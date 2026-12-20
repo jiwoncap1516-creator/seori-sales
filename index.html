@@ -2600,7 +2600,11 @@
   .kkcal-t span{font-size:17px;font-weight:900;color:var(--ink);letter-spacing:-.02em;line-height:1.2;white-space:nowrap;}
   .kkcal-bar .kkcal-toggle{height:42px;padding:0 10px;border-radius:12px;font-size:14px;}
 
-  /* 좁은 폰(≤340)에서는 발송못함 배지도 줄바꿈 허용 (v25: 한 줄 고정이라 긴 사유가 카드 밖으로 넘침) */
+  /* ⚠️ 발송못함 배지 — 긴 사유(failReason)도 카드 밖으로 넘치지 않게 모든 폭에서 줄바꿈 허용
+     (v25: 한 줄 고정 white-space:nowrap 이라 운영 12/19 정산서 390px 에서도 배지가 카드 밖으로 넘쳤다
+      · 짧은 배지(✅ 발송완료 · ⏳ 요청됨)는 그대로 한 줄로 보인다) */
+  .v23aistat{max-width:100%;}
+  .v23aistat.fail{white-space:normal;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;}
   @media (max-width:340px){
     .v23aistat{white-space:normal;line-height:1.3;word-break:keep-all;max-width:100%;}
     .kkcal-now{font-size:14px;}
@@ -12095,10 +12099,16 @@
     arr.forEach(function(c){ c = String(c == null ? '' : c).trim(); if (c && out.indexOf(c) === -1) out.push(c); });
     if (!out.length){
       /* cand[] 가 없는 예전 문서 — failReason 괄호 안 후보 fallback 파싱
-         예) "동명이인 후보 2개 방(김승희콩타작 스텔라 등)" → ["김승희콩타작 스텔라"] */
-      var m = String(rq.failReason || '').match(/\(([^)]*)\)/);
-      if (m){
-        String(m[1]).split(/[,、\/]/).forEach(function(s){
+         예) "동명이인 후보 2개 방(김승희콩타작 스텔라·박명옥스텔라) — 카톡 닉네임 없어 확정 불가"
+             "후보 2개 방(이가을(이가을)·가을향기) — 이가을과 구분 불가"
+             "동명이인 후보 여러 방(율사랑❤️김하늘 등) — 확정 불가"
+         · '후보 … 방(' 이 있는 문장만 (사진 누락 "(photo_items)" 같은 사유 괄호는 후보가 아니다)
+         · 방 이름에 괄호가 또 있을 수 있어(이가을(이가을)) 첫 '(' ~ 마지막 ')' 까지를 괄호 안으로 본다
+         · 후보 이름 구분은 '·' · ',' · '、' · '/' — 끝에 붙은 '등' 은 뗀다 */
+      var fr = String(rq.failReason || '').split(/\s+—\s+/)[0];
+      var a = fr.match(/후보[^()]*방\s*\(/) ? fr.indexOf('(') : -1, b = fr.lastIndexOf(')');
+      if (a >= 0 && b > a){
+        fr.slice(a + 1, b).split(/[·,、\/]/).forEach(function(s){
           s = String(s || '').trim().replace(/\s*등\s*$/, '').trim();
           if (s && out.indexOf(s) === -1) out.push(s);
         });
