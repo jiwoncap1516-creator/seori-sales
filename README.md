@@ -15,6 +15,43 @@
 | 👥 고객분류표 | **정산 대상 날짜(2번 탭 날짜 · 기본 오늘)의 정산서 손님만** · 총 구매·총 금액·**산 상품 번호**(`#3 (10,000)`)·주소 요약, 틱톡·카톡·전화번호 검색 |
 | 📊 매출 | 하단 탭바 맨 오른쪽 **아주 작은 네 번째 탭** (v15) — 맨 위 **오늘 매출 sticky 고정** → **큰 달력(월~일 · `◀ ▶` 전달/다음달)** → 날짜 1번 클릭 = 그 날 상세(입력 내역 시간별 표 + 저장 내역 마감별 회차 · `전체 선택` · `선택 삭제` · `🗑️` · `↩️ 복구`) · 다른 날 1번 더 = 기간 매출(`✕ 기간 해제`) → **주별(월~일 1~5주차) · 월 매출** |
 
+## v27 에서 바뀐 것 (2026-12-20) — 🔄 서버 재연결·새로고침 알약 + 끊김 배너 (자동 재구독 · getDocsFromServer 재반영)
+
+승인된 시안(`work/_reconnect_btn_preview/README.md` · `preview_seori_reconnect_390.png` · `_check_seori_offline_390.png` · `_check_seori_reconnecting_390.png`) 그대로 구현. **v26 💬 카톡 인라인·후보 칩·📅 미니 달력, v25 CS 확인 보드, v24 원클릭전송 이하 기능은 그대로.**
+
+### ① 헤더 알약 `[🔄 ● 실시간]` / `[🔄 ● 끊김]` / `[🔄 ● 연결 중…]` + 끊김 배너
+- 헤더 날짜(`12월 20일 일요일`) 바로 오른쪽 `#btnNet` 알약(높이 25px · 글자 12px · 투명 히트박스 38px) — 매출 버튼(`오늘 ▾`) 왼쪽에 나란히(같은 줄 · 헤더 안).
+  · **정상**: 연초록(`--green-soft`) 배경 · 초록 점(`#1E9A63`) · `실시간`
+  · **끊김**(`body.net-off`): 노란(`--gold-soft`) 배경 · 노란 점(`--gold`) · 글자 `--gold-d` · `끊김` → 헤더 바로 아래 전체 폭 노란 배너 `#netBar` **`⚠️ 끊김 → 🔄 누르면 바로 복구`** (radius 14 · 높이 40px · 글자 14.5px)
+  · **연결 중**(`body.net-busy` + `aria-busy="true"`): 노란 알약 · 🔄 아이콘 회전(`@keyframes netspin` 0.8s) · `연결 중…` + 배너 `🔄 서버에서 다시 불러오는 중…`
+- 배너는 끊김/연결 중일 때만 보이고(평소 `hidden`) 배너를 눌러도 재연결. 옛 상단 고정 `#offBar` 는 CSS로 숨기고(기존 `#offBar.hidden` 상태 표시는 그대로 두어 클라우드 연결 판정 호환) 이 배너가 대신한다.
+- 320px: 알약 23px·11px · 날짜 11.5px · 배너 13px — 넘침·잘림 0.
+
+### ② 끊김 판정 (`netState` · `netPaint`)
+- `navigator.onLine === false`(offline 이벤트) → 즉시 **끊김**
+- 클라우드 오류 `CL.err` (`warnOnce` — 구독 오류 · 쓰기 실패 · 부팅 실패) 또는 미연결(`!CL.on`) → **끊김**
+- 알약 탭 재연결 중(`CL.netBusy`) → **연결 중…**, 첫 부팅 중에는 배너 없이 알약만 `연결 중…`
+- 비캐시 서버 스냅샷 도착 · 쓰기 성공(`netAlive`) · 온라인 복귀 → **실시간**
+- ※ 시안 C의 '마지막 스냅샷 60초 초과'는 **화면이 다시 보일 때 자동 재구독하는 기준**(`NET_MS = 60000`)으로 쓴다 — 아무 변경 없이 60초 지났다고 노랗게 바뀌지 않는다(오탐 방지).
+
+### ③ 돌아오면 자동 재구독 — `visibilitychange`(visible) · `pageshow` (`netAutoReconnect`)
+- 마지막 서버 스냅샷에서 60초 지났거나(`stale`) 구독 오류·미연결(`broken`)이면 **조용히**(토스트 없음 · 화면·스크롤·입력값 유지): `CL.unsubs` 정리(`netTeardown`) → `startRealtime()` + `flushPending()` + 서비스 워커 `getRegistration().then(r=>r.update())`.
+- 클라우드가 아직 안 붙었으면 `bootCloud()` 1회 재시도(중복 부팅 방지 `CL.booting`).
+- `online` 이벤트: 연결돼 있으면 구독을 새로 붙이고(오류 해제) 밀린 저장을 올린다. `offline`: 즉시 끊김.
+
+### ④ 알약·배너 탭 — 서버 재연결 · 새로고침 (`netReconnect`)
+1. 로컬 우선 데이터는 **건드리지 않는다** — `seori.entry/regular/addrdb/pending/tomb`, 입력 중 칸(`inpNo/inpTikTok/inpKakao/inpPrice` · 2번 탭 `.kk26-in`), 사진(IndexedDB · `photo_items`), `seori.ui_state.v1`.
+2. `caches.keys()`에서 **`seori-sales-` 캐시만** 삭제(`caches.delete`) + `registration.update()`. (다른 캐시 · 사진 · Firestore 데이터는 그대로)
+3. `getDocsFromServer` 로 `entries · regulars · addrdb · hiddenCards · archives · photo_items · ai_send_queue · cs_items` 를 직접 읽어 기존 병합 규칙(`applyRemote` · `applyPhotoRemote` · `aiApplyItems` · `csApplyRaw` — v11 entries 가드·tomb·pending 그대로)으로 반영 → 새 구독(`startRealtime`) · `flushPending()` · `renderAll()` (+ 현재 탭 · 스크롤 · 입력 중 칸 값/포커스 복원 `netCaptureInput/netRestoreInput`).
+4. 성공 → 배너 숨김 · `실시간` · `aria-busy` 해제. 실패(429·오프라인) → `끊김` 유지 + 토스트 `⚠️ 서버가 아직 바쁘거나 인터넷이 끊겼어요 · 잠시 뒤 다시 눌러 주세요`. `?mock=1` 에서는 `🧪 검사 모드예요 · 서버에는 연결하지 않아요`.
+
+### ⑤ 버전 · 파일 · 검증
+- `sw.js` 캐시 **`seori-sales-v27`** · `index.html` `data-ver="v27"` / `<meta name="app-version" content="v27">` / `서리놀이터 정산서 v27` · v14 아이콘 `?v=14` ASSETS 그대로.
+- `tests/test_v27_ui.py` **28/28** — `?mock=1` 390×844·320×568: 정적 마커(v27 · 미리보기 전용 없음 · v26/v25/v24 보존) · 실시간 알약(헤더 안·날짜 오른쪽·매출 버튼 왼쪽·같은 줄 · 25px·12px·`#E3F1E7`·점 `#1E9A63`·회전 없음) · 배너 숨김 · `?mock=1` 알약 탭 토스트 · 오프라인 → 끊김 알약(`#FCF1D8`·점 `#B47A12`·글자 `#7A5408`) + 배너(헤더 바로 아래 · 높이 40 · 14.5px · 노란 그라디언트) · 오프라인 알약 탭 → 실패 토스트 + 끊김 유지 · 온라인 복귀 → 실시간 · 320(23px·11px·배너 13px) · 넘침/잘림 0 · v26 2번 탭 카드·카톡 칸·📅 달력 스모크 · pageshow 경로 · 콘솔 오류 0. 스크린샷 `_test/v27/`.
+- `tests/test_v27_cloud_sync.py` **41/41** — 실제 Firestore **`shops/seori-test27`** 두 폰 A·B(임시 복사본만 `NET_MS 1500` + 내부 상태 훅): 시드(entries 3 · regulars · addrdb · photo_items · ai_send_queue · cs_items · config/auth) → A·B 실시간 연결(알약 실시간) → 카드 3장 · 사진 📷 → A 판매(소라) → B 실시간 → **B 오프라인**(끊김 알약 + 배너) 오프라인 판매(pending) · REST e5(은지) · 복귀 → 은지 수신 + 오프라인손님 업로드 → A 수신 → **죽은 구독 상태**(B 구독 0개) 에서 REST e6(보리) → B 알약 탭 → `[🔄 ● 연결 중…]`(aria-busy · 회전 · 배너) 스크린샷 → 성공 → 보리 반영 · 구독 15개 복구 · 실시간 → e7 실시간 수신 → **입력 중 칸·포커스·스크롤 420 유지 · 로컬 entries/pending/tomb 그대로** → **오프라인 알약 탭 실패 토스트** → 온라인 복귀 → **visibilitychange · pageshow 자동 재구독**(구독 0개 + 1.7초 + REST e8/e9 → 반영 · 토스트 없음) → **CL.err 오류 상태 → 끊김 배너 → 돌아오면 자동 복구** → **부팅 실패(서버 막힘 첫 로드) → 끊김 배너 → 풀고 돌아오면 bootCloud 재시도로 실시간 · 카드 로드** → **서비스 워커 캐시**(`seori-sales-v26` 삭제 · `other-app-cache` 유지 · sw.active) → 운영 `shops/seori` 요청 0 · 끝나면 `shops/seori-test27` 비움. 스크린샷 `_test/v27_cloud/`.
+- `tests/test_v27_live_readonly.py` — 배포 주소(`?v=27`) 읽기 전용: 라이브 `index.html`·`sw.js` md5 일치 · 캐시 `seori-sales-v27` · v27/v26/v25/v24 마커 · 검사용 훅 없음 · 비밀번호 1515로 열어 보기만(운영 `shops/seori` 쓰기 요청 0 · 앞뒤 스냅샷 추가/삭제 0 · `cs_items` 변경 0) · **390 운영**: 알약 실시간 → 오프라인 끊김 배너 → 온라인 복귀 → 알약 탭(지연으로 연결 중… 포착) → 실시간 복귀(카드 수 그대로) · **320 운영**: 실시간 · 끊김 배너 넘침/잘림 0 · 콘솔 오류 0. 스크린샷 `_test/v27_live/live_v27_390_prod_live.png` · `live_v27_390_prod_offline.png` · `live_v27_390_prod_reconnecting.png` · `live_v27_390_prod_after_reconnect.png` · `live_v27_320_prod_live.png` · `live_v27_320_prod_offline.png`.
+- 회귀: `test_v26_ui.py` **61/61** · `test_v26_cloud_sync.py` **30/30** · `test_v25_cs_board.py` **57/57** · `test_v25_cloud_sync.py` **45/45** · `test_v24_photo_save_state.py` **49/49** · `test_v23_ui.py` **81/81** · `test_v22_biz_send.py` **34/34** · `test_v21_persist_state.py` **60/60** · `test_v20_searchbar.py` **50/50** · `test_v19_photo_persist.py` **61/61** · `test_v18.py` **89/89** (정적 버전 표기만 v27 로 갱신, 기능 회귀 0).
+
 ## v26 에서 바뀐 것 (2026-12-20) — 💬 2번 탭 카톡 닉네임 인라인 기록 · 동명이인 후보 칩 → 🔄 AI 재발송 · 📅 1·2번 탭 미니 달력
 
 승인된 시안(`work/_seori_v26_kakao_input_preview/`) 그대로 구현. **v25 CS 확인 보드 · v24 원클릭전송 · v23 이하 기능은 그대로.**
@@ -622,8 +659,11 @@ python3 tools/push_cs_items.py --manifest ... --shop seori --dry-run
 ```
 index.html              앱 전체 (화면 + 저장 + 실시간 동기화)
 manifest.webmanifest    홈 화면 설치 정보
-sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v26`
+sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v27`
 tools/push_cs_items.py  ★ v25 — 미답변 CS 캡처를 `shops/{shop}/cs_items` 로 올리기 (아침 8시 스케줄·피클용 · JPEG 780px q72 dataURL · updateMask PATCH)
+tests/test_v27_ui.py   ★ v27 로컬 검사 (?mock=1) — 🔄 알약(실시간/끊김)·끊김 배너·오프라인/온라인·알약 탭 토스트 390/320 · v26 스모크 — 28개
+tests/test_v27_cloud_sync.py ★ v27 실제 Firestore 검사 (shops/seori-test27 두 폰 A·B — 오프라인 복귀·죽은 구독 뒤 알약 탭 재연결·visibilitychange/pageshow 자동 재구독·부팅 실패 복구·SW 캐시) — 41개
+tests/test_v27_live_readonly.py ★ v27 배포 주소 읽기 전용 검사 (md5 · v27 마커 · 운영 데이터 불변 · 390/320 실시간·끊김·연결 중 스크린샷)
 tests/test_v26_ui.py   ★ v26 로컬 검사 (?mock=1) — 2번 탭 💬 카톡 인라인·후보 칩·저장 칩·Esc 복구·entries/regulars/addrdb 동시 저장·운영 failReason 형식·미니 달력 390/320 — 61개
 tests/test_v26_cloud_sync.py ★ v26 실제 Firestore 검사 (shops/seori-test26 두 폰 A·B — 후보 칩·저장 실시간 동기화·AI 재발송) — 30개
 tests/test_v26_live_readonly.py ★ v26 배포 주소 읽기 전용 검사 (md5 · v26 마커 · 운영 데이터 불변 · 390/320 스크린샷)

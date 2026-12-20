@@ -396,11 +396,11 @@ def card_map(d):
 def checks_static():
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
-    ok("A1 v26 표기 — data-ver=\"v26\" · app-version v26 · 주석 '서리놀이터 정산서 v26'",
-       'data-ver="v26"' in src and '<meta name="app-version" content="v26">' in src and "서리놀이터 정산서 v26" in src)
-    ok("A2 sw.js 캐시 seori-sales-v26 · 옛 캐시(v25~v14) 없음 · v14 아이콘 ASSETS 유지",
-       "const CACHE = 'seori-sales-v26';" in sw
-       and all(f"seori-sales-v{n}" not in sw for n in range(14, 26))
+    ok("A1 v27 표기 — data-ver=\"v27\" · app-version v27 · 주석 '서리놀이터 정산서 v27'",
+       'data-ver="v27"' in src and '<meta name="app-version" content="v27">' in src and "서리놀이터 정산서 v27" in src)
+    ok("A2 sw.js 캐시 seori-sales-v27 · 옛 캐시(v25~v14) 없음 · v14 아이콘 ASSETS 유지",
+       "const CACHE = 'seori-sales-v27';" in sw
+       and all(f"seori-sales-v{n}" not in sw for n in range(14, 27))
        and all((f"'./{f}?v=14'") in sw for f in ["manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "icon-180.png"]),
        sw[:200])
     ok("A3 v26 CSS 마커 — .kk26 · .kk26-cands · .kk26-ready · @keyframes kk26glow · .kkcal · @media ≤340 .v23aistat 줄바꿈",

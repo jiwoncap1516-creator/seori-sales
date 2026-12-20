@@ -279,9 +279,9 @@ def main():
             # ── A. 정적 마커 ──────────────────────────────────────────────
             src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
             swsrc = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
-            ok("A1 v26 마커 — data-ver=\"v26\" · app-version v26 · sw 캐시 seori-sales-v26 (v25 없음)",
-               'data-ver="v26"' in src and 'name="app-version" content="v26"' in src
-               and "const CACHE = 'seori-sales-v26';" in swsrc and "seori-sales-v25" not in swsrc, "marker")
+            ok("A1 v27 마커 — data-ver=\"v27\" · app-version v27 · sw 캐시 seori-sales-v27 (v26·v25 없음)",
+               'data-ver="v27"' in src and 'name="app-version" content="v27"' in src
+               and "const CACHE = 'seori-sales-v27';" in swsrc and "seori-sales-v26" not in swsrc and "seori-sales-v25" not in swsrc, "marker")
             ok("A2 CS 확인 보드 마커 — #csBoard · csbTitle 서리놀이터 CS 확인 · 전체 삭제 · 아줌마 전달용 · 확인 모달 · cs_items",
                all(x in src for x in ['id="csBoard"', 'id="csbTitle">서리놀이터 CS 확인', 'id="csbDelAll">🗑️ 전체 삭제',
                                       'id="csbShare">📤 아줌마 전달용', 'id="csbDelConfirm"', 'id="csbDelAllConfirm"',

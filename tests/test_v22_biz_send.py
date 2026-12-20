@@ -265,8 +265,8 @@ def main():
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
 
     # ── A. 정적 ───────────────────────────────────────────────
-    ok("정적 — index.html v26 표기 (data-ver · meta app-version) — v22 기능은 그대로",
-       'data-ver="v26"' in src and '<meta name="app-version" content="v26">' in src and "서리놀이터 정산서 v26" in src)
+    ok("정적 — index.html v27 표기 (data-ver · meta app-version) — v22 기능은 그대로",
+       'data-ver="v27"' in src and '<meta name="app-version" content="v27">' in src and "서리놀이터 정산서 v27" in src)
     ok("정적 — ⚡ 원클릭전송 · 🤖 AI대행발송 버튼 마커",
        all(x in src for x in ['data-act="oneclick-send"', "⚡ 원클릭전송", 'data-act="ai-send"', "🤖 AI대행발송",
                               "⏳ AI대행 요청됨", "✅ AI대행 발송완료"]))
@@ -287,8 +287,8 @@ def main():
     ok("정적 — 기존 copy-stmt / share-stmt 핸들러 · shareStatement 호환 유지 (UI 버튼만 교체)",
        "if (act === 'copy-stmt')" in src and "if (act === 'share-stmt')" in src and "function shareStatement(g)" in src
        and '.sendrow .btn.copy{' not in src and '.sendrow .btn.share{' not in src)
-    ok("정적 — sw.js 캐시 seori-sales-v26 · 옛 캐시 없음 · v14 아이콘 ASSETS 유지",
-       "const CACHE = 'seori-sales-v26';" in sw and all(f"seori-sales-v{n}" not in sw for n in (25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14))
+    ok("정적 — sw.js 캐시 seori-sales-v27 · 옛 캐시 없음 · v14 아이콘 ASSETS 유지",
+       "const CACHE = 'seori-sales-v27';" in sw and all(f"seori-sales-v{n}" not in sw for n in (26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14))
        and all(f"'./{f}?v=14'" in sw for f in ["manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "icon-180.png"]))
 
     srv = serve()
