@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- 서리놀이터 정산서 v25 (2026-12-20) — 🗂️ CS 확인 보드(한 명씩 크게 보기 · shops/seori/cs_items 실시간 · 해결/보류/삭제 모든 폰 동기화 · 아줌마 전달용) + v24 원클릭전송·⬇️ 사진만 다운로드·2번 탭 3칸·콜라주 UI 제거·화면 상태 유지 그대로 -->
-<html lang="ko" data-wide data-ver="v25">
+<!-- 서리놀이터 정산서 v26 (2026-12-20) — 💬 2번 탭 카드 카톡 닉네임 인라인 기록(저장 칩·Esc 복구·주소록 동시 반영) · 동명이인 후보 방 칩(ai_send_queue cand[] · failReason fallback) → 🔄 AI 재발송 강조 · 📅 1·2번 탭 미니 달력(매출 건수·날짜 이동 · 기본 접힘) + v25 CS 확인 보드·v24 원클릭전송 그대로 -->
+<html lang="ko" data-wide data-ver="v26">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="v25">
+<meta name="app-version" content="v26">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#1C6B4C">
@@ -2489,6 +2489,123 @@
     .csb-emptybox b{font-size:17px;}
   }
 
+  /* ══════════════════════════════════════════════════════════════════════
+     💬 v26 (2026-12-20) — 2번 탭 카드 💬 카톡 닉네임 인라인 기록
+     · 기존 카드 디자인(크림/초록/골드 · ⚡ 원클릭전송 | ⬇️ | 🔄 AI 재발송 ·
+       ⚠️ 발송못함)은 그대로 두고, [틱톡 ○○] 옆에 노란 [💬 카톡 …] 입력칸만 더한다
+     · 동명이인 후보(발송못함 + cand 목록)가 있으면 바로 아래 줄에 후보 방 칩 (wrap)
+     ══════════════════════════════════════════════════════════════════════ */
+  .who{align-items:center;}
+
+  /* ① 인라인 입력칸 — [틱톡 ○○] 오른쪽 옆 · 남는 폭을 채운다(모자라면 다음 줄로 자연 줄바꿈)
+     빈칸: 점선 노란 알약(✓ 숨김) / 입력 중(:focus-within): 흰 바탕·실선 + 초록 ✓ */
+  .who .kk26{flex:1 1 200px;}
+  .kk26{display:inline-flex;align-items:center;gap:3px;min-width:0;max-width:100%;height:34px;
+    padding:0 4px 0 6px;border-radius:999px;background:#FFF6D2;border:2px dashed #D9A43A;color:var(--gold-d);}
+  .kk26-tag{flex:0 0 auto;font-size:11.5px;font-weight:900;letter-spacing:-.02em;line-height:1;white-space:nowrap;opacity:.9;}
+  .kk26-in{flex:1 1 auto;min-width:0;width:0;height:26px;padding:0 1px;border:0;background:transparent;
+    font-size:14.5px;font-weight:800;letter-spacing:-.02em;line-height:1;color:var(--gold-d);}
+  .kk26-in::placeholder{font-size:12px;color:rgba(122,84,8,.62);font-weight:800;opacity:1;letter-spacing:-.03em;}
+  .kk26-in:focus{outline:0;}
+  .kk26:focus-within{background:#fff;border-style:solid;border-color:var(--gold);box-shadow:0 0 0 3px rgba(180,122,18,.22);}
+  .kk26-ok{flex:0 0 auto;height:26px;min-width:26px;padding:0 7px;border-radius:999px;background:var(--green);
+    border:1.5px solid var(--green-d);color:#fff;font-size:13px;font-weight:900;line-height:1;white-space:nowrap;
+    display:inline-flex;align-items:center;justify-content:center;}
+  .kk26-ok.off{display:none;}
+  .kk26-ok:active{transform:translateY(1px);}
+
+  /* ② 저장된 카톡 — 기존 노란 카톡 칩(.who-t.kak) 그대로 + 💬 · ✎(눌러서 고치기) · 📋 복사 */
+  .who-t.kak.kk26-saved{padding:0 3px 0 9px;gap:3px;height:32px;cursor:pointer;}
+  .kk26-saved .kcp{padding:0 6px;}
+  .kk26-emo{flex:0 0 auto;font-size:13px;line-height:1;}
+  .kk26-pen{flex:0 0 auto;height:24px;min-width:24px;padding:0 6px;border-radius:999px;border:1.5px solid rgba(122,84,8,.3);
+    background:#fff;color:var(--gold-d);font-size:12px;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;}
+
+  /* ③ 동명이인 후보 칩 — [틱톡] [💬 카톡] 바로 아래 줄 · 여러 개면 줄바꿈 */
+  .kk26-cands{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px;min-width:0;}
+  .kk26-cand-lab{flex:0 0 100%;font-size:12.5px;font-weight:900;color:var(--gold-d);letter-spacing:-.02em;line-height:1.3;}
+  .kk26-cand{display:inline-flex;align-items:center;gap:3px;min-height:34px;max-width:100%;padding:0 11px;border-radius:999px;
+    background:#FFF6D2;border:1.5px solid #D9A43A;color:var(--gold-d);font-size:14px;font-weight:900;letter-spacing:-.02em;
+    line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .kk26-cand:active{transform:translateY(1px);}
+  .kk26-cand.on{background:var(--green);border-color:var(--green-d);color:#fff;}
+
+  /* ④ 카톡 저장 완료 → 🔄 AI 재발송 버튼 강조 (골드 링 + 은은한 숨쉬기) */
+  .sendrow .btn.ai-send.retry.kk26-ready{
+    background:linear-gradient(180deg,#FFE9A8,#F7C948);border-color:#B4800E;color:#5A3C04;
+    box-shadow:0 0 0 4px rgba(247,201,72,.42), 0 10px 18px -10px rgba(146,100,8,.7);
+    animation:kk26glow 1.4s ease-in-out infinite;
+  }
+  @keyframes kk26glow{
+    0%,100%{box-shadow:0 0 0 4px rgba(247,201,72,.42), 0 10px 18px -10px rgba(146,100,8,.7);}
+    50%{box-shadow:0 0 0 8px rgba(247,201,72,.16), 0 10px 18px -10px rgba(146,100,8,.7);}
+  }
+  @media (prefers-reduced-motion:reduce){ .sendrow .btn.ai-send.retry.kk26-ready{animation:none;} }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     📅 v26 ② — 작은 달력 (📅 미니 달력 토글) : 2번 탭 날짜 옆 · 1번 탭 상단
+     · 매출이 있는 날은 건수를 작게 표시(saleDayStat 기준 — 매출 탭 큰 달력과 같은 숫자)
+     · 날짜를 한 번 톡 누르면 그날 정산서로 바로 이동
+     ══════════════════════════════════════════════════════════════════════ */
+  .kkcal-toggle{
+    flex:0 0 auto;height:52px;padding:0 12px;border-radius:14px;border:2px solid rgba(180,122,18,.55);
+    background:linear-gradient(180deg,#FFF9E6,#FCF1D8);color:var(--gold-d);
+    font-size:15px;font-weight:900;letter-spacing:-.03em;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:3px;
+  }
+  .kkcal-toggle:active{transform:translateY(1px);}
+  .kkcal-toggle[aria-expanded="true"]{background:#FFE9A8;border-color:var(--gold);}
+  .kkcal-toggle .kkcal-caret{font-size:11px;line-height:1;display:inline-block;transition:transform .15s;}
+  .kkcal-toggle[aria-expanded="true"] .kkcal-caret{transform:rotate(180deg);}
+
+  .kkcal-head{display:flex;align-items:center;gap:6px;min-width:0;}
+  .kkcal-head > label{flex:0 0 auto;font-size:15px;font-weight:900;color:var(--sub);margin-left:2px;}
+  .kkcal-now{flex:1 1 auto;min-width:0;font-size:15.5px;font-weight:900;color:var(--green-d);letter-spacing:-.02em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .kkcal-head .kkcal-toggle{height:40px;padding:0 10px;border-radius:12px;font-size:14px;}
+
+  .kkcal{margin-top:8px;padding:7px 7px 6px;border-radius:14px;border:2px solid var(--line);background:#FFFDF6;}
+  .kkcal-top{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+  .kkcal-title{font-size:15.5px;font-weight:900;letter-spacing:-.02em;color:var(--ink);}
+  .kkcal-nav{width:38px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:#F6EFDD;
+    font-size:13px;font-weight:900;color:var(--ink);display:grid;place-items:center;}
+  .kkcal-nav:active{transform:translateY(1px);}
+  .kkcal-wd{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:5px;}
+  .kkcal-wd span{text-align:center;font-size:11px;font-weight:800;color:var(--sub);padding:1px 0;}
+  .kkcal-wd .sun{color:var(--coral);}
+  .kkcal-wd .sat{color:#1F56A8;}
+  .kkcal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:2px;}
+  .kcell{position:relative;border:0;background:transparent;border-radius:10px;min-height:44px;padding:2px 1px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;}
+  .kcell.blank{pointer-events:none;}
+  .kcell .kdn{font-size:15px;font-weight:800;line-height:18px;color:var(--ink);padding:0 4px;}
+  .kcell.sun .kdn{color:var(--coral);}
+  .kcell.sat .kdn{color:#1F56A8;}
+  .kcell .kda{font-size:10.5px;font-weight:900;line-height:12px;color:var(--green-d);letter-spacing:-.04em;
+    white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .kcell .kda.off{visibility:hidden;}
+  .kcell.today .kdn{background:var(--green-soft);color:var(--green-d);border-radius:7px;}
+  .kcell.sel{background:var(--green);}
+  .kcell.sel .kdn,.kcell.sel .kda{color:#fff;}
+  .kcell.sel.today .kdn{background:rgba(255,255,255,.22);color:#fff;}
+  .kcell:active{transform:translateY(1px);}
+  .kkcal-foot{margin-top:3px;text-align:center;font-size:11.5px;font-weight:800;color:var(--sub);letter-spacing:-.02em;}
+
+  /* 1번 탭 상단 — 오늘 판매 입력 날짜 바 */
+  .kkcal-bar{margin-top:12px;padding:8px 9px 8px 12px;border-radius:16px;border:2px solid rgba(28,107,76,.32);
+    background:linear-gradient(180deg,#FFFDF6,#F2F8F3);box-shadow:var(--shadow);display:flex;align-items:center;gap:8px;}
+  .kkcal-ic{flex:0 0 auto;font-size:20px;line-height:1;}
+  .kkcal-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;}
+  .kkcal-t b{font-size:12.5px;font-weight:900;color:var(--green-d);letter-spacing:-.01em;line-height:1.2;}
+  .kkcal-t span{font-size:17px;font-weight:900;color:var(--ink);letter-spacing:-.02em;line-height:1.2;white-space:nowrap;}
+  .kkcal-bar .kkcal-toggle{height:42px;padding:0 10px;border-radius:12px;font-size:14px;}
+
+  /* 좁은 폰(≤340)에서는 발송못함 배지도 줄바꿈 허용 (v25: 한 줄 고정이라 긴 사유가 카드 밖으로 넘침) */
+  @media (max-width:340px){
+    .v23aistat{white-space:normal;line-height:1.3;word-break:keep-all;max-width:100%;}
+    .kkcal-now{font-size:14px;}
+  }
+
 </style>
 </head>
 <body>
@@ -2536,6 +2653,12 @@
   <main>
     <!-- ════════ 탭 1 : 판매 입력 ════════ -->
     <section class="tab" id="tab-input" role="tabpanel" aria-label="판매 입력">
+      <div class="kkcal-bar" id="kkcalBar1">
+        <span class="kkcal-ic" aria-hidden="true">📅</span>
+        <span class="kkcal-t"><b>오늘 판매 입력</b><span id="kkcalToday1"></span></span>
+        <button type="button" class="kkcal-toggle" id="kkcalToggle1" aria-expanded="false" aria-controls="kkcal1">📅 달력 <span class="kkcal-caret" aria-hidden="true">▾</span></button>
+      </div>
+      <div class="kkcal kkcal-tab1" id="kkcal1" hidden></div>
       <div class="sec" id="secReg">
         <div class="sec-h">
           <h2><span class="step">1</span>단골</h2>
@@ -2671,11 +2794,16 @@
       </div>
 
       <div class="datebar">
-        <label for="stmtDate">날짜</label>
+        <div class="kkcal-head">
+          <label for="stmtDate">날짜</label>
+          <span class="kkcal-now" id="kkcalNow2"></span>
+          <button type="button" class="kkcal-toggle" id="kkcalToggle2" aria-expanded="false" aria-controls="kkcal2">📅 달력 <span class="kkcal-caret" aria-hidden="true">▾</span></button>
+        </div>
         <div class="date-row">
           <input type="date" id="stmtDate" class="datein">
           <button type="button" class="btn small" id="btnToday">오늘</button>
         </div>
+        <div class="kkcal" id="kkcal2" hidden></div>
       </div>
 
       <div class="sumcard">
@@ -6112,7 +6240,7 @@
       return '<div class="aiq fail" data-act="ai-box">'
         + '<div class="aiq-txt">'
           + '<span class="aiq-l1">⚠️ ' + esc(aiFmtTime(rq.failedAt || rq.updatedAt || rq.requestedAt)) + ' 발송못함 · ' + esc(rq.failReason || '대화방 없음') + '</span>'
-          + '<span class="aiq-l2">카톡 채널에 대화방이 없어요 · <b>🔄 AI 재발송</b>으로 다시 요청</span>'
+          + '<span class="aiq-l2">' + (kk26AiqL2(g) || '카톡 채널에 대화방이 없어요 · <b>🔄 AI 재발송</b>으로 다시 요청') + '</span>'
         + '</div>'
       + '</div>';
     }
@@ -6131,7 +6259,8 @@
     var st = rq ? String(rq.status || 'requested') : '';
     var aiBtn;
     if (st === 'failed'){
-      aiBtn = '<button type="button" class="btn ai-send retry" data-act="v23-ai-retry" title="AI대행발송 다시 요청 — 누르면 ⏳ 요청됨으로 바뀌어요">🔄 AI 재발송</button>';
+      var kkReady = !!(g && String(g.kakao || '').trim());   /* 💬 v26: 카톡이 저장돼 있으면 재발송 버튼 강조 */
+      aiBtn = '<button type="button" class="btn ai-send retry' + (kkReady ? ' kk26-ready' : '') + '" data-act="v23-ai-retry" title="AI대행발송 다시 요청 — 누르면 ⏳ 요청됨으로 바뀌어요">🔄 AI 재발송</button>';
     } else if (st === 'sent'){
       aiBtn = '<button type="button" class="btn ai-send done" data-act="ai-send" aria-pressed="true" title="AI대행 발송완료">✅ AI대행 발송완료</button>';
     } else if (rq){
@@ -6399,6 +6528,7 @@
     var total = allGroups.reduce(function(a, g){ return a + g.total; }, 0);
     var finalTotal = allGroups.reduce(function(a, g){ return a + depositOf(g.total); }, 0);
     $('#stmtDateLabel').textContent = prettyDatePeriod(date);
+    kkcalSync(date);                             /* 📅 v26 ②: 날짜 글자·펼친 미니 달력 동기화 */
     $('#stmtTotal').textContent = won(total);
     $('#stmtFinal').textContent = won(finalTotal);
     $('#stmtCount').textContent = list.length + '건';
@@ -6423,9 +6553,7 @@
       }).join('');
       var who = '';
       if (g.tiktok) who += '<span class="who-t tik"><span class="who-k">틱톡</span><b>' + esc(g.tiktok) + '</b></span>';
-      if (g.kakao) who += '<span class="who-t kak"><span class="who-k">카톡</span><b>' + esc(g.kakao) + '</b>'
-        + '<button type="button" class="kcp" data-act="copy-kakao" data-kakao="' + esc(g.kakao) + '"'
-        + ' aria-label="카톡 아이디 ' + esc(g.kakao) + ' 복사" title="카톡 아이디 복사">📋 복사</button></span>';
+      who += kk26FieldHtml(g);   /* 💬 v26: [틱톡 ○○] 옆 💬 카톡 닉네임 인라인 입력(저장되면 노란 칩 + ✎ · 📋 복사) */
       var fee = shipFeeOf(g.total);
       /* v23: 이름 옆 개별 체크박스 + 상태 배지 (✅ 발송완료 / ⚠️ 발송못함 · 사유 / ⏳ 요청됨) */
       var v23pick = '<label class="pick v23pick" title="체크해서 🤖 선택 AI대행발송에 사용">'
@@ -6435,10 +6563,11 @@
         + '<div class="stmt-head">'
           + '<div class="v23stmt-who">'
             + '<div class="v23stmt-namerow">' + v23pick + '<h3 class="cust-name">' + esc(g.name) + '</h3>' + v23BadgeHtml(g) + '</div>'
-            + '<div class="who">' + who + '</div>'
           + '</div>'
           + '<span class="pill-count">' + g.count + '건</span>'
         + '</div>'
+        + '<div class="who">' + who + '</div>'     /* 💬 v26: [틱톡 ○○] [💬 카톡 …] — 카드 전체 폭 사용 */
+        + kk26CandHtml(g)                           /* 💬 v26: 동명이인 후보 방 선택 칩 (발송못함 · 후보 있을 때) */
         + '<ul class="lines">' + lines + '</ul>'
         + '<div class="stmt-total"><span>상품 합계</span><b>' + won(g.total) + '</b></div>'
         + '<div class="stmt-ship' + (fee ? '' : ' free') + '"><span>📦 택배비</span><b>'
@@ -11945,6 +12074,269 @@
     ['todaySearchX', 'stmtSearchX', 'custSearchX'].forEach(function(id){
       var el = document.getElementById(id);
       if (el) el.addEventListener('click', function(){ uiSaveNow(); });   /* ✕ 지우기 → 저장된 검색어도 비움 */
+    });
+  })();
+
+  /* ══════════════════════════════════════════════════════════════════════
+     💬 v26 (2026-12-20) — 2번 탭 카드 💬 카톡 닉네임 인라인 기록
+     · [틱톡 ○○] 옆 노란 [💬 카톡 …] 입력칸 — 그 자리에서 타이핑
+     · 동명이인 후보(ai_send_queue 문서 cand[] — 없으면 failReason 괄호 안 후보)가 있으면
+       후보 칩을 모두 (줄바꿈) → 한 번 누르면 입력칸 자동 입력 + entries.kakao · addrdb.kakao
+       즉시 저장 → 🔄 AI 재발송만 누르면 끝
+     · 후보에 없으면 입력칸에 직접 타이핑 → Enter/✓ 저장 · Esc = 원래 값으로 복구
+     ══════════════════════════════════════════════════════════════════════ */
+  var KK26_EDIT = null;      /* 지금 인라인으로 고치는 중인 손님 g.key */
+
+  function kk26CandsOf(g){
+    var rq = aiReqOfPk(photoKeyOf(g));
+    if (!rq) return [];
+    var arr = Object.prototype.toString.call(rq.cand) === '[object Array]' ? rq.cand : [];
+    var out = [];
+    arr.forEach(function(c){ c = String(c == null ? '' : c).trim(); if (c && out.indexOf(c) === -1) out.push(c); });
+    if (!out.length){
+      /* cand[] 가 없는 예전 문서 — failReason 괄호 안 후보 fallback 파싱
+         예) "동명이인 후보 2개 방(김승희콩타작 스텔라 등)" → ["김승희콩타작 스텔라"] */
+      var m = String(rq.failReason || '').match(/\(([^)]*)\)/);
+      if (m){
+        String(m[1]).split(/[,、\/]/).forEach(function(s){
+          s = String(s || '').trim().replace(/\s*등\s*$/, '').trim();
+          if (s && out.indexOf(s) === -1) out.push(s);
+        });
+      }
+    }
+    return out;
+  }
+  function kk26FieldHtml(g){
+    var k = String(g.kakao || '').trim();
+    if (!k || KK26_EDIT === g.key){          /* 빈칸 or 고치는 중 → 인라인 입력칸 */
+      return '<span class="kk26" data-kk26="' + esc(g.key) + '">'
+        + '<span class="kk26-tag" aria-hidden="true">💬 카톡</span>'
+        + '<input class="kk26-in" type="text" value="' + esc(k) + '"'
+        + ' placeholder="닉네임 입력 (예: 김승희콩타작 스텔라)"'
+        + ' aria-label="' + esc(g.name) + ' 카톡 닉네임 입력" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">'
+        + '<button type="button" class="kk26-ok' + (k ? '' : ' off') + '" data-act="kk26-save"'
+        + ' aria-label="' + esc(g.name) + ' 카톡 닉네임 저장" title="저장 (Enter)">✓</button>'
+        + '</span>';
+    }
+    /* 저장된 카톡 — 기존 노란 카톡 칩 그대로 (누르면 그 자리에서 다시 입력칸) */
+    return '<span class="who-t kak kk26-saved" data-act="kk26-edit" data-kk26="' + esc(g.key) + '"'
+      + ' role="button" tabindex="0" title="눌러서 카톡 닉네임 고치기">'
+      + '<span class="kk26-emo" aria-hidden="true">💬</span><b>' + esc(k) + '</b>'
+      + '<span class="kk26-pen" aria-hidden="true">✎</span>'
+      + '<button type="button" class="kcp" data-act="copy-kakao" data-kakao="' + esc(k) + '"'
+      + ' aria-label="카톡 아이디 ' + esc(k) + ' 복사" title="카톡 아이디 복사">📋 복사</button></span>';
+  }
+  function kk26CandHtml(g){
+    var rq = aiReqOfPk(photoKeyOf(g));
+    if (!rq || String(rq.status || 'requested') !== 'failed') return '';
+    var cands = kk26CandsOf(g);
+    if (!cands.length) return '';
+    var cur = nmKey(g.kakao || '');
+    var h = '<div class="kk26-cands" role="group" aria-label="' + esc(g.name) + ' 동명이인 후보 방">'
+      + '<span class="kk26-cand-lab">💬 동명이인 후보 ' + cands.length + '개 방 — 방을 누르면 카톡 저장</span>';
+    cands.forEach(function(c){
+      var on = !!cur && nmKey(c) === cur;
+      h += '<button type="button" class="kk26-cand' + (on ? ' on' : '') + '" data-act="kk26-cand" data-cand="' + esc(c) + '"'
+        + ' aria-pressed="' + (on ? 'true' : 'false') + '" title="' + esc(c) + ' 선택하고 저장">'
+        + (on ? '✓ ' : '') + esc(c) + '</button>';
+    });
+    return h + '</div>';
+  }
+  function kk26AiqL2(g){
+    var k = String(g.kakao || '').trim();
+    if (k) return '💾 저장됨 · 이제 <b>🔄 AI 재발송</b>만 누르면 돼요';
+    if (KK26_EDIT === g.key) return '✏️ 고치는 중 · <b>✓ 저장</b> 또는 Esc 되돌리기';
+    return '';
+  }
+  function kk26Save(g, raw){
+    raw = String(raw == null ? '' : raw).trim();
+    if (!raw){ toast('카톡 닉네임을 적어 주세요'); return false; }
+    var prev = String(g.kakao || '').trim();
+    KK26_EDIT = null;
+    if (nmKey(raw) === nmKey(prev)){ renderStatement(); return true; }
+    /* ① entries.kakao — 이 손님의 판매 줄 전부 */
+    g.entries.forEach(function(e){
+      saveLocal('entries', e.id, { id: e.id, no: e.no, date: e.date, tiktok: e.tiktok, kakao: raw, price: e.price, ts: e.ts });
+    });
+    /* 같은 틱톡의 단골(있으면)도 함께 기억 */
+    if (g.tiktok){
+      state.regulars.forEach(function(r){
+        if (acNorm(r.tiktok) === acNorm(g.tiktok) && r.kakao !== raw){
+          saveLocal('regulars', r.id, { id: r.id, tiktok: r.tiktok, kakao: raw, ts: r.ts });
+        }
+      });
+    }
+    /* ② addrdb 고객 주소록 kakao — 이름 줄이 있으면 고치고, 없으면 새 줄 */
+    var row = dbByNameAny(g.tiktok) || (prev ? dbByNameAny(prev) : null) || (g.kakao ? dbByNameAny(g.kakao) : null);
+    addrDBSave({ name: row ? row.name : (g.tiktok || raw), phone: row ? row.phone : '', addr: row ? row.addr : '',
+      kakao: raw, ts: row ? row.ts : undefined });
+    state = loadState();
+    refreshAddrDB();
+    renderAll();
+    if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+    toast('💾 ' + (g.name || '손님') + ' 카톡 저장됨 · 1번·3번 탭에도 바로 보여요');
+    return true;
+  }
+  (function(){
+    var list = document.getElementById('stmtList');
+    if (!list) return;
+    function groupOf(el){
+      var card = el && el.closest ? el.closest('.stmt') : null;
+      return card ? stmtGroupByKey(card.getAttribute('data-key')) : null;
+    }
+    list.addEventListener('click', function(ev){
+      var a = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
+      var act = a ? a.getAttribute('data-act') : '';
+      if (act !== 'kk26-cand' && act !== 'kk26-edit' && act !== 'kk26-save') return;
+      var g = groupOf(ev.target);
+      if (!g) return;
+      if (act === 'kk26-cand'){
+        var cand = a.getAttribute('data-cand') || '';
+        if (!cand) return;
+        if (kk26Save(g, cand)) toast('✓ ' + cand + ' 저장됨 · 이제 🔄 AI 재발송만 누르면 돼요');
+        return;
+      }
+      if (act === 'kk26-edit'){
+        KK26_EDIT = g.key;
+        renderStatement();
+        var inp = document.querySelector('#stmtList .kk26[data-kk26="' + g.key + '"] .kk26-in');
+        if (inp){ inp.focus(); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {} }
+        return;
+      }
+      if (act === 'kk26-save'){
+        var inb = ev.target.closest('.kk26');
+        var inp2 = inb ? inb.querySelector('.kk26-in') : null;
+        if (inp2) kk26Save(g, inp2.value);
+        return;
+      }
+    });
+    list.addEventListener('keydown', function(ev){
+      var inp = ev.target;
+      if (!inp || !inp.classList || !inp.classList.contains('kk26-in')) return;
+      var g = groupOf(inp);
+      if (!g) return;
+      if (ev.key === 'Enter'){ ev.preventDefault(); kk26Save(g, inp.value); }
+      else if (ev.key === 'Escape'){ ev.preventDefault(); KK26_EDIT = null; renderStatement(); }
+    });
+    list.addEventListener('input', function(ev){
+      var inp = ev.target;
+      if (!inp || !inp.classList || !inp.classList.contains('kk26-in')) return;
+      var box = inp.closest('.kk26');
+      var ok = box ? box.querySelector('.kk26-ok') : null;
+      if (ok) ok.classList.toggle('off', !String(inp.value || '').trim());
+      var card = inp.closest('.stmt');
+      var g = card ? stmtGroupByKey(card.getAttribute('data-key')) : null;
+      var l2 = card ? card.querySelector('.aiq.fail .aiq-l2') : null;
+      if (g && l2){
+        var v = String(inp.value || '').trim();
+        l2.innerHTML = v ? '✏️ 입력 중 · <b>✓ 저장</b> 누르면 바로 <b>🔄 AI 재발송</b>'
+                         : '카톡 채널에 대화방이 없어요 · <b>🔄 AI 재발송</b>으로 다시 요청';
+      }
+    });
+  })();
+
+  /* ══════════════════════════════════════════════════════════════════════
+     📅 v26 ② — 📅 미니 달력 (2번 탭 날짜 옆 · 1번 탭 상단 · 기본 접힘)
+     · 매출이 있는 날은 건수를 작게 (매출 탭 큰 달력과 같은 saleDayStat 기준)
+     · 날짜를 톡 누르면 그날 정산서(2번 탭)로 바로 이동
+     ══════════════════════════════════════════════════════════════════════ */
+  var KKCal = { m: '' };
+  function kkcalYmOf(ds){ return String(ds || TODAY()).slice(0, 7); }
+  function kkcalCountOf(ds){
+    try { var st = saleDayStat(ds); return st ? (Number(st.count) || 0) : 0; } catch (e) { return 0; }
+  }
+  function kkcalBuild(ym, sel, today){
+    var ws = saleWeeksOf(ym);
+    var WDKO = ['월', '화', '수', '목', '금', '토', '일'];
+    var h = '<div class="kkcal-top">'
+      + '<button type="button" class="kkcal-nav" data-kknav="-1" aria-label="전달">◀</button>'
+      + '<b class="kkcal-title">' + esc(saleMonthLabel(ym)) + '</b>'
+      + '<button type="button" class="kkcal-nav" data-kknav="1" aria-label="다음달">▶</button>'
+      + '</div>'
+      + '<div class="kkcal-wd" aria-hidden="true">' + WDKO.map(function(w, i){
+          return '<span class="' + (i === 6 ? 'sun' : i === 5 ? 'sat' : '') + '">' + w + '</span>';
+        }).join('') + '</div>'
+      + '<div class="kkcal-grid">';
+    ws.forEach(function(w){
+      w.cells.forEach(function(ds){
+        if (!ds){ h += '<span class="kcell blank" aria-hidden="true"></span>'; return; }
+        var d = Number(ds.slice(8, 10));
+        var wd = saleWdIdx(ds);                   /* 0=월 … 5=토 6=일 */
+        var cnt = kkcalCountOf(ds);
+        var cls = 'kcell' + (wd === 6 ? ' sun' : wd === 5 ? ' sat' : '') + (ds === today ? ' today' : '') + (ds === sel ? ' sel' : '');
+        h += '<button type="button" class="' + cls + '" data-kkcal="' + esc(ds) + '"'
+          + ' aria-pressed="' + (ds === sel ? 'true' : 'false') + '"'
+          + ' aria-label="' + esc(saleMdKo(ds)) + (cnt ? ' · ' + cnt + '건' : ' · 판매 없음') + '">'
+          + '<span class="kdn">' + d + '</span>'
+          + '<span class="kda' + (cnt ? '' : ' off') + '">' + (cnt ? cnt + '건' : '·') + '</span>'
+          + '</button>';
+      });
+    });
+    return h + '</div>';
+  }
+  function kkcalPaint(who){
+    var el = document.getElementById(who === 'tab1' ? 'kkcal1' : 'kkcal2');
+    if (!el) return;
+    var sel = who === 'tab1' ? TODAY() : (($('#stmtDate') && $('#stmtDate').value) || TODAY());
+    var ym = KKCal.m || kkcalYmOf(sel);
+    el.innerHTML = kkcalBuild(ym, sel, TODAY())
+      + '<div class="kkcal-foot">' + (who === 'tab1'
+          ? '다른 날짜를 누르면 그날 정산서로 가요 · 판매 입력은 오늘 날짜에 쌓여요'
+          : '날짜를 누르면 그날 정산서로 바로 가요') + '</div>';
+  }
+  function kkcalSetOpen(who, open){
+    var el = document.getElementById(who === 'tab1' ? 'kkcal1' : 'kkcal2');
+    var tg = document.getElementById(who === 'tab1' ? 'kkcalToggle1' : 'kkcalToggle2');
+    if (!el || !tg) return;
+    el.hidden = !open;
+    tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open){
+      KKCal.m = kkcalYmOf(who === 'tab1' ? TODAY() : (($('#stmtDate') && $('#stmtDate').value) || TODAY()));
+      kkcalPaint(who);
+    }
+  }
+  function kkcalSync(ds){
+    var now = $('#kkcalNow2'); if (now) now.textContent = prettyDatePeriod(ds || TODAY());
+    var c2 = $('#kkcal2'); if (c2 && !c2.hidden) kkcalPaint('tab2');
+  }
+  (function(){
+    var t1 = $('#kkcalToday1'); if (t1) t1.textContent = prettyDate(TODAY());
+    var n2 = $('#kkcalNow2'); if (n2) n2.textContent = prettyDatePeriod(($('#stmtDate') && $('#stmtDate').value) || TODAY());
+    document.addEventListener('click', function(ev){
+      var t = ev.target;
+      var tg = t.closest ? t.closest('#kkcalToggle1, #kkcalToggle2') : null;
+      if (tg){
+        var who = tg.id === 'kkcalToggle1' ? 'tab1' : 'tab2';
+        var el = document.getElementById(who === 'tab1' ? 'kkcal1' : 'kkcal2');
+        kkcalSetOpen(who, el.hidden);
+        return;
+      }
+      var nv = t.closest ? t.closest('[data-kknav]') : null;
+      if (nv){
+        var box = nv.closest('.kkcal');
+        KKCal.m = saleAddMonth(KKCal.m || kkcalYmOf(TODAY()), Number(nv.getAttribute('data-kknav')) || 0);
+        kkcalPaint(box && box.id === 'kkcal1' ? 'tab1' : 'tab2');
+        return;
+      }
+      var cell = t.closest ? t.closest('[data-kkcal]') : null;
+      if (cell){
+        var ds = cell.getAttribute('data-kkcal');
+        var box2 = cell.closest('.kkcal');
+        var sd = $('#stmtDate');
+        if (sd){ sd.value = ds; }
+        if (box2 && box2.id === 'kkcal1'){
+          /* 1번 탭: 날짜를 누르면 그날 정산서(2번 탭)로 이동 */
+          kkcalSetOpen('tab1', false);
+          if (typeof onStmtDateChanged === 'function') onStmtDateChanged();
+          var tb = document.querySelector(".tabbar .tb[data-tab='statement']");
+          if (tb) tb.click();
+        } else {
+          if (typeof onStmtDateChanged === 'function') onStmtDateChanged();
+          kkcalSetOpen('tab2', false);
+        }
+        toast('📅 ' + saleMdKo(ds) + ' 정산서로 이동했어요');
+        return;
+      }
     });
   })();
 })();

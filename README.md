@@ -15,6 +15,32 @@
 | 👥 고객분류표 | **정산 대상 날짜(2번 탭 날짜 · 기본 오늘)의 정산서 손님만** · 총 구매·총 금액·**산 상품 번호**(`#3 (10,000)`)·주소 요약, 틱톡·카톡·전화번호 검색 |
 | 📊 매출 | 하단 탭바 맨 오른쪽 **아주 작은 네 번째 탭** (v15) — 맨 위 **오늘 매출 sticky 고정** → **큰 달력(월~일 · `◀ ▶` 전달/다음달)** → 날짜 1번 클릭 = 그 날 상세(입력 내역 시간별 표 + 저장 내역 마감별 회차 · `전체 선택` · `선택 삭제` · `🗑️` · `↩️ 복구`) · 다른 날 1번 더 = 기간 매출(`✕ 기간 해제`) → **주별(월~일 1~5주차) · 월 매출** |
 
+## v26 에서 바뀐 것 (2026-12-20) — 💬 2번 탭 카톡 닉네임 인라인 기록 · 동명이인 후보 칩 → 🔄 AI 재발송 · 📅 1·2번 탭 미니 달력
+
+승인된 시안(`work/_seori_v26_kakao_input_preview/`) 그대로 구현. **v25 CS 확인 보드 · v24 원클릭전송 · v23 이하 기능은 그대로.**
+
+### ① 💬 카톡 닉네임 인라인 (2번 탭 카드)
+- 카드의 `[틱톡 ○○]` 배지 **바로 오른쪽 옆** 노란 알약 `[💬 카톡 …]` — 빈칸이면 점선 입력칸(placeholder `닉네임 입력 (예: 김승희콩타작 스텔라)`), 값을 적으면 초록 `✓` 버튼이 나타난다.
+- **Enter 또는 ✓ = 저장**, **Esc = 원래 값으로 복구**. 저장되면 노란 칩 `[💬 닉네임 ✎ 📋 복사]` — 칩을 누르면 그 자리에서 다시 입력칸(값 미리 채움), `📋 복사`는 카톡 아이디만 복사.
+- **저장하면 한 번에** — ① 이 손님의 판매 줄 전부 `entries.kakao` ② 같은 틱톡 `regulars.kakao`(있으면) ③ `addrdb` 고객 주소록 `kakao`(같은 이름 줄이 있으면 **주소·전화는 그대로 두고 kakao만 교체**, 없으면 새 줄 `name = 틱톡 이름`) → `renderAll()` 로 **1번 탭 오늘 등록 내역 · 3번 탭 고객분류표(주소록)** 에 즉시 반영. 평소와 같은 `saveLocal`/`addrDBSave` 경로라 실시간 동기화·오프라인 대기 그대로다.
+- **동명이인 후보 칩** — 발송못함(`status:'failed'`)이고 AI대행발송 큐 문서(`ai_send_queue`)의 `cand[]` 배열이 있으면 후보 방을 **전부** 칩으로(줄바꿈, 2개든 6개든). `cand[]` 가 없는 예전 문서는 `failReason` 괄호 안 후보를 fallback 파싱(`동명이인 후보 2개 방(김승희콩타작 스텔라 등)` → `김승희콩타작 스텔라`).
+- 후보 칩 한 번 탭 → 그 값으로 **자동 입력 + 즉시 저장** → 칩이 초록 `✓`로 바뀌고 **🔄 AI 재발송 버튼이 골드 링으로 강조**(`.kk26-ready` · `@keyframes kk26glow`) + 상태줄 `💾 저장됨 · 이제 🔄 AI 재발송만 누르면 돼요`. 재발송(`v23AiRetry`)은 저장된 새 `kakao` 를 payload 에 실어 요청한다.
+- 채널 대화방 없음 등 후보가 없으면 입력칸에 직접 타이핑 → Enter/✓ → 똑같이 저장·강조. 입력 중에는 상태줄 `✏️ 입력 중 · ✓ 저장 누르면 바로 🔄 AI 재발송`, 빈 값 저장은 `카톡 닉네임을 적어 주세요` 로 막는다.
+- ≤340px 좁은 폰에서는 `⚠️ 발송못함` 배지(`.v23aistat`)가 카드 밖으로 넘치지 않게 줄바꿈 허용.
+
+### ② 📅 미니 달력 (1번 탭 · 2번 탭 상단 · 기본 접힘)
+- **1번 탭**: 맨 위 `📅 오늘 판매 입력 / 12월 20일 일요일 [📅 달력 ▾]` 바. **2번 탭**: 날짜 줄 `날짜 2026년 12월 20일 일요일 [📅 달력 ▾]` (날짜를 바꾸면 글자도 같이 바뀐다).
+- 펼치면 매출 탭 큰 달력과 같은 월~일 주(`saleWeeksOf`) · `◀ YYYY년 M월 ▶` 달 이동 · **매출 있는 날만 작은 건수 `N건`**(`saleDayStat` 기준) · 오늘 연초록 · 고른 날 초록 채움.
+- 날짜를 톡 누르면 `#stmtDate` 를 바꾸고 **그날 정산서(2번 탭)로 바로 이동** + 달력 닫힘 + `📅 M월 D일 정산서로 이동했어요`. **1번 탭에서 다른 날짜를 누르면 2번 탭으로 전환**되고 푸터에 `다른 날짜를 누르면 그날 정산서로 가요 · 판매 입력은 오늘 날짜에 쌓여요` 라고 적혀 있다.
+
+### ③ 버전 · 파일
+- `sw.js` 캐시 **`seori-sales-v26`** · `index.html` `data-ver="v26"` / `<meta name="app-version" content="v26">` / `서리놀이터 정산서 v26` · v14 아이콘 `?v=14` ASSETS 그대로.
+- `tests/test_v26_ui.py` **55/55** — `?mock=1` 390×844·320×568: 정적 마커(v26 · 미리보기 전용 없음 · v25/v24/v23 보존) · 후보 칩(cand[] 2개 · 6개 2줄 · failReason fallback 2개/‘등’ 제거 1개) · 후보 탭 저장 칩+🔄 강조 · entries/regulars/addrdb 동시 저장(주소·전화 유지 · 새 줄) · 1번 탭 `tc-kk`·3번 탭 고객 카드 즉시 반영 · 직접 입력 Enter/✓ · Esc 복구 · 저장 칩 탭 수정 · 📋 복사(수정모드 아님) · 빈 값 차단 · 🔄 AI 재발송 → mock 큐 requested+새 kakao · reload 유지 · 📅 미니 달력(기본 접힘 · 건수 · ◀▶ · 1번→2번 탭 이동 · 2번→그날 정산서 · 오늘 버튼) · 390/320 넘침·잘림 0 · 콘솔 오류 0. 스크린샷 `_test/v26/`.
+- `tests/test_v26_cloud_sync.py` **30/30** — 실제 Firestore **`shops/seori-test26`** 두 폰 A·B: entries 4건·regulars·addrdb·ai_send_queue 3건 → A·B 후보 칩(cand[] 2 · failReason 2) → A 후보 탭 → entries.kakao · regulars.kakao · addrdb.kakao(전화·주소 유지) → B 실시간 저장 칩·후보 ✓·🔄 강조·3번 탭 카톡 태그 → B fallback 후보 탭 → entries/addrdb 새 줄 → A 실시간 → B 직접 입력 Enter → addrdb 새 줄 → A 실시간 → A 마미 수정 저장 → B 실시간 → A 🔄 AI 재발송 → ai_send_queue status=requested · 새 kakao · failReason 삭제 → B ⏳ 요청됨. 운영 `shops/seori` 요청 0 · 끝나면 `shops/seori-test26` 비움.
+- `tests/test_v26_live_readonly.py` — 배포 주소(`?v=26`) 읽기 전용 검사 (아래 결과).
+- 회귀: `test_v25_cs_board.py` **57/57** · `test_v24_photo_save_state.py` **49/49** · `test_v23_ui.py` **81/81** · `test_v22_biz_send.py` **34/34** · `test_v21_persist_state.py` **60/60** · `test_v20_searchbar.py` **50/50** · `test_v19_photo_persist.py` **61/61** · `test_v18.py` **89/89** (정적 버전 표기만 v26 으로 갱신, 기능 회귀 0).
+- 참고: AI대행발송 자동감시 스케줄이 실패 문서에 `cand: [후보 방 이름…]` 배열을 함께 남기면 후보 칩이 전부 나온다(지금은 `failReason` 괄호 안 후보만 fallback 으로 표시).
+
 ## v25 에서 바뀐 것 (2026-12-20) — 🗂️ CS 확인 보드 (한 명씩 크게 보기 · `cs_items` 실시간 · 해결/보류/삭제 모든 폰 동기화)
 
 승인된 시안(`work/_seori_cs_board_preview/`) 그대로 3번 탭 `🤖 AI CS·발송요청` 버튼을 **전체 화면 CS 확인 보드**(`#csBoard`)로 구현. **v24 원클릭전송·⬇️ 사진만 다운로드·2번 탭 3칸·콜라주 UI 제거·화면 상태 유지, v23 이하 기능은 그대로.**
@@ -596,8 +622,11 @@ python3 tools/push_cs_items.py --manifest ... --shop seori --dry-run
 ```
 index.html              앱 전체 (화면 + 저장 + 실시간 동기화)
 manifest.webmanifest    홈 화면 설치 정보
-sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v25`
+sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v26`
 tools/push_cs_items.py  ★ v25 — 미답변 CS 캡처를 `shops/{shop}/cs_items` 로 올리기 (아침 8시 스케줄·피클용 · JPEG 780px q72 dataURL · updateMask PATCH)
+tests/test_v26_ui.py   ★ v26 로컬 검사 (?mock=1) — 2번 탭 💬 카톡 인라인·후보 칩·저장 칩·Esc 복구·entries/regulars/addrdb 동시 저장·미니 달력 390/320 — 55개
+tests/test_v26_cloud_sync.py ★ v26 실제 Firestore 검사 (shops/seori-test26 두 폰 A·B — 후보 칩·저장 실시간 동기화·AI 재발송) — 30개
+tests/test_v26_live_readonly.py ★ v26 배포 주소 읽기 전용 검사 (md5 · v26 마커 · 운영 데이터 불변 · 390/320 스크린샷)
 tests/test_v25_cs_board.py ★ v25 로컬 검사 (?mock=1 · seori.cs.mock.v1) — CS 확인 보드 390/320 · 보류/삭제/해결/되돌리기/전체 삭제 · 아줌마 전달용 · 확대 모달 · v24 회귀 — 57개
 tests/test_v25_cloud_sync.py ★ v25 실제 Firestore 검사 (shops/seori-test 두 폰 A·B — cs_items 실시간 해결/보류/삭제/되돌리기/피클 수정·추가/전체 삭제/오프라인) — 45개
 tests/test_v25_live_readonly.py ★ v25 배포 주소 읽기 전용 검사 (md5 · v25 마커 · 운영 데이터 불변 · 390/320 스크린샷)

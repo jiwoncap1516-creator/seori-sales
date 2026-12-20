@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""서리놀이터 정산서 v25 — 🗂️ CS 확인 보드 (한 명씩 크게 보기 · shops/seori/cs_items)
+"""서리놀이터 정산서 v26 — 🗂️ CS 확인 보드 (한 명씩 크게 보기 · shops/seori/cs_items)
 
 ?mock=1 (클라우드 접속 0 · 검사용 localStorage `seori.cs.mock.v1`).
 
-  A. 정적 — v25 표기 · sw 캐시 seori-sales-v25 · CS 확인 보드 DOM/CSS/JS 마커 ·
+  A. 정적 — v26 표기 · sw 캐시 seori-sales-v26 · CS 확인 보드 DOM/CSS/JS 마커 ·
        v24 기능(2번 탭 3칸 버튼 · ⬇️ 사진만 다운로드 · 콜라주 UI 제거 · 상태 유지) 그대로 ·
        v23 AI CS·발송요청 보드(#aiCsSheet) 코드 보존 (빈 화면에서 열기)
   B. 390px 보드 열기 — 3번 탭 배지 16건 · `서리놀이터 CS 확인` · `🗑️ 전체 삭제` · `📤 아줌마 전달용` ·
@@ -279,9 +279,9 @@ def main():
             # ── A. 정적 마커 ──────────────────────────────────────────────
             src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
             swsrc = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
-            ok("A1 v25 마커 — data-ver=\"v25\" · app-version v25 · sw 캐시 seori-sales-v25 (v24 없음)",
-               'data-ver="v25"' in src and 'name="app-version" content="v25"' in src
-               and "const CACHE = 'seori-sales-v25';" in swsrc and "seori-sales-v24" not in swsrc, "marker")
+            ok("A1 v26 마커 — data-ver=\"v26\" · app-version v26 · sw 캐시 seori-sales-v26 (v25 없음)",
+               'data-ver="v26"' in src and 'name="app-version" content="v26"' in src
+               and "const CACHE = 'seori-sales-v26';" in swsrc and "seori-sales-v25" not in swsrc, "marker")
             ok("A2 CS 확인 보드 마커 — #csBoard · csbTitle 서리놀이터 CS 확인 · 전체 삭제 · 아줌마 전달용 · 확인 모달 · cs_items",
                all(x in src for x in ['id="csBoard"', 'id="csbTitle">서리놀이터 CS 확인', 'id="csbDelAll">🗑️ 전체 삭제',
                                       'id="csbShare">📤 아줌마 전달용', 'id="csbDelConfirm"', 'id="csbDelAllConfirm"',
