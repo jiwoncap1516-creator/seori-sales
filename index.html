@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- 서리놀이터 정산서 v30 (2026-12-21) — 🔒 전앱 화면·입력·사진 유지: 입력 즉시 저장(디바운스 0) · 1번 탭 판매 입력·신규 손님 등록·주소 붙여넣기·카톡 이름·등록 내역 날짜 초안 유지 · 사진(IndexedDB) · PIN 세션 유지 · 탭·스크롤 복원 · v29: ✏️ 2번 탭 개인정산서 엑셀식 클릭 인라인 편집(이름·틱톡·순번·금액) · 자동 저장 · ↩️ 복구 · ⚠️ 비슷한 이름 경고 한 줄(합치기 버튼 없음) · 합칠 때 사진 버킷(IndexedDB·photo_items)·AI대행발송 큐 새 키로 이동 · 📅 1번 탭 달력으로 과거 날짜 entries 불러와 수정·추가·삭제(서버에서 빠짐없이 · 과거 날짜 배지 · 고른 날짜 저장) + v28 저장공간 자동 정리·복구 · v27 실시간 알약·끊김 배너 이하 기능 그대로 -->
-<html lang="ko" data-wide data-ver="v30">
+<!-- 서리놀이터 정산서 v31 (2026-12-22) — 🤖 AI대행발송 배너를 보고 있는 날짜 손님 카드 기준으로(대기 requested / 못함 failed 구분 · 0건이면 숨김) · 🧾 1번 탭 가격 초안 1,000 미만 숫자는 '천원' 단위 + 'N → N,000원' 칩 · 📐 2번 탭 상단 sticky 툴바·안내줄·계좌·날짜·합계 슬림 → 첫 화면에 고객 카드 보임 (v30 안정화·v29 인라인 편집 이하 그대로) -->
+<html lang="ko" data-wide data-ver="v31">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="v30">
+<meta name="app-version" content="v31">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#1C6B4C">
@@ -930,6 +930,8 @@
   .of .won-wrap{display:block;}
   .of .won-in{padding:0 26px 0 8px;text-align:right;font-size:17px;font-weight:900;letter-spacing:-.02em;}
   .of .won-u{right:8px;font-size:14px;font-weight:900;}
+  /* v31 — 1,000 미만 입력 중 '천원' 두 글자가 숫자와 겹치지 않게 오른쪽 여백을 늘린다 */
+  .of .won-in.kpend{padding-right:40px !important;}
   .krow{
     display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 2px 0;
     font-size:12.5px;font-weight:700;color:var(--sub);line-height:1.3;
@@ -2758,6 +2760,59 @@
     .v29-toast-t{font-size:12.5px;}
     .v29-undo{height:34px;padding:0 9px;font-size:12.5px;}
   }
+  /* ══ v31 (2026-12-22) — 2번 탭 첫 화면 다이어트 (390×844) ══
+     QA: 상단 고정 요소(검색 · 전체선택/AI대행발송 · 필터칩 · 배너 · 안내줄)가 너무 두꺼워
+     첫 화면에 고객 카드가 1장도 안 보임(7px).
+     → sticky 툴바 3줄 · 배너 · 안내줄을 얇게 줄이고, 계좌줄 · 날짜 · 합계 카드의 여백/글자를 살짝 줄였다.
+     (기능 · 문구 · id 그대로 — 높이/여백/글자 크기만) */
+  #tab-statement .v23stmt-sticky{padding:0 0 2px;margin:0 0 4px;}
+  #tab-statement .v23stmt-sticky .sbar{height:32px;margin:0 0 3px;border-radius:11px;}
+  #tab-statement .v23stmt-sticky .sbar .sb-in{font-size:14px;}
+  #tab-statement .v23stmt-sticky .sbar .sb-n{min-width:38px;padding:1px 6px;font-size:11.5px;}
+  #tab-statement .v23stmt-sticky .sbar .sb-x{width:24px;height:24px;}
+  #tab-statement .v23bulk{gap:5px;}
+  #tab-statement .v23all{height:30px;padding:0 8px 0 5px;gap:4px;font-size:13px;border-radius:10px;}
+  #tab-statement .v23all .ckbox{width:20px;height:20px;border-radius:6px;font-size:12px;border-width:1.5px;}
+  #tab-statement .v23bulkai{height:30px;font-size:13px;border-radius:10px;}
+  #tab-statement .v23filters{margin-top:3px;gap:4px;}
+  #tab-statement .v23fchip{height:24px;font-size:11.5px;border-radius:8px;}
+  #tab-statement .v23stmt-sticky .aiqtop{margin:3px 0 0;padding:2px 8px;border-radius:9px;}
+  #tab-statement .v23stmt-sticky .aiqtop-ic{font-size:14px;}
+  #tab-statement .v23stmt-sticky .aiqtop-t b{font-size:12px;line-height:1.25;}
+  #aiBanner.warn{background:var(--coral-soft);border-color:rgba(207,83,48,.45);}
+  #aiBanner.warn .aiqtop-t b{color:var(--coral-d);}
+  #tab-statement .v29-hint{margin:2px 2px 0;padding:3px 8px;border-radius:9px;font-size:11px;line-height:1.3;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #tab-statement .acct{margin-top:6px;}
+  #tab-statement .acct-bar{min-height:42px;padding:5px 8px 5px 10px;gap:7px;border-radius:13px;}
+  #tab-statement .acct-ico{font-size:17px;width:20px;}
+  #tab-statement .acct-val{font-size:14.5px;}
+  #tab-statement .acct-sub{font-size:11px;}
+  #tab-statement .acct-gear{width:28px;height:28px;border-radius:8px;font-size:14px;}
+  #tab-statement .datebar{margin-top:6px;padding:6px 10px 7px;gap:4px;border-radius:14px;}
+  #tab-statement .datebar .kkcal-head > label{font-size:13.5px;}
+  #tab-statement .datebar .kkcal-now{font-size:13.5px;}
+  #tab-statement .datebar .kkcal-head .kkcal-toggle{height:28px;padding:0 8px;font-size:12.5px;border-radius:9px;}
+  #tab-statement .datein{height:38px;font-size:17px;border-radius:11px;}
+  #tab-statement .datebar .btn.small{height:38px;padding:0 13px;font-size:16px;border-radius:11px;}
+  #tab-statement .sumcard{margin-top:6px;padding:9px 14px 10px;border-radius:18px;}
+  #tab-statement .sum-lab, #tab-statement .sum-date{font-size:12.5px;}
+  #tab-statement .sum-date{display:none;}      /* 날짜는 바로 위 날짜줄에 이미 보임 */
+  #tab-statement .sum-amt{font-size:clamp(28px,8.6vw,34px);margin-top:0;line-height:1.08;}
+  #tab-statement .sum-row{margin-top:5px;padding-top:5px;gap:8px;}
+  #tab-statement .sum-row span{font-size:12.5px;}
+  #tab-statement .sum-row b{font-size:18px;}
+  #tab-statement .sum-final{margin-top:5px;padding-top:5px;}
+  #tab-statement .sum-final span{font-size:12.5px;}
+  #tab-statement .sum-final b{font-size:18px;}
+  #tab-statement .sec-h.stmt-h{margin-top:6px;}
+  #tab-statement .sec-h.stmt-h h2{font-size:17px;}
+  @media (max-width:340px){
+    #tab-statement .v23all{font-size:12px;}
+    #tab-statement .v23bulkai{font-size:12px;}
+    #tab-statement .v23fchip{font-size:10.5px;}
+    #tab-statement .v29-hint{font-size:10.5px;}
+  }
 
 </style>
 </head>
@@ -2899,7 +2954,7 @@
             <label class="of f-price" for="inpPrice"><span class="ofl">가격</span>
               <span class="won-wrap">
                 <input id="inpPrice" class="in won-in" inputmode="numeric" placeholder="0" autocomplete="off" aria-label="가격">
-                <span class="won-u" aria-hidden="true">원</span>
+                <span class="won-u" id="priceUnit" aria-hidden="true">원</span>
               </span>
             </label>
           </div>
@@ -3021,7 +3076,7 @@
           </div>
         </div>
       </div>
-      <div class="v29-hint" id="v29Hint">✏️ <b>이름 · 순번 · 금액</b>을 톡 누르면 그 자리에서 고쳐요 · 고치면 <b>자동 저장</b> · <b>↩️ 복구</b> 가능</div>
+      <div class="v29-hint" id="v29Hint">✏️ <b>이름 · 순번 · 금액</b> 톡 → 수정 · <b>자동 저장</b> · <b>↩️ 복구</b></div>
       <div class="cards" id="stmtList"></div>
       <div class="settings">
         <button type="button" class="pinchg" id="btnPinChange">🔒 비밀번호 변경</button>
@@ -5345,12 +5400,14 @@
     var p = Number(el.getAttribute('data-price')) || 0;
     $('#inpPrice').value = num(p);
     markPriceSel();
+    paintPriceUnit();
     hideMsg('#inputMsg');
   });
   $('#inpPrice').addEventListener('input', function(){
     var d = digits(this.value).slice(0, 9);
     this.value = d ? num(Number(d)) : '';
     markPriceSel();
+    paintPriceUnit();
     hideMsg('#inputMsg');
   });
 
@@ -5369,8 +5426,26 @@
     clearTimeout(chip._t);
     chip._t = setTimeout(function(){
       chip.classList.remove('hot');
-      chip.textContent = '5 → 5,000원';
+      chip._t = 0;
+      chip.textContent = KCHIP_DEFAULT;
+      try { paintPriceUnit(); } catch (e) {}
     }, 2200);
+  }
+  /* v31 — 가격칸 단위 표시: 1,000 미만 숫자(천원 단위로 바뀔 값)를 치고 있는 동안에는
+     '원' 대신 '천원'으로 보여 '5 원'처럼 오해하지 않게 하고, 칩에 '5 → 5,000원'을 바로 보여 준다.
+     · 값은 바꾸지 않는다(blur · 등록 때 kUnit 이 그대로 적용). 5,000 이상 직접 입력은 그대로 '원'. */
+  var KCHIP_DEFAULT = '5 → 5,000원';
+  function paintPriceUnit(){
+    var el = $('#inpPrice');
+    if (!el) return;
+    var d = digits(el.value);
+    var n = Number(d) || 0;
+    var pend = !!(d && n > 0 && n < 1000);
+    var u = el.parentNode ? el.parentNode.querySelector('.won-u') : null;
+    if (u) u.textContent = pend ? '천원' : '원';
+    el.classList.toggle('kpend', pend);
+    var chip = $('#kChip');
+    if (chip && !chip._t) chip.textContent = pend ? (num(n) + ' → ' + won(n * 1000)) : KCHIP_DEFAULT;
   }
   $('#inpPrice').addEventListener('blur', function(){
     var d = digits(this.value);
@@ -5379,6 +5454,7 @@
     this.value = num(k);
     markPriceSel();
     if (k !== n) flashKChip(n, k);
+    paintPriceUnit();
   });
   $('#kChip').addEventListener('click', function(){
     var el = $('#inpPrice');
@@ -5386,6 +5462,7 @@
     if (!d){ el.focus(); return; }
     el.value = num(kUnit(Number(d)));
     markPriceSel();
+    paintPriceUnit();
   });
 
   /* ───────── 탭 1 : 순번·등록·내역 ───────── */
@@ -5475,6 +5552,7 @@
     selectedChipKey = null;
     syncChipSelection();
     markPriceSel();
+    paintPriceUnit();
     setNextNo();
 
     var dbHit = dbFind({ tiktok: tiktok, kakao: kakao });
@@ -7023,20 +7101,54 @@
       + '</div>'
       + aiReqStripHtml(g, rq);
   }
+  /* v31 — 2번 탭 AI대행발송 배너: 지금 보고 있는 날짜(#stmtDate)의 손님 카드 기준으로 센다.
+     · 예전에는 날짜와 상관없이 AIQ.items 전체에서 sent 아닌 것(failed 포함)을 'AI대행발송 요청 N건'으로
+       세어 다른 날짜·다른 날의 실패 건까지 섞였다(12-22 QA: 실패 24건이 대기처럼 보임).
+     · 이제는 그 날짜 손님 카드와 같은 키(photoKeyOf = 날짜|g:그룹키)로 찾아
+         ⏳ 대기(requested) → '🤖 AI대행발송 대기 N건 · 이름 외 N명'
+         ⚠️ 못함(failed)   → '⚠️ 발송 못함 N건 · 확인 필요'  (대기가 있으면 대기 줄에 개수만 덧붙임)
+       로 구분하고, 둘 다 0건이면 배너를 숨긴다 — 카드 필터 칩(v23PaintFilterCounts)과 같은 기준. */
+  function aiCountsForDate(date){
+    var out = { wait: [], fail: [] };
+    var groups = groupEntries(state.entries.filter(function(e){ return e.date === date; }));
+    groups.forEach(function(g){
+      var r = aiReqOfPk(photoKeyOf(g, date));
+      if (!r) return;
+      var st = String(r.status || 'requested');
+      if (st === 'failed') out.fail.push(r);
+      else if (st !== 'sent') out.wait.push(r);
+    });
+    var byT = function(a, b){ return (Number(a.requestedAt) || 0) - (Number(b.requestedAt) || 0); };
+    out.wait.sort(byT); out.fail.sort(byT);
+    return out;
+  }
+  function aiWhoText(list){
+    var n = list.length;
+    if (!n) return '';
+    var nm = String(list[0].name || '손님');
+    return n === 1 ? nm : (nm + ' 외 ' + (n - 1) + '명');
+  }
   function updateAiBanner(){
     var el = $('#aiBanner');
     if (!el){ v23PaintStmtBulk(); return; }
-    var pend = [], k;
-    for (k in AIQ.items){
-      var r = AIQ.items[k];
-      if (r && String(r.status || 'requested') !== 'sent') pend.push(r);
-    }
-    pend.sort(function(a, b){ return (Number(a.requestedAt) || 0) - (Number(b.requestedAt) || 0); });
-    if (!pend.length){ el.hidden = true; v23PaintStmtBulk(); return; }
-    var who = pend.length === 1 ? (pend[0].name || '손님') : ((pend[0].name || '손님') + ' 외 ' + (pend.length - 1) + '명');
+    var date = ($('#stmtDate') && $('#stmtDate').value) || TODAY();
+    var c = aiCountsForDate(date);
     var t = $('#aiBannerTitle'), s = $('#aiBannerSub');
-    if (t) t.textContent = 'AI대행발송 요청 ' + pend.length + '건 · ' + who;
-    if (s) s.textContent = 'AI가 카톡 채널 1:1로 정산서를 보내 드려요';
+    if (!c.wait.length && !c.fail.length){
+      el.hidden = true;
+      el.classList.remove('warn');
+      v23PaintStmtBulk();                        /* 선택 AI대행발송 버튼 · 필터 칩 상태 */
+      return;
+    }
+    if (c.wait.length){
+      el.classList.remove('warn');
+      if (t) t.textContent = '🤖 AI대행발송 대기 ' + c.wait.length + '건' + (c.fail.length ? ' · ⚠️ 못함 ' + c.fail.length + '건' : (' · ' + aiWhoText(c.wait)));
+      if (s) s.textContent = 'AI가 카톡 채널 1:1로 정산서를 보내 드려요';
+    } else {
+      el.classList.add('warn');
+      if (t) t.textContent = '⚠️ 발송 못함 ' + c.fail.length + '건 · 확인 필요';
+      if (s) s.textContent = '카톡 닉네임 · 대화방을 확인하고 카드의 🔄 AI 재발송을 눌러 주세요';
+    }
     el.hidden = false;
     v23PaintStmtBulk();                          /* v23: 선택 AI대행발송 버튼 · 필터 칩 상태 */
   }
@@ -10717,6 +10829,7 @@
     if ($('#inpTikTok')) $('#inpTikTok').value = String(dr.tiktok || '');
     if ($('#inpKakao')) $('#inpKakao').value = String(dr.kakao || '');
     if ($('#inpPrice')) $('#inpPrice').value = String(dr.price || '');
+    paintPriceUnit();                        /* v31 — 초안 '5' 는 '5 천원' + '5 → 5,000원' 칩으로 */
     var mo = saved && saved.more;
     if (mo && typeof mo === 'object'){
       ['regTikTok', 'regKakao', 'abText', 'kkInput'].forEach(function(id){
@@ -10766,6 +10879,7 @@
   /* 명시적 초기화 — 저장된 초안·검색어를 안전하게 비운다 */
   function uiClearAfterReset(){
     ['inpTikTok', 'inpKakao', 'inpPrice'].forEach(function(id){ var el = document.getElementById(id); if (el) el.value = ''; });
+    paintPriceUnit();
     ['todaySearch', 'stmtSearch', 'custSearch'].forEach(function(id){ var el = document.getElementById(id); if (el) el.value = ''; });
     ['regTikTok', 'regKakao', 'abText', 'kkInput'].forEach(function(id){ var el = document.getElementById(id); if (el) el.value = ''; });
     todayQuery = ''; stmtQuery = '';
