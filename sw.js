@@ -1,4 +1,5 @@
 /* 서리놀이터 정산서 — 서비스 워커
+   [v29] ✏️ 2번 탭 개인정산서 클릭 인라인 편집·자동 저장·↩️ 복구 · ⚠️ 비슷한 이름 경고 · 📅 1번 탭 달력 과거 날짜 entries 수정
    [v28] 🧹 localStorage 저장공간 자동 정리·기록 복구 — lsSet QuotaExceededError 시 안전한 찌꺼기(archives · 7일 넘은 entries · photo_items 사본)만 골라 gcLocalStorage() → 재시도 → 오늘·어제 외 오래된 entries 부터 순차 제거 → 그래도 안 되면 메모리(LS_MEM)로 화면·클라우드 저장 계속 · 부팅·재연결 때 사용량 높으면 자동 정리 + QuotaExceededError·오늘 entries 0건이면 netPullFromServer 로 즉시 복구 · v27 🔄 서버 재연결·새로고침 알약·배너 그대로.
    앱 껍데기(index.html · manifest · 아이콘)를 캐시해 오프라인에서도 열린다.
    캐시 이름은 화면을 바꿀 때마다 올린다 — v27 = 🔄 서버 재연결·새로고침 알약·끊김 배너 · v26 = 💬 카톡 닉네임 인라인·후보 칩·📅 1·2번 탭 미니 달력 · v25 = 🗂️ CS 확인 보드(한 명씩 크게 보기 · shops/seori/cs_items 실시간 해결/보류/삭제 동기화 · 아줌마 전달용) · v24 = ⚡ 원클릭전송 사진 전체(개별) 650ms 순차 저장 + 시분초 타임스탬프(_HHMMSS·같은 초 -2, -3) · ⬇️ 사진만 다운로드 · 비즈파트너/다른 앱에 다녀와도 화면 상태 유지(펼친 사진 박스 PH_OPEN · 2번 탭 상태 필터 · 체크한 손님 선택 · 원클릭전송/visibilitychange/pageshow/실시간 재렌더 스크롤 보호) (v23 고객분류표 AI CS·발송요청 개편 · v22 원클릭전송·AI대행발송·사진 이중 저장 · v21 화면·스크롤 유지 · v20 슬림 검색바 · v19 사진 영구 저장 · v18 이하 기능은 그대로 · 아이콘은 v14 A안 그대로 ?v=14).
@@ -6,8 +7,8 @@
    · 그 밖의 정적 파일: 캐시 우선 → 없으면 네트워크(받으면 캐시에 저장)
    판매·단골·주소 데이터는 기기(localStorage)에 먼저 저장되고, Firebase Firestore 요청은
    바깥 오리진(`shops/seori`)이라 이 워커가 건드리지 않는다. Firebase SDK(www.gstatic.com)만 따로 캐시한다. */
-/* v28: 🧹 저장공간 자동 정리·기록 복구 · v27 서버 재연결 알약·배너 · v26·v25 CS 확인 보드 · v24 원클릭전송 그대로 */
-const CACHE = 'seori-sales-v28';
+/* v29: ✏️ 개인정산서 클릭 인라인 편집·자동 저장·↩️ 복구 · ⚠️ 비슷한 이름 경고 · 📅 1번 탭 과거 날짜 entries 수정 · v28 저장공간 자동 정리·복구 이하 그대로 */
+const CACHE = 'seori-sales-v29';
 const ASSETS = [
   './',
   './index.html',

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""서리놀이터 정산서 v28 — 로컬 ?mock=1 검사 (🧹 localStorage 저장공간 자동 정리 · 기록 복구)
+"""서리놀이터 정산서 v29 — 로컬 ?mock=1 검사 (🧹 localStorage 저장공간 자동 정리 · 기록 복구)
 
-  A. 정적 — v28 표기 · sw 캐시 seori-sales-v28 · v28 JS 마커(gcLocalStorage · lsBootCheck ·
+  A. 정적 — v29 표기 · sw 캐시 seori-sales-v29 · v28 JS 마커(gcLocalStorage · lsBootCheck ·
              lsBootRecover · lsPullAndRender · lsTodayEntryCount · LS_MEM · lsEntryIsOld 등)
              · v27/v26/v25/v24 마커 유지 · 미리보기 전용 없음
   B. 5MB 꽉 찬 상태(390×844) — 오래된 archives · 10일 전 entries · photo_items 사본 · 다른 앱 filler
@@ -195,12 +195,12 @@ def open_ctx(browser, seed, width=390, height=844, logs=None, errs=None):
 def checks_static():
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
-    ok("A1 v28 표기 — data-ver=\"v28\" · app-version v28 · 주석 '서리놀이터 정산서 v28'",
-       'data-ver="v28"' in src and '<meta name="app-version" content="v28">' in src and "서리놀이터 정산서 v28" in src)
-    ok("A2 sw.js 캐시 seori-sales-v28 · 옛 캐시(v14~v27) 없음 · v14 아이콘 ASSETS 유지",
-       "const CACHE = 'seori-sales-v28';" in sw
-       and all(f"seori-sales-v{n}" not in sw for n in range(14, 28))
-       and 'seori-sales-v28' in sw
+    ok("A1 v29 표기 — data-ver=\"v29\" · app-version v29 · 주석 '서리놀이터 정산서 v29'",
+       'data-ver="v29"' in src and '<meta name="app-version" content="v29">' in src and "서리놀이터 정산서 v29" in src)
+    ok("A2 sw.js 캐시 seori-sales-v29 · 옛 캐시(v14~v28) 없음 · v14 아이콘 ASSETS 유지",
+       "const CACHE = 'seori-sales-v29';" in sw
+       and all(f"seori-sales-v{n}" not in sw for n in range(14, 29))
+       and 'seori-sales-v29' in sw
        and all((f"'./{f}?v=14'") in sw for f in ["manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "icon-180.png"]),
        sw[:200])
     ok("A3 v28 JS 마커 — gcLocalStorage · lsBootCheck · lsBootRecover · lsPullAndRender · lsTodayEntryCount · lsAllKeys · lsIsQuota · lsEntryIsOld · LS_MEM · LS_GC",
@@ -297,7 +297,7 @@ def run_b(browser):
            and all(st["hasKey"].values()), st["hasKey"])
         ui = page.evaluate(ui_js())
         ok("★ B5 정리 뒤 오늘 6줄 렌더 · 합계 60,000원 · v27 실시간 알약 그대로",
-           ui["rows"] == 6 and ui["sum"] == "60,000원" and ui["pill"] == "실시간" and ui["barHidden"] and ui["ver"] == "v28", ui)
+           ui["rows"] == 6 and ui["sum"] == "60,000원" and ui["pill"] == "실시간" and ui["barHidden"] and ui["ver"] == "v29", ui)
         page.screenshot(path=os.path.join(PREVIEW, "v28_390_b_after_gc.png"))
         # 정리 뒤 새 판매 → localStorage 에 저장되고 오늘 목록·합계 반영
         add_sale(page, "새손님", "7000")

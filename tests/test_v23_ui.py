@@ -370,11 +370,11 @@ def main():
     # A. 정적 검사
     # ═══════════════════════════════════════════════════════════════════
     print("\n===== A. 정적 검사 =====")
-    ok("정적 — index.html v28 표기 (data-ver · meta app-version · 주석)",
-       'data-ver="v28"' in src and '<meta name="app-version" content="v28">' in src and "서리놀이터 정산서 v28" in src)
-    ok("정적 — sw.js 캐시 seori-sales-v28 · 옛 캐시 없음 · v14 아이콘 ASSETS 유지",
-       "const CACHE = 'seori-sales-v28';" in sw
-       and all(f"seori-sales-v{n}" not in sw for n in (27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14))
+    ok("정적 — index.html v29 표기 (data-ver · meta app-version · 주석)",
+       'data-ver="v29"' in src and '<meta name="app-version" content="v29">' in src and "서리놀이터 정산서 v29" in src)
+    ok("정적 — sw.js 캐시 seori-sales-v29 · 옛 캐시 없음 · v14 아이콘 ASSETS 유지",
+       "const CACHE = 'seori-sales-v29';" in sw
+       and all(f"seori-sales-v{n}" not in sw for n in (28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14))
        and all(f"'./{f}?v=14'" in sw for f in ["manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "icon-180.png"]))
     ok("정적 — v23 3번 탭 마커 (반 가르기 · 접힘 바 · AI 분류 카드 · 📋 복사 · cjSel 공유)",
        all(x in src for x in ['id="btnAiCs"', 'class="v23top"', 'id="btnFoldAll"', 'id="custAllWrap"', 'id="custAllList"',

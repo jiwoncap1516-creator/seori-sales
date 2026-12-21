@@ -38,6 +38,9 @@ os.makedirs(LOGS, exist_ok=True)
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
 TODAY = datetime.datetime.now(KST).strftime("%Y-%m-%d")
+_TN = datetime.datetime.now(KST)
+TODAY_LABEL = f"{_TN.month}월 {_TN.day}일 " + "일월화수목금토"[(_TN.weekday() + 1) % 7] + "요일"
+TODAY_MD = f"{_TN.month}월 {_TN.day}일"
 
 results = []
 
@@ -396,11 +399,11 @@ def card_map(d):
 def checks_static():
     src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
-    ok("A1 v28 표기 — data-ver=\"v28\" · app-version v28 · 주석 '서리놀이터 정산서 v28'",
-       'data-ver="v28"' in src and '<meta name="app-version" content="v28">' in src and "서리놀이터 정산서 v28" in src)
-    ok("A2 sw.js 캐시 seori-sales-v28 · 옛 캐시(v27~v14) 없음 · v14 아이콘 ASSETS 유지",
-       "const CACHE = 'seori-sales-v28';" in sw
-       and all(f"seori-sales-v{n}" not in sw for n in range(14, 28))
+    ok("A1 v29 표기 — data-ver=\"v29\" · app-version v29 · 주석 '서리놀이터 정산서 v29'",
+       'data-ver="v29"' in src and '<meta name="app-version" content="v29">' in src and "서리놀이터 정산서 v29" in src)
+    ok("A2 sw.js 캐시 seori-sales-v29 · 옛 캐시(v28~v14) 없음 · v14 아이콘 ASSETS 유지",
+       "const CACHE = 'seori-sales-v29';" in sw
+       and all(f"seori-sales-v{n}" not in sw for n in range(14, 29))
        and all((f"'./{f}?v=14'") in sw for f in ["manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "icon-180.png"]),
        sw[:200])
     ok("A3 v26 CSS 마커 — .kk26 · .kk26-cands · .kk26-ready · @keyframes kk26glow · .kkcal · @media ≤340 .v23aistat 줄바꿈",
@@ -414,7 +417,7 @@ def checks_static():
                               "data-act=\"kk26-edit\"", "kk26-ready"]))
     ok("A5 v26 마크업 — #kkcalToggle1 #kkcal1 #kkcalToday1 · #kkcalToggle2 #kkcal2 #kkcalNow2 · 📅 달력 · 1번 탭 오늘 판매 입력",
        all(s in src for s in ['id="kkcalToggle1"', 'id="kkcal1"', 'id="kkcalToday1"', 'id="kkcalToggle2"',
-                              'id="kkcal2"', 'id="kkcalNow2"', '📅 달력', '<b>오늘 판매 입력</b>', 'aria-expanded="false"']))
+                              'id="kkcal2"', 'id="kkcalNow2"', '📅 달력', '<b id="kkcalTitle1">오늘 판매 입력</b>', 'aria-expanded="false"']))
     ok("A6 미리보기 전용(kk26-note · kk26-shoot · kk26Note) 실제 앱에 없음",
        "kk26-note" not in src and "kk26-shoot" not in src and "kk26Note" not in src)
     ok("A7 v26 진입점 — who += kk26FieldHtml(g) · kk26CandHtml(g) · sendRowHtml kk26-ready · aiReqStripHtml kk26AiqL2 · renderStatement kkcalSync",
@@ -672,8 +675,8 @@ def run_calendar(browser):
         o = page.evaluate(CAL_MEASURE_JS)
         ok("C1 처음엔 두 달력 모두 접힘 — aria-expanded=false · hidden · 1번 탭 날짜 바에 '오늘 판매 입력'과 날짜",
            o["toggle1"]["expanded"] == "false" and o["toggle2"]["expanded"] == "false"
-           and o["cal1"]["hidden"] and o["cal2"]["hidden"] and "오늘 판매 입력" in o["bar1Text"] and "12월 20일" in o["today1"]
-           and "일요일" in o["today1"], (o["toggle1"], o["bar1Text"], o["today1"]))
+           and o["cal1"]["hidden"] and o["cal2"]["hidden"] and "오늘 판매 입력" in o["bar1Text"] and TODAY_MD in o["today1"]
+           and TODAY_LABEL.split()[-1] in o["today1"], (o["toggle1"], o["bar1Text"], o["today1"]))
         page.screenshot(path=os.path.join(PREVIEW, "v26_390_cal_collapsed_tab1.png"))
 
         # 1번 탭 달력 펼침
@@ -686,8 +689,8 @@ def run_calendar(browser):
            (not t1["cal1"]["hidden"]) and t1["cal1"]["title"] == "2026년 12월" and t1["cal1"]["dayCount"] == 31
            and cnt1 == exp12 and t1["cal1"]["sel"] == [TODAY] and t1["cal1"]["today"] == [TODAY]
            and t1["toggle1"]["expanded"] == "true", (t1["cal1"]["title"], cnt1, exp12))
-        ok("C3 1번 탭 달력 푸터 — '다른 날짜를 누르면 그날 정산서로 가요 · 판매 입력은 오늘 날짜에 쌓여요'",
-           "정산서로 가요" in t1["cal1"]["foot"] and "오늘 날짜에 쌓여요" in t1["cal1"]["foot"], t1["cal1"]["foot"])
+        ok("C3 1번 탭 달력 푸터 — v29: '날짜를 누르면 그날 등록 내역을 불러와요 · 고치면 자동 저장'",
+           "등록 내역을 불러와요" in t1["cal1"]["foot"] and "고치면 자동 저장" in t1["cal1"]["foot"], t1["cal1"]["foot"])
         page.evaluate("() => window.scrollTo(0, 0)")
         page.wait_for_timeout(150)
         page.screenshot(path=os.path.join(PREVIEW, "v26_390_cal_tab1.png"))
@@ -702,21 +705,24 @@ def run_calendar(browser):
         page.click("#kkcal1 [data-kknav='1']")
         page.wait_for_timeout(200)
 
-        # 1번 탭 달력에서 12/19 탭 → 2번 탭 그날 정산서로 이동
+        # 1번 탭 달력에서 12/19 탭 → v29: 2번 탭으로 강제 이동하지 않고 그 자리에서 그날 등록 내역을 불러온다
         page.click("#kkcal1 [data-kkcal='2026-12-19']")
         page.wait_for_timeout(400)
         p1 = page.evaluate(CAL_MEASURE_JS)
-        ok("C5 1번 탭 달력에서 12/19 탭 → 2번 탭으로 전환 · 날짜 2026-12-19 · 3장 · 달력 닫힘 · 토스트",
-           p1["currentTab"] == "statement" and p1["stmtDate"] == "2026-12-19" and len(p1["cards"]) == 3
-           and p1["cal1"]["hidden"] and "12월 19일 정산서로 이동" in p1["toastText"],
-           (p1["currentTab"], p1["stmtDate"], len(p1["cards"]), p1["toastText"]))
+        past_cls = page.evaluate("() => document.getElementById('kkcalBar1').className")
+        ok("C5 1번 탭 달력에서 12/19 탭 → v29: 1번 탭 유지 · 날짜 2026-12-19 · 3장 · 달력 닫힘 · 과거 날짜 배지 · 토스트",
+           p1["currentTab"] == "input" and p1["stmtDate"] == "2026-12-19" and len(p1["cards"]) == 3
+           and p1["cal1"]["hidden"] and "v29-past" in past_cls and ("12월 19일" in p1["toastText"]) and ("불러왔" in p1["toastText"]),
+           (p1["currentTab"], p1["stmtDate"], len(p1["cards"]), p1["toastText"], past_cls))
         wait_toast_gone(page)
+        page.click(".tabbar .tb[data-tab='statement']")
+        page.wait_for_timeout(350)
         page.click("#btnToday")
         page.wait_for_timeout(350)
         p2 = page.evaluate(CAL_MEASURE_JS)
-        ok("C6 '오늘' 버튼 → 오늘(12/20) 정산서 6장 · 날짜 글자 '2026년 12월 20일 일요일'",
-           p2["stmtDate"] == TODAY and len(p2["cards"]) == 6 and "12월 20일" in p2["now2"] and "일요일" in p2["now2"]
-           and "12월 20일" in p2["stmtDateLabel"], (p2["stmtDate"], p2["now2"], p2["stmtDateLabel"]))
+        ok(f"C6 '오늘' 버튼 → 오늘({_TN.month}/{_TN.day}) 정산서 6장 · 날짜 글자 '{_TN.year}년 {TODAY_LABEL}'",
+           p2["stmtDate"] == TODAY and len(p2["cards"]) == 6 and TODAY_MD in p2["now2"] and TODAY_LABEL.split()[-1] in p2["now2"]
+           and TODAY_MD in p2["stmtDateLabel"], (p2["stmtDate"], p2["now2"], p2["stmtDateLabel"]))
 
         # 2번 탭 달력 펼침
         page.evaluate("() => window.scrollTo(0, 0)")
@@ -726,9 +732,9 @@ def run_calendar(browser):
         page.wait_for_timeout(300)
         t2 = page.evaluate(CAL_MEASURE_JS)
         cnt2 = {x["ds"]: x["cnt"] for x in t2["cal2"]["withCount"]}
-        ok("C7 2번 탭 날짜 옆 📅 달력 펼침 — 2026년 12월 · 건수 일치 · 선택 12/20 · 날짜 글자 '2026년 12월 20일 일요일' · 푸터",
+        ok(f"C7 2번 탭 날짜 옆 📅 달력 펼침 — 2026년 12월 · 건수 일치 · 선택 오늘({_TN.month}/{_TN.day}) · 날짜 글자 '{_TN.year}년 {TODAY_LABEL}' · 푸터",
            (not t2["cal2"]["hidden"]) and t2["cal2"]["title"] == "2026년 12월" and cnt2 == exp12
-           and t2["cal2"]["sel"] == [TODAY] and "12월 20일" in t2["now2"]
+           and t2["cal2"]["sel"] == [TODAY] and TODAY_MD in t2["now2"]
            and "날짜를 누르면 그날 정산서로 바로 가요" in t2["cal2"]["foot"], (t2["cal2"]["title"], cnt2))
         page.evaluate("() => window.scrollTo(0, 0)")
         page.wait_for_timeout(120)
@@ -823,8 +829,10 @@ def run_320(browser):
         page.click("#kkcal1 [data-kkcal='2026-12-19']")
         page.wait_for_timeout(350)
         c1b = page.evaluate(CAL_MEASURE_JS)
-        ok("D5 320 1번 탭 달력에서 12/19 → 2번 탭 · 정산서 3장", c1b["currentTab"] == "statement"
-           and c1b["stmtDate"] == "2026-12-19" and len(c1b["cards"]) == 3, (c1b["currentTab"], c1b["stmtDate"], len(c1b["cards"])))
+        ok("D5 320 1번 탭 달력에서 12/19 → v29: 1번 탭 유지 · 과거 날짜 3장", c1b["currentTab"] == "input"
+           and c1b["stmtDate"] == "2026-12-19" and len(c1b["cards"]) == 3
+           and "v29-past" in page.evaluate("() => document.getElementById('kkcalBar1').className"),
+           (c1b["currentTab"], c1b["stmtDate"], len(c1b["cards"])))
         ok("D6 320×568 콘솔/페이지 오류 0", not errs, errs[:4])
     finally:
         ctx.close()

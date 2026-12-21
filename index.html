@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- 서리놀이터 정산서 v28 (2026-12-20) — 🧹 localStorage 저장공간 자동 정리 · 기록 복구: lsSet QuotaExceededError 시 안전한 찌꺼기(archives · 7일 넘은 entries · photo_items 사본)만 골라 gcLocalStorage() → 재시도 → 필요 시 오늘·어제 외 오래된 entries 부터 순차 제거 → 그래도 안 되면 메모리(LS_MEM)로 화면·클라우드 저장 계속 · 부팅·재연결 때 사용량 높으면 자동 정리 + QuotaExceededError·오늘 entries 0건이면 netPullFromServer 로 즉시 복구(renderAll) + v27 실시간 알약·끊김 배너·자동 재구독 그대로 -->
-<html lang="ko" data-wide data-ver="v28">
+<!-- 서리놀이터 정산서 v29 (2026-12-21) — ✏️ 2번 탭 개인정산서 엑셀식 클릭 인라인 편집(이름·틱톡·순번·금액) · 자동 저장 · ↩️ 복구 · ⚠️ 비슷한 이름 경고 한 줄(합치기 버튼 없음) · 합칠 때 사진 버킷(IndexedDB·photo_items)·AI대행발송 큐 새 키로 이동 · 📅 1번 탭 달력으로 과거 날짜 entries 불러와 수정·추가·삭제(서버에서 빠짐없이 · 과거 날짜 배지 · 고른 날짜 저장) + v28 저장공간 자동 정리·복구 · v27 실시간 알약·끊김 배너 이하 기능 그대로 -->
+<html lang="ko" data-wide data-ver="v29">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="v28">
+<meta name="app-version" content="v29">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#1C6B4C">
@@ -2660,6 +2660,105 @@
     .netbar{font-size:13px;padding:6px 6px;min-height:36px;}
   }
 
+  /* ══════════════════════════════════════════════════════════════════════
+     🎨 v29 시안 (미리보기 전용 · 2026-12-21)
+     ① 2번 탭 개인정산서 — 이름·틱톡·순번·금액 클릭 인라인 편집 (엑셀처럼)
+     ② 비슷한 이름 경고 — 카드 이름 아래 한 줄 (합치기 버튼 · 모달 없음)
+     ③ 1번 탭 판매 입력 — 달력으로 과거 날짜 불러와 수정 (과거 날짜 배지)
+     ══════════════════════════════════════════════════════════════════════ */
+  /* ①-1 누를 수 있는 칸 — 평소 모양은 기존 그대로, 작은 ✎ 힌트만 더한다 */
+  .v29-namebtn::after,.ln-no.v29-cellbtn::after,.ln-amt.v29-cellbtn::after{content:'✎';display:inline-block;margin-left:3px;font-size:11px;font-weight:900;font-style:normal;line-height:1;
+    opacity:.5;vertical-align:middle;}
+  .who-t.tik.v29-tikbtn::after{content:'✎';position:absolute;right:1px;top:50%;transform:translateY(-50%);font-size:9px;font-weight:900;font-style:normal;line-height:1;opacity:.55;pointer-events:none;}
+  .v29-namebtn{display:inline-block;max-width:100%;padding:1px 2px;margin:-1px 0;border:0;
+    background:transparent;color:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;text-align:left;
+    border-radius:10px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;}
+  .v29-namebtn::after{font-size:14px;margin-left:4px;}
+  .v29-namebtn:active{background:var(--green-soft);}
+  .v29-cellbtn{cursor:pointer;font-family:inherit;}
+  .ln-no.v29-cellbtn:active,.ln-amt.v29-cellbtn:active{background:var(--green-soft);}
+  .who-t.tik.v29-tikbtn{position:relative;border:0;font-family:inherit;cursor:pointer;}
+  .who-t.tik.v29-tikbtn:active{background:#CFE6D6;}
+
+
+  /* ①-2 인라인 입력칸 (편집 중) — 초록 실선 링 (1번 탭 인라인 수정과 같은 결) */
+  .v29-editbox{display:inline-flex;align-items:center;min-width:0;background:#fff;border-radius:10px;
+    box-shadow:inset 0 0 0 2.5px var(--green), 0 0 0 3px rgba(28,107,76,.14);padding:0 7px;}
+  .v29-eb-name{max-width:100%;height:40px;margin:-1px -4px;}
+  .v29-eb-tik{height:34px;padding:0 6px 0 9px;}
+  .v29-editing{padding:0 7px;}
+  .v29-in{min-width:0;border:0;outline:0;background:transparent;font-family:inherit;font-weight:900;
+    color:var(--ink);letter-spacing:-.02em;padding:0;line-height:1.1;}
+  #stmtList .v29-in:focus,#stmtList .v29-in:focus-visible{outline:0;}   /* 기본 코랄 포커스 링 대신 초록 링 */
+  .v29-in-name{width:172px;min-width:0;max-width:100%;height:34px;font-size:22px;}
+  .v29-in-tt{width:100%;min-width:64px;height:28px;font-size:15px;color:var(--green-d);}
+  .ln-no.v29-editing{align-items:center;background:#fff;border-color:transparent;
+    box-shadow:inset 0 0 0 2.5px var(--green), 0 0 0 3px rgba(28,107,76,.14);}
+  .v29-in-no{width:40px;height:38px;text-align:center;font-size:24px;color:var(--green-d);font-variant-numeric:tabular-nums;}
+  .ln-amt.v29-editing{display:inline-flex;align-items:center;max-width:64%;min-height:42px;background:#fff;border-radius:10px;
+    box-shadow:inset 0 0 0 2.5px var(--green), 0 0 0 3px rgba(28,107,76,.14);}
+  .v29-in-amt{width:108px;max-width:100%;height:38px;text-align:right;font-size:21px;color:var(--green-d);font-variant-numeric:tabular-nums;}
+
+  /* ①-3 편집 줄 (칸 바로 아래) — 고치는 중 · 자동 저장 안내 · [취소][저장] */
+  .v29-ebar{display:flex;flex-direction:column;gap:4px;padding:7px 8px 8px;border-radius:12px;background:#F4FBF6;border:1.5px solid var(--green);}
+  .v29-ebar-row{display:flex;align-items:center;gap:6px;min-width:0;}
+  .v29-ebar-t{flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;color:var(--green-d);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .v29-ebar-t b{font-weight:900;}
+  .v29-ebar-sub{font-size:11.5px;font-weight:800;color:#3D6E58;line-height:1.35;letter-spacing:-.02em;}
+  .v29-ebar-sub b{color:var(--green-d);font-weight:900;}
+  .v29-cbtn{flex:0 0 auto;height:36px;padding:0 12px;border-radius:10px;font-size:13.5px;font-weight:900;letter-spacing:-.02em;}
+  .v29-cbtn.no{background:var(--card);border:1.5px solid var(--line-2);color:var(--sub);}
+  .v29-cbtn.yes{background:linear-gradient(180deg,#238059,var(--green));border:1.5px solid var(--green-d);color:#fff;}
+  .v29-cbtn:active{transform:translateY(1px);}
+  .lines li.v29-ebar-li{display:block;padding:0 0 9px;}
+  .lines li.v29-ed-li{padding-bottom:7px;border-bottom-style:dotted;}
+  .stmt-head + .v29-ebar{margin-top:8px;}
+  .who + .v29-ebar{margin-top:7px;}
+
+  /* ② 비슷한 이름 경고 한 줄 — 카드 이름 아래 · 합치기 버튼 없음 */
+  .v29-simwarn{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;margin-top:7px;padding:6px 10px;
+    border-radius:11px;background:#FFF6D2;border:1.5px solid #D9A43A;color:#7A5208;
+    font-size:13.5px;font-weight:900;line-height:1.3;letter-spacing:-.02em;}
+  .v29-simwarn.live{background:#FFF1CC;border-color:var(--gold);color:#6E4A06;}
+  .v29-simwarn b{font-weight:900;color:#5A3C04;}
+  .v29-sim-sub{font-weight:800;color:#8A5A00;font-size:12.5px;}
+
+  /* ①-4 2번 탭 안내 한 줄 (카드 목록 바로 위) */
+  .v29-hint{margin:2px 2px 0;padding:8px 10px;border-radius:12px;background:#F2F8F3;border:1.5px solid rgba(28,107,76,.26);
+    color:var(--green-d);font-size:12.5px;font-weight:800;line-height:1.4;letter-spacing:-.02em;}
+  .v29-hint b{font-weight:900;}
+
+  /* ③-1 1번 탭 — 과거 날짜 수정 중 배지 */
+  .kkcal-bar.v29-past{flex-wrap:wrap;row-gap:6px;background:linear-gradient(180deg,#FFF9E6,#FCEFC8);border-color:var(--gold);box-shadow:0 10px 18px -14px rgba(146,100,8,.8);}
+  .kkcal-bar.v29-past .kkcal-t{flex:1 1 calc(100% - 28px);}
+  .kkcal-bar.v29-past .kkcal-t b{color:#8A5A00;white-space:normal;line-height:1.25;}
+  .kkcal-bar.v29-past .kkcal-t span{color:#5A3C04;font-size:16.5px;}
+  .kkcal-bar.v29-past .kkcal-toggle{order:3;width:44px;height:38px;padding:0;justify-content:center;font-size:17px;
+    background:#FFFDF6;border-color:var(--gold);color:var(--gold-d);}
+  .v29-backtoday{flex:0 0 auto;height:40px;padding:0 10px;border-radius:11px;
+    background:linear-gradient(180deg,#238059,var(--green));border:1.5px solid var(--green-d);color:#fff;
+    font-size:13px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;}
+  .v29-backtoday:active{transform:translateY(1px);}
+  .kkcal-bar.v29-past .v29-backtoday{order:2;margin-left:auto;height:38px;}
+  .v29-pastnote{margin:8px 2px 0;padding:8px 10px;border-radius:12px;background:#FCEFC8;border:1.5px solid var(--gold);
+    color:#6E4A06;font-size:12.5px;font-weight:800;line-height:1.4;letter-spacing:-.02em;}
+  .v29-pastnote b{font-weight:900;color:#5A3C04;}
+
+  /* ③-2 토스트 — ↩️ 복구 버튼 (v29) */
+  .toast.v29-act{pointer-events:auto;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);
+    border-radius:18px;padding:10px 10px 10px 14px;white-space:normal;}
+  .v29-toast-t{flex:1 1 auto;min-width:0;line-height:1.35;font-size:13.5px;font-weight:900;letter-spacing:-.02em;word-break:keep-all;}
+  .v29-undo{flex:0 0 auto;height:38px;padding:0 12px;border-radius:11px;background:#FFE9A8;border:1.5px solid #D9A43A;
+    color:#5A3C04;font-size:13.5px;font-weight:900;white-space:nowrap;letter-spacing:-.02em;}
+  .v29-undo:active{transform:translateY(1px);}
+
+  @media (max-width:340px){
+    .v29-in-name{font-size:19px;}
+    .v29-simwarn{font-size:12.5px;padding:5px 8px;}
+    .v29-toast-t{font-size:12.5px;}
+    .v29-undo{height:34px;padding:0 9px;font-size:12.5px;}
+  }
+
 </style>
 </head>
 <body>
@@ -2721,10 +2820,12 @@
     <section class="tab" id="tab-input" role="tabpanel" aria-label="판매 입력">
       <div class="kkcal-bar" id="kkcalBar1">
         <span class="kkcal-ic" aria-hidden="true">📅</span>
-        <span class="kkcal-t"><b>오늘 판매 입력</b><span id="kkcalToday1"></span></span>
+        <span class="kkcal-t"><b id="kkcalTitle1">오늘 판매 입력</b><span id="kkcalToday1"></span></span>
+        <button type="button" class="v29-backtoday" id="v29BackToday" hidden aria-label="오늘 날짜로 돌아가기">오늘로 ↩</button>
         <button type="button" class="kkcal-toggle" id="kkcalToggle1" aria-expanded="false" aria-controls="kkcal1">📅 달력 <span class="kkcal-caret" aria-hidden="true">▾</span></button>
       </div>
       <div class="kkcal kkcal-tab1" id="kkcal1" hidden></div>
+      <p class="v29-pastnote" id="v29PastNote" role="status" hidden></p>
       <div class="sec" id="secReg">
         <div class="sec-h">
           <h2><span class="step">1</span>단골</h2>
@@ -2812,7 +2913,7 @@
 
       <div class="sec" id="secToday">
         <div class="sec-h">
-          <h2>오늘 등록 내역</h2>
+          <h2 id="todaySecTitle">오늘 등록 내역</h2>
           <div class="sec-acts">
             <span class="count" id="todayCount">0건</span>
             <button type="button" class="tinypill sm nosort" id="btnNoSort" title="오늘 등록 내역 번호를 1부터 차례대로 다시 매겨요" aria-label="번호 정리"><span class="ns-long">🔢 번호 정리</span><span class="ns-short">🔢 정리</span></button>
@@ -2920,6 +3021,7 @@
           </div>
         </div>
       </div>
+      <div class="v29-hint" id="v29Hint">✏️ <b>이름 · 순번 · 금액</b>을 톡 누르면 그 자리에서 고쳐요 · 고치면 <b>자동 저장</b> · <b>↩️ 복구</b> 가능</div>
       <div class="cards" id="stmtList"></div>
       <div class="settings">
         <button type="button" class="pinchg" id="btnPinChange">🔒 비밀번호 변경</button>
@@ -4163,6 +4265,7 @@
       netPaint();
       lsBootCheck('boot');                                /* v28: 부팅 때 사용량 높으면 안전 정리 */
       lsBootRecover();                                    /* v28: QuotaExceededError·오늘 0건이면 서버에서 강제 복구 */
+      if (V29_DATE) v29EnsureDateEntries(V29_DATE);       /* v29: 1번 탭 과거 날짜 entries 서버에서 빠짐없이 */
     }).catch(function(e){
       CL.booting = false;
       warnOnce(e, 'boot');
@@ -4649,6 +4752,7 @@
         startRealtime();                 /* 설정·사진·AI 큐·CS 구독까지 새로 붙는다 */
         flushPending();                  /* 밀린 로컬 저장 올리기 */
         netRenderAfter();
+        if (V29_DATE) v29EnsureDateEntries(V29_DATE);   /* v29: 과거 날짜 entries 서버에서 빠짐없이 */
         CL.netBusy = false;
         netPaint();                      /* 성공 → 배너 숨김 · 알약 '실시간' · aria-busy 해제 */
         return true;
@@ -5286,7 +5390,7 @@
 
   /* ───────── 탭 1 : 순번·등록·내역 ───────── */
   function nextNo(){
-    var t = TODAY();
+    var t = v29SalesDate();   /* 🎨 v29: 고른 날짜의 다음 번호 */
     var max = 0;
     state.entries.forEach(function(e){
       if (e.date === t && Number(e.no) > max) max = Number(e.no);
@@ -5304,7 +5408,7 @@
   }
 
   function submitEntry(){
-    var t = TODAY();
+    var t = v29SalesDate();   /* 🎨 v29: 고른 날짜에 등록 */
     var tiktok = $('#inpTikTok').value.trim();
     var kakao = $('#inpKakao').value.trim();
     var price = kUnit(Number(digits($('#inpPrice').value)));
@@ -5358,8 +5462,9 @@
     var res = null;
     if (tiktok && kakao) res = applyKakao(tiktok, kakao);
     var id = newId();
-    var rec = { id: id, no: no, date: job.date || TODAY(), tiktok: tiktok, kakao: kakao, price: price, ts: new Date().toISOString() };
+    var rec = { id: id, no: no, date: job.date || v29SalesDate(), tiktok: tiktok, kakao: kakao, price: price, ts: new Date().toISOString() };
     saveLocal('entries', id, rec);
+    if (V29_DATE) v29PushUndo([{ id: id, del: true }], no + '번 ' + (tiktok || kakao) + ' 추가');   /* 🎨 v29: 과거 날짜 등록도 ↩️ 복구 */
     if (hidRemove(tiktok, kakao)) hidChanged();   /* 그 손님으로 새 판매를 등록하면 숨김이 풀린다 (v8) */
     state = loadState();
 
@@ -5428,6 +5533,7 @@
     var e = entryById(r.id);
     if (!e){ edCell = null; return true; }
     var rec = { id: e.id, no: e.no, date: e.date, tiktok: e.tiktok, kakao: e.kakao, price: e.price, ts: e.ts };
+    var beforeRec = { id: e.id, no: e.no, date: e.date, tiktok: e.tiktok, kakao: e.kakao, price: e.price, ts: e.ts };   /* 🎨 v29: ↩️ 복구용 */
     var msg = '';
     var field = r.field;
     if (field === 'no'){
@@ -5473,6 +5579,7 @@
     } else {
       saveLocal('entries', e.id, rec);
       state = loadState();
+      if (V29_DATE) v29PushUndo([{ id: e.id, rec: beforeRec }], e.no + '번 ' + ED_LABEL[field] + ' 고침');   /* 🎨 v29: 과거 날짜 수정도 ↩️ 복구 */
     }
     if (field === 'no'){
       setNextNo();
@@ -5492,7 +5599,7 @@
   function renderToday(){
     var _keepScroll = uiKeepScrollStart();          /* v24: 실시간 재렌더에도 스크롤 유지 */
     try {
-    var t = TODAY();
+    var t = v29SalesDate();   /* 🎨 v29: 고른 날짜(달력)의 등록 내역 */
     /* v11 (#25000): 표는 항상 번호(no) 내림차순 — 중간에 빠진 번호를 나중에 넣어도 제자리에 들어간다 */
     var allToday = state.entries.filter(function(e){ return e.date === t; })
       .sort(function(a, b){ return (b.no - a.no) || (b.ts || '').localeCompare(a.ts || '') || a.id.localeCompare(b.id); });
@@ -5508,7 +5615,9 @@
     if (!list.length){
       box.innerHTML = (q && allToday.length)
         ? '<div class="empty"><b>🔍</b>찾는 내역이 없어요.<br>이름·틱톡·카톡·번호를 다시 확인해 주세요.</div>'
-        : '<div class="empty"><b>🧺</b>오늘 등록한 판매가 아직 없어요.<br>위에서 단골·가격을 누르고 <b>＋ 등록</b>을 눌러주세요.</div>';
+        : (V29_DATE
+            ? ('<div class="empty"><b>🧺</b>' + esc(saleMdKo(V29_DATE)) + '에 등록된 판매가 없어요.<br>위에서 단골·가격을 누르고 <b>＋ 등록</b>을 누르면 이 날짜에 저장돼요.</div>')
+            : '<div class="empty"><b>🧺</b>오늘 등록한 판매가 아직 없어요.<br>위에서 단골·가격을 누르고 <b>＋ 등록</b>을 눌러주세요.</div>');
       return;
     }
 
@@ -5607,6 +5716,7 @@
     }
     } finally {
       uiKeepScrollEnd(_keepScroll);
+      v29PaintSalesBar();                      /* 🎨 v29: 날짜 배지·과거 날짜 안내 갱신 */
     }
   }
 
@@ -5654,6 +5764,7 @@
       var dGrp = de ? rowGroupOfEntry(de) : null;
       var dPk = de ? photoKeyOf(dGrp, de.date || TODAY()) : '';
       removeLocal('entries', id, true);    /* 한 줄 삭제 — 사용자가 그 줄에서 지우기를 확인한 순간 */
+      if (V29_DATE && de) v29PushUndo([{ id: de.id, rec: { id: de.id, no: de.no, date: de.date, tiktok: de.tiktok, kakao: de.kakao, price: de.price, ts: de.ts } }], de.no + '번 ' + (de.tiktok || de.kakao) + ' 삭제');   /* 🎨 v29: 과거 날짜 삭제도 ↩️ 복구 */
       confirmId = null;
       state = loadState();
       cleanupPhotosAfterDelete(de, dGrp, dPk);   /* v18: 그 줄에 묶인 줄 사진 정리 · 남은 사진 키 옮김 */
@@ -6231,8 +6342,15 @@
         if (!item.entryKey && doc.entryKey){ item.entryKey = String(doc.entryKey); dirty = true; }
         if ((item.entryNo === undefined || item.entryNo === null) && doc.entryNo !== undefined && doc.entryNo !== null && doc.entryNo !== ''){ item.entryNo = doc.entryNo; dirty = true; }
         if (doc.pk && String(doc.pk) !== pk && item.dataUrl && !PH_SYNC.pending[id]){
-          item.pendingUpload = true;
-          phCloudUpload(item, pk);
+          var dPk29 = String(doc.pk);
+          if (v29PkLive(pk) && !v29PkLive(dPk29)){
+            item.pendingUpload = true;
+            phCloudUpload(item, pk);           /* 내 로컬 버킷이 기준 (v22) */
+          } else {
+            v29LocalMovePhoto(id, pk, dPk29, item);   /* v29: 다른 폰의 이름 합치기·복구로 사진 문서 pk 가 옮겨졌다 → 로컬도 따라 옮긴다 */
+            touched[dPk29] = true; touched[pk] = true; changed = true;
+            return;
+          }
           dirty = true;
         }
         if (dirty){ touched[pk] = true; changed = true; }
@@ -7178,11 +7296,9 @@
     }
 
     box.innerHTML = groups.map(function(g){
-      var lines = g.entries.map(function(e){
-        return '<li><span class="ln-no"><b>' + esc(e.no) + '</b><i>번</i></span><span class="ln-amt">' + won(e.price) + '</span></li>';
-      }).join('');
+      var lines = v29LinesHtml(g);               /* 🎨 v29: 순번·금액도 눌러서 인라인 수정 (엑셀처럼) */
       var who = '';
-      if (g.tiktok) who += '<span class="who-t tik"><span class="who-k">틱톡</span><b>' + esc(g.tiktok) + '</b></span>';
+      if (g.tiktok) who += v29TikHtml(g);         /* 🎨 v29: [틱톡 ○○] 누르면 그 자리에서 틱톡 이름 수정 */
       who += kk26FieldHtml(g);   /* 💬 v26: [틱톡 ○○] 옆 💬 카톡 닉네임 인라인 입력(저장되면 노란 칩 + ✎ · 📋 복사) */
       var fee = shipFeeOf(g.total);
       /* v23: 이름 옆 개별 체크박스 + 상태 배지 (✅ 발송완료 / ⚠️ 발송못함 · 사유 / ⏳ 요청됨) */
@@ -7192,11 +7308,13 @@
       return '<article class="card stmt" data-key="' + esc(g.key) + '">'
         + '<div class="stmt-head">'
           + '<div class="v23stmt-who">'
-            + '<div class="v23stmt-namerow">' + v23pick + '<h3 class="cust-name">' + esc(g.name) + '</h3>' + v23BadgeHtml(g) + '</div>'
+            + '<div class="v23stmt-namerow">' + v23pick + '<h3 class="cust-name">' + v29NameHtml(g) + '</h3>' + v23BadgeHtml(g) + '</div>'
           + '</div>'
           + '<span class="pill-count">' + g.count + '건</span>'
         + '</div>'
+        + v29AfterHeadHtml(g)                       /* 🎨 v29: 이름 편집 줄 + ⚠️ 비슷한 이름 경고 한 줄 */
         + '<div class="who">' + who + '</div>'     /* 💬 v26: [틱톡 ○○] [💬 카톡 …] — 카드 전체 폭 사용 */
+        + v29AfterWhoHtml(g)                        /* 🎨 v29: 틱톡 편집 줄 (편집 중일 때) */
         + kk26CandHtml(g)                           /* 💬 v26: 동명이인 후보 방 선택 칩 (발송못함 · 후보 있을 때) */
         + '<ul class="lines">' + lines + '</ul>'
         + '<div class="stmt-total"><span>상품 합계</span><b>' + won(g.total) + '</b></div>'
@@ -7209,6 +7327,7 @@
     updateAiBanner();                             /* v22: AI대행발송 요청 배너 */
     } finally {
       uiKeepScrollEnd(_keepScroll);
+      v29AfterRenderStatement();                /* 🎨 v29: 인라인 수정 칸에 포커스 */
     }
   }
 
@@ -8717,7 +8836,7 @@
 
   /* ── 오늘 내역 초기화 · 복구 ─────────────────────────────────── */
   function todayRows(){
-    return state.entries.filter(function(e){ return e.date === TODAY(); });
+    return state.entries.filter(function(e){ return e.date === v29SalesDate(); });   /* 🎨 v29: 과거 날짜도 이 자리에 */
   }
   function rawEntriesOn(ds){                     /* 이 기기에 있는 그 날짜 내역 원본 (백업용 · v17 날짜 인자) */
     var out = [];
@@ -8835,7 +8954,7 @@
     });
     state = loadState();
     setNextNo();
-    refreshPhotosForDate(TODAY(), true);   /* v18: 번호 정리 뒤 사진 순서·콜라주 배지도 새 번호로 */
+    refreshPhotosForDate(v29SalesDate(), true);   /* v18: 번호 정리 뒤 사진 순서·콜라주 배지도 새 번호로 (v29: 고른 날짜) */
     renderAll();
     showMsg('#inputMsg', '🔢 번호를 1~' + rows.length + ' 으로 정리했어요', 'ok');
     toast(changed ? ('🔢 번호를 1~' + rows.length + ' 으로 정리했어요') : '번호가 이미 1부터 차례대로예요');
@@ -8849,7 +8968,7 @@
     openConfirm({
       icon: '🔢',
       title: '번호를 1부터 차례대로 다시 매길까요?',
-      body: '오늘 등록 내역 <b>' + rows.length + '건</b>의 번호를 지금 번호 순서대로<br><b>1, 2, 3 … ' + rows.length + '</b> 으로 다시 매겨요.'
+      body: (V29_DATE ? (saleMdKo(V29_DATE) + ' 등록 내역') : '오늘 등록 내역') + ' <b>' + rows.length + '건</b>의 번호를 지금 번호 순서대로<br><b>1, 2, 3 … ' + rows.length + '</b> 으로 다시 매겨요.'
         + (gap > 0 ? '<br>지금 번호는 ' + rows[0].no + '~' + rows[rows.length - 1].no + ' 이에요.' : ''),
       okLabel: '확인 — 번호 정리',
       onOk: doRenumber
@@ -10358,7 +10477,8 @@
     var ct = $('#cjToast');
     if (ct) ct.classList.remove('on');    /* CJ 바 안내 토스트와 겹쳐 보이지 않게 */
     el.textContent = text;
-    el.classList.remove('link');
+    el.classList.remove('link', 'v29-act');
+    V29_UNDO = null;
     el.classList.toggle('wrap', String(text || '').length > 22);
     el.classList.add('on');
     clearTimeout(toastTimer);
@@ -10467,6 +10587,7 @@
       v: 1,
       tab: uiTabOf(currentTab),
       date: uiFieldVal('stmtDate') || TODAY(),
+      salesDate: v29SalesDate(),                 /* v29: 1번 탭 판매 입력 날짜 (과거 날짜 조회·수정) */
       draft: { no: uiFieldVal('inpNo'), tiktok: uiFieldVal('inpTikTok'), kakao: uiFieldVal('inpKakao'), price: uiFieldVal('inpPrice') },
       search: { today: uiFieldVal('todaySearch'), stmt: uiFieldVal('stmtSearch'), cust: uiFieldVal('custSearch') },
       sales: { month: SALE_UI.month, selStart: SALE_UI.selStart, selEnd: SALE_UI.selEnd, auto: !!SALE_UI.auto },
@@ -10516,6 +10637,7 @@
   function uiApplySaved(saved){
     if (!saved) return;
     if (uiDateOk(saved.date) && $('#stmtDate')) $('#stmtDate').value = saved.date;
+    if (uiDateOk(saved.salesDate)) V29_DATE = (saved.salesDate === TODAY()) ? '' : saved.salesDate;   /* v29: 1번 탭 과거 날짜 복원 */
     var se = saved.search || {};
     if ($('#todaySearch')) { $('#todaySearch').value = String(se.today || ''); todayQuery = String(se.today || '').trim().toLowerCase(); }
     if ($('#stmtSearch')) { $('#stmtSearch').value = String(se.stmt || ''); stmtQuery = String(se.stmt || '').trim().toLowerCase(); }
@@ -12923,11 +13045,11 @@
   function kkcalPaint(who){
     var el = document.getElementById(who === 'tab1' ? 'kkcal1' : 'kkcal2');
     if (!el) return;
-    var sel = who === 'tab1' ? TODAY() : (($('#stmtDate') && $('#stmtDate').value) || TODAY());
+    var sel = who === 'tab1' ? v29SalesDate() : (($('#stmtDate') && $('#stmtDate').value) || TODAY());
     var ym = KKCal.m || kkcalYmOf(sel);
     el.innerHTML = kkcalBuild(ym, sel, TODAY())
       + '<div class="kkcal-foot">' + (who === 'tab1'
-          ? '다른 날짜를 누르면 그날 정산서로 가요 · 판매 입력은 오늘 날짜에 쌓여요'
+          ? '날짜를 누르면 그날 등록 내역을 불러와요 · 고치면 자동 저장'
           : '날짜를 누르면 그날 정산서로 바로 가요') + '</div>';
   }
   function kkcalSetOpen(who, open){
@@ -12937,7 +13059,7 @@
     el.hidden = !open;
     tg.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (open){
-      KKCal.m = kkcalYmOf(who === 'tab1' ? TODAY() : (($('#stmtDate') && $('#stmtDate').value) || TODAY()));
+      KKCal.m = kkcalYmOf(who === 'tab1' ? v29SalesDate() : (($('#stmtDate') && $('#stmtDate').value) || TODAY()));
       kkcalPaint(who);
     }
   }
@@ -12971,19 +13093,599 @@
         var sd = $('#stmtDate');
         if (sd){ sd.value = ds; }
         if (box2 && box2.id === 'kkcal1'){
-          /* 1번 탭: 날짜를 누르면 그날 정산서(2번 탭)로 이동 */
+          /* 🎨 v29: 1번 탭 — 날짜를 누르면 그날 등록 내역을 그 자리에서 불러와 수정 */
           kkcalSetOpen('tab1', false);
-          if (typeof onStmtDateChanged === 'function') onStmtDateChanged();
-          var tb = document.querySelector(".tabbar .tb[data-tab='statement']");
-          if (tb) tb.click();
+          v29SetSalesDate(ds);
         } else {
           if (typeof onStmtDateChanged === 'function') onStmtDateChanged();
           kkcalSetOpen('tab2', false);
+          toast('📅 ' + saleMdKo(ds) + ' 정산서로 이동했어요');
         }
-        toast('📅 ' + saleMdKo(ds) + ' 정산서로 이동했어요');
         return;
       }
     });
+  })();
+
+  /* ══════════════════════════════════════════════════════════════════════
+     ✏️ v29 (2026-12-21) — 2번 탭 개인정산서 클릭 인라인 편집 · 비슷한 이름 경고 · 1번 탭 과거 날짜 수정
+       ① 2번 탭 개인정산서 — 이름 · 틱톡 · 순번 · 금액을 톡 누르면 그 자리에서 고쳐요 (엑셀처럼)
+          · Enter · 포커스아웃 · 저장 버튼 = 즉시 자동 저장 (saveLocal('entries') → 1·3번 탭·매출·Firestore)
+          · 저장하면 `↩️ 복구` 버튼이 붙은 토스트 (되돌리기)
+       ② 비슷한 이름 경고 — 카드 이름 아래 한 줄 `⚠️ 비슷한 이름 있음: 사라언니 (13건)` (#33839: 버튼·모달 없음)
+          · 같은 이름으로 직접 고쳐 저장하면 그룹이 자연스럽게 합쳐진다 (사라 → 사라언니 = 14건)
+          · 합쳐져 그룹 키(photoKeyOf)가 바뀌면 사진 버킷(IndexedDB · photo_items)도 phCloudRekey 로 옮기고
+            AI대행발송 큐(ai_send_queue)도 남는 그룹의 상태를 새 키로 옮긴다 (↩️ 복구 때 함께 되돌림)
+       ③ 1번 탭 판매 입력 — 📅 달력으로 과거 날짜를 고르면 그 자리에서 그날 등록 내역을 불러와 수정·추가·삭제
+          · `⚠️ 12월 20일 (일) 등록 내역 수정 중 · [오늘로 ↩]` 배지 + 자동 저장 + ↩️ 복구
+          · localStorage GC 로 빠졌거나 스냅샷이 늦어도 서버(Firestore entries · date ==)에서 그 날짜를 직접 읽어 채운다
+          · 고른 날짜는 seori.ui_state.v1.salesDate 에 저장해 새로고침·다시 열기 뒤에도 유지
+     ══════════════════════════════════════════════════════════════════════ */
+  var V29_EDIT = null;    /* 지금 인라인으로 고치는 칸 { key, field:'name'|'tiktok'|'no'|'price', eid } */
+  var V29_UNDO = null;    /* 마지막 저장 되돌리기 { recs:[{id, rec?|del:true}], label, q?, ph? } */
+  var V29_DATE = (typeof V29_DATE === 'string' && V29_DATE) ? V29_DATE : '';   /* 1번 탭 판매 입력 날짜 ('' = 오늘 · 과거 날짜 YYYY-MM-DD) */
+  function v29SalesDate(){ return V29_DATE || TODAY(); }
+  function v29Wd(ds){ var p = String(ds).split('-').map(Number); return ['일', '월', '화', '수', '목', '금', '토'][new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()]; }
+  function v29DateKo(ds){ var p = String(ds).split('-').map(Number); return p[1] + '월 ' + p[2] + '일 (' + v29Wd(ds) + ')'; }
+
+  /* ── ① 비슷한 이름 감지 — 포함(사라 ↔ 사라언니 · 민정 ↔ 김민정) 또는 앞 2글자 같고 짧은 변형 ── */
+  function v29NameSim(a, b){
+    a = nmKey(a); b = nmKey(b);
+    if (!a || !b) return false;
+    if (a === b) return true;
+    var s = (a.length <= b.length) ? a : b, l = (a.length <= b.length) ? b : a;
+    if (s.length < 2) return false;
+    if (l.indexOf(s) !== -1) return true;
+    if (l.slice(0, 2) === s.slice(0, 2) && (l.length - s.length) <= 2) return true;
+    return false;
+  }
+  function v29SimList(g, nameOverride){
+    var nm = (nameOverride == null) ? g.name : String(nameOverride);
+    var date = (g.entries[0] && g.entries[0].date) || ($('#stmtDate') && $('#stmtDate').value) || TODAY();
+    var all = groupEntries(state.entries.filter(function(e){ return e.date === date; }));
+    var out = [], seen = {};
+    all.forEach(function(o){
+      if (o.key === g.key) return;
+      if (v29NameSim(nm, o.name)){ out.push({ name: o.name, count: o.count, key: o.key }); seen[nmKey(o.name)] = 1; }
+    });
+    state.regulars.forEach(function(r){
+      var n = String(r.tiktok || r.kakao || '').trim(), k = nmKey(n);
+      if (!k || k === nmKey(nm) || seen[k]) return;
+      if (v29NameSim(nm, n)){ seen[k] = 1; out.push({ name: n, count: 0, key: '' }); }
+    });
+    out.sort(function(a, b){ return (b.count - a.count) || a.name.localeCompare(b.name); });
+    return out;
+  }
+  function v29SimText(sim){
+    return '⚠️ 비슷한 이름 있음: ' + sim.map(function(x){
+      return '<b>' + esc(x.name) + '</b> (' + (x.count ? (x.count + '건') : '단골') + ')';
+    }).join(' · ');
+  }
+  function v29SimWarnHtml(g, liveName){
+    var sim = v29SimList(g, liveName);
+    if (!sim.length) return '';
+    var live = (liveName != null);
+    return '<div class="v29-simwarn' + (live ? ' live' : '') + '"' + (live ? ' id="v29SimLive"' : '') + ' role="status">'
+      + v29SimText(sim)
+      + (live ? '<span class="v29-sim-sub">→ 같은 이름으로 저장하면 합쳐져요</span>' : '')
+      + '</div>';
+  }
+
+  /* ── ② 카드 안 칸 — 평소엔 누를 수 있는 버튼(작은 ✎), 편집 중엔 초록 링 입력칸 ── */
+  function v29IsEd(g, field, eid){
+    return !!(V29_EDIT && V29_EDIT.key === g.key && V29_EDIT.field === field && (eid == null || V29_EDIT.eid === eid));
+  }
+  function v29NameHtml(g){
+    if (v29IsEd(g, 'name')){
+      return '<span class="v29-editbox v29-eb-name"><input class="v29-in v29-in-name" data-v29in="name" type="text" value="' + esc(g.name) + '"'
+        + ' aria-label="' + esc(g.name) + ' 손님 이름 수정" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></span>';
+    }
+    return '<button type="button" class="v29-namebtn" data-v29edit="name" data-key="' + esc(g.key) + '"'
+      + ' title="눌러서 손님 이름 고치기 · 고치면 자동 저장" aria-label="' + esc(g.name) + ' 이름 고치기">'
+      + esc(g.name) + '</button>';
+  }
+  function v29TikHtml(g){
+    if (!g.tiktok) return '';
+    if (v29IsEd(g, 'tiktok')){
+      return '<span class="who-t tik v29-editbox v29-eb-tik"><span class="who-k">틱톡</span>'
+        + '<input class="v29-in v29-in-tt" data-v29in="tiktok" type="text" value="' + esc(g.tiktok) + '"'
+        + ' aria-label="' + esc(g.tiktok) + ' 틱톡 이름 수정" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></span>';
+    }
+    return '<button type="button" class="who-t tik v29-tikbtn" data-v29edit="tiktok" data-key="' + esc(g.key) + '"'
+      + ' title="눌러서 틱톡 이름 고치기 · 고치면 자동 저장" aria-label="' + esc(g.tiktok) + ' 틱톡 이름 고치기">'
+      + '<span class="who-k">틱톡</span><b>' + esc(g.tiktok) + '</b></button>';
+  }
+  function v29EditBarHtml(field, e){
+    var t = field === 'name' ? '손님 이름' : field === 'tiktok' ? '틱톡 이름'
+      : field === 'no' ? (esc(e.no) + '번 순번') : (esc(e.no) + '번 금액');
+    return '<div class="v29-ebar" role="group" aria-label="인라인 수정">'
+      + '<div class="v29-ebar-row"><span class="v29-ebar-t">✏️ <b>' + t + '</b> 고치는 중</span>'
+      + '<button type="button" class="v29-cbtn no" data-v29act="cancel">취소</button>'
+      + '<button type="button" class="v29-cbtn yes" data-v29act="save">저장</button></div>'
+      + '<div class="v29-ebar-sub">💾 자동 저장 → 1번 탭 · 고객분류표 · 매출 · <b>↩️ 복구</b> 가능</div>'
+      + '</div>';
+  }
+  function v29LinesHtml(g){
+    var h = '';
+    g.entries.forEach(function(e){
+      var edNo = v29IsEd(g, 'no', e.id), edPr = v29IsEd(g, 'price', e.id);
+      var noH, prH;
+      if (edNo){
+        noH = '<span class="ln-no v29-editing"><input class="v29-in v29-in-no" data-v29in="no" inputmode="numeric" value="' + esc(e.no) + '"'
+          + ' aria-label="' + esc(e.no) + '번 순번 수정" autocomplete="off"></span>';
+      } else {
+        noH = '<button type="button" class="ln-no v29-cellbtn" data-v29edit="no" data-eid="' + esc(e.id) + '"'
+          + ' title="눌러서 순번 고치기 · 고치면 자동 저장" aria-label="' + esc(e.no) + '번 순번 고치기">'
+          + '<b>' + esc(e.no) + '</b><i>번</i></button>';
+      }
+      if (edPr){
+        prH = '<span class="ln-amt v29-editing"><input class="v29-in v29-in-amt" data-v29in="price" inputmode="numeric" value="' + num(e.price) + '"'
+          + ' aria-label="' + esc(e.no) + '번 금액 수정" autocomplete="off"></span>';
+      } else {
+        prH = '<button type="button" class="ln-amt v29-cellbtn" data-v29edit="price" data-eid="' + esc(e.id) + '"'
+          + ' title="눌러서 금액 고치기 · 고치면 자동 저장" aria-label="' + esc(e.no) + '번 ' + won(e.price) + ' 금액 고치기">'
+          + won(e.price) + '</button>';
+      }
+      h += '<li' + ((edNo || edPr) ? ' class="v29-ed-li"' : '') + '>' + noH + prH + '</li>';
+      if (edNo || edPr) h += '<li class="v29-ebar-li">' + v29EditBarHtml(edNo ? 'no' : 'price', e) + '</li>';
+    });
+    return h;
+  }
+  function v29AfterHeadHtml(g){
+    if (v29IsEd(g, 'name')) return v29EditBarHtml('name', null) + v29SimWarnHtml(g, g.name);
+    return v29SimWarnHtml(g, null);
+  }
+  function v29AfterWhoHtml(g){
+    if (v29IsEd(g, 'tiktok')) return v29EditBarHtml('tiktok', null) + v29SimWarnHtml(g, g.name);
+    return '';
+  }
+  function v29AfterRenderStatement(){
+    if (!V29_EDIT) return;
+    var inp = document.querySelector('#stmtList .v29-in');
+    if (!inp) return;
+    try { inp.focus({ preventScroll: true }); inp.select(); } catch (e) { try { inp.focus(); } catch (e2) {} }
+  }
+
+  /* ── ③ ↩️ 복구 토스트 ── */
+  function v29UndoShow(htmlText, recs, q, ph){
+    V29_UNDO = { recs: recs || [], label: htmlText, q: q || null, ph: ph || null };
+    var el = $('#toast');
+    if (!el) return;
+    var ct = $('#cjToast'); if (ct) ct.classList.remove('on');
+    el.innerHTML = '<span class="v29-toast-t">' + htmlText + '</span>'
+      + '<button type="button" class="v29-undo" id="v29UndoBtn" aria-label="방금 저장한 것 되돌리기">↩️ 복구</button>';
+    el.classList.remove('link');
+    el.classList.add('wrap', 'v29-act', 'on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('on', 'v29-act'); }, 7000);
+  }
+  function v29PushUndo(recs, label){
+    var txt = '💾 ' + esc(label) + (V29_DATE ? (' · ' + esc(saleMdKo(V29_DATE)) + ' 장부 저장됨') : ' · 자동 저장됨');
+    v29UndoShow(txt, recs, null, null);
+  }
+  /* v29: 사진 버킷·AI대행발송 큐 스냅샷 · 새 키로 옮기기 · 복구 */
+  function v29PkKeys(pks){
+    var out = [];
+    (pks || []).forEach(function(pk){ if (pk && out.indexOf(pk) < 0) out.push(pk); });
+    return out;
+  }
+  function v29PhotoSnap(pks){
+    var o = {};
+    v29PkKeys(pks).forEach(function(pk){
+      o[pk] = { items: PHOTOS[pk] ? PHOTOS[pk].slice() : null, open: !!PH_OPEN[pk] };
+    });
+    return o;
+  }
+  function v29AiSnap(pks){
+    var o = {};
+    v29PkKeys(pks).forEach(function(pk){
+      var id = aiDocIdOf(pk);
+      if (id && !(id in o)) o[id] = AIQ.items[id] ? JSON.parse(JSON.stringify(AIQ.items[id])) : null;
+    });
+    return o;
+  }
+  function v29AiCloudSet(id, doc, replace){
+    if (MOCK || !id || !doc || !CL.on || !CL.fs || !CL.db) return;
+    try {
+      var d = {};
+      Object.keys(doc).forEach(function(k){ if (k !== '_id') d[k] = doc[k]; });
+      CL.fs.setDoc(aiDocRef(id), d, replace ? { merge: false } : { merge: true }).catch(function(e){ try { console.warn('[ai queue] v29 key', e && e.message); } catch (e2) {} });
+    } catch (e) {}
+  }
+  function v29AiCloudDelete(id){
+    if (MOCK || !id || !CL.on || !CL.fs || !CL.db) return;
+    try { CL.fs.deleteDoc(aiDocRef(id)).catch(function(e){ try { console.warn('[ai queue] v29 del', e && e.message); } catch (e2) {} }); } catch (e) {}
+  }
+  /* v29: 그 pk 가 지금 이 기기의 그 날짜 그룹 키(photoKeyOf)로 살아 있는지 */
+  function v29PkLive(pk){
+    var s0 = String(pk || '');
+    var bar = s0.indexOf('|g:');
+    var date = bar > 0 ? s0.slice(0, bar) : '';
+    if (!date) return false;
+    var gs = groupEntries(state.entries.filter(function(e){ return e.date === date; }));
+    for (var i = 0; i < gs.length; i++){ if (photoKeyOf(gs[i], date) === s0) return true; }
+    return false;
+  }
+  /* 다른 폰에서 사진 문서 pk 가 새 키로 옮겨졌을 때 — 내 사진 버킷도 따라 옮긴다 (서버에 되돌려 올리지 않는다) */
+  function v29LocalMovePhoto(id, fromPk, toPk, item){
+    if (!fromPk || !toPk || fromPk === toPk || !item) return false;
+    var list = PHOTOS[fromPk] || [];
+    for (var i = list.length - 1; i >= 0; i--){ if (list[i] && list[i].id === id) list.splice(i, 1); }
+    var dst = PHOTOS[toPk] || (PHOTOS[toPk] = []);
+    if (!dst.some(function(x){ return x && x.id === id; })) dst.push(item);
+    item.pendingUpload = false; item.synced = true;
+    phSort(dst);
+    if (PH_OPEN[fromPk]){ PH_OPEN[toPk] = true; delete PH_OPEN[fromPk]; }
+    colInvalidate(fromPk); colInvalidate(toPk);
+    phPersistKeys(fromPk, toPk);
+    return true;
+  }
+  /* 이름이 정확히 같은 다른 그룹과 합쳐져 newPk 로 그룹 키가 바뀔 때
+       ① 사진 버킷(PHOTOS·PH_OPEN·IndexedDB·Firestore photo_items)을 newPk 로 합친다
+       ② AI대행발송 큐(AIQ·Firestore ai_send_queue)는 남는 그룹(대상)의 상태를 새 키로 옮긴다 */
+  function v29PromoteGroupKey(srcPk, tgtPk, newPk, nameAfter){
+    if (!newPk) return;
+    var mergedTgt = !!(tgtPk && tgtPk !== srcPk);
+    var oldPks = v29PkKeys([srcPk, tgtPk]);
+    if (oldPks.some(function(pk){ return pk !== newPk; })){
+      var wasOpen = false, list = [];
+      oldPks.forEach(function(pk){
+        if (PH_OPEN[pk]) wasOpen = true;
+        (PHOTOS[pk] || []).forEach(function(it){ if (it && list.indexOf(it) < 0) list.push(it); });
+      });
+      oldPks.forEach(function(pk){ if (pk !== newPk){ delete PHOTOS[pk]; delete PH_OPEN[pk]; colInvalidate(pk); } });
+      delete PHOTOS[newPk]; delete PH_OPEN[newPk]; colInvalidate(newPk);
+      if (list.length){
+        PHOTOS[newPk] = list;
+        phSort(list);
+        if (wasOpen) PH_OPEN[newPk] = true;
+        phCloudRekey(list, newPk);                          /* Firestore photo_items 문서의 pk 도 새 키로 */
+      }
+      phPersistKeys.apply(null, oldPks.concat([newPk]));   /* IndexedDB: 옛 키 지우고 새 키 저장 */
+    }
+    var srcId = aiDocIdOf(srcPk), tgtId = tgtPk ? aiDocIdOf(tgtPk) : '', newId = aiDocIdOf(newPk);
+    if (mergedTgt || newId !== srcId){
+      var keep = mergedTgt ? (AIQ.items[tgtId] || null) : (AIQ.items[srcId] || null);   /* 남는 그룹(예: 사라언니)의 상태 */
+      var next = keep ? JSON.parse(JSON.stringify(keep)) : null;
+      if (next){
+        next.key = newPk;
+        if (nameAfter){ next.name = nameAfter; next.tiktok = nameAfter; }
+        next.updatedAt = Date.now();
+      }
+      var ids = v29PkKeys([srcId, tgtId, newId]);
+      ids.forEach(function(id){ delete AIQ.items[id]; });
+      if (next && newId) AIQ.items[newId] = next;
+      ids.forEach(function(id){
+        if (id === newId && next) v29AiCloudSet(id, next, true);
+        else v29AiCloudDelete(id);
+      });
+      if (MOCK) v23MockQueueSave();
+    }
+  }
+  function v29UndoNow(){
+    if (!V29_UNDO) return;
+    var u = V29_UNDO; V29_UNDO = null;
+    (u.recs || []).forEach(function(r){
+      if (r.del) removeLocal('entries', r.id, true);
+      else if (r.rec) saveLocal('entries', r.id, r.rec);
+    });
+    if (u.q && typeof u.q === 'object'){
+      Object.keys(u.q).forEach(function(id){
+        var before = u.q[id];
+        if (before){
+          AIQ.items[id] = JSON.parse(JSON.stringify(before));
+          v29AiCloudSet(id, before, false);
+        } else {
+          var had = !!AIQ.items[id];
+          delete AIQ.items[id];
+          if (had) v29AiCloudDelete(id);
+        }
+      });
+      if (MOCK) v23MockQueueSave();
+    }
+    if (u.ph && typeof u.ph === 'object'){
+      var pks = Object.keys(u.ph);
+      pks.forEach(function(pk){
+        var s = u.ph[pk] || {};
+        if (s.items && s.items.length){ PHOTOS[pk] = s.items.slice(); phSort(PHOTOS[pk]); }
+        else delete PHOTOS[pk];
+        if (s.open) PH_OPEN[pk] = true; else delete PH_OPEN[pk];
+        colInvalidate(pk);
+      });
+      pks.forEach(function(pk){
+        var arr = PHOTOS[pk] || [];
+        var needs = arr.some(function(it){ var r0 = (it && it.id) ? PH_SYNC.remote[it.id] : null; return r0 && String(r0.pk || '') !== pk; });
+        if (needs) phCloudRekey(arr, pk);
+      });
+      phPersistKeys.apply(null, pks);
+    }
+    state = loadState();
+    refreshAddrDB();
+    renderAll();
+    if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+    if (currentTab === 'customers'){ renderCustomers(); dirty.customers = false; }
+    var el = $('#toast');
+    if (el){ el.classList.remove('v29-act', 'on'); el.textContent = ''; }
+    toast('↩️ 되돌렸어요');
+  }
+  function v29UpdateLiveWarn(card, g, field, val){
+    if (field !== 'name' && field !== 'tiktok') return;
+    var sim = v29SimList(g, val);
+    var box = card.querySelector('#v29SimLive');
+    if (sim.length){
+      if (!box){
+        var eb = card.querySelector('.v29-ebar');
+        if (eb){
+          box = document.createElement('div');
+          box.id = 'v29SimLive';
+          eb.parentNode.insertBefore(box, eb.nextSibling);
+        }
+      }
+      if (box){
+        box.className = 'v29-simwarn live';
+        box.innerHTML = v29SimText(sim) + '<span class="v29-sim-sub">→ 같은 이름으로 저장하면 합쳐져요</span>';
+      }
+    } else if (box){
+      box.remove();
+    }
+  }
+  function v29Commit(){
+    if (!V29_EDIT) return true;
+    var ed = V29_EDIT;
+    var g = stmtGroupByKey(ed.key);
+    var inp = document.querySelector('#stmtList .v29-in');
+    if (!g || !inp){ V29_EDIT = null; renderStatement(); return true; }
+    var raw = String(inp.value || '').trim();
+    var field = ed.field;
+
+    if (field === 'name' || field === 'tiktok'){
+      if (!raw){ toast('이름을 적어 주세요'); return false; }
+      var curName = g.name;
+      var curTik = g.tiktok;
+      if (raw === curTik || (field === 'name' && !g.tiktok && raw === g.kakao)){ V29_EDIT = null; renderStatement(); return true; }
+      var simBefore = v29SimList(g, raw);
+      var exact = simBefore.filter(function(x){ return x.key && nmKey(x.name) === nmKey(raw); });
+      var similar = simBefore.filter(function(x){ return nmKey(x.name) !== nmKey(raw); });
+      var dateStr = (g.entries[0] && g.entries[0].date) || ($('#stmtDate') && $('#stmtDate').value) || TODAY();
+      var srcPk = photoKeyOf(g, dateStr);
+      var tgtPk = exact.length ? (dateStr + '|g:' + exact[0].key) : '';
+      var before = g.entries.map(function(e){
+        return { id: e.id, rec: { id: e.id, no: e.no, date: e.date, tiktok: e.tiktok, kakao: e.kakao, price: e.price, ts: e.ts } };
+      });
+      var phBefore = v29PhotoSnap([srcPk, tgtPk]);
+      var qBefore = v29AiSnap([srcPk, tgtPk]);
+      g.entries.forEach(function(e){
+        saveLocal('entries', e.id, { id: e.id, no: e.no, date: e.date, tiktok: raw, kakao: e.kakao, price: e.price, ts: e.ts });
+      });
+      V29_EDIT = null;
+      state = loadState();
+      /* 합쳐진 그룹의 새 키(첫 줄 id) — 사진·AI대행발송 상태 키(photoKeyOf)가 바뀌므로 함께 옮긴다 */
+      var gid0 = g.entries[0].id, oldCount = g.count;
+      var newPk = srcPk, nowG = null;
+      var gsNow = groupEntries(state.entries.filter(function(e){ return e.date === dateStr; }));
+      gsNow.forEach(function(x){
+        if (x.entries.some(function(e){ return e.id === gid0; })){ nowG = x; newPk = photoKeyOf(x, dateStr); }
+      });
+      var merged = !!(nowG && nowG.count > oldCount);
+      if (!(newPk in phBefore)) phBefore[newPk] = { items: PHOTOS[newPk] ? PHOTOS[newPk].slice() : null, open: !!PH_OPEN[newPk] };
+      var nid = aiDocIdOf(newPk);
+      if (!(nid in qBefore)) qBefore[nid] = AIQ.items[nid] ? JSON.parse(JSON.stringify(AIQ.items[nid])) : null;
+      v29PromoteGroupKey(srcPk, (merged && tgtPk) ? tgtPk : '', newPk, raw);
+      refreshAddrDB();
+      renderAll();
+      if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+      if (currentTab === 'customers'){ renderCustomers(); dirty.customers = false; }
+      var label;
+      if (merged){
+        label = esc(curName) + ' → ' + esc(raw) + ' 저장 · ' + esc(raw) + ' (' + nowG.count + '건)으로 합쳐졌어요';
+      } else {
+        label = esc(curName) + ' → ' + esc(raw) + ' 저장 · ' + oldCount + '건 자동 저장';
+        if (similar.length) label += ' · ⚠️ 비슷한 이름 ' + esc(similar[0].name) + ' (' + (similar[0].count ? (similar[0].count + '건') : '단골') + ')';
+      }
+      v29UndoShow('💾 ' + label, before, qBefore, phBefore);
+      return true;
+    }
+
+    if (field === 'no'){
+      var n = Number(digits(raw));
+      if (!n || n < 1){ toast('순번은 1 이상 숫자로 넣어 주세요'); return false; }
+      var e1 = entryById(ed.eid);
+      if (!e1){ V29_EDIT = null; renderStatement(); return true; }
+      if (n !== e1.no && state.entries.some(function(x){ return x.date === e1.date && x.id !== e1.id && Number(x.no) === n; })){
+        toast('⚠️ ' + n + '번은 이미 있어요 · 다른 번호로 넣어 주세요');
+        return false;
+      }
+      if (n === e1.no){ V29_EDIT = null; renderStatement(); return true; }
+      var oldNo = e1.no;
+      var b1 = { id: e1.id, rec: { id: e1.id, no: e1.no, date: e1.date, tiktok: e1.tiktok, kakao: e1.kakao, price: e1.price, ts: e1.ts } };
+      saveLocal('entries', e1.id, { id: e1.id, no: n, date: e1.date, tiktok: e1.tiktok, kakao: e1.kakao, price: e1.price, ts: e1.ts });
+      V29_EDIT = null;
+      state = loadState();
+      setNextNo();
+      refreshPhotosForDate(e1.date || TODAY(), true);
+      renderAll();
+      if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+      v29UndoShow('💾 ' + oldNo + '번 → ' + n + '번 저장 · ' + esc(e1.tiktok || e1.kakao || '') + ' 순번 고침', [b1], null, null);
+      return true;
+    }
+
+    if (field === 'price'){
+      var rawP = Number(digits(raw));
+      if (!rawP || rawP < 1){ toast('금액은 1원 이상 숫자로 넣어 주세요'); return false; }
+      var p = kUnit(rawP);                    /* 5 → 5,000 (1,000 미만 숫자만 ×1,000 · 1번 탭과 같음) */
+      var e2 = entryById(ed.eid);
+      if (!e2){ V29_EDIT = null; renderStatement(); return true; }
+      if (p === e2.price){ V29_EDIT = null; renderStatement(); return true; }
+      var b2 = { id: e2.id, rec: { id: e2.id, no: e2.no, date: e2.date, tiktok: e2.tiktok, kakao: e2.kakao, price: e2.price, ts: e2.ts } };
+      saveLocal('entries', e2.id, { id: e2.id, no: e2.no, date: e2.date, tiktok: e2.tiktok, kakao: e2.kakao, price: p, ts: e2.ts });
+      V29_EDIT = null;
+      state = loadState();
+      renderAll();
+      if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+      v29UndoShow('💾 ' + e2.no + '번 금액을 ' + won(p) + '으로 저장 · ' + esc(e2.tiktok || e2.kakao || ''), [b2], null, null);
+      return true;
+    }
+
+    V29_EDIT = null; renderStatement(); return true;
+  }
+  (function(){
+    var list = document.getElementById('stmtList');
+    if (!list) return;
+    list.addEventListener('click', function(ev){
+      var ed = ev.target && ev.target.closest ? ev.target.closest('[data-v29edit]') : null;
+      if (ed){
+        var card = ed.closest('.stmt');
+        var g = card ? stmtGroupByKey(card.getAttribute('data-key')) : null;
+        if (!g) return;
+        var field = ed.getAttribute('data-v29edit');
+        var eid = ed.getAttribute('data-eid') || '';
+        if (V29_EDIT){
+          if (V29_EDIT.key === g.key && V29_EDIT.field === field && (V29_EDIT.eid || '') === eid) return;
+          if (!v29Commit()) return;
+          var c2 = document.querySelector('#stmtList .stmt[data-key="' + g.key + '"]');
+          g = c2 ? stmtGroupByKey(g.key) : null;
+          if (!g) return;
+        }
+        V29_EDIT = { key: g.key, field: field, eid: eid };
+        renderStatement();
+        return;
+      }
+      var act = ev.target && ev.target.closest ? ev.target.closest('[data-v29act]') : null;
+      if (act){
+        var a = act.getAttribute('data-v29act');
+        if (a === 'cancel'){ V29_EDIT = null; renderStatement(); return; }
+        if (a === 'save'){ v29Commit(); return; }
+      }
+    });
+    list.addEventListener('keydown', function(ev){
+      var inp = ev.target;
+      if (!inp || !inp.classList || !inp.classList.contains('v29-in')) return;
+      if (ev.key === 'Enter'){ ev.preventDefault(); v29Commit(); }
+      else if (ev.key === 'Escape'){ ev.preventDefault(); V29_EDIT = null; renderStatement(); }
+    });
+    list.addEventListener('input', function(ev){
+      var inp = ev.target;
+      if (!inp || !inp.classList || !inp.classList.contains('v29-in')) return;
+      var card = inp.closest('.stmt');
+      var g = card ? stmtGroupByKey(card.getAttribute('data-key')) : null;
+      if (g && V29_EDIT) v29UpdateLiveWarn(card, g, V29_EDIT.field, inp.value);
+    });
+    list.addEventListener('focusout', function(ev){
+      var inp = ev.target;
+      if (!inp || !inp.classList || !inp.classList.contains('v29-in')) return;
+      setTimeout(function(){
+        if (!V29_EDIT) return;
+        var act = document.activeElement;
+        if (act && act.closest && act.closest('.v29-ebar')) return;       /* 저장·취소 버튼 누르는 중 */
+        if (act && act.classList && act.classList.contains('v29-in')) return;
+        v29Commit();
+      }, 60);
+    });
+  })();
+  document.addEventListener('click', function(ev){
+    var u = ev.target && ev.target.closest ? ev.target.closest('#v29UndoBtn') : null;
+    if (u) v29UndoNow();
+  });
+
+  /* ── ⑤ 1번 탭 — 달력으로 고른 과거 날짜 불러와 수정 · 서버에서 그 날짜 entries 빠짐없이 ── */
+  function v29PaintSalesBar(){
+    var ds = v29SalesDate(), past = (ds !== TODAY());
+    var bar = document.getElementById('kkcalBar1');
+    var ti = document.getElementById('kkcalTitle1');
+    var td = document.getElementById('kkcalToday1');
+    var bk = document.getElementById('v29BackToday');
+    var tg = document.getElementById('kkcalToggle1');
+    var note = document.getElementById('v29PastNote');
+    var h2 = document.getElementById('todaySecTitle');
+    var acts = document.getElementById('todayActs');
+    var meta = document.getElementById('taMeta');
+    var n = todayRows().length;
+    if (bar) bar.classList.toggle('v29-past', past);
+    if (ti) ti.textContent = past ? ('⚠️ ' + v29DateKo(ds) + ' 등록 내역 수정 중') : '오늘 판매 입력';
+    if (td) td.textContent = past ? (saleMdKo(ds) + ' (' + v29Wd(ds) + ') · ' + n + '건') : prettyDate(TODAY());
+    if (bk) bk.hidden = !past;
+    if (tg) tg.innerHTML = past ? '📅<span class="kkcal-caret" aria-hidden="true">▾</span>' : '📅 달력 <span class="kkcal-caret" aria-hidden="true">▾</span>';
+    if (note){
+      note.hidden = !past;
+      note.innerHTML = past ? ('💾 고치거나 추가하면 <b>' + esc(saleMdKo(ds)) + ' 매출 · 개인정산서 · Firestore</b>에 바로 자동 저장돼요 · <b>↩️ 복구</b> 가능') : '';
+    }
+    if (h2) h2.textContent = past ? (saleMmdd(ds) + ' (' + v29Wd(ds) + ') 등록 내역') : '오늘 등록 내역';
+    if (acts) acts.hidden = past;
+    if (meta) meta.hidden = past;
+  }
+  /* v29 — localStorage GC 로 빠졌거나 스냅샷이 늦어도 서버(Firestore entries · date == ds)에서 그 날짜를 직접 읽어 채운다 */
+  function v29ApplyEntriesForDate(ds, remote){
+    var sync = CL.synced.entries;
+    if (!sync){ sync = {}; CL.synced.entries = sync; }
+    var changed = false;
+    Object.keys(remote || {}).forEach(function(id){
+      var r = remote[id] || {};
+      if (String(r.date || '') !== ds) return;
+      if (CL.tomb.entries && CL.tomb.entries[id]) return;
+      var cur = readLocal('entries', id);
+      var rUp = Number(r.updatedAt) || 0, lUp = cur ? (Number(cur.updatedAt) || 0) : -1;
+      if (!cur || lUp < rUp){
+        if (CL.pending.entries && CL.pending.entries[id] && lUp >= rUp) return;
+        var k = localKeyOf('entries', id), v = JSON.stringify(cleanDoc('entries', id, r));
+        if (LS_GC.pressure && lsEntryIsOld(String(r.date || ''))){ try { localStorage.removeItem(k); } catch (e0) {} LS_MEM[k] = v; LS_GC.mem++; }
+        else lsSet(k, v);
+        changed = true;
+      }
+      sync[id] = true;
+    });
+    return changed;
+  }
+  function v29EnsureDateEntries(ds){
+    if (MOCK || !ds) return Promise.resolve(false);
+    if (!CL.on || !CL.fs || !CL.db || !CL.fs.getDocsFromServer || !CL.fs.where) return Promise.resolve(false);
+    var fs = CL.fs, q;
+    try {
+      var col = fs.collection.apply(null, [CL.db].concat(SHOP, ['entries']));
+      q = fs.query(col, fs.where('date', '==', String(ds)));
+    } catch (e) { return Promise.resolve(false); }
+    return fs.getDocsFromServer(q).then(function(qs){
+      var remote = {};
+      if (qs) qs.forEach(function(d){ remote[d.id] = d.data() || {}; });
+      var changed = v29ApplyEntriesForDate(ds, remote);
+      try { console.info('[v29] 과거 날짜 entries 서버 확인 — ' + ds + ' ' + Object.keys(remote).length + '건' + (changed ? ' · 새로 반영' : '')); } catch (e0) {}
+      if (changed){
+        state = loadState();
+        refreshAddrDB();
+        if (!V29_EDIT && ds === v29SalesDate()){
+          renderAll();
+          if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+          if (currentTab === 'customers'){ renderCustomers(); dirty.customers = false; }
+          paintTodayActs();
+          syncNextNo();
+          v29PaintSalesBar();
+        }
+      }
+      return true;
+    }, function(e){ try { console.warn('[v29] date fetch', e && e.message); } catch (e2) {} return false; });
+  }
+  function v29SetSalesDate(ds){
+    ds = String(ds || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) return;
+    V29_DATE = (ds === TODAY()) ? '' : ds;
+    edCell = null; confirmId = null;
+    todayQuery = '';
+    var ts = $('#todaySearch'); if (ts) ts.value = '';
+    if ($('#todaySearchX')) $('#todaySearchX').classList.remove('on');
+    var sd = $('#stmtDate');
+    if (sd && sd.value !== ds) sd.value = ds;
+    if (typeof onStmtDateChanged === 'function') onStmtDateChanged();   /* 2·3번 탭도 같은 날짜로 */
+    renderToday();
+    paintTodayActs();
+    syncNextNo();
+    uiSaveSoon();
+    if (V29_DATE) v29EnsureDateEntries(V29_DATE);   /* v29: 과거 날짜 entries 를 서버에서 빠짐없이 */
+    var n = todayRows().length;
+    if (V29_DATE) toast('📅 ' + saleMdKo(ds) + ' (' + v29Wd(ds) + ') 등록 내역 ' + n + '건을 불러왔어요');
+    else toast('📅 오늘 등록 내역으로 돌아왔어요');
+    window.scrollTo(0, 0);
+  }
+  (function(){
+    var bk = document.getElementById('v29BackToday');
+    if (bk) bk.addEventListener('click', function(){ v29SetSalesDate(TODAY()); });
   })();
 })();
 </script>

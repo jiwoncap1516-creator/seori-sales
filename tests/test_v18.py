@@ -391,8 +391,8 @@ def main():
             # A. 정적 검사
             # ═══════════════════════════════════════════════════════════════
             print("\n===== A. 정적 검사 =====")
-            ok("정적 — sw.js 캐시 seori-sales-v28 · 옛 v23~v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
-               "const CACHE = 'seori-sales-v28';" in sw and "seori-sales-v27" not in sw and "seori-sales-v26" not in sw and "seori-sales-v25" not in sw and "seori-sales-v24" not in sw and "seori-sales-v23" not in sw and "seori-sales-v21" not in sw and "seori-sales-v20" not in sw and "seori-sales-v19" not in sw
+            ok("정적 — sw.js 캐시 seori-sales-v29 · 옛 v23~v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
+               "const CACHE = 'seori-sales-v29';" in sw and "seori-sales-v28" not in sw and "seori-sales-v27" not in sw and "seori-sales-v26" not in sw and "seori-sales-v25" not in sw and "seori-sales-v24" not in sw and "seori-sales-v23" not in sw and "seori-sales-v21" not in sw and "seori-sales-v20" not in sw and "seori-sales-v19" not in sw
                and "seori-sales-v18" not in sw
                and "seori-sales-v17" not in sw
                and "seori-sales-v16" not in sw and "seori-sales-v15" not in sw and "seori-sales-v14" not in sw
@@ -405,7 +405,7 @@ def main():
             ok("정적 — ② 사진 순서·콜라주 갱신 마커(refreshPhotosForDate · cleanupPhotosAfterDelete · COL_SEQ)",
                all(x in src for x in ["function refreshPhotosForDate(ds, rebuild)", "function cleanupPhotosAfterDelete(de, gOld, oldPk)",
                                       "var COL_SEQ = {};", "if (COL_SEQ[pk0] !== seq)", "refreshPhotosForDate(e.date || TODAY(), true)",
-                                      "refreshPhotosForDate(TODAY(), true)"]), "")
+                                      "refreshPhotosForDate(v29SalesDate(), true)"]), "")
             ok("정적 — ③ 이름 수정에도 사진 유지(g.key 기준 photoKey) · 초기화 세션 사진 비움(clearSessionPhotos)",
                ("if (g && g.key) return d + '|g:' + String(g.key);" in src
                 and "function clearSessionPhotos()" in src and "clearSessionPhotos();" in src

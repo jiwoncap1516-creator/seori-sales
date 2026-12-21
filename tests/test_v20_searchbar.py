@@ -345,9 +345,9 @@ def main():
             # A. 정적 검사
             # ═══════════════════════════════════════════════════════════
             print("\n===== A. 정적 검사 =====")
-            ok("정적 — sw.js 캐시 seori-sales-v28 · 옛 v23~v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
-               "const CACHE = 'seori-sales-v28';" in sw
-               and all(f"seori-sales-v{n}" not in sw for n in (27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14))
+            ok("정적 — sw.js 캐시 seori-sales-v29 · 옛 v23~v14 캐시 없음 · v14 아이콘 ?v=14 ASSETS 유지",
+               "const CACHE = 'seori-sales-v29';" in sw
+               and all(f"seori-sales-v{n}" not in sw for n in (28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14))
                and all((f"'./{f}?v=14'") in sw for f in
                        ["manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-512-maskable.png", "icon-180.png"]), "")
             ok("정적 — .sbar CSS (40px · radius 12px · 1.5px var(--green) · 흰 바탕 · sticky top:0 · z-index:16)",
