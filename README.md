@@ -6,6 +6,15 @@
 - 주소: **https://jiwoncap1516-creator.github.io/seori-sales/**
 - 초기 비밀번호: **1515** (앱 안 `개인정산서` 맨 아래 `🔒 비밀번호 변경` 에서 바꿀 수 있음)
 
+## v30 (2026-12-21) — 🔒 전앱 화면·입력·사진 유지 보강
+
+- **입력 즉시 저장**: `uiSaveSoon` 디바운스(150ms) 제거 → input/change 마다 바로 `seori.ui_state.v1`
+- **초안 확장**: 1번 탭 판매 입력(기존) + 신규 손님 등록(틱톡·카톡) · 주소 붙여넣기(`abText`) · 카톡 이름(`kkInput`) · 등록 내역 날짜(`regHistoryDate`) 임시저장·복원
+- 기존 유지(검증): PIN 세션(`seori.pinok.v1`) · 탭·스크롤·검색어·펼침·체크 · 정산서 사진 **IndexedDB(`seori_photos_v1 · buckets`)** · photo_items
+- 새로 보이는 문구 없음(한·태·영 그대로)
+
+검사: `_test/v30/test_v30.py` **13/13** (`?mock=1` · 390×844 · 사진 첨부 → `page.reload()` → PIN 안 튕김 · 같은 탭 · 사진·입력·스크롤 그대로)
+
 ## 화면
 
 | 탭 | 내용 |
