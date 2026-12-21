@@ -35,6 +35,12 @@
   · 첫 화면 첫 카드 218px 노출 · sticky 120px(position sticky · 검색/전체선택/AI/칩/배너 포함) · 안내줄 22px · 스크롤 700px 뒤에도 툴바 top 0 · 가로 넘침 0 · 콘솔 오류 0
   · 가격: `5` 입력 중/새로고침 복원 뒤 `단위 천원` · 칩 `5 → 5,000원` · 복원된 `5` 등록 → 5,000원 저장 · `4500` → `4,500 원` 유지 · `3000` → `3,000 원` · `15` blur → `15,000` + 칩 `15 → 15,000원`
   · 스크린샷 `work/_verify_v28_v31/shots/`: `before_seori_tab2_1221_390.png` · `v31_tab2_1221_390.png` · `v31_tab2_1218_390.png` · `v31_tab2_1220_390.png` · `v31_tab2_1221_scrolled_390.png` · `before_seori_price_draft_5_390.png` · `v31_tab1_price_draft_5_after_reload_390.png`
+- 라이브 읽기 전용 확인 `work/_verify_v28_v31/live_seori_v31.py` **17/17** — `?v=31` GitHub Pages · `sw.js` 캐시 `seori-sales-v31` · `index.html` md5 로컬과 일치 · `data-ver="v31"` · 1515 잠금 해제 · 실시간 알약
+  · 390×844에서 Firestore 실제 `entries` + `ai_send_queue` 로 계산한 기대값과 대조: `12/18` 칩 21/0/0/0 · 큐 0건 → **배너 숨김** · `12/19` 칩 38/27/11/0 · **`⚠️ 발송 못함 11건 · 확인 필요`** · `12/20` 칩 31/19/10/0 · **`⚠️ 발송 못함 10건 · 확인 필요`**(큐 32건 중 3건은 삭제된 줄의 옛 키 — 카드가 없어 안 셈) · `12/21` 칩 14/7/1/0 · **`⚠️ 발송 못함 1건 · 확인 필요`**(큐 8건 = sent 7 + failed 1)
+  · 390×844 첫 화면 — 첫 고객 카드 **218px 노출** · sticky 120px · 안내줄 22px · 가로 넘침 0 · 1번 탭 가격칸 `5` → 단위 `천원` · 칩 `5 → 5,000원`
+  · 운영 Firestore 쓰기 요청 **0건** · entries·ai_send_queue·cs_items 스냅샷 전/후 동일 · 콘솔/페이지 오류 0
+  · 스크린샷 `work/_verify_v28_v31/shots/`: `live_v31_tab2_20261218.png` · `live_v31_tab2_20261219.png` · `live_v31_tab2_20261220.png` · `live_v31_tab2_20261221.png` · `live_v31_tab2_first_390.png` · `live_v31_tab1_price_5_390.png`
+- 회귀: `_test/v30/test_v30.py` 기능 12/12 (정적 버전 표기만 v30 기대라 1개 FAIL) · `tests/test_v29_ui.py` 117/119 (정적 v29 표기 2개만 FAIL) · `tests/test_v23_ui.py` 77/81 (정적 v29 표기 2 · `sbarH == 40` 1 · 배너 문구 1 — 모두 v31 에서 의도적으로 바뀜 것)
 
 ## v30 (2026-12-21) — 🔒 전앱 화면·입력·사진 유지 보강
 
