@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- 서리놀이터 정산서 v31 (2026-12-22) — 🤖 AI대행발송 배너를 보고 있는 날짜 손님 카드 기준으로(대기 requested / 못함 failed 구분 · 0건이면 숨김) · 🧾 1번 탭 가격 초안 1,000 미만 숫자는 '천원' 단위 + 'N → N,000원' 칩 · 📐 2번 탭 상단 sticky 툴바·안내줄·계좌·날짜·합계 슬림 → 첫 화면에 고객 카드 보임 (v30 안정화·v29 인라인 편집 이하 그대로) -->
-<html lang="ko" data-wide data-ver="v31">
+<!-- 서리놀이터 정산서 v32 (2026-12-22) — 🏷️ 셀러 등록·삭제 바(정산표 바로 위 · 작게 11~12px) · 행별 작은 셀러 선택칸 · 매출 탭 셀러별 매출 요약/필터 (v31 AI대행발송 배너·가격 초안·2번 탭 다이어트 이하 그대로) -->
+<html lang="ko" data-wide data-ver="v32">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="v31">
+<meta name="app-version" content="v32">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#1C6B4C">
@@ -2814,6 +2814,105 @@
     #tab-statement .v29-hint{font-size:10.5px;}
   }
 
+  /* ══════════════════════════════════════════════════════════════════════
+     🏷️ v32 (2026-12-22) — 셀러 등록·삭제 바 · 행별 작은 셀러 선택 · 매출 탭 셀러별 합계
+     · 지시: "그냥 작고 글씨 작고 넣고 빼고 쉽게" · "기존 변화하지말고"
+     · 새 요소만 얇게 끼워 넣는다 — 기존 정산표 줄높이(42px)·칸 순서·글자 크기 그대로
+     ══════════════════════════════════════════════════════════════════════ */
+  /* ① 정산표 바로 위 — 셀러 등록·삭제 바 (얇게 · 11~12px · 칩 24px · 입력칸 26px) */
+  .slbar{
+    display:flex;align-items:center;flex-wrap:wrap;gap:3px 4px;min-height:26px;
+    margin:0 0 6px;padding:2px 5px;border-radius:10px;border:1px solid var(--line);background:#FFFBEF;
+  }
+  .slbar-inw{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;}
+  .slbar-in{
+    width:74px;height:26px;padding:0 6px;border-radius:7px;border:1.5px solid var(--line-2);background:#fff;
+    font-size:12px;font-weight:800;color:var(--ink);outline:none;letter-spacing:-.02em;
+  }
+  .slbar-in::placeholder{color:#B0A488;font-weight:700;font-size:11.5px;}
+  .slbar-in:focus{border-color:var(--green);}
+  .slbar-add{
+    flex:0 0 auto;width:26px;height:26px;border-radius:7px;border:1.5px solid var(--green-d);
+    background:var(--green);color:#fff;font-size:14px;font-weight:900;line-height:1;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .slbar-add:active{transform:translateY(1px);}
+  .slbar-chips{display:contents;}   /* 칩들이 입력칸 옆으로 자연스럽게 흘러 줄바꿈되게 */
+  .slwrap{display:inline-flex;align-items:center;max-width:100%;}
+  .slchip{
+    display:inline-flex;align-items:center;gap:3px;height:24px;max-width:100%;padding:0 7px;border-radius:999px;
+    border:1px solid var(--line-2);background:#fff;color:var(--ink);
+    font-size:11px;font-weight:800;line-height:1;letter-spacing:-.02em;white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+  .slchip b{font-weight:900;}
+  .slchip i{font-style:normal;font-weight:700;color:var(--sub);font-size:10px;}
+  .slchip .slm{color:var(--green-d);font-weight:900;}
+  .slchip.on{background:var(--green);border-color:var(--green-d);color:#fff;}
+  .slchip.on i,.slchip.on .slm{color:#DDF0E4;}
+  .slchip.ext{border-style:dashed;color:var(--sub);}
+  .slchip.none{border-style:dashed;color:var(--sub);}
+  .slchip:active{transform:translateY(1px);}
+  .slwrap .slx,.slwrap .slren{
+    flex:0 0 auto;width:16px;height:24px;margin-left:-4px;border:0;background:transparent;color:var(--sub);
+    font-size:12px;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;
+  }
+  .slwrap .slx{color:var(--coral-d);font-size:13px;padding-left:2px;}
+  .slwrap .slx:active,.slwrap .slren:active{color:var(--ink);}
+  .slwrap .slren-in{
+    width:66px;height:24px;padding:0 5px;border-radius:999px 0 0 999px;border:1.5px solid var(--green);
+    border-right:0;background:#fff;font-size:11.5px;font-weight:800;color:var(--ink);outline:none;
+  }
+  .slwrap .slren-ok,.slwrap .slren-no{
+    height:24px;padding:0 6px;border:1px solid var(--line-2);background:#fff;color:var(--green-d);
+    font-size:10.5px;font-weight:900;line-height:1;white-space:nowrap;
+  }
+  .slwrap .slren-ok{border-color:var(--green);background:var(--green);color:#fff;}
+  .slwrap .slren-no{border-left:0;border-radius:0 999px 999px 0;color:var(--sub);}
+
+  /* ② 판매 입력 폼 — 작은 셀러 선택 한 줄 (기존 4칸 줄은 그대로) */
+  .slform{display:flex;align-items:center;gap:5px;margin:0 2px;min-width:0;}
+  .slform-l{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--sub);letter-spacing:-.02em;}
+  .slsel{
+    flex:0 1 auto;min-width:0;max-width:100%;height:27px;padding:0 5px;border-radius:8px;
+    border:1.5px solid var(--line-2);background:#fff;font-size:12px;font-weight:800;color:var(--green-d);
+    letter-spacing:-.02em;
+  }
+
+  /* ③ 정산표 각 줄 — 틱톡 칸 안 이름 아래 작은 셀러 선택 (칸 너비·줄높이 그대로) */
+  #todayList .tc.slcell{display:flex;flex-direction:column;justify-content:center;gap:1px;padding:2px 5px 2px 6px;line-height:1.12;overflow:hidden;}
+  #todayList button.tc.sltt{display:block;width:100%;height:19px;line-height:19px;padding:0;border-right:0;text-align:left;background:transparent;border-radius:4px;}
+  #todayList button.tc.sltt:active{background:var(--green-soft);}
+  #todayList .slrow{
+    display:block;width:100%;min-width:0;height:17px;line-height:15px;margin:0;padding:0 0 0 3px;
+    border:1px solid var(--line-2);border-radius:5px;background:#fff;color:var(--sub);
+    font-size:10.5px;font-weight:800;font-family:inherit;letter-spacing:-.02em;
+  }
+  #todayList .slrow.has{background:var(--green-soft);border-color:rgba(28,107,76,.3);color:var(--green-d);}
+  @media (max-width:340px){
+    #todayList .slrow{font-size:10px;}
+    .slbar-in{width:66px;}
+  }
+
+  /* ④ 📊 매출 탭 상세 — 셀러별 매출 작은 줄 (누르면 그 셀러 입력 건만) */
+  .slsum{margin-top:6px;padding:4px 6px 3px;border-radius:10px;background:#F7F2E4;border:1px solid var(--line);}
+  .slsum-cap{display:flex;align-items:baseline;gap:5px;padding:0 2px 1px;font-size:11px;font-weight:900;color:var(--sub);letter-spacing:-.01em;}
+  .slsum-hint{margin-left:auto;font-size:10px;font-weight:700;color:var(--sub);white-space:nowrap;}
+  .slsum-rows{display:flex;flex-direction:column;}
+  .sls-row{
+    display:flex;align-items:center;gap:6px;width:100%;min-height:23px;padding:2px 4px;border:0;border-radius:7px;
+    background:transparent;text-align:left;font-family:inherit;font-size:11.5px;font-weight:800;color:var(--ink);
+    line-height:1.2;
+  }
+  .sls-row .sls-n{flex:1 1 auto;min-width:0;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sls-row .sls-c{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--sub);white-space:nowrap;}
+  .sls-row .sls-a{flex:0 0 auto;min-width:76px;text-align:right;font-size:12px;font-weight:900;color:var(--green-d);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .sls-row.on{background:var(--green-soft);}
+  .sls-row.none .sls-n{color:var(--sub);}
+  .sls-row.static{background:transparent;}
+  button.sls-row:active{background:#EAE0C8;}
+  button.sls-row.on:active{background:#D3E8D9;}
+
 </style>
 </head>
 <body>
@@ -2961,6 +3060,11 @@
             <div class="acpop" id="acPop" role="listbox" aria-label="틱톡 이름 후보" hidden></div>
           </div>
           <div class="krow"><b class="kchip" id="kChip">5 → 5,000원</b><span>숫자만 눌러도 천원 단위로 채워져요</span></div>
+          <!-- 🏷️ v32: 이 판매의 셀러 (작은 한 줄 · 마지막 선택 셀러 기억) -->
+          <div class="slform" id="sellerForm">
+            <label class="slform-l" for="inpSeller">셀러</label>
+            <select id="inpSeller" class="slsel" aria-label="이 판매의 셀러"></select>
+          </div>
           <div class="msg" id="inputMsg" hidden></div>
           <button type="button" class="btn submit" id="btnSubmit">＋ 등록</button>
         </div>
@@ -2981,6 +3085,14 @@
           <input id="todaySearch" class="sb-in" type="search" placeholder="이름 · 틱톡 · 카톡 · 번호 검색" autocomplete="off" enterkeyhint="search" aria-label="이름·틱톡·카톡·번호로 오늘 등록 내역 검색">
           <span class="sb-n" id="todaySbarN">0건</span>
           <button type="button" class="sb-x" id="todaySearchX" aria-label="검색어 지우기">✕</button>
+        </div>
+        <!-- 🏷️ v32: 정산표 바로 위 — 셀러 등록·삭제·셀러별 매출 바 (얇고 작게 11~12px) -->
+        <div class="slbar" id="sellerBar" role="group" aria-label="셀러 등록 · 셀러별 매출">
+          <span class="slbar-inw">
+            <input id="sellerInp" class="slbar-in" type="text" placeholder="셀러명" autocomplete="off" enterkeyhint="done" maxlength="16" aria-label="셀러 등록">
+            <button type="button" class="slbar-add" id="sellerAdd" aria-label="셀러 등록" title="셀러 등록 (Enter)">＋</button>
+          </span>
+          <span class="slbar-chips" id="sellerChips"></span>
         </div>
         <div class="list" id="todayList"></div>
         <!-- v13 (#25359): 줄 📷 → 그 손님(틱톡/카톡 기준) 2번 탭 정산서 사진 목록에 자동 등록 -->
@@ -3809,6 +3921,7 @@
         tiktok: String(e.tiktok || '').trim(),
         kakao: String(e.kakao || '').trim(),
         price: Number(e.price) || 0,
+        seller: String(e.seller || '').trim(),
         ts: String(e.ts || '')
       };
     }).filter(function(e){ return e.id && e.date && (e.tiktok || e.kakao) && e.price > 0; });
@@ -4123,7 +4236,7 @@
     if (kind === 'entries') return {
       id: id, no: Number(r.no) || 0, date: String(r.date || ''),
       tiktok: String(r.tiktok || ''), kakao: String(r.kakao || ''),
-      price: Number(r.price) || 0, ts: String(r.ts || ''), updatedAt: Number(r.updatedAt) || 0
+      price: Number(r.price) || 0, seller: String(r.seller || '').trim(), ts: String(r.ts || ''), updatedAt: Number(r.updatedAt) || 0
     };
     if (kind === 'regulars') return {
       id: id, tiktok: String(r.tiktok || ''), kakao: String(r.kakao || ''),
@@ -4166,6 +4279,11 @@
 
   /* ── 이 기기에 저장 (그리고 클라우드로) ── */
   function saveLocal(kind, id, rec){
+    /* 🏷️ v32: seller 를 모르는 기존 저장 호출(이름·금액 수정 등)은 기존 셀러 값을 그대로 보존한다 */
+    if (kind === 'entries' && rec && rec.seller === undefined){
+      var _prevSl = readLocal('entries', id);
+      if (_prevSl && _prevSl.seller){ rec = Object.assign({}, rec, { seller: _prevSl.seller }); }
+    }
     var doc = cleanDoc(kind, id, rec);
     doc.updatedAt = Date.now();
     /* v10: 같은 문서 id 를 다시 만들 때(예: 숨김 → 복구 → 다시 숨김) 예전 삭제 기억(tomb)이
@@ -4391,6 +4509,7 @@
     CL.unsubs.push(un);
     infoWatch();                         /* 계좌 · 안내 설정도 다른 폰과 실시간으로 맞춘다 */
     priceWatch();                        /* 자주 쓰는 가격 6개도 다른 폰과 맞춘다 (v6) */
+    sellerWatch();                       /* 🏷️ v32: 셀러 목록도 다른 폰과 실시간으로 맞춘다 */
     dcWatch();                           /* 저장된 일매출 목록도 다른 폰과 맞춘다 (v7) */
     hidWatch();                          /* 지운 단골 숨김 목록도 다른 폰과 맞춘다 (v8) */
     photoWatch();                        /* v22: 정산서 사진(photo_items)도 다른 폰과 실시간 공유 */
@@ -4561,6 +4680,7 @@
     });
     if (lsGet(INFO_PEND, '') === '1') infoPush();     /* 오프라인 중 저장한 계좌 · 안내 */
     if (lsGet(PRICE_PEND, '') === '1') pricePush();   /* 오프라인 중 저장한 자주 쓰는 가격 */
+    if (lsGet(SELLERS_PEND, '') === '1') sellerPush(); /* 🏷️ v32: 오프라인 중 바뀐 셀러 목록 */
     if (lsGet(CLOSE_PEND, '') === '1'){               /* 오프라인 중 바뀐 마감 매출 목록 */
       closePush(closeSavedSnapshot());
     }
@@ -5520,7 +5640,7 @@
       if (ts.length === 1){ tiktok = ts[0].value; $('#inpTikTok').value = tiktok; }
     }
 
-    var job = { tiktok: tiktok, kakao: kakao, price: price, no: no, date: t, note: noNote };
+    var job = { tiktok: tiktok, kakao: kakao, price: price, no: no, date: t, note: noNote, seller: v32FormSeller() };
     acClose();
 
     /* 중복이면 마음대로 덮어쓰지 않고 양자택일 */
@@ -5539,7 +5659,7 @@
     var res = null;
     if (tiktok && kakao) res = applyKakao(tiktok, kakao);
     var id = newId();
-    var rec = { id: id, no: no, date: job.date || v29SalesDate(), tiktok: tiktok, kakao: kakao, price: price, ts: new Date().toISOString() };
+    var rec = { id: id, no: no, date: job.date || v29SalesDate(), tiktok: tiktok, kakao: kakao, price: price, ts: new Date().toISOString(), seller: String(job.seller || '').trim() };
     saveLocal('entries', id, rec);
     if (V29_DATE) v29PushUndo([{ id: id, del: true }], no + '번 ' + (tiktok || kakao) + ' 추가');   /* 🎨 v29: 과거 날짜 등록도 ↩️ 복구 */
     if (hidRemove(tiktok, kakao)) hidChanged();   /* 그 손님으로 새 판매를 등록하면 숨김이 풀린다 (v8) */
@@ -5683,15 +5803,20 @@
       .sort(function(a, b){ return (b.no - a.no) || (b.ts || '').localeCompare(a.ts || '') || a.id.localeCompare(b.id); });
     var q = todayQuery;
     var list = q ? allToday.filter(function(e){ return todayHit(e, q); }) : allToday;
+    /* 🏷️ v32: 셀러 칩을 누르면 그 셀러(또는 미지정)만 보임 — 기본은 전체 */
+    var slOn = !!SELLER_FILTER;
+    if (slOn) list = list.filter(function(e){ return v32SellerKeyOf(e.seller) === SELLER_FILTER; });
 
-    $('#todayCount').textContent = q ? (list.length + '건 찾음') : (allToday.length + '건');
+    $('#todayCount').textContent = q ? (list.length + '건 찾음') : (slOn ? (list.length + '건') : (allToday.length + '건'));
     if ($('#todaySbarN')) $('#todaySbarN').textContent = list.length + '건';
     if ($('#todaySearchX')) $('#todaySearchX').classList.toggle('on', !!q);
     var box = $('#todayList');
     box.classList.toggle('is-empty', !list.length);
 
     if (!list.length){
-      box.innerHTML = (q && allToday.length)
+      box.innerHTML = (slOn && allToday.length && !q)
+        ? ('<div class="empty"><b>🏷️</b>' + esc(v32SellerLabel(SELLER_FILTER)) + ' 셀러 판매가 없어요.<br>다른 셀러를 고르거나 위의 <b>전체</b>를 눌러 주세요.</div>')
+        : (q && allToday.length)
         ? '<div class="empty"><b>🔍</b>찾는 내역이 없어요.<br>이름·틱톡·카톡·번호를 다시 확인해 주세요.</div>'
         : (V29_DATE
             ? ('<div class="empty"><b>🧺</b>' + esc(saleMdKo(V29_DATE)) + '에 등록된 판매가 없어요.<br>위에서 단골·가격을 누르고 <b>＋ 등록</b>을 누르면 이 날짜에 저장돼요.</div>')
@@ -5771,7 +5896,14 @@
 
       return '<div class="trow entry' + (conf ? ' confirm' : '') + (ed ? ' editing' : '') + '" data-id="' + esc(e.id) + '">'
         + cell('no', 'tc-no', esc(e.no))
-        + cell('tiktok', 'tc-tt', tt ? esc(tt) : dash)
+        + (ed === 'tiktok'
+            ? '<span class="tc tc-tt editing">' + edCellInput(e, 'tiktok', live) + '</span>'
+            : '<span class="tc slcell">'
+              + '<button type="button" class="tc tc-tt cellbtn sltt" data-act="edit" data-field="tiktok"'
+              + ' aria-label="' + esc(e.no) + '번 틱톡 수정" title="눌러서 바로 수정">' + (tt ? esc(tt) : dash) + '</button>'
+              + '<select class="slrow' + (String(e.seller || '').trim() ? ' has' : '') + '" data-slid="' + esc(e.id) + '"'
+              + ' aria-label="' + esc(e.no) + '번 셀러 선택" title="셀러 바꾸기">' + v32RowSellerOpts(e.seller) + '</select>'
+              + '</span>')
         + cell('kakao', 'tc-kk', kk ? esc(kk) : dash)
         + cell('price', 'tc-pr', num(e.price))
         + '<span class="tc tc-mg">' + mg + '</span>'
@@ -5795,6 +5927,7 @@
     } finally {
       uiKeepScrollEnd(_keepScroll);
       v29PaintSalesBar();                      /* 🎨 v29: 날짜 배지·과거 날짜 안내 갱신 */
+      v32PaintSellerBar();                     /* 🏷️ v32: 셀러 등록·삭제 바 · 셀러별 매출 칩 */
     }
   }
 
@@ -5879,6 +6012,25 @@
       if (!next) return;
       if (edCommit()){ edCell = { id: r.id, field: next }; renderToday(); }
     }
+  });
+  $('#todayList').addEventListener('change', function(ev){
+    /* 🏷️ v32: 줄마다 작은 셀러 선택칸 — 바꾸면 바로 저장·동기화 (+↩️ 복구) */
+    var sl = ev.target;
+    if (!sl || !sl.classList || !sl.classList.contains('slrow')) return;
+    var row = sl.closest('.entry');
+    if (!row) return;
+    var id = row.getAttribute('data-id');
+    var e = entryById(id);
+    if (!e) return;
+    var val = String(sl.value || '').trim();
+    if (String(e.seller || '') === val) return;
+    var before = { id: e.id, no: e.no, date: e.date, tiktok: e.tiktok, kakao: e.kakao, price: e.price, ts: e.ts, seller: String(e.seller || '') };
+    saveLocal('entries', e.id, { id: e.id, no: e.no, date: e.date, tiktok: e.tiktok, kakao: e.kakao, price: e.price, ts: e.ts, seller: val });
+    state = loadState();
+    renderAll();
+    if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+    if (currentTab === 'customers'){ renderCustomers(); dirty.customers = false; }
+    v29PushUndo([{ id: e.id, rec: before }], e.no + '번 ' + (e.tiktok || e.kakao || '') + ' 셀러 → ' + (val || '미지정'));
   });
   $('#todayList').addEventListener('input', function(ev){
     var t = ev.target;
@@ -8958,7 +9110,7 @@
       if (!(Number(o.price) > 0) || !(o.tiktok || o.kakao)) return;
       out.push({ id: String(id), no: Number(o.no) || 0, date: ds,
                  tiktok: String(o.tiktok || ''), kakao: String(o.kakao || ''),
-                 price: Number(o.price) || 0, ts: String(o.ts || '') });
+                 price: Number(o.price) || 0, seller: String(o.seller || ''), ts: String(o.ts || '') });
     });
     return out;
   }
@@ -9138,7 +9290,7 @@
     var total = items.reduce(function(a, x){ return a + (Number(x.price) || 0); }, 0);
     var snap = {
       date: TODAY(), at: new Date().toISOString(), total: total, count: items.length, saved: true, v12: true,
-      items: items.map(function(x){ return { no: x.no, date: x.date, tiktok: x.tiktok, kakao: x.kakao, price: x.price, ts: x.ts }; })
+      items: items.map(function(x){ return { no: x.no, date: x.date, tiktok: x.tiktok, kakao: x.kakao, price: x.price, seller: x.seller || '', ts: x.ts }; })
     };
     lsSet(CLOSE_KEY, JSON.stringify(snap));
     var back = lsJson(CLOSE_KEY, null);
@@ -9221,7 +9373,7 @@
       saveLocal('entries', id, {
         id: id, no: Number(it.no) || 0, date: date,
         tiktok: String(it.tiktok || ''), kakao: String(it.kakao || ''),
-        price: Number(it.price) || 0, ts: String(it.ts || new Date().toISOString())
+        price: Number(it.price) || 0, seller: String(it.seller || ''), ts: String(it.ts || new Date().toISOString())
       });
       added++;
     });
@@ -9378,7 +9530,7 @@
     payload.updatedAt = Date.now();
     if (snap && snap.items && snap.items.length){       /* v6 호환 — 마지막 저장분 그대로 */
       payload.date = snap.date; payload.at = snap.at; payload.total = snap.total; payload.count = snap.count;
-      payload.items = snap.items.map(function(x){ return { no: x.no, tiktok: x.tiktok, kakao: x.kakao, price: x.price, ts: x.ts }; });
+      payload.items = snap.items.map(function(x){ return { no: x.no, tiktok: x.tiktok, kakao: x.kakao, price: x.price, seller: x.seller || '', ts: x.ts }; });
       payload.note = '서리놀이터 오늘 마감 매출';
     }
     CL.fs.setDoc(closeDocRef(), payload, { merge: true }).then(function(){
@@ -9422,7 +9574,7 @@
       items: items.map(function(it){
         return { no: Number(it.no) || 0, date: String(it.date || (x && x.date) || ''),
                  tiktok: String(it.tiktok || ''), kakao: String(it.kakao || ''),
-                 price: Number(it.price) || 0, ts: String(it.ts || '') };
+                 price: Number(it.price) || 0, seller: String(it.seller || ''), ts: String(it.ts || '') };
       }),
       del: !!(x && x.del), delAt: String((x && x.delAt) || '')
     };
@@ -9497,7 +9649,7 @@
         id: r.id, date: r.date, at: r.at, total: r.total, count: r.count,
         del: r.del ? 1 : 0, delAt: r.delAt,
         items: r.items.map(function(it){
-          return { no: it.no, date: it.date, tiktok: it.tiktok, kakao: it.kakao, price: it.price, ts: it.ts };
+          return { no: it.no, date: it.date, tiktok: it.tiktok, kakao: it.kakao, price: it.price, seller: it.seller || '', ts: it.ts };
         })
       };
     });
@@ -9928,22 +10080,26 @@
             + '</div>';
       html += '<div class="d-amt">' + num(st.total) + '<small>원</small></div>';
       html += '<div class="d-sub"><b>' + st.count + '건</b> · <b>' + st.rounds + '회</b> · 손님 <b>' + st.cust + '명</b></div>';
+      /* 🏷️ v32: 셀러별 매출 (작은 줄 — 줄을 누르면 그 셀러 입력 건만 보기 / 기본 전체) */
+      if (SL_SALE_FILTER_DATE !== lo){ SL_SALE_FILTER = ''; SL_SALE_FILTER_DATE = lo; }
+      html += v32SaleSumHtml(v32SellerSummary(st.items, st.total), st.count, st.total, false, SL_SALE_FILTER);
       html += salesRestoreHtml(lo);              /* v17: ↩️ 복구 상자 (초기화 직전 · 저장 시점 · 삭제한 회차) */
 
       /* 입력 내역 — 시간별 */
-      html += '<div class="d-tcap">📝 입력 내역<span>' + st.entries.length + '건</span></div>';
+      var fEntries = SL_SALE_FILTER ? st.entries.filter(function(e){ return v32SellerKeyOf(e.seller) === SL_SALE_FILTER; }) : st.entries;
+      html += '<div class="d-tcap">📝 입력 내역<span>' + (SL_SALE_FILTER ? (esc(v32SellerLabel(SL_SALE_FILTER)) + ' ' + fEntries.length + '건 / 전체 ' + st.entries.length + '건') : (st.entries.length + '건')) + '</span></div>';
       if (st.entries.length){
         var eSum = 0;
         html += '<table class="d-tbl"><colgroup><col style="width:40px"><col style="width:30px"><col><col style="width:78px"></colgroup>'
           + '<thead><tr><th>시간</th><th style="text-align:center">번호</th><th>손님</th><th class="r">금액</th></tr></thead><tbody>';
-        st.entries.forEach(function(e){
+        fEntries.forEach(function(e){
           eSum += Number(e.price) || 0;
           var tm = dcTimeLabel(e.ts);
           var who = String(e.tiktok || '').trim() || String(e.kakao || '').trim() || '—';
           html += '<tr><td class="tm">' + esc(tm || '—') + '</td><td class="no">' + esc(String(e.no || '')) + '</td>'
                + '<td>' + esc(who) + '</td><td class="r amt">' + esc(num(e.price)) + '</td></tr>';
         });
-        html += '</tbody><tfoot><tr><td colspan="3">합계 ' + st.entries.length + '건</td><td class="r amt">' + esc(num(eSum)) + '</td></tr></tfoot></table>';
+        html += '</tbody><tfoot><tr><td colspan="3">합계 ' + fEntries.length + '건</td><td class="r amt">' + esc(num(eSum)) + '</td></tr></tfoot></table>';
       } else {
         html += '<div class="d-none">이 날 입력 내역은 없어요</div>';
       }
@@ -9972,6 +10128,9 @@
             + '<button type="button" class="d-clear" id="clearRange">✕ 기간 해제</button></div>';
       html += '<div class="d-amt">' + num(rg.total) + '<small>원</small></div>';
       html += '<div class="d-sub"><b>' + rg.days.length + '일</b> · <b>' + rg.count + '건</b> · <b>' + rg.rounds + '회</b> · 손님 <b>' + rg.cust + '명</b></div>';
+      /* 🏷️ v32: 기간 셀러별 매출 (작은 줄 — 합계만) */
+      var rsl = v32RangeSellerSummary(lo, hi);
+      html += v32SaleSumHtml(rsl.summary, rg.count, rg.total, true, '');
       html += '<div class="d-tcap">일자별 내역<span>' + rg.days.length + '일</span></div>';
       html += '<div class="rng-rows">' + rg.days.map(function(d){
         return '<div class="rng-row"><span class="rd">' + saleMmdd(d.date) + ' (' + SALE_WD[saleWdIdx(d.date)] + ')</span>'
@@ -12908,6 +13067,390 @@
   })();
 
 
+  /* ══════════════════════════════════════════════════════════════════════════
+     🏷️ v32 (2026-12-22) — 셀러 등록·삭제 · 판매 건별 셀러 · 셀러별 매출
+       · 지원님: "서리놀이터정산서 셀러등록 셀러별매출확인 할수있도록 그냥 등록은 엑셀등록처럼 쉽게
+                  정산표 위에 작게... 등록 삭제 되게... 해줘" · "그냥 작고 글씨 작고 넣고 빼고 쉽게"
+                  · "기존 변화하지말고"
+       · 저장: seori.sellers.v1 (localStorage) + Firestore shops/seori/config/sellers 한 문서
+       · 판매 건(entries)에 seller 필드 추가 — 없던 건은 '미지정' · 총매출에는 그대로 포함
+     ══════════════════════════════════════════════════════════════════════════ */
+  var SELLERS_KEY = 'seori.sellers.v1';
+  var SELLERS_PEND = 'seori.sellers.v1.pending';
+  var SELLER_LAST_KEY = 'seori.seller.last.v1';
+  var SELLERS_MAX = 30;
+  var SELLER_FILTER = '';          /* 1번 탭 정산표 셀러 필터: '' 전체 · '__none' 미지정 · 이름 */
+  var SL_SALE_FILTER = '';         /* 📊 매출 탭 상세 셀러 필터 (같은 날짜 안에서만) */
+  var SL_SALE_FILTER_DATE = '';
+  var V32_OPT_SIG = '';
+  var SELLERS = null;              /* { list: [], updatedAt: 0, edit: '' } — 처음 쓸 때 localStorage 에서 읽는다 */
+
+  function v32NormSellers(arr){
+    var out = [], seen = {};
+    (Array.isArray(arr) ? arr : []).forEach(function(x){
+      var nm = String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, 16);
+      if (!nm) return;
+      var k = nmKey(nm);
+      if (seen[k]) return;
+      seen[k] = 1;
+      if (out.length < SELLERS_MAX) out.push(nm);
+    });
+    return out;
+  }
+  function v32Sellers(){
+    if (!SELLERS || !Array.isArray(SELLERS.list)){
+      var d = lsJson(SELLERS_KEY, null);
+      SELLERS = { list: v32NormSellers(d && d.list), updatedAt: (d && Number(d.updatedAt)) || 0, edit: '' };
+    }
+    return SELLERS;
+  }
+  function v32SellerKeyOf(name){ var nm = String(name == null ? '' : name).trim(); return nm || '__none'; }
+  function v32SellerLabel(key){ return key === '__none' ? '미지정' : String(key || ''); }
+  /* 셀러별 합계·건수 — items 의 seller 기준 · 총매출과 차이나는 부분(합계만 있는 옛 저장분)은 미지정으로 */
+  function v32SellerSummary(items, total){
+    var map = {}, order = [], sum = 0;
+    (items || []).forEach(function(it){
+      var nm = String((it && it.seller) || '').trim();
+      var key = nm || '__none';
+      var p = Number(it && it.price) || 0;
+      sum += p;
+      if (!map[key]){ map[key] = { key: key, name: nm || '미지정', count: 0, total: 0 }; order.push(key); }
+      map[key].count++; map[key].total += p;
+    });
+    var rest = (Number(total) || 0) - sum;
+    if (rest > 0){
+      if (!map['__none']){ map['__none'] = { key: '__none', name: '미지정', count: 0, total: 0 }; order.push('__none'); }
+      map['__none'].total += rest;
+    }
+    var out = order.map(function(k){ return map[k]; });
+    out.sort(function(a, b){
+      if (a.key === '__none' && b.key !== '__none') return 1;
+      if (b.key === '__none' && a.key !== '__none') return -1;
+      return (b.total - a.total) || a.name.localeCompare(b.name);
+    });
+    return out;
+  }
+  function v32RangeSellerSummary(lo, hi){
+    var items = [], total = 0, cur = lo, guard = 0;
+    while (cur <= hi && guard++ < 62){
+      var st = saleDayStat(cur);
+      total += st.total;
+      (st.items || []).forEach(function(it){ items.push(it); });
+      cur = saleNextDate(cur);
+    }
+    return { total: total, summary: v32SellerSummary(items, total) };
+  }
+  /* 📊 매출 탭 상세 — 셀러별 매출 작은 줄 / 줄을 누르면 그 셀러 입력 건만 (기간은 합계만) */
+  function v32SaleSumHtml(sls, totalCount, totalAmt, isRange, activeKey){
+    if (!sls || !sls.length) return '';
+    var rows = '';
+    if (isRange){
+      rows += '<div class="sls-row static on"><span class="sls-n">전체</span><span class="sls-c">' + totalCount + '건</span><span class="sls-a">' + won(totalAmt) + '</span></div>';
+    } else {
+      var allOn = !activeKey;
+      rows += '<button type="button" class="sls-row' + (allOn ? ' on' : '') + '" data-slsum="" aria-pressed="' + allOn + '" title="전체 보기"><span class="sls-n">전체</span><span class="sls-c">' + totalCount + '건</span><span class="sls-a">' + won(totalAmt) + '</span></button>';
+    }
+    sls.forEach(function(s){
+      var inner = '<span class="sls-n">' + esc(s.name) + '</span><span class="sls-c">' + s.count + '건</span><span class="sls-a">' + won(s.total) + '</span>';
+      if (isRange){
+        rows += '<div class="sls-row static' + (s.key === '__none' ? ' none' : '') + '">' + inner + '</div>';
+      } else {
+        var on = (activeKey === s.key);
+        rows += '<button type="button" class="sls-row' + (on ? ' on' : '') + (s.key === '__none' ? ' none' : '') + '" data-slsum="' + esc(s.key) + '" aria-pressed="' + on + '" title="' + esc(s.name + '만 보기') + '">' + inner + '</button>';
+      }
+    });
+    return '<div class="slsum" id="saleSellerSum" role="group" aria-label="셀러별 매출">'
+      + '<div class="slsum-cap">🏷️ 셀러별 매출' + (isRange ? '' : '<span class="slsum-hint">누르면 그 셀러만</span>') + '</div>'
+      + '<div class="slsum-rows">' + rows + '</div></div>';
+  }
+
+  /* ── 1번 탭 정산표 바로 위 — 셀러 바 · 판매 입력 셀러 선택 ── */
+  function v32RowSellerOpts(cur){
+    var S = v32Sellers();
+    cur = String(cur == null ? '' : cur).trim();
+    var list = S.list.slice();
+    if (cur && list.indexOf(cur) === -1) list.push(cur);
+    var h = '<option value=""' + (cur ? '' : ' selected') + '>미지정</option>';
+    list.forEach(function(nm){
+      h += '<option value="' + esc(nm) + '"' + (nm === cur ? ' selected' : '') + '>' + esc(nm) + '</option>';
+    });
+    return h;
+  }
+  function v32FormSeller(){
+    var el = document.getElementById('inpSeller');
+    return el ? String(el.value || '').trim() : '';
+  }
+  function v32SyncFormSeller(S){
+    var sel = document.getElementById('inpSeller');
+    if (!sel) return;
+    S = S || v32Sellers();
+    var cur = String(sel.value || '');
+    var last = String(lsGet(SELLER_LAST_KEY, '') || '');
+    var want = cur || last;
+    if (want && S.list.indexOf(want) === -1) want = '';
+    var sig = S.list.join('\u0001') + '\u0002' + want;
+    if (V32_OPT_SIG === sig) return;
+    V32_OPT_SIG = sig;
+    var h = '<option value="">미지정</option>';
+    S.list.forEach(function(nm){ h += '<option value="' + esc(nm) + '">' + esc(nm) + '</option>'; });
+    sel.innerHTML = h;
+    sel.value = want;
+  }
+  function v32PaintSellerBar(){
+    var box = document.getElementById('sellerChips');
+    if (!box) return;
+    var S = v32Sellers();
+    var ds = v29SalesDate();
+    var rows = state.entries.filter(function(e){ return e.date === ds; });
+    var total = 0, byKey = {};
+    rows.forEach(function(e){
+      var p = Number(e.price) || 0;
+      total += p;
+      var key = v32SellerKeyOf(e.seller);
+      if (!byKey[key]) byKey[key] = { name: v32SellerLabel(key), count: 0, total: 0 };
+      byKey[key].count++; byKey[key].total += p;
+    });
+    if (SELLER_FILTER && SELLER_FILTER !== '__none' && S.list.indexOf(SELLER_FILTER) === -1 && !byKey[SELLER_FILTER]) SELLER_FILTER = '';
+    if (SELLER_FILTER === '__none' && !byKey['__none']) SELLER_FILTER = '';
+    function amt(n){ return n ? saleShortAmt(n) : '0'; }
+    function cnt(n){ return n ? (' <i>(' + n + ')</i>') : ''; }
+    var h = '<button type="button" class="slchip' + (SELLER_FILTER ? '' : ' on') + '" data-slf="" aria-pressed="' + (SELLER_FILTER ? 'false' : 'true') + '" title="전체 매출 ' + esc(won(total)) + ' · ' + rows.length + '건">전체 <span class="slm">' + amt(total) + '</span>' + cnt(rows.length) + '</button>';
+    S.list.forEach(function(nm){
+      if (S.edit === nm){
+        h += '<span class="slwrap"><input class="slren-in" type="text" value="' + esc(nm) + '" maxlength="16" data-slren-in="' + esc(nm) + '" aria-label="셀러 이름 수정" autocomplete="off" enterkeyhint="done">'
+          + '<button type="button" class="slren-ok" data-slren-save="' + esc(nm) + '">저장</button>'
+          + '<button type="button" class="slren-no" data-slren-cancel="' + esc(nm) + '">취소</button></span>';
+        return;
+      }
+      var o = byKey[nm] || { count: 0, total: 0 };
+      var on = (SELLER_FILTER === nm);
+      h += '<span class="slwrap">'
+        + '<button type="button" class="slchip' + (on ? ' on' : '') + '" data-slf="' + esc(nm) + '" aria-pressed="' + on + '"'
+        + ' title="' + esc(nm + ' · ' + won(o.total) + ' · ' + o.count + '건 · 눌러서 이 셀러만 보기') + '"><b>' + esc(nm) + '</b> <span class="slm">' + amt(o.total) + '</span>' + cnt(o.count) + '</button>'
+        + (on ? ('<button type="button" class="slren" data-slren="' + esc(nm) + '" aria-label="' + esc(nm) + ' 이름 수정" title="이름 수정">✎</button>') : '')
+        + '<button type="button" class="slx" data-sldel="' + esc(nm) + '" aria-label="' + esc(nm) + ' 삭제" title="셀러 삭제 · ↩️ 복구">×</button>'
+        + '</span>';
+    });
+    /* 목록에서 지워졌지만 이 날짜 판매에 이름이 남아 있는 셀러(삭제 후 남은 줄) — 회색 점선 칩 · 필터 가능 */
+    Object.keys(byKey).forEach(function(k){
+      if (k === '__none' || S.list.indexOf(k) !== -1) return;
+      var o = byKey[k], on = (SELLER_FILTER === k);
+      h += '<button type="button" class="slchip ext' + (on ? ' on' : '') + '" data-slf="' + esc(k) + '" aria-pressed="' + on + '"'
+        + ' title="' + esc(k + ' · ' + won(o.total) + ' · ' + o.count + '건 · 눌러서 이 셀러만 보기') + '"><b>' + esc(k) + '</b> <span class="slm">' + amt(o.total) + '</span>' + cnt(o.count) + '</button>';
+    });
+    if (byKey['__none']){
+      var o0 = byKey['__none'], on0 = (SELLER_FILTER === '__none');
+      h += '<button type="button" class="slchip none' + (on0 ? ' on' : '') + '" data-slf="__none" aria-pressed="' + on0 + '"'
+        + ' title="셀러 미지정 · ' + esc(won(o0.total)) + ' · ' + o0.count + '건 · 눌러서 미지정만 보기"><b>미지정</b> <span class="slm">' + amt(o0.total) + '</span>' + cnt(o0.count) + '</button>';
+    }
+    box.innerHTML = h;
+    v32SyncFormSeller(S);
+  }
+  function v32RenderSellers(){
+    renderToday();
+    if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+    if (currentTab === 'customers'){ renderCustomers(); dirty.customers = false; }
+  }
+
+  /* ── 저장 · 클라우드 (설정 문서 shops/seori/config/sellers) ── */
+  function v32SaveSellersLocal(){
+    var S = v32Sellers();
+    S.updatedAt = Date.now();
+    lsSet(SELLERS_KEY, JSON.stringify({ list: S.list.slice(), updatedAt: S.updatedAt }));
+  }
+  function v32SaveSellers(){
+    v32SaveSellersLocal();
+    sellerPush();
+  }
+  function sellerDocRef(){
+    var fs = CL.fs;
+    return fs.doc.apply(null, [CL.db].concat(SHOP, ['config', 'sellers']));
+  }
+  function sellerPush(){
+    var S = v32Sellers();
+    if (!CL.on || !CL.fs){ lsSet(SELLERS_PEND, '1'); return; }
+    CL.fs.setDoc(sellerDocRef(), {
+      list: S.list.slice(), updatedAt: Number(S.updatedAt) || Date.now(),
+      note: '서리놀이터 셀러 목록'
+    }, { merge: true }).then(function(){
+      lsDel(SELLERS_PEND);
+    }).catch(function(e){
+      lsSet(SELLERS_PEND, '1');
+      warnOnce(e, 'sellers write');
+      setSyncState('local');
+    });
+  }
+  function sellerWatch(){
+    if (!CL.fs || !CL.db) return;
+    var fs = CL.fs;
+    var un = fs.onSnapshot(sellerDocRef(), function(snap){
+      if (snap && !(snap.metadata && snap.metadata.fromCache)) netAlive();
+      if (!snap || !snap.exists || !snap.exists()) return;
+      var r = snap.data() || {};
+      var up = Number(r.updatedAt) || 0;
+      var S = v32Sellers();
+      if (!up || up <= (S.updatedAt || 0)) return;
+      S.list = v32NormSellers(r.list);
+      S.updatedAt = up;
+      S.edit = '';
+      lsSet(SELLERS_KEY, JSON.stringify({ list: S.list.slice(), updatedAt: up }));
+      lsDel(SELLERS_PEND);
+      v32RenderSellers();
+      if (currentTab === 'sales') paintDayClose();
+      markDirty();
+    }, function(e){ warnOnce(e, 'sellers snap'); });
+    CL.unsubs.push(un);
+  }
+
+  /* ── 셀러 등록 · 삭제(+↩️ 복구) · 이름 수정 ── */
+  function v32NormSellerName(v){ return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 16); }
+  function v32SellerAdd(){
+    var inp = document.getElementById('sellerInp');
+    if (!inp) return;
+    var nm = v32NormSellerName(inp.value);
+    if (!nm){ try { inp.focus(); } catch (e) {} return; }
+    var S = v32Sellers();
+    if (S.list.some(function(x){ return nmKey(x) === nmKey(nm); })){
+      toast('이미 있는 셀러예요 · ' + nm);
+      try { inp.select(); } catch (e) {}
+      return;
+    }
+    if (S.list.length >= SELLERS_MAX){ toast('셀러는 ' + SELLERS_MAX + '명까지예요'); return; }
+    S.list.push(nm);
+    v32SaveSellers();
+    inp.value = '';
+    try { inp.focus(); } catch (e) {}
+    toast('🏷️ 셀러 ' + nm + ' 등록');
+    v32RenderSellers();
+  }
+  function v32SellerDelete(nm){
+    var S = v32Sellers();
+    var i = S.list.indexOf(nm);
+    if (i === -1) return;
+    S.list.splice(i, 1);
+    if (SELLER_FILTER === nm) SELLER_FILTER = '';
+    if (String(lsGet(SELLER_LAST_KEY, '') || '') === nm) lsDel(SELLER_LAST_KEY);
+    if (S.edit === nm) S.edit = '';
+    v32SaveSellers();
+    v32RenderSellers();
+    v29UndoShow('🗑️ 셀러 <b>' + esc(nm) + '</b> 삭제', [], null, null, function(){
+      var S2 = v32Sellers();
+      if (S2.list.indexOf(nm) === -1) S2.list.splice(Math.min(i, S2.list.length), 0, nm);
+      v32SaveSellersLocal();
+      sellerPush();
+    });
+  }
+  function v32SellerRename(oldName, raw){
+    var S = v32Sellers();
+    var nm = v32NormSellerName(raw);
+    if (!nm){ toast('이름을 적어 주세요'); return false; }
+    if (nm === oldName){ S.edit = ''; v32PaintSellerBar(); return true; }
+    if (S.list.some(function(x){ return x !== oldName && nmKey(x) === nmKey(nm); })){ toast('이미 있는 셀러예요 · ' + nm); return false; }
+    var i = S.list.indexOf(oldName);
+    if (i === -1){ S.edit = ''; v32PaintSellerBar(); return true; }
+    S.list[i] = nm;
+    S.edit = '';
+    if (SELLER_FILTER === oldName) SELLER_FILTER = nm;
+    if (String(lsGet(SELLER_LAST_KEY, '') || '') === oldName) lsSet(SELLER_LAST_KEY, nm);
+    var before = [];
+    state.entries.forEach(function(e){
+      if (String(e.seller || '') !== oldName) return;
+      before.push({ id: e.id, rec: { id: e.id, no: e.no, date: e.date, tiktok: e.tiktok, kakao: e.kakao, price: e.price, ts: e.ts, seller: oldName } });
+    });
+    before.forEach(function(b){
+      var r = b.rec;
+      saveLocal('entries', b.id, { id: r.id, no: r.no, date: r.date, tiktok: r.tiktok, kakao: r.kakao, price: r.price, ts: r.ts, seller: nm });
+    });
+    v32SaveSellers();
+    if (before.length) state = loadState();
+    v32RenderSellers();
+    v29UndoShow('✏️ 셀러 <b>' + esc(oldName) + '</b> → <b>' + esc(nm) + '</b>' + (before.length ? (' · 판매 ' + before.length + '건') : ''), before, null, null, function(){
+      var S2 = v32Sellers();
+      var j = S2.list.indexOf(nm);
+      if (j !== -1) S2.list[j] = oldName;
+      if (SELLER_FILTER === nm) SELLER_FILTER = oldName;
+      v32SaveSellersLocal();
+      sellerPush();
+    });
+    return true;
+  }
+  (function(){
+    var bar = document.getElementById('sellerBar');
+    if (!bar) return;
+    var inp = document.getElementById('sellerInp');
+    var add = document.getElementById('sellerAdd');
+    if (add) add.addEventListener('click', v32SellerAdd);
+    if (inp) inp.addEventListener('keydown', function(ev){
+      if (ev.key !== 'Enter' || ev.isComposing || ev.keyCode === 229) return;
+      ev.preventDefault();
+      v32SellerAdd();
+    });
+    var chips = document.getElementById('sellerChips');
+    if (chips){
+      chips.addEventListener('click', function(ev){
+        var tg = ev.target;
+        if (!tg || !tg.closest) return;
+        var del = tg.closest('[data-sldel]');
+        if (del){ v32SellerDelete(del.getAttribute('data-sldel')); return; }
+        var ren = tg.closest('[data-slren]');
+        if (ren){
+          var nm = ren.getAttribute('data-slren');
+          v32Sellers().edit = nm;
+          v32PaintSellerBar();
+          var ri = chips.querySelector('.slren-in');
+          if (ri){ try { ri.focus(); ri.select(); } catch (e) {} }
+          return;
+        }
+        var save = tg.closest('[data-slren-save]');
+        if (save){
+          var oldN = save.getAttribute('data-slren-save');
+          var rIn = chips.querySelector('.slren-in');
+          v32SellerRename(oldN, rIn ? rIn.value : '');
+          return;
+        }
+        var cancel = tg.closest('[data-slren-cancel]');
+        if (cancel){ v32Sellers().edit = ''; v32PaintSellerBar(); return; }
+        var f = tg.closest('[data-slf]');
+        if (f){
+          var key = f.getAttribute('data-slf') || '';
+          if (!key) SELLER_FILTER = '';
+          else SELLER_FILTER = (SELLER_FILTER === key) ? '' : key;
+          renderToday();
+          return;
+        }
+      });
+      chips.addEventListener('keydown', function(ev){
+        var t = ev.target;
+        if (!t || !t.classList || !t.classList.contains('slren-in')) return;
+        if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229){
+          ev.preventDefault();
+          v32SellerRename(t.getAttribute('data-slren-in'), t.value);
+        } else if (ev.key === 'Escape'){
+          ev.preventDefault();
+          v32Sellers().edit = '';
+          v32PaintSellerBar();
+        }
+      });
+    }
+    var formSel = document.getElementById('inpSeller');
+    if (formSel) formSel.addEventListener('change', function(){
+      var v = String(formSel.value || '');
+      if (v) lsSet(SELLER_LAST_KEY, v); else lsDel(SELLER_LAST_KEY);
+    });
+    var tab = document.getElementById('tab-sales');
+    if (tab) tab.addEventListener('click', function(ev){
+      var b = ev.target && ev.target.closest ? ev.target.closest('button[data-slsum]') : null;
+      if (!b) return;
+      var sl = saleSelLoHi();
+      if (!sl.lo || sl.lo !== sl.hi) return;
+      var key = b.getAttribute('data-slsum') || '';
+      if (!key) SL_SALE_FILTER = '';
+      else SL_SALE_FILTER = (SL_SALE_FILTER === key) ? '' : key;
+      SL_SALE_FILTER_DATE = sl.lo;
+      paintDetail();
+    });
+  })();
+
   init();
 
   /* 앱 껍데기를 캐시해 홈 화면 앱으로도 열리게 (https 주소에서만) */
@@ -13379,8 +13922,8 @@
   }
 
   /* ── ③ ↩️ 복구 토스트 ── */
-  function v29UndoShow(htmlText, recs, q, ph){
-    V29_UNDO = { recs: recs || [], label: htmlText, q: q || null, ph: ph || null };
+  function v29UndoShow(htmlText, recs, q, ph, fn){
+    V29_UNDO = { recs: recs || [], label: htmlText, q: q || null, ph: ph || null, fn: (typeof fn === 'function') ? fn : null };
     var el = $('#toast');
     if (!el) return;
     var ct = $('#cjToast'); if (ct) ct.classList.remove('on');
@@ -13531,6 +14074,7 @@
       });
       phPersistKeys.apply(null, pks);
     }
+    if (typeof u.fn === 'function'){ try { u.fn(); } catch (e) {} }   /* 🏷️ v32: 셀러 목록·이름 복구 */
     state = loadState();
     refreshAddrDB();
     renderAll();
@@ -13820,6 +14364,7 @@
     var bk = document.getElementById('v29BackToday');
     if (bk) bk.addEventListener('click', function(){ v29SetSalesDate(TODAY()); });
   })();
+
 })();
 </script>
 </body>
