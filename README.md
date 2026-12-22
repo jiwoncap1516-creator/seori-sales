@@ -29,6 +29,9 @@
 - 로컬 격리 검사 `tests/test_v32_ui.py` **59/59** (`?mock=1` · 390×844 · 1280×900 · 320×568 · 외부 요청 0): 등록(버튼·Enter)·공백·중복·빈 이름 · 삭제+↩️ 복구 · 이름 수정+복구 · 행별 셀러 변경+복구 · 필터(전체/셀러/미지정/0건 안내) · 폼 셀러·마지막 선택 기억 · 새로고침 유지 · 매출 탭 셀러별 합계(단일·기간) 정확성 · 입력 내역 필터 · 셀러 없던 기존 건 미지정 · 줄높이 43px 그대로 · 가로 넘침 0 · 콘솔 오류 0 · 태국어·영어 셀러 이름.
 - Firestore 검사 구역 `tests/test_v32_cloud_sync.py` **15/15** (`shops/seori-test32` · 끝나면 비움): 셀러 등록 → `config/sellers` → 다른 폰 실시간 · 줄별 셀러 → `entries.seller` → 다른 폰 실시간 · 폼 셀러 새 판매 → `entries.seller` · 삭제 → 다른 폰 → ↩️ 복구 → 다른 폰 · **운영 `shops/seori` 요청 0건**.
 - 회귀: `tests/test_v29_ui.py` 117/119 (정적 v29 표기 2개만 FAIL — v31 때와 같음) · `_test/v30/test_v30.py` 12/13 (정적 v30 표기 1개만 FAIL).
+- 라이브 읽기 전용 확인 `tests/test_v32_live_readonly.py` **27/27** — 배포 `?v=32` · `sw.js` 캐시 `seori-sales-v32` · `index.html`·`sw.js` md5 로컬과 일치 · 1515 잠금 해제 · 실시간 알약 · 배너 숨김.
+  · 오늘(12/22) entries 0건이라 12/21(28건 · 372,000원)을 1번 탭·매출 탭 달력으로 선택해 읽기만: 칩 `전체 37.2만 (28)` + `미지정 37.2만 (28)` = 서버 집계 · 줄마다 셀러 선택칸 28개 · 줄높이 43px 그대로 · 바 얇음(390 2줄 · 1280 1줄 · 입력칸 26px/칩 24px/선택칸 17px · 글자 11/10.5px) · 미지정 칩 필터(로컬만) 28줄 · 매출 탭 셀러별 매출 `전체 28건 372,000원` + `미지정 28건 372,000원` · 입력 내역 필터 `미지정 28건 / 전체 28건` · 320 넘침 0 · 콘솔 오류 0.
+  · 운영 Firestore 쓰기 요청 **0건** · 앞뒤 스냅샷 547문서 md5 동일(`c0551edebf`) · 스크린샷 `_test/v32_live/`: `live_v32_390_tab1_seller_bar.png` · `live_v32_390_tab1_filter_unassigned.png` · `live_v32_390_sales_seller_summary.png` · `live_v32_390_sales_filter.png` · `live_v32_1280_tab1_seller_bar.png` · `live_v32_1280_sales_seller_summary.png` · `live_v32_320_tab1_seller_bar.png`
 
 ## v31 (2026-12-22) — 🤖 AI대행발송 배너 날짜·실패 구분 · 🧾 가격 초안 '5 천원' · 📐 2번 탭 첫 화면 다이어트
 
