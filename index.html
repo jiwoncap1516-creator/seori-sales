@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- 서리놀이터 정산서 v32 (2026-12-22) — 🏷️ 셀러 등록·삭제 바(정산표 바로 위 · 작게 11~12px) · 행별 작은 셀러 선택칸 · 매출 탭 셀러별 매출 요약/필터 (v31 AI대행발송 배너·가격 초안·2번 탭 다이어트 이하 그대로) -->
-<html lang="ko" data-wide data-ver="v32">
+<!-- 서리놀이터 정산서 v33 (2026-12-22) — 🏷️ 시트(날짜) 전체·미지정만 셀러 일괄 지정(↩️ 복구) · 한 번 지정한 셀러 쭉 유지(sticky) (v32 셀러 바·행별 선택·매출 탭 이하 그대로) -->
+<html lang="ko" data-wide data-ver="v33">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="v32">
+<meta name="app-version" content="v33">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#1C6B4C">
@@ -2853,6 +2853,17 @@
   .slchip.ext{border-style:dashed;color:var(--sub);}
   .slchip.none{border-style:dashed;color:var(--sub);}
   .slchip:active{transform:translateY(1px);}
+  /* 🏷️ v33: 시트 일괄 지정 — 아주 작은 버튼 2개 (11px · 높이 24px · 기존 바 높이 유지) */
+  .slbulk{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;}
+  .slbk{
+    display:inline-block;height:24px;line-height:22px;max-width:132px;padding:0 5px;border-radius:999px;
+    border:1px solid var(--green-d);background:var(--green-soft);color:var(--green-d);
+    font-family:inherit;font-size:11px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;vertical-align:middle;
+  }
+  .slbk#slBulkNone{border-color:var(--line-2);background:#fff;color:var(--ink);}
+  .slbk:active{transform:translateY(1px);}
+  .slbk:disabled{opacity:.42;}
   .slwrap .slx,.slwrap .slren{
     flex:0 0 auto;width:16px;height:24px;margin-left:-4px;border:0;background:transparent;color:var(--sub);
     font-size:12px;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;
@@ -3093,6 +3104,11 @@
             <button type="button" class="slbar-add" id="sellerAdd" aria-label="셀러 등록" title="셀러 등록 (Enter)">＋</button>
           </span>
           <span class="slbar-chips" id="sellerChips"></span>
+          <!-- 🏷️ v33: 시트(보고 있는 날짜) 일괄 지정 — 작은 버튼 2개 (11px · 24px) · ↩️ 복구 -->
+          <span class="slbulk" id="sellerBulk" role="group" aria-label="이 날짜 셀러 일괄 지정">
+            <button type="button" class="slbk" id="slBulkAll" aria-label="이 날짜 전체 셀러 지정">이 날 전체</button>
+            <button type="button" class="slbk" id="slBulkNone" aria-label="셀러 미지정 줄만 지정">미지정만</button>
+          </span>
         </div>
         <div class="list" id="todayList"></div>
         <!-- v13 (#25359): 줄 📷 → 그 손님(틱톡/카톡 기준) 2번 탭 정산서 사진 목록에 자동 등록 -->
@@ -13186,7 +13202,9 @@
     S = S || v32Sellers();
     var cur = String(sel.value || '');
     var last = String(lsGet(SELLER_LAST_KEY, '') || '');
-    var want = cur || last;
+    /* 🏷️ v33: 삭제된 셀러가 last 에 남아 있으면 안전하게 비우고(미지정 폴백) · 현재값이 사라진 셀러면 유효한 last 로 */
+    if (last && S.list.indexOf(last) === -1){ last = ''; lsDel(SELLER_LAST_KEY); }
+    var want = (cur && S.list.indexOf(cur) !== -1) ? cur : last;
     if (want && S.list.indexOf(want) === -1) want = '';
     var sig = S.list.join('\u0001') + '\u0002' + want;
     if (V32_OPT_SIG === sig) return;
@@ -13245,6 +13263,7 @@
     }
     box.innerHTML = h;
     v32SyncFormSeller(S);
+    v33PaintBulk();                          /* 🏷️ v33: 이 날 전체·미지정만 일괄 버튼 라벨 갱신 */
   }
   function v32RenderSellers(){
     renderToday();
@@ -13374,6 +13393,83 @@
     });
     return true;
   }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     🏷️ v33 (2026-12-22) — 시트(날짜) 전체·미지정만 셀러 일괄 지정 · 쭉 유지(sticky)
+       · 지원님: "하나씩 안하고 시트별로 아니면 지정하면 쭉 가는걸로 해줘"
+       · 보고 있는 날짜 시트의 모든 줄(또는 미지정 줄만)을 한 번에 그 셀러로 지정 → 즉시 저장·동기화 · ↩️ 복구
+       · 셀러 칩을 누르면 입력 폼 셀러도 그 셀러로 → 이어서 등록하는 새 판매도 같은 셀러로 쭉 (seori.seller.last.v1)
+     ══════════════════════════════════════════════════════════════════════════ */
+  function v33BulkTarget(){
+    /* 미지정 칩으로 걸러 보는 중이면 '미지정'이 대상(일괄 되돌리기) · 그 밖에는 입력 폼의 셀러(마지막 선택) */
+    if (SELLER_FILTER === '__none') return '';
+    var v = v32FormSeller();
+    var S = v32Sellers();
+    if (v && S.list.indexOf(v) === -1) v = '';
+    return v;
+  }
+  function v33ShortLabel(s){ s = String(s || ''); return s.length > 8 ? (s.slice(0, 8) + '…') : s; }
+  function v33PaintBulk(){
+    var all = document.getElementById('slBulkAll');
+    var none = document.getElementById('slBulkNone');
+    var grp = document.getElementById('sellerBulk');
+    if (!all) return;
+    var t = v33BulkTarget();
+    var label = t || '미지정';
+    var ds = v29SalesDate();
+    var rows = state.entries.filter(function(e){ return e.date === ds; });
+    var un = 0, assigned = 0;
+    rows.forEach(function(e){ if (String(e.seller || '').trim()) assigned++; else un++; });
+    all.textContent = '▸ ' + v33ShortLabel(label) + ' 전체';
+    all.title = '이 날짜(' + saleMdKo(ds) + ') ' + rows.length + '건 모두 → ' + label + ' · ↩️ 복구';
+    all.setAttribute('aria-label', '이 날짜 전체를 ' + label + '로 지정');
+    all.disabled = !rows.length;
+    /* 쓸 일이 없을 때는 숨긴다 — 고른 셀러(또는 미지정 칩)가 있거나, 이 날짜에 셀러가 붙은 줄이 있을 때만 (v32 바 높이 그대로) */
+    if (grp) grp.style.display = (t || SELLER_FILTER === '__none' || assigned) ? '' : 'none';
+    if (none){
+      none.style.display = t ? '' : 'none';
+      none.disabled = !t || !un;
+      none.title = t ? ('셀러 비어 있는 ' + un + '건만 → ' + t + ' · ↩️ 복구') : '';
+    }
+  }
+  function v33BulkApply(mode){
+    var ds = v29SalesDate();
+    var target = v33BulkTarget();
+    if (mode === 'none' && !target) return;
+    var rows = state.entries.filter(function(e){ return e.date === ds; });
+    var before = [];
+    rows.forEach(function(e){
+      var cur = String(e.seller || '').trim();
+      if (mode === 'none' && cur) return;
+      if (cur === target) return;
+      before.push({ id: e.id, rec: { id: e.id, no: e.no, date: e.date, tiktok: e.tiktok, kakao: e.kakao, price: e.price, ts: e.ts, seller: cur } });
+    });
+    if (!before.length){
+      toast(mode === 'none' ? '셀러 비어 있는 줄이 없어요' : ('바꿀 줄이 없어요 · 이미 ' + (target || '미지정') + '이에요'));
+      return;
+    }
+    var prevLast = String(lsGet(SELLER_LAST_KEY, '') || '');
+    before.forEach(function(b){
+      var r = b.rec;
+      saveLocal('entries', b.id, { id: r.id, no: r.no, date: r.date, tiktok: r.tiktok, kakao: r.kakao, price: r.price, ts: r.ts, seller: target });
+    });
+    if (target) lsSet(SELLER_LAST_KEY, target);
+    state = loadState();
+    if (SELLER_FILTER && SELLER_FILTER !== target) SELLER_FILTER = '';
+    renderAll();
+    if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+    if (currentTab === 'customers'){ renderCustomers(); dirty.customers = false; }
+    v33PaintBulk();
+    var label = (mode === 'none' ? '🏷️ 미지정 ' + before.length + '건 → ' : '🏷️ 이 날 ' + before.length + '건 → ') + (target || '미지정');
+    var txt = '💾 ' + esc(label) + (V29_DATE ? (' · ' + esc(saleMdKo(V29_DATE)) + ' 장부 저장됨') : ' · 자동 저장됨');
+    v29UndoShow(txt, before, null, null, function(){
+      /* ↩️ 복구 — 줄들의 원래 셀러를 되살리고 마지막 선택 셀러도 그때 값으로 */
+      if (prevLast) lsSet(SELLER_LAST_KEY, prevLast); else lsDel(SELLER_LAST_KEY);
+      var sel = document.getElementById('inpSeller');
+      var S = v32Sellers();
+      if (sel && prevLast && S.list.indexOf(prevLast) !== -1) sel.value = prevLast;
+    });
+  }
   (function(){
     var bar = document.getElementById('sellerBar');
     if (!bar) return;
@@ -13415,6 +13511,15 @@
           var key = f.getAttribute('data-slf') || '';
           if (!key) SELLER_FILTER = '';
           else SELLER_FILTER = (SELLER_FILTER === key) ? '' : key;
+          /* 🏷️ v33: 셀러 칩을 누르면 입력 폼 셀러도 그 셀러로(쭉 유지) — '전체'·'미지정' 칩은 마지막 셀러를 그대로 둔다 */
+          if (SELLER_FILTER && SELLER_FILTER !== '__none'){
+            var S0 = v32Sellers();
+            if (S0.list.indexOf(SELLER_FILTER) !== -1){
+              var fsel = document.getElementById('inpSeller');
+              if (fsel) fsel.value = SELLER_FILTER;
+              lsSet(SELLER_LAST_KEY, SELLER_FILTER);
+            }
+          }
           renderToday();
           return;
         }
@@ -13436,7 +13541,12 @@
     if (formSel) formSel.addEventListener('change', function(){
       var v = String(formSel.value || '');
       if (v) lsSet(SELLER_LAST_KEY, v); else lsDel(SELLER_LAST_KEY);
+      v33PaintBulk();                       /* 🏷️ v33: 셀러를 고르면 일괄 버튼 라벨도 그 셀러로 */
     });
+    var bAll = document.getElementById('slBulkAll');
+    if (bAll) bAll.addEventListener('click', function(){ v33BulkApply('all'); });
+    var bNone = document.getElementById('slBulkNone');
+    if (bNone) bNone.addEventListener('click', function(){ v33BulkApply('none'); });
     var tab = document.getElementById('tab-sales');
     if (tab) tab.addEventListener('click', function(ev){
       var b = ev.target && ev.target.closest ? ev.target.closest('button[data-slsum]') : null;
