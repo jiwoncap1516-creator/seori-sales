@@ -27,6 +27,11 @@
 - 로컬 격리 검사 `tests/test_v33_ui.py` **54/54** (`?mock=1` · 390×844 · 1280×900 · 320×568 · 외부 요청 0): 과거 날짜(어제 10건) `▸ 미영 전체` 1탭 → 전 줄 변경·매출 탭 셀러별 매출 반영·새로고침 유지 · `↩️ 복구` 원래 셀러 값 정확 복원 · `미지정만` 이 지정된 줄 보호 · `▸ 미지정 전체` 되돌리기+복구 · 연속 3건 등록·날짜 이동·새로고침·칩 클릭 뒤에도 같은 셀러 쭉 · 삭제된 셀러 폴백 · 390/1280/320 가로 넘침 0 · 콘솔 오류 0.
 - Firestore 검사 구역 `tests/test_v33_cloud_sync.py` **19/19** (`shops/seori-test33` · 끝나면 비움): `▸ 미영 전체` → `entries.seller` 6건 → 다른 폰 실시간 · `↩️ 복구` 원복 → 다른 폰 · `미지정만` 보호(지수 1건) → 다른 폰 · 폼 셀러 새 판매 → `entries.seller` · 새로고침 뒤에도 미영으로 새 판매 · **운영 `shops/seori` 요청 0건**.
 - 회귀: `tests/test_v32_ui.py` 57/59 (정적 v32 표기 2개만 FAIL — v33 표기로 바뀐 것) · `tests/test_v29_ui.py` 117/119 (정적 v29 표기 2개만 FAIL — v32 때와 같음).
+- 라이브 읽기 전용 확인 `tests/test_v33_live_readonly.py` **31/31** — 배포 `?v=33` · `sw.js` 캐시 `seori-sales-v33` · `index.html`·`sw.js` md5 로컬과 일치 · 1515 잠금 해제 · 실시간 알약 · 배너 숨김.
+  · 오늘(12/22) entries 0건이라 12/21(28건 · 372,000원)을 1번 탭·매출 탭 달력으로 선택해 읽기만: 셀러 칩 `전체 37.2만 (28)` + `미지정 37.2만 (28)` = 서버 집계 · 등록 셀러 목록 `config/sellers` = `['배우님','신입님']`(다른 기기에서 등록된 것 그대로 읽기만) · 줄마다 셀러 선택칸 28개 · 줄높이 43px 그대로.
+  · 🏷️ v33 일괄 버튼 — 대상 셀러 없음(새 기기 last 없음)·미지정 줄만인 이 날짜에서는 평소 숨김(v32 바 높이 그대로 · 1280 1줄) · `미지정` 칩 클릭(로컬 필터만 · 쓰기 없음) → `▸ 미지정 전체` 보임 · `미지정만` 숨김 · 24px/11px · 390·1280·320 넘침 0 (`_test/v33_live/live_v33_390_tab1_filter_unassigned.png` · `live_v33_1280_tab1_bulkbar.png` · `live_v33_320_tab1_seller_bar.png`) — **일괄 적용·복구 버튼은 라이브에서 누르지 않음(쓰기 0)**.
+  · 매출 탭 12/21 상세 셀러별 매출 `전체 28건 372,000원` + `미지정 28건 372,000원` · 입력 내역 필터 `미지정 28건 / 전체 28건` · 320 넘침 0 · 콘솔 오류 0.
+  · 운영 Firestore 쓰기 요청 **0건** · 앞뒤 스냅샷 547문서 md5 동일(`a5e301b3d5`) · 스크린샷 `_test/v33_live/`: `live_v33_390_tab1_seller_bar.png` · `live_v33_390_tab1_filter_unassigned.png` · `live_v33_390_sales_seller_summary.png` · `live_v33_390_sales_filter.png` · `live_v33_1280_tab1_seller_bar.png` · `live_v33_1280_tab1_bulkbar.png` · `live_v33_1280_sales_seller_summary.png` · `live_v33_320_tab1_seller_bar.png`
 
 ## v32 (2026-12-22) — 🏷️ 셀러 등록·삭제 바(정산표 위) · 행별 작은 셀러 선택 · 셀러별 매출
 
@@ -820,7 +825,7 @@ python3 tools/push_cs_items.py --manifest ... --shop seori --dry-run
 ```
 index.html              앱 전체 (화면 + 저장 + 실시간 동기화)
 manifest.webmanifest    홈 화면 설치 정보
-sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v29`
+sw.js                   오프라인 캐시 (앱 껍데기만) — 지금 `seori-sales-v33`
 tools/push_cs_items.py  ★ v25 — 미답변 CS 캡처를 `shops/{shop}/cs_items` 로 올리기 (아침 8시 스케줄·피클용 · JPEG 780px q72 dataURL · updateMask PATCH)
 tests/test_v29_ui.py   ★ v29 로컬 검사 (?mock=1) — 2번 탭 인라인 편집·비슷한 이름·사진/AI 키 이동·1번 탭 과거 날짜·ui_state.salesDate 390/320 — 119개
 tests/test_v29_live_readonly.py ★ v29 배포 주소 읽기 전용 검사 (md5 · v29 마커 · 운영 데이터 불변 · 쓰기 0 · 390/320 과거 날짜·2번 탭 스크린샷) — 30개
