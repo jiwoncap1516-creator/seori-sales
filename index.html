@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 서리놀이터 정산서 v34 (2026-12-22) — 🏷️ 드림 정산식 셀러 UI — 판매 입력 헤더 셀러 알약(쭉 유지) · 한 줄 슬림 표 셀러 알약 · 행 알약 → #N번부터 끝까지 시트 · ⚙ 셀러 관리 시트 (v33 셀러 바·행 select 제거 · 매출 탭 셀러별 매출·사진·초안 그대로) -->
-<html lang="ko" data-wide data-ver="v34">
+<!-- 서리놀이터 정산서 v35 (2026-12-25) — 🚀 최종개편: 공통 상단 고정 헤더(선택 날짜 총매출 배지 — 택배비 제외) + 🔍 전 날짜 통합 검색(판매기록·주소록·CS) + 📅 달력 · 2번 탭 매출/택배비 분리 + 📄 A4 한눈에(인쇄·PDF) · 3번 탭 🤖 CS 카드(날짜별 · 📷 캡처 · 해결/보류) + 📦 AI 로젠송장 → rosen_requests · 기존 판매입력·정산·AI대행발송·매출 그대로 -->
+<html lang="ko" data-wide data-ver="v35">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="v34">
+<meta name="app-version" content="v35">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#1C6B4C">
-<meta name="description" content="서리놀이터 매장 정산서 — 판매 입력 · 개인정산서 · 고객분류표, 여러 기기 실시간 공유">
+<meta name="description" content="서리놀이터 매장 정산서 — 판매 입력 · 개인정산서 · CS · 매출, 전 날짜 검색, 여러 기기 실시간 공유">
 <link rel="manifest" href="./manifest.webmanifest?v=14">
 <link rel="apple-touch-icon" href="./icon-180.png?v=14">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=14">
@@ -3137,6 +3137,308 @@
     .slpill{font-size:10px;padding:0 5px;height:23px;line-height:20px;}
     .sl-gear{height:26px;padding:0 8px;font-size:10.5px;}
   }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     🚀 v35 (2026-12-25) — 서리놀이터 최종개편
+       · 공통 상단 고정 헤더 — 선택 날짜 총매출 배지(상품 합계 · 택배비 제외) + 통합 검색 + 📅 달력
+       · 🔍 전 날짜 통합 검색(판매기록 · 주소록 · CS) → 결과 카드 패널
+       · 2번 탭 — 상품 합계 / 📦 택배비 집계(별도 · 매출 아님) / 총 건수·손님 · 📄 A4 한눈에
+       · 3번 탭 — 🤖 CS 카드 목록 · 오늘 N건 · 📦 AI 로젠송장
+     ══════════════════════════════════════════════════════════════════════ */
+  .app{padding:calc(var(--v35hdr-h, 122px) + 4px) 14px 0;}
+  @media (max-width:340px){ .app{padding-left:12px;padding-right:12px;} }
+  @media (min-width:600px){ .app{padding-left:18px;padding-right:18px;} }
+
+  .v35top{
+    display:block;position:fixed;left:50%;transform:translateX(-50%);top:0;width:100%;max-width:560px;z-index:30;
+    background:rgba(251,244,227,.97);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    border-bottom:1.6px solid rgba(211,194,158,.85);
+    box-shadow:0 12px 22px -20px rgba(60,40,10,.6);
+    padding:calc(8px + env(safe-area-inset-top)) 14px 8px;
+  }
+  .v35top-row{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+  .v35top .brand{gap:8px;}
+  .v35top .mark{width:40px;height:40px;border-radius:13px;font-size:20px;}
+  .v35top .brand-t h1{font-size:clamp(17px,5.2vw,20px);}
+  .v35top .top-sum{padding:3px 10px;border-radius:14px;min-height:0;border:2px solid rgba(28,107,76,.45);}
+  .v35top .top-sum span{display:block;font-size:11.5px;font-weight:800;color:var(--green-d);line-height:1.25;letter-spacing:-.01em;white-space:nowrap;}
+  .v35top .top-sum b{font-size:clamp(16px,4.8vw,19px);line-height:1.25;font-variant-numeric:tabular-nums;}
+  .v35quick{display:flex;align-items:stretch;gap:6px;margin-top:7px;}
+  .v35searchbox{flex:1 1 auto;min-width:0;height:48px;border-radius:14px;background:#fff;border:2px solid var(--green);
+    display:flex;align-items:center;gap:5px;padding:0 7px 0 10px;box-shadow:0 6px 14px -12px rgba(15,75,52,.6);}
+  .v35mag{font-size:16px;line-height:1;flex:0 0 auto;}
+  .v35sin{flex:1 1 auto;min-width:0;height:100%;border:none;outline:none;background:transparent;padding:0;
+    font-size:15.5px;font-weight:900;letter-spacing:-.03em;color:var(--green-d);
+    -webkit-appearance:none;appearance:none;}
+  .v35sin::-webkit-search-cancel-button,.v35sin::-webkit-search-decoration{-webkit-appearance:none;display:none;}
+  .v35sin::placeholder{font-size:12px;font-weight:800;color:#8B8570;letter-spacing:-.025em;opacity:1;}
+  .v35sin:focus-visible{outline:none;}
+  .v35searchbox:focus-within{border-color:var(--green-d);box-shadow:0 0 0 3px rgba(28,107,76,.16);}
+  .v35sx{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--paper);border:1.5px solid var(--line-2);
+    color:var(--sub);font-size:13px;font-weight:900;display:grid;place-items:center;}
+  .v35calbtn{flex:0 0 66px;width:66px;height:48px;border-radius:14px;background:var(--gold-soft);border:2px solid rgba(180,122,18,.6);
+    color:var(--gold-d);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:var(--shadow);}
+  .v35calbtn .v35cal-ic{font-size:18px;line-height:1;}
+  .v35calbtn .v35cal-ct{font-size:12.5px;font-weight:900;line-height:1.12;letter-spacing:-.02em;white-space:nowrap;}
+  .v35calbtn:active{transform:translateY(1px);}
+  /* 고정 헤더 아래로 붙는 스티키 바들 */
+  .sbar, .v23stmt-sticky, .today-card, .searchwrap{top:var(--v35hdr-h, 0px);}
+
+  /* ── 2번 탭 초록 매출 카드 (매출 · 택배비 분리) ── */
+  #tab-statement .sum-top{align-items:center;}
+  .sum-date{display:none;}
+  .v35a4btn{flex:0 0 auto;height:30px;padding:0 11px;border-radius:999px;background:rgba(255,255,255,.2);
+    border:1.6px solid rgba(255,255,255,.6);color:#fff;font-size:12.5px;font-weight:900;letter-spacing:-.02em;
+    display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+    box-shadow:0 2px 6px -2px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.25);}
+  .v35a4btn:active{transform:translateY(1px);}
+  .v35sum-dash{height:0;border-top:1.6px dashed rgba(255,255,255,.32);margin:5px 0;}
+  .v35sum-r2{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:rgba(255,255,255,.94);}
+  .v35sum-r2 .lbl2{display:inline-flex;align-items:center;gap:4px;min-width:0;white-space:nowrap;}
+  .v35sum-r2 .sub2{font-size:11.5px;font-weight:800;color:rgba(255,255,255,.76);}
+  .v35sum-r2 .notsale{display:inline-flex;align-items:center;height:19px;padding:0 7px;border-radius:999px;
+    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.38);font-size:10.5px;font-weight:900;color:#fff;letter-spacing:-.01em;}
+  .v35sum-r2 b{font-size:17px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .v35sum-r3{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:rgba(255,255,255,.94);white-space:nowrap;}
+  .v35sum-r3 b{font-size:17px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;margin-left:2px;}
+
+  /* ── 3번 탭 🤖 CS ── */
+  .v35cs-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;row-gap:4px;gap:5px 6px;margin:8px 2px 2px;}
+  .v35cs-head h2{margin:0;font-size:19px;font-weight:900;letter-spacing:-.03em;color:var(--ink);white-space:nowrap;display:flex;align-items:center;gap:5px;}
+  .v35cs-hr{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-width:0;}
+  .v35cs-badge{flex:0 0 auto;padding:2px 9px;border-radius:999px;background:var(--green);color:#fff;font-size:12.5px;font-weight:900;line-height:1.45;white-space:nowrap;}
+  .v35rosen{flex:0 0 auto;height:29px;padding:0 9px;border-radius:999px;background:var(--green-soft);border:1.6px solid rgba(28,107,76,.45);
+    color:var(--green-d);font-size:12.5px;font-weight:900;letter-spacing:-.025em;line-height:1;display:inline-flex;align-items:center;gap:3px;white-space:nowrap;
+    box-shadow:0 1px 0 rgba(40,30,10,.05),0 6px 12px -10px rgba(15,75,52,.55);}
+  @media (max-width:360px){
+    .v35cs-head h2{font-size:16.5px;}
+    .v35cs-badge{font-size:11.5px;padding:2px 8px;}
+    .v35rosen{font-size:11.5px;height:28px;padding:0 8px;}
+  }
+  .v35cs-sub{margin:3px 2px 7px;font-size:12px;font-weight:800;color:var(--sub);letter-spacing:-.02em;line-height:1.4;}
+  .v35cs-list{display:flex;flex-direction:column;gap:8px;}
+  .v35card{padding:10px 11px 9px;border-radius:16px;background:var(--card);border:1.8px solid var(--line);
+    box-shadow:0 1px 0 rgba(40,30,10,.04),0 8px 16px -16px rgba(80,55,20,.5);}
+  .v35card.hot{border-color:rgba(207,83,48,.5);background:linear-gradient(180deg,#FFFBF4,#FFFDF6);}
+  .v35card.done{opacity:.95;}
+  .v35card .cs-top{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;}
+  .v35card .cs-names{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;white-space:nowrap;}
+  .v35card .tag{flex:0 0 auto;display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:6px;font-size:11px;font-weight:900;letter-spacing:-.02em;line-height:1;}
+  .v35card .tag.t{background:var(--green-soft);color:var(--green-d);border:1px solid rgba(28,107,76,.25);}
+  .v35card .tag.k{background:var(--gold-soft);color:var(--gold-d);border:1px solid rgba(180,122,18,.35);}
+  .v35card .nm{font-size:17.5px;font-weight:900;letter-spacing:-.03em;color:var(--ink);line-height:1.25;white-space:nowrap;}
+  .v35card .when{flex:0 0 auto;font-size:11.5px;font-weight:800;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .v35card .cs-sum{margin:5px 0 0;font-size:13px;font-weight:800;color:var(--sub);letter-spacing:-.02em;line-height:1.4;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .v35card.hot .cs-sum{color:var(--coral-d);}
+  .v35card .cs-bot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 6px;margin-top:7px;}
+  .v35card .cs-state{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:900;white-space:nowrap;}
+  .v35card .cs-state.open{background:var(--coral-soft);color:var(--coral-d);}
+  .v35card .cs-state.held{background:var(--gold-soft);color:var(--gold-d);}
+  .v35card .cs-state.done{background:var(--green-soft);color:var(--green-d);}
+  .v35card .cs-acts{display:flex;align-items:center;gap:5px;flex:0 0 auto;}
+  .v35c-act{height:28px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:900;white-space:nowrap;display:inline-flex;align-items:center;gap:3px;
+    border:1.5px solid var(--line-2);background:var(--card);color:var(--sub);}
+  .v35c-act.cap{background:var(--green-soft);border-color:rgba(28,107,76,.3);color:var(--green-d);}
+  .v35c-act.ok{background:var(--green);border-color:var(--green-d);color:#fff;}
+  .v35c-act.hold{background:var(--gold-soft);border-color:rgba(180,122,18,.4);color:var(--gold-d);}
+  .v35c-act.undo{background:var(--coral-soft);border-color:rgba(207,83,48,.35);color:var(--coral-d);}
+  @media (max-width:360px){
+    .v35c-act{font-size:11px;padding:0 7px;height:27px;}
+    .v35card .cs-state{font-size:10.5px;padding:0 7px;height:22px;}
+    .v35card .nm{font-size:16.5px;}
+  }
+  .v35cs-empty{padding:26px 10px;text-align:center;font-size:14.5px;font-weight:800;color:var(--sub);line-height:1.5;background:var(--card);border:1.8px dashed var(--line-2);border-radius:16px;}
+
+  /* 하단 4탭 — CS 배지 */
+  .tb .tl{display:inline-flex;align-items:center;gap:3px;}
+  .cbadge{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;
+    background:var(--coral);color:#fff;font-size:11.5px;font-weight:900;line-height:1;box-shadow:0 3px 6px -3px rgba(156,54,25,.75);}
+  .tb.on .cbadge{background:#fff;color:var(--green-d);box-shadow:none;}
+
+  /* ── 🔍 전 날짜 통합 검색 결과 패널 ── */
+  #v35Results{position:fixed;left:50%;transform:translateX(-50%);top:var(--v35hdr-h,122px);bottom:0;width:100%;max-width:560px;z-index:29;
+    background:var(--paper);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 14px 30px;border-top:1.5px solid var(--line);}
+  .v35r-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:2px 2px 6px;}
+  .v35r-head h2{margin:0;font-size:16.5px;font-weight:900;letter-spacing:-.03em;color:var(--ink);white-space:nowrap;}
+  .v35r-head .rq{flex:1 1 auto;min-width:0;font-size:12px;font-weight:800;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;}
+  .v35r-head .rq b{color:var(--green-d);font-weight:900;}
+  .v35r-close{flex:0 0 auto;height:30px;padding:0 10px;border-radius:999px;background:var(--card);border:1.5px solid var(--line-2);color:var(--sub);font-size:12.5px;font-weight:900;white-space:nowrap;}
+  .v35rcard{border-radius:18px;background:var(--card);border:2px solid var(--green);box-shadow:0 1px 0 rgba(40,30,10,.05),0 14px 26px -20px rgba(15,75,52,.65);overflow:hidden;margin-bottom:10px;}
+  .v35rhead{padding:9px 12px 10px;background:linear-gradient(160deg,#1C6B4C,#0F4B34);color:#fff;}
+  .v35rbadges{display:flex;gap:5px;margin-bottom:5px;flex-wrap:wrap;}
+  .v35rpill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:900;line-height:1;white-space:nowrap;}
+  .v35rpill.cs{background:#fff;color:var(--coral-d);}
+  .v35rpill.ok{background:var(--green-soft);color:var(--green-d);}
+  .v35rpill.buy{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.35);}
+  .v35rnames{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;min-width:0;}
+  .v35rnrow{display:flex;align-items:center;gap:4px;min-width:0;}
+  .v35rhead .tag{flex:0 0 auto;display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;font-size:12px;font-weight:900;line-height:1;}
+  .v35rhead .tag.t{background:#E3F1E7;color:var(--green-d);}
+  .v35rhead .tag.k{background:#FCF1D8;color:var(--gold-d);}
+  .v35rnm{font-size:21px;font-weight:900;letter-spacing:-.035em;line-height:1.18;color:#fff;white-space:nowrap;}
+  .v35rnm.long{font-size:16px;}
+  .v35rbody{padding:6px 12px 10px;}
+  .v35rrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1.5px dashed var(--line);}
+  .v35rrow.addr{display:block;}
+  .v35rlblrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px;}
+  .v35rlbl{flex:0 0 auto;min-width:76px;font-size:12.5px;font-weight:900;color:var(--sub);line-height:1.45;white-space:nowrap;}
+  .v35rval{flex:1 1 auto;min-width:0;font-size:15px;font-weight:900;color:var(--ink);line-height:1.4;letter-spacing:-.02em;word-break:break-all;}
+  .v35rval.num{font-variant-numeric:tabular-nums;letter-spacing:.01em;}
+  .v35rval.mute{font-size:13px;color:var(--sub);font-weight:800;}
+  .v35copy{flex:0 0 auto;height:28px;padding:0 9px;border-radius:9px;background:var(--green-soft);border:1.5px solid rgba(28,107,76,.32);color:var(--green-d);font-size:12px;font-weight:900;display:inline-flex;align-items:center;gap:3px;white-space:nowrap;}
+  .v35rhist{margin-top:7px;padding:7px 9px 6px;border-radius:13px;background:var(--paper);border:1.5px solid var(--line);}
+  .v35rh-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px;}
+  .v35rh-h span{font-size:13px;font-weight:900;color:var(--ink);white-space:nowrap;}
+  .v35rh-h b{font-size:13px;font-weight:900;color:var(--green-d);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .v35rh-row{display:flex;align-items:center;gap:8px;padding:4px 2px;border-top:1.5px dashed var(--line-2);font-size:13.5px;font-weight:800;}
+  .v35rh-d{flex:0 0 auto;width:40px;color:var(--sub);font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .v35rh-no{flex:0 0 auto;min-width:42px;padding:1px 7px;border-radius:8px;background:var(--green-soft);color:var(--green-d);font-size:13px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;}
+  .v35rh-kk{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:800;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .v35rh-p{flex:0 0 auto;margin-left:auto;text-align:right;font-size:14.5px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .v35rh-total{display:flex;align-items:center;gap:6px;margin-top:4px;padding-top:5px;border-top:2px solid var(--line-2);}
+  .v35rh-total span:first-child{font-size:12.5px;font-weight:900;color:var(--sub);}
+  .v35rh-total b{margin-left:auto;font-size:18px;font-weight:900;color:var(--green-d);font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap;}
+  .v35rh-total .free{flex:0 0 auto;padding:1px 6px;border-radius:6px;background:var(--green-soft);color:var(--green-d);font-size:11px;font-weight:900;white-space:nowrap;}
+  .v35rh-total .fee{flex:0 0 auto;padding:1px 6px;border-radius:6px;background:var(--gold-soft);color:var(--gold-d);font-size:11px;font-weight:900;white-space:nowrap;}
+  .v35rcs{margin-top:7px;padding:7px 9px 8px;border-radius:13px;background:var(--gold-soft);border:1.5px solid rgba(180,122,18,.4);}
+  .v35rcs-h{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .v35rcs-h span{font-size:12.5px;font-weight:900;color:var(--gold-d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .v35rcs p{margin:4px 0 0;font-size:12.5px;font-weight:800;color:#5B450E;line-height:1.45;letter-spacing:-.02em;}
+  .v35capbtn{flex:0 0 auto;height:28px;padding:0 9px;border-radius:9px;background:var(--card);border:1.5px solid rgba(180,122,18,.55);color:var(--gold-d);font-size:12px;font-weight:900;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
+  .v35r-hint{margin:10px 4px 0;font-size:12.5px;font-weight:800;color:var(--sub);line-height:1.5;}
+  .v35r-hint b{color:var(--green-d);font-weight:900;}
+  .v35r-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;}
+  .v35r-chip{height:28px;padding:0 10px;border-radius:999px;background:var(--card);border:1.5px solid var(--line-2);color:var(--sub);font-size:12.5px;font-weight:900;display:inline-flex;align-items:center;white-space:nowrap;}
+  .v35r-empty{padding:34px 12px;text-align:center;font-size:14px;font-weight:800;color:var(--sub);line-height:1.65;}
+
+  /* ── 📅 날짜 선택 시트 ── */
+  .v35cal-sheet .v35cal-now{margin:0;font-size:13.5px;font-weight:900;color:var(--green-d);}
+  .v35cal{padding:7px 7px 6px;border-radius:14px;border:2px solid var(--line);background:#fff;}
+  .v35cal-top{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+  .v35cal-title{font-size:15.5px;font-weight:900;letter-spacing:-.02em;color:var(--ink);}
+  .v35cal-nav{width:40px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:#F6EFDD;font-size:13px;font-weight:900;color:var(--ink);display:grid;place-items:center;}
+  .v35cal-wd{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:5px;}
+  .v35cal-wd span{text-align:center;font-size:11px;font-weight:800;color:var(--sub);padding:1px 0;}
+  .v35cal-wd .sun{color:var(--coral);} .v35cal-wd .sat{color:#1F56A8;}
+  .v35cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:2px;}
+  .v35cal-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;}
+  .v35cal-foot span{font-size:11.5px;font-weight:800;color:var(--sub);line-height:1.35;}
+  .v35cal-today{flex:0 0 auto;height:30px;padding:0 11px;border-radius:999px;background:var(--green-soft);border:1.5px solid rgba(28,107,76,.35);color:var(--green-d);font-size:12.5px;font-weight:900;}
+
+  /* ── 📦 AI 로젠송장 시트 ── */
+  .v35ros-sub{margin:0;font-size:13px;font-weight:800;color:var(--sub);line-height:1.45;}
+  .v35ros-info{display:flex;gap:7px;align-items:flex-start;padding:9px 11px;border-radius:13px;background:var(--green-soft);border:1.5px solid rgba(28,107,76,.25);font-size:12.5px;font-weight:800;color:var(--green-d);line-height:1.45;}
+  .v35ros-list{display:flex;flex-direction:column;gap:6px;}
+  .v35ros-item{display:flex;align-items:flex-start;gap:8px;padding:8px 9px;border-radius:12px;background:var(--paper);border:1.5px solid var(--line);}
+  .v35ros-item.off{opacity:.55;}
+  .v35ros-item input{margin-top:2px;width:18px;height:18px;accent-color:var(--green);flex:0 0 auto;}
+  .v35ros-item .t{flex:1 1 auto;min-width:0;display:block;}
+  .v35ros-item .nm{display:block;font-size:14.5px;font-weight:900;color:var(--ink);letter-spacing:-.02em;line-height:1.35;}
+  .v35ros-item .nm .tag{display:inline-block;margin-right:3px;padding:0 5px;border-radius:5px;font-size:10px;font-weight:900;line-height:1.5;vertical-align:1px;}
+  .v35ros-item .nm .tag.t{background:var(--green-soft);color:var(--green-d);}
+  .v35ros-item .nm .tag.k{background:var(--gold-soft);color:var(--gold-d);}
+  .v35ros-item .ln{display:block;font-size:12px;font-weight:800;color:var(--sub);line-height:1.4;margin-top:2px;word-break:break-all;}
+  .v35ros-item .ln.noaddr{color:var(--coral-d);}
+  .v35ros-ta{width:100%;min-height:104px;border-radius:12px;border:2px solid var(--line-2);background:#fff;padding:8px 10px;font-size:12.5px;font-weight:700;line-height:1.45;color:var(--ink);resize:vertical;}
+  .v35ros-btns{display:flex;gap:6px;}
+  .v35ros-btns .btn{flex:1 1 0;height:48px;border-radius:13px;font-size:14.5px;font-weight:900;white-space:nowrap;display:flex;align-items:center;justify-content:center;}
+  .v35ros-btns .btn.copy{background:var(--card);border:2px solid var(--green);color:var(--green-d);}
+  .v35ros-btns .btn.send{background:var(--green);border:2px solid var(--green-d);color:#fff;}
+
+  /* ── 📄 A4 한눈에 보기 ── */
+  #v35A4{position:fixed;inset:0;z-index:85;background:#EAE2D0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  .v35a4-bar{position:sticky;top:0;z-index:2;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 12px;
+    background:linear-gradient(100deg,#1C6B4C,#0F4B34);color:#fff;box-shadow:0 4px 12px -8px rgba(0,0,0,.5);flex-wrap:wrap;}
+  .v35a4-l{display:flex;align-items:center;gap:7px;min-width:0;}
+  .v35a4-l h1{margin:0;font-size:16px;font-weight:900;letter-spacing:-.03em;white-space:nowrap;}
+  .v35a4-l .date{height:24px;padding:0 9px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);font-size:12px;font-weight:800;display:inline-flex;align-items:center;white-space:nowrap;}
+  .v35a4-r{display:flex;align-items:center;gap:5px;flex:0 0 auto;}
+  .v35a4-btn{height:32px;padding:0 10px;border-radius:10px;background:#fff;color:var(--green-d);font-size:12.5px;font-weight:900;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;box-shadow:0 3px 8px -4px rgba(0,0,0,.4);}
+  .v35a4-btn.ghost{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.5);box-shadow:none;}
+  .v35a4-scroll{padding:10px 10px 26px;}
+  .v35a4-paper{width:min(738px,100%);margin:0 auto;background:#fff;border-radius:3px;padding:clamp(12px,3vw,24px) clamp(6px,4vw,32px) clamp(10px,3vw,20px);
+    box-shadow:0 10px 30px -12px rgba(60,45,20,.45),0 2px 4px rgba(60,45,20,.18);display:flex;flex-direction:column;color:var(--ink);}
+  .v35a4-phead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:2.5px solid var(--green-d);}
+  .v35a4-phead h1{margin:0;font-size:clamp(16px,4.4vw,26px);font-weight:900;letter-spacing:-.04em;color:var(--green-d);line-height:1.15;}
+  .v35a4-phead .sub{margin-top:3px;font-size:clamp(8.5px,2.3vw,11.5px);font-weight:800;color:var(--sub);}
+  .v35a4-stamp{flex:0 0 auto;padding:5px 9px;border-radius:10px;background:var(--green-soft);border:1.5px solid rgba(28,107,76,.3);text-align:right;}
+  .v35a4-stamp b{display:block;font-size:clamp(11px,3vw,15px);font-weight:900;color:var(--green-d);white-space:nowrap;letter-spacing:-.02em;}
+  .v35a4-stamp span{display:block;font-size:clamp(8.5px,2.3vw,11px);font-weight:800;color:var(--sub);white-space:nowrap;}
+  .v35a4-sums{display:grid;grid-template-columns:1.65fr 1fr .8fr .8fr;gap:clamp(4px,1.4vw,8px);margin-top:clamp(7px,2.4vw,11px);}
+  .v35a4-sbox{border-radius:10px;padding:clamp(5px,1.6vw,8px) clamp(6px,2.2vw,12px) clamp(5px,1.8vw,9px);border:1.5px solid var(--line);background:var(--paper);min-width:0;display:flex;flex-direction:column;justify-content:center;}
+  .v35a4-sbox .lbl{font-size:clamp(7.5px,2.1vw,11.5px);font-weight:900;color:var(--sub);letter-spacing:-.02em;line-height:1.2;}
+  .v35a4-sbox .val{margin-top:2px;font-size:clamp(11px,3.4vw,21px);font-weight:900;letter-spacing:-.03em;color:var(--green-d);line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .v35a4-sbox .note{margin-top:1px;font-size:clamp(6.5px,1.8vw,10px);font-weight:800;color:var(--sub);line-height:1.25;}
+  .v35a4-sbox.main{background:linear-gradient(150deg,#1C6B4C,#0F4B34);border-color:var(--green-d);color:#fff;}
+  .v35a4-sbox.main .lbl{color:rgba(255,255,255,.9);}
+  .v35a4-sbox.main .val{color:#fff;font-size:clamp(15px,5.2vw,30px);}
+  .v35a4-sbox.main .note{color:rgba(255,255,255,.82);}
+  .v35a4-sbox.ship{background:var(--gold-soft);border-color:rgba(180,122,18,.5);}
+  .v35a4-sbox.ship .lbl,.v35a4-sbox.ship .val{color:var(--gold-d);}
+  .v35a4-sbox.ship .note{color:var(--gold-d);opacity:.9;}
+  .v35a4-tbl{margin-top:clamp(7px,2.4vw,13px);width:100%;border-collapse:collapse;table-layout:fixed;}
+  .v35a4-tbl col.c1{width:7%;} .v35a4-tbl col.c2{width:30%;} .v35a4-tbl col.c3{width:5%;} .v35a4-tbl col.c4{width:15%;}
+  .v35a4-tbl col.c5{width:11.5%;} .v35a4-tbl col.c6{width:15%;} .v35a4-tbl col.c7{width:16.5%;}
+  .v35a4-tbl th{height:clamp(22px,5.4vw,32px);background:var(--green-soft);border-top:1.5px solid rgba(28,107,76,.4);border-bottom:1.5px solid rgba(28,107,76,.4);font-size:clamp(7px,2vw,11.5px);font-weight:900;color:var(--green-d);padding:0 2px;white-space:nowrap;letter-spacing:-.02em;}
+  .v35a4-tbl th.r,.v35a4-tbl td.r{text-align:right;}
+  .v35a4-tbl th.c,.v35a4-tbl td.c{text-align:center;}
+  .v35a4-tbl td{height:clamp(23px,5.6vw,35px);padding:0 2px;border-bottom:1px solid #EBE1CB;font-size:clamp(7.5px,2.2vw,12.5px);font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .v35a4-tbl tr:nth-child(even) td{background:#FDFAF1;}
+  .v35a4-tbl td.no{color:var(--sub);}
+  .v35a4-tbl td.nm{font-weight:900;letter-spacing:-.025em;}
+  .v35a4-tbl td.nm .tk{color:var(--green-d);}
+  .v35a4-tbl td.nm .kk{color:var(--ink);}
+  .v35a4-tbl td.nm .sep{color:var(--line-2);font-weight:900;margin:0 1px;}
+  .v35a4-tbl td.num{font-weight:900;font-variant-numeric:tabular-nums;}
+  .v35a4-tbl td.pay{font-weight:900;color:var(--green-d);font-variant-numeric:tabular-nums;}
+  .v35a4-tbl td.zero{color:#B4A88C;font-weight:800;font-variant-numeric:tabular-nums;}
+  @media (max-width:480px){ .v35a4-tbl td.nm .pfx{display:none;} }
+  .v35a4-st{display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 5px;border-radius:999px;font-size:clamp(7.5px,2.3vw,10.5px);font-weight:900;line-height:1;white-space:nowrap;letter-spacing:-.02em;}
+  .v35a4-st.done{background:var(--green-soft);color:var(--green-d);}
+  .v35a4-st.wait{background:var(--gold-soft);color:var(--gold-d);border:1px solid rgba(180,122,18,.4);}
+  .v35a4-st.ref{background:var(--coral-soft);color:var(--coral-d);}
+  .v35a4-st.none{background:#F4EEDD;color:#9A9278;}
+  .v35a4-tbl tr.more td{height:26px;font-size:clamp(8px,2.2vw,11.5px);font-weight:800;color:var(--sub);background:#FBF4E3;border-bottom:1px solid var(--line);}
+  .v35a4-tbl tr.total td{height:clamp(26px,6vw,38px);background:var(--green-d);color:#fff;font-weight:900;font-size:clamp(7.5px,2.3vw,13px);border-bottom:none;}
+  .v35a4-tbl tr.total td.shipv{color:#FFE08A;}
+  .v35a4-foot{margin-top:12px;padding-top:8px;border-top:1.5px dashed var(--line-2);display:flex;align-items:flex-end;justify-content:space-between;gap:10px;}
+  .v35a4-foot p{margin:0;font-size:clamp(7.5px,2.1vw,10.5px);font-weight:800;color:var(--sub);line-height:1.55;letter-spacing:-.02em;}
+  .v35a4-foot p b{color:var(--green-d);font-weight:900;}
+  .v35a4-foot .pg{flex:0 0 auto;font-size:clamp(7.5px,2vw,10.5px);font-weight:800;color:var(--sub);white-space:nowrap;text-align:right;}
+  .v35a4-foot .pg b{display:block;font-size:clamp(8.5px,2.2vw,11.5px);color:var(--green-d);font-weight:900;}
+  @media print{
+    @page{size:A4 portrait;margin:9mm;}
+    html,body{background:#fff !important;padding:0 !important;margin:0 !important;}
+    body > *{display:none !important;}
+    body > #v35A4{display:block !important;position:static !important;inset:auto !important;background:#fff !important;overflow:visible !important;}
+    #v35A4 .v35a4-bar{display:none !important;}
+    #v35A4 .v35a4-scroll{padding:0 !important;overflow:visible !important;display:block !important;}
+    #v35A4 .v35a4-paper{width:100% !important;max-width:100% !important;margin:0 !important;padding:0 !important;box-shadow:none !important;border-radius:0 !important;}
+    #v35A4 .v35a4-phead h1{font-size:22px !important;}
+    #v35A4 .v35a4-phead .sub{font-size:10px !important;}
+    #v35A4 .v35a4-stamp b{font-size:13px !important;}
+    #v35A4 .v35a4-stamp span{font-size:9.5px !important;}
+    #v35A4 .v35a4-sbox .lbl{font-size:10px !important;}
+    #v35A4 .v35a4-sbox .val{font-size:18px !important;}
+    #v35A4 .v35a4-sbox.main .val{font-size:26px !important;}
+    #v35A4 .v35a4-sbox .note{font-size:8.5px !important;}
+    #v35A4 .v35a4-tbl th{height:26px !important;font-size:10px !important;}
+    #v35A4 .v35a4-tbl td{height:27px !important;font-size:10.5px !important;}
+    #v35A4 .v35a4-tbl tr.total td{height:30px !important;font-size:11px !important;}
+    #v35A4 .v35a4-foot p{font-size:9px !important;}
+    #v35A4 .v35a4-foot .pg{font-size:9px !important;}
+  }
+
+  /* ── 📷 CS 캡처 크게 보기 ── */
+  #v35Zoom{position:fixed;inset:0;z-index:95;background:#101E18;display:flex;flex-direction:column;}
+  .v35z-top{display:flex;align-items:center;gap:8px;padding:10px 12px;color:#fff;}
+  .v35z-x{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.4);color:#fff;font-size:16px;font-weight:900;flex:0 0 auto;}
+  .v35z-title{flex:1 1 auto;min-width:0;font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .v35z-cnt{flex:0 0 auto;font-size:12px;font-weight:800;color:rgba(255,255,255,.8);white-space:nowrap;}
+  .v35z-body{flex:1 1 auto;overflow-y:auto;padding:0 0 20px;display:flex;flex-direction:column;align-items:center;gap:8px;}
+  .v35z-body img{max-width:100%;height:auto;display:block;}
 </style>
 </head>
 <body>
@@ -3170,22 +3472,34 @@
 <div class="offbar" id="offBar" hidden role="status" aria-live="polite"></div>
 
 <div class="app">
-  <header class="top">
-    <div class="brand">
-      <div class="mark" aria-hidden="true">🧾</div>
-      <div class="brand-t">
-        <h1>서리놀이터 정산서</h1>
-        <div class="brand-meta">
-          <p id="topDate"></p>
-          <button type="button" class="netpill" id="btnNet" aria-label="서버 재연결 · 새로고침" title="서버 재연결 · 새로고침 (사진·입력값은 그대로 둬요)">
-            <span class="netpill-ic" aria-hidden="true">🔄</span>
-            <span class="netpill-dot" aria-hidden="true"></span>
-            <span class="netpill-tx" id="netPillTx">실시간</span>
-          </button>
+  <header class="top v35top" id="v35Top">
+    <div class="v35top-row">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">🧾</div>
+        <div class="brand-t">
+          <h1>서리놀이터 정산서</h1>
+          <div class="brand-meta">
+            <p id="topDate"></p>
+            <button type="button" class="netpill" id="btnNet" aria-label="서버 재연결 · 새로고침" title="서버 재연결 · 새로고침 (사진·입력값은 그대로 둬요)">
+              <span class="netpill-ic" aria-hidden="true">🔄</span>
+              <span class="netpill-dot" aria-hidden="true"></span>
+              <span class="netpill-tx" id="netPillTx">실시간</span>
+            </button>
+          </div>
         </div>
       </div>
+      <button type="button" class="top-sum" id="btnRegHistory" aria-haspopup="dialog" aria-controls="regHistorySheet" aria-expanded="false" title="선택 날짜 상품 합계 (택배비 제외) · 누르면 날짜별 등록 내역"><span id="topSumDate">오늘 ▾</span><b id="topSum" aria-live="polite">0원</b></button>
     </div>
-    <button type="button" class="top-sum" id="btnRegHistory" aria-haspopup="dialog" aria-controls="regHistorySheet" aria-expanded="false" title="날짜별 등록 내역 보기"><span>오늘 ▾</span><b id="topSum" aria-live="polite">0원</b></button>
+    <div class="v35quick">
+      <div class="v35searchbox" role="search">
+        <span class="v35mag" aria-hidden="true">🔍</span>
+        <input id="v35Search" class="v35sin" type="search" autocomplete="off" enterkeyhint="search" placeholder="전 날짜 검색 (틱톡·카톡·번호·주소·구매·CS)" aria-label="전 날짜 검색 — 틱톡 · 카톡 · 전화번호 · 주소 · 상품번호 · CS">
+        <button type="button" class="v35sx" id="v35SearchX" aria-label="검색어 지우기 · 닫기" hidden>✕</button>
+      </div>
+      <button type="button" class="v35calbtn" id="v35CalBtn" aria-label="달력 — 날짜 선택">
+        <span class="v35cal-ic" aria-hidden="true">📅</span><span class="v35cal-ct">달력</span>
+      </button>
+    </div>
   </header>
 
   <!-- 🔄 v27: 끊겼을 때만 보이는 노란 배너 — 눌러도 재연결 -->
@@ -3365,16 +3679,19 @@
         <div class="kkcal" id="kkcal2" hidden></div>
       </div>
 
-      <div class="sumcard">
-        <div class="sum-top"><div class="sum-lab">상품 합계</div><div class="sum-date" id="stmtDateLabel"></div></div>
+      <div class="sumcard" aria-label="상품 매출 요약">
+        <div class="sum-top">
+          <div class="sum-lab">상품 합계 <span class="sum-date" id="stmtDateLabel"></span></div>
+          <button type="button" class="v35a4btn" id="v35A4Btn" aria-label="A4 한눈에 보기 — 인쇄 · PDF 저장">📄 A4 한눈에</button>
+        </div>
         <div class="sum-amt" id="stmtTotal">0원</div>
-        <div class="sum-row">
-          <div><span>총 건수</span><b id="stmtCount">0건</b></div>
-          <div><span>손님</span><b id="stmtPeople">0명</b></div>
+        <div class="v35sum-dash"></div>
+        <div class="v35sum-r2">
+          <span class="lbl2">📦 택배비 집계 <span class="sub2">(별도)</span> <span class="notsale">매출 아님</span></span>
+          <b id="stmtShip">0원</b>
         </div>
-        <div class="sum-final" id="stmtFinalRow">
-          <span>📦 택배비 포함 입금 합계</span><b id="stmtFinal">0원</b>
-        </div>
+        <div class="v35sum-dash"></div>
+        <div class="v35sum-r3"><span>총 건수 <b id="stmtCount">0건</b></span><span>손님 <b id="stmtPeople">0명</b></span></div>
       </div>
 
       <div class="sec-h stmt-h"><h2>손님별 정산서</h2><span class="hint">사진 붙여 복사·공유</span></div>
@@ -3421,72 +3738,17 @@
       </div>
     </section>
 
-    <!-- ════════ 탭 3 : 고객분류표 (v11 슬림 카드 · 고객 주소록 자동 연결 · 보관함) ════════ -->
-    <section class="tab" id="tab-customers" role="tabpanel" aria-label="고객분류표" hidden>
-      <!-- 🔍 v20: 3번 탭도 같은 얇은 슬림 검색바 — 스크롤하면 화면 맨 위에 붙어 따라온다 -->
-      <div class="sbar" id="custSbar">
-        <span class="sb-ic" aria-hidden="true">🔍</span>
-        <input id="custSearch" class="sb-in" type="search" placeholder="손님 이름 · 틱톡 · 카톡 검색" autocomplete="off" enterkeyhint="search" aria-label="손님 이름·틱톡·카톡으로 검색">
-        <span class="sb-n" id="custSbarN">0명</span>
-        <button type="button" class="sb-x" id="custSearchX" aria-label="검색어 지우기">✕</button>
-      </div>
-
-      <!-- ══ v23 시안 ①: 상단 노란 바 반 가르기 — [📒 고객 주소록 8명] | [🤖 AI CS·발송요청 7건] ══ -->
-      <div class="v23top" role="group" aria-label="고객 주소록 · AI CS·발송요청">
-        <button type="button" class="dbopen v23half" id="btnAddrDB" aria-label="고객 주소록 열기">
-          <span class="db-i" aria-hidden="true">📒</span>
-          <span class="db-t">고객 주소록</span>
-          <span class="db-n" id="dbCount">0명</span>
-        </button>
-        <button type="button" class="dbopen v23half v23aics" id="btnAiCs" aria-label="AI CS·발송요청 보드 열기">
-          <span class="db-i" aria-hidden="true">🤖</span>
-          <span class="db-t">AI CS·발송요청</span>
-          <span class="db-n" id="aiCsCount">0건</span>
-        </button>
-      </div>
-
-      <!-- ══ v23 시안 ②: 접힘 바 — 평소엔 38명 전체 목록을 숨긴다 (누르면 펼침) ══ -->
-      <button type="button" class="v23fold" id="btnFoldAll" aria-expanded="false" aria-controls="custAllWrap">
-        <span class="v23fold-ic" aria-hidden="true">👥</span>
-        <span class="v23fold-t">전체 손님 보기 (<b id="foldAllN">0명</b>)</span>
-        <span class="v23fold-go" id="foldAllGo" aria-hidden="true">▾</span>
-      </button>
-
-      <!-- ══ v23 시안 ③: AI 분류 카드 — 입금확인 · 발송요청 손님만 큼직하게 ══ -->
-      <div class="sec-h cust-h v23ai-h">
-        <h2>🤖 AI 분류 카드 <span class="cust-date" id="custDateLab">오늘 정산</span></h2>
-        <div class="hgrp"><span class="count" id="aiCardCount">0명</span></div>
-      </div>
-      <div class="msg" id="custMsg" hidden></div>
-      <div class="cards" id="custList"></div>
-
-      <!-- ══ v23 시안: 전체 손님 38명 — 접힘 바를 누르면 여기 펼쳐진다 (기존 슬림 카드 그대로) ══ -->
-      <div id="custAllWrap" hidden>
-        <div class="sec-h cust-h v23all-h">
-          <h2>전체 손님 <span class="cust-date">오늘 정산</span></h2>
-          <div class="hgrp"><span class="count" id="custCount">0명</span></div>
-        </div>
-        <div class="cards" id="custAllList"></div>
-      </div>
-
-      <!-- ══ v23 시안 ④: 하단 고정 바 — 전체 선택 · 📥 CJ 송장 엑셀 (N건) · 💾 선택 보관 · 📂 보관함 ══ -->
-      <div class="cjbar" id="cjBar">
-        <div class="cjrow">
-          <button type="button" class="cjall" id="cjAll" aria-pressed="false" aria-label="고객 전체 선택" title="고객 카드 전체 선택">
-            <span class="ckbox" aria-hidden="true">✓</span><span>전체 선택</span>
-          </button>
-          <button type="button" class="cjgo" id="cjGo" disabled>📥 CJ 송장 엑셀 <b>(0건)</b></button>
-        </div>
-        <div class="cjrow ops v23ops">
-          <button type="button" class="slimop keep" id="cjSelKeep" disabled title="보관할 고객을 먼저 체크해 주세요">💾 선택 보관</button>
-          <button type="button" class="slimop box" id="cjArchive" title="보관한 고객 카드 보기">📂 보관함<em id="arcCount" hidden></em></button>
-          <!-- 기존 선택 삭제·복구는 이 시안 바에서는 숨김 (화면에 안 보이고 기능·리스너는 그대로 살아 있음) -->
-          <button type="button" class="slimop del" id="cjSelDel" disabled hidden>🗑️ 선택 삭제</button>
-          <button type="button" class="slimop undo" id="cjCardUndo" disabled hidden>↩️ 복구</button>
+    <!-- ════════ 탭 3 : 🤖 CS (v35 — 날짜별 CS·발송요청 카드 · 📷 캡처 · 해결/보류 · 📦 AI 로젠송장) ════════ -->
+    <section class="tab" id="tab-customers" role="tabpanel" aria-label="AI CS·발송요청" hidden>
+      <div class="v35cs-head">
+        <h2>🤖 AI CS·발송요청</h2>
+        <div class="v35cs-hr">
+          <span class="v35cs-badge" id="aiCsCount">오늘 0건</span>
+          <button type="button" class="v35rosen" id="v35RosenBtn" aria-label="AI 로젠송장 — CS 고객을 로젠택배 엑셀 양식으로"><span aria-hidden="true">📦</span><span>AI 로젠송장</span></button>
         </div>
       </div>
-
-      <div class="cjtoast" id="cjToast" role="status" aria-live="polite"></div>
+      <p class="v35cs-sub" id="v35CsSub">선택한 날짜의 CS·발송요청만 보여요 · 이전 날짜는 위 📅 달력으로</p>
+      <div class="v35cs-list" id="csTabList"></div>
     </section>
 
     <!-- ════════ 탭 4 : 매출 (저장한 일매출 · #21623) ════════ -->
@@ -3612,7 +3874,7 @@
   <nav class="tabbar" role="tablist" aria-label="화면 이동">
     <button type="button" class="tb on" role="tab" data-tab="input" aria-selected="true"><span class="i" aria-hidden="true">✏️</span><span>판매 입력</span></button>
     <button type="button" class="tb" role="tab" data-tab="statement" aria-selected="false"><span class="i" aria-hidden="true">🧾</span><span>개인정산서</span></button>
-    <button type="button" class="tb" role="tab" data-tab="customers" aria-selected="false"><span class="i" aria-hidden="true">👥</span><span>고객분류표</span></button>
+    <button type="button" class="tb" role="tab" data-tab="customers" aria-selected="false" aria-label="AI CS·발송요청"><span class="i" aria-hidden="true">🤖</span><span class="tl">CS<span class="cbadge" id="tabCsBadge" hidden>0</span></span></button>
     <button type="button" class="tb mini" role="tab" data-tab="sales" aria-selected="false" aria-label="매출"><span class="i" aria-hidden="true">📊</span><span>매출</span></button>
   </nav>
 </div>
@@ -3665,138 +3927,6 @@
       <button type="button" class="btn ghost" id="pinSheetCancel">취소</button>
       <button type="button" class="btn primary" id="pinSheetSave">바꾸기</button>
     </div>
-  </div>
-</div>
-
-<!-- ════════ 🤖 AI CS·발송요청 보드 (v23 — ai_cs_board/latest + ai_send_queue 실시간) ════════ -->
-<div class="sheet-w" id="aiCsSheet" role="dialog" aria-modal="true" aria-labelledby="aiCsTitle" hidden>
-  <div class="sheet-bg" id="aiCsBg"></div>
-  <div class="sheet v23cs-sheet">
-    <div class="sheet-h">
-      <h2 id="aiCsTitle">🤖 AI CS·발송요청 <span class="ab-count v23cs-cnt" id="aiCsSheetCnt">0건</span></h2>
-      <button type="button" class="sheet-x" id="aiCsX" aria-label="닫기">✕</button>
-    </div>
-    <div class="v23cs-sub" id="aiCsSub"><span aria-hidden="true">🕔</span> 오늘 오후 5시 이후 · ☎ 서리놀이터 카톡 채널</div>
-    <div class="v23cs-scroll" id="aiCsBody"></div>
-    <div class="v23cs-foot">
-      <div class="v23cs-foot-t"><span aria-hidden="true">✅</span> <b>정리 완성</b> · 할머니·단톡방에 바로 보내요</div>
-      <button type="button" class="v23share" id="aiShare">📤 카카오톡 공유하기</button>
-    </div>
-  </div>
-</div>
-
-<!-- ════════ 🗂️ CS 확인 보드 (v25 — 한 명씩 크게 보기 · shops/seori/cs_items 실시간) ════════ -->
-<div class="csb" id="csBoard" role="dialog" aria-modal="true" aria-labelledby="csbTitle" hidden>
-  <header class="csb-top">
-    <div class="csb-brand"><span class="csb-logo" aria-hidden="true">🧺</span><h1 id="csbTitle">서리놀이터 CS 확인</h1></div>
-    <div class="csb-acts">
-      <button type="button" class="csb-delall" id="csbDelAll">🗑️ 전체 삭제</button>
-      <button type="button" class="csb-share" id="csbShare">📤 아줌마 전달용</button>
-      <button type="button" class="csb-x" id="csbClose" aria-label="CS 확인 보드 닫기">✕</button>
-    </div>
-  </header>
-
-  <div class="csb-seg" id="csbSeg" role="group" aria-label="미해결 · 해결됨 필터" hidden>
-    <button type="button" id="csbSegTodo" class="on" aria-pressed="true"><span>미해결</span> <span class="cnt" id="csbCntTodo">0</span></button>
-    <button type="button" id="csbSegDone" aria-pressed="false"><span>해결됨</span> <span class="cnt" id="csbCntDone">0</span></button>
-  </div>
-
-  <div class="csb-prog" id="csbProg">
-    <button type="button" class="csb-arrow" id="csbPrev" aria-label="이전 손님">◀</button>
-    <div class="csb-prog-txt" id="csbProgTxt"></div>
-    <button type="button" class="csb-arrow" id="csbNext" aria-label="다음 손님">▶</button>
-  </div>
-
-  <div class="csb-pills" id="csbPills"></div>
-  <div class="csb-notice" id="csbNotice" hidden></div>
-
-  <main class="csb-stage" id="csbStage"></main>
-
-  <div class="csb-bar" id="csbBar"></div>
-
-  <!-- 전체 확대 -->
-  <div class="csb-zoom" id="csbZoom" hidden>
-    <div class="csb-zm-top">
-      <button type="button" id="csbZmClose" aria-label="닫기">✕</button>
-      <div class="csb-zm-title" id="csbZmTitle"></div>
-      <div class="csb-zm-count" id="csbZmCount">전체 1장</div>
-    </div>
-    <div class="csb-zm-body" id="csbZmBody"></div>
-  </div>
-
-  <!-- 강제 삭제 2차 확인 -->
-  <div class="csb-scrim" id="csbDelConfirm" hidden>
-    <div class="csb-confirm" role="alertdialog" aria-modal="true" aria-labelledby="csbDelTitle">
-      <div class="csb-cf-ic" aria-hidden="true">🗑️</div>
-      <div class="csb-cf-title" id="csbDelTitle">이 CS 건을 해결하지 않고 삭제할까요?</div>
-      <div class="csb-cf-who" id="csbDelWho"></div>
-      <div class="csb-cf-sub">삭제한 CS 건은 되돌릴 수 없어요.</div>
-      <div class="csb-cf-btns">
-        <button type="button" class="csb-btn csb-cfCancel" id="csbDelCancel">취소</button>
-        <button type="button" class="csb-btn csb-cfDel" id="csbDelOk">🗑️ 강제 삭제</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 오늘 CS 전체 삭제 확인 -->
-  <div class="csb-scrim" id="csbDelAllConfirm" hidden>
-    <div class="csb-confirm" role="alertdialog" aria-modal="true" aria-labelledby="csbDelAllTitle">
-      <div class="csb-cf-ic" aria-hidden="true">🗑️</div>
-      <div class="csb-cf-title" id="csbDelAllTitle"></div>
-      <div class="csb-cf-sub">오늘 CS 보드가 모두 비워지고, 되돌릴 수 없어요.</div>
-      <div class="csb-cf-btns">
-        <button type="button" class="csb-btn csb-cfCancel" id="csbDelAllCancel">취소</button>
-        <button type="button" class="csb-btn csb-cfDel" id="csbDelAllOk">🗑️ 전부 삭제</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 아줌마 전달용 요약 -->
-  <div class="csb-sheet-scrim" id="csbShareSheet" hidden>
-    <div class="csb-sheet" role="dialog" aria-modal="true" aria-labelledby="csbShTitle">
-      <div class="csb-sh-h"><b id="csbShTitle">📤 아줌마 전달용 CS 요약</b><button type="button" id="csbShClose" aria-label="닫기">✕</button></div>
-      <textarea id="csbShText" readonly aria-label="아줌마 전달용 CS 요약 문구"></textarea>
-      <div class="csb-sh-btns"><button type="button" class="csb-btn done" id="csbShCopy">📋 복사</button></div>
-    </div>
-  </div>
-
-  <!-- 토스트 -->
-  <div class="csb-toast" id="csbToast" role="status" aria-live="polite" hidden></div>
-</div>
-
-<!-- ════════ 📒 고객 주소록 (v11 — 큰 통합 1칸 · 저장하면 고객 카드에 자동 연결) ════════ -->
-<div class="sheet-w" id="dbSheet" role="dialog" aria-modal="true" aria-labelledby="dbSheetTitle" hidden>
-  <div class="sheet-bg" id="dbSheetBg"></div>
-  <div class="sheet ab-sheet">
-    <div class="sheet-h">
-      <h2 id="dbSheetTitle">📒 고객 주소록 <span class="ab-count" id="dbSheetCount">0명</span></h2>
-      <button type="button" class="sheet-x" id="dbSheetX" aria-label="닫기">✕</button>
-    </div>
-    <p class="note">여기서 주소를 저장하면 같은 이름(<b>틱톡 · 카톡 · 별칭</b>)의 고객분류표 카드에 <b>주소가 자동으로 연결</b>돼요.</p>
-
-    <div class="ab-ok" id="abOk" hidden>✅ 저장했어요 · 고객 카드에 주소가 자동 연결됐어요</div>
-
-    <div class="ab-form">
-      <label class="ab-lab" for="abText">📋 주소 붙여넣기 <span>이름 · 전화번호 · 우편번호 · 주소 (여러 명도 줄바꿈으로)</span></label>
-      <textarea id="abText" class="ab-text" rows="3" placeholder="예) kanya.n 010-9999-0000 (06234) 서울 강남구 테헤란로 123 4층&#10;왕자 010-8842-1190 (13561) 경기 성남시 분당구 판교역로 235 8층" autocomplete="off" spellcheck="false"></textarea>
-      <button type="button" class="ab-save" id="abSave">💾 주소록에 저장</button>
-    </div>
-
-    <div class="ab-sec"><span>저장된 주소록 · 방금 저장한 순</span><span class="ab-count" id="dbListCount">0명</span></div>
-    <div class="ab-list" id="dbList"></div>
-  </div>
-</div>
-
-<!-- ════════ 📂 보관함 (v11) ════════ -->
-<div class="sheet-w" id="arcSheet" role="dialog" aria-modal="true" aria-labelledby="arcSheetTitle" hidden>
-  <div class="sheet-bg" id="arcSheetBg"></div>
-  <div class="sheet">
-    <div class="sheet-h">
-      <h2 id="arcSheetTitle">📂 보관함</h2>
-      <button type="button" class="sheet-x" id="arcSheetX" aria-label="닫기">✕</button>
-    </div>
-    <p class="note">💾 보관한 고객 카드예요. <b>꺼내기</b>를 누르면 고객분류표로 돌아와요.</p>
-    <div class="ab-list" id="arcList"></div>
   </div>
 </div>
 
@@ -3853,6 +3983,80 @@
     </div>
     <button type="button" class="btn ghost dup-cancel" id="dupCancel">취소</button>
   </div>
+</div>
+
+<!-- ════════ 🔍 전 날짜 통합 검색 결과 패널 (v35) ════════ -->
+<div id="v35Results" role="region" aria-label="전 날짜 검색 결과" hidden>
+  <div class="v35r-head">
+    <h2 id="v35rTitle">검색 결과</h2>
+    <span class="rq" id="v35rQ"></span>
+    <button type="button" class="v35r-close" id="v35rClose" aria-label="검색 결과 닫기">✕ 닫기</button>
+  </div>
+  <div id="v35rBody"></div>
+</div>
+
+<!-- ════════ 📅 날짜 선택 시트 (v35 — 모든 탭 공통 · 상단 📅 달력) ════════ -->
+<div class="sheet-w" id="v35CalSheet" role="dialog" aria-modal="true" aria-labelledby="v35CalTtl" hidden>
+  <div class="sheet-bg" id="v35CalBg"></div>
+  <div class="sheet v35cal-sheet">
+    <div class="sheet-h">
+      <h2 id="v35CalTtl">📅 날짜 선택</h2>
+      <button type="button" class="sheet-x" id="v35CalX" aria-label="닫기">✕</button>
+    </div>
+    <p class="v35cal-now" id="v35CalNow"></p>
+    <div class="v35cal" id="v35CalBox"></div>
+    <div class="v35cal-foot">
+      <span>날짜를 누르면 판매입력 · 개인정산서 · CS 가 모두 그 날짜로 바뀌어요</span>
+      <button type="button" class="v35cal-today" id="v35CalToday">오늘로</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 📦 AI 로젠송장 시트 (v35 — CS/발송요청 고객 → 로젠택배 엑셀 요청) ════════ -->
+<div class="sheet-w" id="v35RosenSheet" role="dialog" aria-modal="true" aria-labelledby="v35RosTtl" hidden>
+  <div class="sheet-bg" id="v35RosBg"></div>
+  <div class="sheet v35ros-sheet">
+    <div class="sheet-h">
+      <h2 id="v35RosTtl">📦 AI 로젠송장</h2>
+      <button type="button" class="sheet-x" id="v35RosX" aria-label="닫기">✕</button>
+    </div>
+    <p class="v35ros-sub" id="v35RosSub"></p>
+    <div class="v35ros-info"><span aria-hidden="true">🤖</span><span>보낼 손님을 확인하고 <b>로젠송장 요청 접수</b>를 누르면 <b>피클</b>이 CS를 검색해 <b>로젠택배 양식 .xlsx</b>를 만들어 드려요 · <b>요약 복사</b>로 바로 보내도 돼요.</span></div>
+    <div class="v35ros-list" id="v35RosList"></div>
+    <label class="v35ros-sub" for="v35RosTa">🧾 요약 문구 (복사용)</label>
+    <textarea id="v35RosTa" class="v35ros-ta" readonly aria-label="로젠송장 요청 요약 문구"></textarea>
+    <div class="v35ros-btns">
+      <button type="button" class="btn copy" id="v35RosCopy">📋 요약 복사</button>
+      <button type="button" class="btn send" id="v35RosSend">📦 로젠송장 요청 접수</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 📄 A4 한눈에 보기 (v35 — 2번 탭 · 인쇄 / PDF 저장) ════════ -->
+<div id="v35A4" role="dialog" aria-modal="true" aria-labelledby="v35A4Ttl" hidden>
+  <div class="v35a4-bar">
+    <div class="v35a4-l">
+      <span aria-hidden="true">📄</span>
+      <h1 id="v35A4Ttl">A4 한눈에 보기</h1>
+      <span class="date" id="v35A4Date"></span>
+    </div>
+    <div class="v35a4-r">
+      <button type="button" class="v35a4-btn ghost" id="v35A4Close">✕ 닫기</button>
+      <button type="button" class="v35a4-btn" id="v35A4Print">🖨️ 인쇄</button>
+      <button type="button" class="v35a4-btn" id="v35A4Pdf">📥 PDF 저장</button>
+    </div>
+  </div>
+  <div class="v35a4-scroll"><div class="v35a4-paper" id="v35A4Paper"></div></div>
+</div>
+
+<!-- ════════ 📷 CS 캡처 크게 보기 (v35 — 검색 결과 · CS 카드 공용) ════════ -->
+<div id="v35Zoom" role="dialog" aria-modal="true" aria-labelledby="v35zTitle" hidden>
+  <div class="v35z-top">
+    <button type="button" class="v35z-x" id="v35zX" aria-label="닫기">✕</button>
+    <div class="v35z-title" id="v35zTitle"></div>
+    <div class="v35z-cnt" id="v35zCnt"></div>
+  </div>
+  <div class="v35z-body" id="v35zBody"></div>
 </div>
 
 <script>
@@ -5383,9 +5587,14 @@
   function renderHeader(){
     var d = new Date();
     $('#topDate').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WD[d.getDay()];
-    var t = TODAY();
-    var sum = saleDayStat(t).total;
-    $('#topSum').textContent = won(sum);
+    /* v35: 선택된 날짜의 상품 합계(택배비 제외) — 상단 배지 · 날짜 표시도 함께 */
+    var ds = v35SharedDate();
+    var sum = saleDayStat(ds).total;
+    var sd = document.getElementById('topSumDate');
+    if (sd) sd.textContent = (ds === TODAY() ? '오늘' : v35Mmdd(ds)) + ' ▾';
+    var ts = document.getElementById('topSum');
+    if (ts) ts.textContent = won(sum);
+    paintTabCsBadge();
   }
 
   /* ══════════════════════════════════════════════════════════════════
@@ -7795,7 +8004,8 @@
     $('#stmtDateLabel').textContent = prettyDatePeriod(date);
     kkcalSync(date);                             /* 📅 v26 ②: 날짜 글자·펼친 미니 달력 동기화 */
     $('#stmtTotal').textContent = won(total);
-    $('#stmtFinal').textContent = won(finalTotal);
+    var shipTotal = allGroups.reduce(function(a, g){ return a + shipFeeOf(g.total); }, 0);   /* v35: 택배비는 별도 집계 (매출 아님) */
+    if ($('#stmtShip')) $('#stmtShip').textContent = won(shipTotal);
     $('#stmtCount').textContent = list.length + '건';
     $('#stmtPeople').textContent = allGroups.length + '명';
     if ($('#stmtSbarN')) $('#stmtSbarN').textContent = groups.length + '명';
@@ -8000,6 +8210,7 @@
     renderStatement();
     dirty.customers = true;
     if (currentTab === 'customers'){ renderCustomers(); dirty.customers = false; }
+    renderHeader();                        /* v35: 상단 배지 날짜·총매출 즉시 갱신 */
     uiSaveSoon();                          /* v21: 고른 날짜 저장 */
   }
   $('#stmtDate').addEventListener('change', onStmtDateChanged);
@@ -8168,43 +8379,7 @@
   }
 
   function applyCustSearch(){
-    var q = ($('#custSearch').value || '').trim().toLowerCase();
-    var sx = $('#custSearchX');
-    if (sx) sx.classList.toggle('on', !!q);
-
-    /* v23: AI 분류 카드(#custList)와 전체 손님(#custAllList)을 함께 거른다 */
-    var cards = $$('#custList .cust, #custAllList .cust');
-    var shown = 0, seenShown = {};
-    cards.forEach(function(c){
-      var hit = !q || (c.getAttribute('data-search') || '').indexOf(q) !== -1;
-      c.hidden = !hit;
-      if (hit){ var sk = c.getAttribute('data-key'); if (!seenShown[sk]){ seenShown[sk] = 1; shown++; } }
-    });
-    var aiC = $$('#custList .cust');
-    var aiShown = aiC.filter(function(c){ return !c.hidden; }).length;
-    if ($('#aiCardCount')) $('#aiCardCount').textContent = (q ? aiShown : aiC.length) + '명';
-
-    paintCjBar();
-    if ($('#custSbarN')) $('#custSbarN').textContent = (q ? shown : custGroups.length) + '명';
-
-    if (!custGroups.length){
-      $('#custCount').textContent = q ? '0명 찾음' : '0명';
-    } else {
-      $('#custCount').textContent = q ? (shown + '명 찾음') : (custGroups.length + '명');
-    }
-
-    var nohit = $('#custNoHit');
-    if (q && shown === 0){
-      if (!nohit){
-        nohit = document.createElement('div');
-        nohit.id = 'custNoHit';
-        nohit.className = 'empty';
-        nohit.innerHTML = '<b>🔍</b>찾는 손님이 없어요.<br>이름·카톡 닉네임·전화번호를 다시 확인해 주세요.';
-        $('#custList').appendChild(nohit);
-      }
-    } else if (nohit){
-      nohit.remove();
-    }
+    /* 🚀 v35: 고객분류표 검색은 상단 🔍 전 날짜 통합 검색(v35SearchRun)으로 옮겼다 */
   }
 
   /* v12 (#25253): 고객분류표는 '정산 대상 날짜'(2번 탭 날짜 · 기본 오늘)의 판매 내역만 묶어 보여준다.
@@ -8223,130 +8398,13 @@
   }
 
   function renderCustomers(){
-    var _keepScroll = uiKeepScrollStart();          /* v24: 실시간 재렌더에도 스크롤 유지 */
+    /* 🚀 v35: 3번 탭 = 🤖 CS (날짜별 CS·발송요청 카드 목록). 기존 고객분류표(체크·CJ송장·주소록·보관함) 화면은 제거 */
+    var _keepScroll = uiKeepScrollStart();
     try {
-    migrateAddrToDB();
-    paintDBBadge();
-    var cdate = custDate();
-    var cdateLab = $('#custDateLab');
-    if (cdateLab) cdateLab.textContent = custDateLabel(cdate);
-    var allGroups = groupEntries(custEntriesOn(cdate)).sort(function(a, b){
-      return b.total - a.total || a.firstNo - b.firstNo;
-    });
-    /* v11: 💾 보관한 카드(archives)는 목록에서 빼고 📂 보관함에 모아 둔다 (새 판매가 와도 그대로) */
-    var arcs = arcList();
-    var arcLive = [];
-    var afterArc = allGroups.filter(function(g){
-      for (var i = 0; i < arcs.length; i++){
-        if (arcMatch(arcs[i], g)){ arcLive.push(arcs[i]); return false; }
-      }
-      return true;
-    });
-    /* v10: 삭제한 고객 카드(hiddenCards)는 고객분류표에서만 뺀다 — state.entries·addrDB 는 그대로 */
-    var hcs = hcList();
-    var liveHc = [];
-    var groups = afterArc.filter(function(g){
-      for (var i = 0; i < hcs.length; i++){
-        var r = hcs[i];
-        if (!r || !hcMatches(r, g)) continue;
-        if (hcHidesGroup(r, g)){ liveHc.push(r); return false; }
-        /* 같은 고객으로 새 판매가 들어왔다 → 숨김 자동 해제 */
-        removeLocal('hiddenCards', r.id);
-        hcs[i] = null;
-      }
-      return true;
-    });
-    hiddenCardList = [];
-    var seenHc = {};
-    liveHc.sort(function(a, b){ return (a.at - b.at) || a.id.localeCompare(b.id); }).forEach(function(r){
-      if (seenHc[r.id]) return;
-      seenHc[r.id] = 1;
-      hiddenCardList.push(r);
-    });
-
-    custGroups = groups;
-    custKeyMap = {};
-    groups.forEach(function(g){ custKeyMap[g.key] = g; });
-
-    $('#custCount').textContent = groups.length + '명';
-    if ($('#foldAllN')) $('#foldAllN').textContent = groups.length + '명';
-    var box = $('#custAllList');                   /* v23: 전체 손님 슬림 카드 (접힘 바를 누르면 펼침) */
-    if (!groups.length){
-      var hidN = hiddenCardList.length;
-      var arcN = arcLive.length;
-      var empt;
-      if (hidN) empt = '<div class="empty"><b>👥</b>삭제한 고객 카드 ' + hidN + '명을 뺀 목록이에요.<br>아래 ↩️ 복구로 되돌릴 수 있어요.</div>';
-      else if (arcN) empt = '<div class="empty"><b>📂</b>보관함에 ' + arcN + '명을 보관 중이에요.<br>📂 보관함에서 꺼낼 수 있어요.</div>';
-      else if (cdate === TODAY()) empt = '<div class="empty"><b>👥</b>오늘 정산서에 손님이 없어요.<br>판매를 등록하면 여기에 손님이 모여요.</div>';
-      else empt = '<div class="empty"><b>👥</b>' + esc(prettyDate(cdate)) + ' 정산서에 손님이 없어요.<br>2번 탭에서 날짜를 오늘로 바꾸면 오늘 손님이 보여요.</div>';
-      box.innerHTML = empt;
-      renderAiCards(groups);                       /* v23: 입금확인 · 발송요청 손님만 AI 분류 카드 */
-      applyCustSearch();
-      return;
-    }
-
-    box.innerHTML = groups.map(function(g){
-      /* 📒 고객 주소록에서 같은 이름(틱톡 · 카톡 · 별칭)의 주소를 자동으로 찾는다 */
-      var db = dbFindByGroup(g);
-      var linked = !!(db && addrComplete({ name: db.name || g.name, phone: db.phone, addr: db.addr }));
-      var blob = custSearchBlob(g, db);
-      var picked = !!cjSel[g.key];
-      var pick = '<label class="pick" title="체크해서 CJ 송장 · 보관 · 삭제에 사용">'
-        + '<input type="checkbox" class="ckin" data-pick="' + esc(g.key) + '" aria-label="' + esc(g.name) + ' 선택"'
-        + (picked ? ' checked' : '') + '>'
-        + '<span class="ckbox" aria-hidden="true">✓</span></label>';
-
-      /* 산 상품 번호 — `#10 (5,000) #13 (8,000)` (많으면 앞 8개 + N개) — 큼직하게 (#24847) */
-      var NOS_MAX = 8;
-      var nos = g.entries.slice(0, NOS_MAX).map(function(e){
-        return '<span class="cn"><b>#' + esc(e.no) + '</b><i>(' + num(e.price) + ')</i></span>';
-      }).join('');
-      if (g.entries.length > NOS_MAX){
-        nos += '<span class="cn more">＋' + (g.entries.length - NOS_MAX) + '개</span>';
-      }
-
-      var badge = linked
-        ? '<span class="linkbadge ok" title="고객 주소록에 저장된 주소가 이 카드에 자동으로 연결됐어요">✓ 주소 연결됨</span>'
-        : '<span class="linkbadge no" title="📒 고객 주소록에 이 이름의 주소를 저장하면 자동으로 연결돼요">주소록 미등록</span>';
-
-      var addrBtn = '';
-      if (linked){
-        var line = (db.name || g.name) + ' · ' + (db.phone || '') + ' · ' + (db.addr || '');
-        addrBtn = '<button type="button" class="slim-addr" data-act="open-addr" data-dbid="' + esc(db.id) + '" title="눌러서 고객 주소록에서 이 고객 주소 보기·수정">'
-          + '<span class="sa-ic" aria-hidden="true">📮</span>'
-          + '<span class="sa-t">' + esc(line) + '</span>'
-          + '<span class="sa-go" aria-hidden="true">›</span>'
-          + '</button>';
-      }
-
-      return '<article class="card cust slim" data-key="' + esc(g.key) + '" data-search="' + esc(blob) + '" data-linked="' + (linked ? '1' : '0') + '">'
-        + '<div class="slim-top">' + pick
-          + '<h3 class="cust-name">' + esc(g.name) + '</h3>'
-          + badge
-          + '<span class="slim-acts">'
-            + '<button type="button" class="mini-act keep" data-act="keep-card" title="이 고객 카드를 보관함에 넣어요 · 📂 보관함에서 꺼낼 수 있어요" aria-label="' + esc(g.name) + ' 고객 카드 보관">💾 보관</button>'
-            + '<button type="button" class="mini-act del" data-act="del-card" title="이 고객 카드를 삭제해요 · ↩️ 복구로 되돌릴 수 있어요" aria-label="' + esc(g.name) + ' 고객 카드 삭제">🗑️ 삭제</button>'
-          + '</span>'
-        + '</div>'
-        + '<div class="slim-tags">'
-          + (g.tiktok ? '<span class="stag tik">틱톡 ' + esc(g.tiktok) + '</span>' : '')
-          + (g.kakao ? '<span class="stag kak">카톡 ' + esc(g.kakao) + '</span>' : '')
-          + (g.tiktok
-              ? (g.kakao
-                  ? '<button type="button" class="slim-kbtn" data-act="kakao"><span aria-hidden="true">✏️</span> 카톡 수정</button>'
-                  : '<button type="button" class="slim-kbtn" data-act="kakao"><span aria-hidden="true">✏️</span> 카톡 등록</button>')
-              : '')
-        + '</div>'
-        + '<div class="slim-meta">'
-          + '<span class="slim-stats">총 구매 <b>' + g.count + '건</b><span class="sep">|</span>총 금액 <b>' + won(g.total) + '</b></span>'
-        + '</div>'
-        + '<div class="slim-nos"><span class="cn-lab">산 상품</span>' + nos + '</div>'
-        + addrBtn
-        + '</article>';
-    }).join('');
-
-    renderAiCards(groups);                         /* v23 */
-    applyCustSearch();
+      migrateAddrToDB();
+      custGroups = [];
+      custKeyMap = {};
+      v35RenderCsTab();
     } finally {
       uiKeepScrollEnd(_keepScroll);
     }
@@ -8393,6 +8451,8 @@
     return Object.keys(cjSel).filter(function(k){ return cjSel[k] && custKeyMap[k]; });
   }
   function paintCjBar(){
+    /* 🚀 v35: 하단 CJ 송장 바 제거 — 요소가 없으면 아무것도 하지 않는다 */
+    if (!document.getElementById('cjGo')) return;
     /* 목록에 없는(지운 카드·사라진 카드) 선택은 정리한다 */
     Object.keys(cjSel).forEach(function(k){ if (!custKeyMap[k]) delete cjSel[k]; });
     var btn = $('#cjGo');
@@ -8435,7 +8495,7 @@
     }
   }
 
-  $('#cjAll').addEventListener('click', function(){
+  v35On('#cjAll', 'click', function(){
     var pressed = this.getAttribute('aria-pressed') === 'true';
     var pick = $$('#custList .cust, #custAllList .cust').filter(function(c){ return c.getClientRects().length > 0; });
     if (!pick.length){
@@ -8456,7 +8516,7 @@
   });
 
   /* ── v11: 💾 보관 · 🗑️ 삭제 · ↩️ 복구 · 📂 보관함 ───────────────────── */
-  $('#cjSelKeep').addEventListener('click', function(){
+  v35On('#cjSelKeep', 'click', function(){
     var keys = selCardKeys();
     if (!keys.length){ cjToast('보관할 고객을 먼저 체크해 주세요'); return; }
     var n = arcHideKeys(keys, Date.now());
@@ -8464,7 +8524,7 @@
     if (n) toast('고객 카드 ' + n + '명을 보관함에 넣었어요 · 📂 보관함에서 꺼낼 수 있어요');
   });
 
-  $('#cjSelDel').addEventListener('click', function(){
+  v35On('#cjSelDel', 'click', function(){
     var keys = selCardKeys();
     if (!keys.length){ cjToast('전체 선택하거나 지울 고객을 먼저 체크해 주세요'); return; }
     var n = hcHideKeys(keys, Date.now());
@@ -8472,7 +8532,7 @@
     if (n) toast('고객 카드 ' + n + '명을 지웠어요 · ↩️ 복구로 되돌릴 수 있어요');
   });
 
-  $('#cjCardUndo').addEventListener('click', function(){
+  v35On('#cjCardUndo', 'click', function(){
     if (!hiddenCardList.length){ cjToast('되살릴 고객 카드가 없어요'); return; }
     var n = hcRestoreAll(hiddenCardList.slice());
     if (n) toast('고객 카드 ' + n + '명을 되살렸어요');
@@ -8503,10 +8563,10 @@
   function openArcSheet(){ paintArcSheet(); $('#arcSheet').hidden = false; }
   function closeArcSheet(){ $('#arcSheet').hidden = true; }
 
-  $('#cjArchive').addEventListener('click', openArcSheet);
-  $('#arcSheetX').addEventListener('click', closeArcSheet);
-  $('#arcSheetBg').addEventListener('click', closeArcSheet);
-  $('#arcList').addEventListener('click', function(ev){
+  v35On('#cjArchive', 'click', openArcSheet);
+  v35On('#arcSheetX', 'click', closeArcSheet);
+  v35On('#arcSheetBg', 'click', closeArcSheet);
+  v35On('#arcList', 'click', function(ev){
     var b = ev.target.closest('[data-arcid]');
     if (!b) return;
     arcRestore(b.getAttribute('data-arcid'));
@@ -8525,7 +8585,7 @@
     uiSaveNowWithScroll();                     /* v24: 3번 탭 체크 선택 저장 */
   });
 
-  $('#custSearchX').addEventListener('click', function(){
+  v35On('#custSearchX', 'click', function(){
     var inp = $('#custSearch');
     inp.value = '';
     applyCustSearch();
@@ -8752,7 +8812,7 @@
       cjToast('엑셀을 만들지 못했어요 — 다시 눌러 주세요');
     }
   }
-  $('#cjGo').addEventListener('click', cjExport);
+  v35On('#cjGo', 'click', cjExport);
 
   function flashLabel(btn, text, ms){
     var orig = btn.getAttribute('data-label') || btn.textContent;
@@ -8811,7 +8871,7 @@
     }
   });
 
-  $('#custSearch').addEventListener('input', applyCustSearch);
+  v35On('#custSearch', 'input', applyCustSearch);
 
   /* ───────── 잠금 화면 (비밀번호 4자리) ─────────
      · 비번은 Firestore `shops/seori/config/auth` 의 pinHash(SHA-256)로 확인한다
@@ -9231,14 +9291,14 @@
       : '📒 주소록에 저장했어요');
   }
 
-  $('#btnAddrDB').addEventListener('click', function(){ openDBSheet(null); });
-  $('#dbSheetX').addEventListener('click', closeDBSheet);
-  $('#dbSheetBg').addEventListener('click', closeDBSheet);
-  $('#abSave').addEventListener('click', abSave);
-  $('#abText').addEventListener('keydown', function(ev){
+  v35On('#btnAddrDB', 'click', function(){ openDBSheet(null); });
+  v35On('#dbSheetX', 'click', closeDBSheet);
+  v35On('#dbSheetBg', 'click', closeDBSheet);
+  v35On('#abSave', 'click', abSave);
+  v35On('#abText', 'keydown', function(ev){
     if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey) && !ev.isComposing){ ev.preventDefault(); abSave(); }
   });
-  $('#abText').addEventListener('input', function(){
+  v35On('#abText', 'input', function(){
     if (!String(this.value || '').trim() && abEditId){
       abEditId = '';
       $('#abSave').textContent = '💾 주소록에 저장';
@@ -9246,7 +9306,7 @@
     }
     var ok = $('#abOk'); if (ok) ok.hidden = true;
   });
-  $('#dbList').addEventListener('click', function(ev){
+  v35On('#dbList', 'click', function(ev){
     var b = ev.target.closest('[data-abid]');
     if (!b) return;
     var id = b.getAttribute('data-abid');
@@ -9292,6 +9352,7 @@
     if (name === 'statement' && dirty.statement){ renderStatement(); dirty.statement = false; }
     if (name === 'customers' && dirty.customers){ renderCustomers(); dirty.customers = false; }
     if (name === 'sales') paintDayClose();
+    renderHeader();                        /* v35: 탭마다 선택 날짜가 다르면 상단 배지도 그 날짜 기준으로 */
     /* v21: 탭별 스크롤 위치 복원 — 새로고침 직후(boot)는 데이터 렌더 뒤 다시 한 번 맞춘다 */
     if (opts.boot && UI.ready){
       uiBootScroll(name);
@@ -10097,7 +10158,7 @@
     document.body.style.overflow = 'hidden';
     $('#regHistorySheet').hidden = false;
     $('#btnRegHistory').setAttribute('aria-expanded', 'true');
-    setRegistrationHistoryDate(TODAY());
+    setRegistrationHistoryDate(v35SharedDate());
     $('#regHistoryX').focus();
   }
   function closeRegistrationHistory(){
@@ -10177,7 +10238,7 @@
   /* ① 오늘(당일) 매출 — 맨 위 상단 고정 카드 */
   function paintTodayCard(){
     var t = TODAY(), st = saleDayStat(t), p = saleParts(t);
-    $('#topSum').textContent = won(st.total);
+    renderHeader();                              /* v35: 상단 배지는 선택 날짜 기준 — 오늘 합계로 덮지 않는다 */
     var dEl = $('#todayDate'); if (dEl) dEl.textContent = p.m + '/' + p.d + ' (' + SALE_WD[saleWdIdx(t)] + ')';
     var amt = $('#todayAmt'); if (amt) amt.innerHTML = num(st.total) + '<small>원</small>';
     var sub = $('#todaySub');
@@ -11406,6 +11467,7 @@
     showTab(savedUi ? uiTabOf(savedUi.tab) : 'input', { boot: true });
     paintAcct();
     paintPinNote();
+    v35Init();                             /* 🚀 v35: 공통 상단(통합 검색·달력) · A4 한눈에 · AI 로젠송장 · CS 탭 */
     /* v19: IndexedDB 에 저장해 둔 정산서 사진 복원 — 1번 탭 📷N 배지 · 2번 탭 사진/합치기 버튼 */
     phRestoreFromIDB().then(function(n){
       photoReconcileLocal();               /* v22: 서버 스냅샷이 먼저 왔으면 여기서 대조 (아니면 스냅샷이 대조) */
@@ -12324,11 +12386,11 @@
     if (CSB.ready && CSB.items.length){
       n = CSB.items.filter(function(i){ return i.status !== 'done'; }).length;
     }
-    if ($('#aiCsCount')) $('#aiCsCount').textContent = n + '건';
+    paintTabCsBadge();                           /* v35: 하단 CS 탭 배지 + CS 탭 '오늘 N건' 은 v35RenderCsTab 이 날짜 기준으로 */
   }
   function paintFoldAll(){
     var fold = $('#btnFoldAll'), wrap = $('#custAllWrap'), go = $('#foldAllGo');
-    if (!fold || !wrap) return;
+    if (!fold || !wrap) return;                  /* v35: 접힘 바 제거 */
     fold.setAttribute('aria-expanded', CUST_ALL_OPEN ? 'true' : 'false');
     wrap.hidden = !CUST_ALL_OPEN;
     if (go) go.textContent = CUST_ALL_OPEN ? '▴' : '▾';
@@ -12834,6 +12896,7 @@
     if (CSB.cur >= q.length) CSB.cur = 0;
     CSB.notice = nm; CSB.solvedPick = id; CSB.filter = 'todo'; CSB.emptyReason = '';
     if (MOCK){ csMockSave(); csBoardChanged(); return; }
+    v35RenderCsTab();
     csRender();
     CL.fs.setDoc(csDocRef(id), { status: 'done', doneAt: now, held: false, heldAt: 0, updatedAt: now }, { merge: true }).catch(function(e){
       console.warn('[cs board] solve', e && e.message);
@@ -12848,6 +12911,7 @@
     var prev = csApplyLocal(id, { held: true, heldAt: now, updatedAt: now });
     CSB.notice = '';
     if (MOCK){ csMockSave(); csBoardChanged(); return; }
+    v35RenderCsTab();
     csRender();
     CL.fs.setDoc(csDocRef(id), { held: true, heldAt: now, updatedAt: now }, { merge: true }).catch(function(e){
       console.warn('[cs board] hold', e && e.message);
@@ -12869,6 +12933,7 @@
     for (var i = 0; i < q.length; i++){ if (q[i].id === id){ idx = i; break; } }
     CSB.cur = idx >= 0 ? idx : 0;
     if (MOCK){ csMockSave(); csBoardChanged(); return; }
+    v35RenderCsTab();
     csRender();
     CL.fs.setDoc(csDocRef(id), { status: 'open', held: false, heldAt: 0, doneAt: 0, updatedAt: now }, { merge: true }).catch(function(e){
       console.warn('[cs board] undo', e && e.message);
@@ -13174,6 +13239,7 @@
   }
   function csBoardChanged(){
     paintAiCsCounts();
+    v35RenderCsTab();                            /* v35: CS 탭 카드 목록 · 배지 즉시 갱신 */
     if (!csIsOpen()) return;
     if (CSB.delTargetId && !CSB.raw[CSB.delTargetId]) csCloseDelConfirm();
     if (CSB.zoomId && !CSB.raw[CSB.zoomId]) csCloseZoom();
@@ -14804,6 +14870,710 @@
     var bk = document.getElementById('v29BackToday');
     if (bk) bk.addEventListener('click', function(){ v29SetSalesDate(TODAY()); });
   })();
+
+  /* ══════════════════════════════════════════════════════════════════════
+     🚀 v35 (2026-12-25) — 서리놀이터 최종개편
+      ① 공통 상단 고정 헤더 — 선택 날짜 총매출 배지(상품 합계 · 택배비 제외) + 통합 검색 + 📅 달력
+      ② 🔍 전 날짜 통합 검색 — 판매기록 · 주소록 · CS 기록 → 결과 카드 패널 (✕ 닫기 · 캡처 보기)
+      ③ 2번 탭 — 상품 합계 / 📦 택배비 집계(별도 · 매출 아님) / 총 건수·손님 · 📄 A4 한눈에(+인쇄/PDF)
+      ④ 3번 탭 🤖 CS — 날짜별 CS 카드(틱톡 → 카톡 같은 큰 제목 · 📷 캡처 · 상태) + 오늘 N건 + 📦 AI 로젠송장
+     ══════════════════════════════════════════════════════════════════════ */
+  var V35 = { calYm: '', rosSel: {}, rosItems: [], timer: 0, q: '', cards: [], shown: [] };
+
+  function v35On(sel, ev, fn){
+    var el = typeof sel === 'string' ? document.querySelector(sel) : sel;
+    if (el) el.addEventListener(ev, fn);
+  }
+  function v35Norm(s){ return String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase(); }
+  function v35Mmdd(ds){ var p = String(ds || '').split('-'); return p.length === 3 ? (Number(p[1]) + '/' + Number(p[2])) : String(ds || ''); }
+  function v35SharedDate(){
+    if (currentTab === 'input') return v29SalesDate();
+    if (currentTab === 'sales'){
+      var s = SALE_UI.selStart;
+      return (s && /^\d{4}-\d{2}-\d{2}$/.test(String(s))) ? String(s) : TODAY();
+    }
+    var v = ($('#stmtDate') && $('#stmtDate').value) || '';
+    return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : TODAY();
+  }
+  function v35SyncHdrH(){
+    var el = document.getElementById('v35Top');
+    if (!el) return;
+    var h = Math.round(el.getBoundingClientRect().height || 0);
+    if (h > 0) document.documentElement.style.setProperty('--v35hdr-h', h + 'px');
+  }
+
+  /* ── 하단 CS 탭 배지 (선택 날짜의 미해결 CS 수) ─────────────────────────── */
+  function paintTabCsBadge(){
+    var b = document.getElementById('tabCsBadge');
+    if (!b) return;
+    var ds = v35SharedDate();
+    var n = 0;
+    (CSB.all || []).forEach(function(i){ if (i.date === ds && i.status !== 'done') n++; });
+    b.textContent = String(n);
+    b.hidden = !n;
+  }
+
+  /* ── 3번 탭 🤖 CS 카드 목록 ─────────────────────────────────────────────── */
+  function v35CsItemsOn(ds){
+    var all = (CSB.all || []).filter(function(i){ return i.date === ds; });
+    var open = all.filter(function(i){ return i.status !== 'done'; });
+    var done = all.filter(function(i){ return i.status === 'done'; });
+    open.sort(function(a, b){
+      var ah = a.held ? 1 : 0, bh = b.held ? 1 : 0;
+      if (ah !== bh) return ah - bh;
+      if (ah === 1) return (a.heldAt - b.heldAt) || (a.order - b.order) || a.id.localeCompare(b.id);
+      return (a.order - b.order) || (a.createdAt - b.createdAt) || a.id.localeCompare(b.id);
+    });
+    done.sort(function(a, b){ return (b.doneAt - a.doneAt) || (b.order - a.order) || a.id.localeCompare(b.id); });
+    return open.concat(done);
+  }
+  function v35CsNamesHtml(it){
+    var h = '';
+    if (it.tiktok) h += '<span class="tag t">틱톡</span><b class="nm">' + esc(it.tiktok) + '</b>';
+    if (it.kakao) h += '<span class="tag k">카톡</span><b class="nm">' + esc(it.kakao) + '</b>';
+    if (!it.tiktok && !it.kakao) h += '<b class="nm">손님</b>';
+    return h;
+  }
+  function v35CsCardHtml(it){
+    var st = it.status === 'done' ? 'done' : (it.held ? 'held' : 'open');
+    var csTxt = (it.cs || []).join(' · ') || 'CS 내용이 없어요';
+    var when = it.last || (it.createdAt ? csFmtMD(it.createdAt) : '');
+    var state = st === 'done' ? '<span class="cs-state done">✅ 해결됨</span>'
+      : st === 'held' ? '<span class="cs-state held">⏸️ 보류됨</span>'
+      : '<span class="cs-state open">⚠️ 미답변 CS</span>';
+    var acts = '<button type="button" class="v35c-act cap" data-csact="cap">📷 캡처' + (it.caps && it.caps.length ? ' (' + it.caps.length + ')' : '') + '</button>';
+    if (st === 'done') acts += '<button type="button" class="v35c-act undo" data-csact="undo">↩️ 되돌리기</button>';
+    else {
+      if (st !== 'held') acts += '<button type="button" class="v35c-act hold" data-csact="hold">⏸️ 보류</button>';
+      acts += '<button type="button" class="v35c-act ok" data-csact="solve">✅ 해결</button>';
+    }
+    return '<article class="v35card ' + (st === 'open' ? 'hot' : st) + '" data-id="' + esc(it.id) + '">'
+      + '<div class="cs-top">'
+        + '<div class="cs-names">' + v35CsNamesHtml(it) + '</div>'
+        + (when ? '<span class="when">' + esc(when) + '</span>' : '')
+      + '</div>'
+      + '<p class="cs-sum">' + esc(csTxt) + '</p>'
+      + '<div class="cs-bot">' + state + '<div class="cs-acts">' + acts + '</div></div>'
+      + '</article>';
+  }
+  function v35RenderCsTab(){
+    var box = document.getElementById('csTabList');
+    if (!box) return;
+    var _k = uiKeepScrollStart();
+    try {
+    var ds = custDate();
+    var items = v35CsItemsOn(ds);
+    var openN = items.filter(function(i){ return i.status !== 'done'; }).length;
+    var badge = document.getElementById('aiCsCount');
+    if (badge) badge.textContent = (ds === TODAY() ? '오늘 ' : v35Mmdd(ds) + ' ') + openN + '건';
+    var sub = document.getElementById('v35CsSub');
+    if (sub) sub.textContent = prettyDatePeriod(ds) + ' · CS ' + items.length + '건 · 미해결 ' + openN + '건';
+    if (!CSB.ready){
+      box.innerHTML = '<div class="v35cs-empty">🤖 CS를 불러오는 중…</div>';
+    } else if (!items.length){
+      box.innerHTML = '<div class="v35cs-empty">🗂️ ' + esc(prettyDate(ds)) + '에는 CS·발송요청이 없어요.<br>이전 날짜는 위 📅 달력으로 확인해요.</div>';
+    } else {
+      box.innerHTML = items.map(v35CsCardHtml).join('');
+    }
+    paintTabCsBadge();
+    } finally {
+      uiKeepScrollEnd(_k);
+    }
+  }
+
+  /* ── 📷 CS 캡처 크게 보기 (검색 결과 · CS 카드 공용) ────────────────────── */
+  function v35ZoomOpen(it){
+    if (!it || !it.caps || !it.caps.length){ toast('📷 이 CS에는 캡처가 없어요'); return; }
+    var z = document.getElementById('v35Zoom'); if (!z) return;
+    var t = document.getElementById('v35zTitle'), c = document.getElementById('v35zCnt'), body = document.getElementById('v35zBody');
+    if (t) t.textContent = csFullTitle(it) + ' · 카톡 캡처';
+    if (c) c.textContent = '전체 ' + it.caps.length + '장';
+    if (body) body.innerHTML = it.caps.map(function(src){
+      return '<img src="' + esc(src) + '" alt="' + esc(csFullTitle(it)) + ' 카톡 채팅 캡처">';
+    }).join('');
+    z.hidden = false;
+    try { if (body) body.scrollTop = 0; } catch (e) {}
+  }
+  function v35ZoomClose(){ var z = document.getElementById('v35Zoom'); if (z) z.hidden = true; }
+
+  /* ── 📅 날짜 선택 시트 (모든 탭 공통) ───────────────────────────────────── */
+  function v35CalBuild(ym, sel){
+    var ws = saleWeeksOf(ym);
+    var WDKO = ['월', '화', '수', '목', '금', '토', '일'];
+    var h = '<div class="v35cal-top">'
+      + '<button type="button" class="v35cal-nav" data-v35nav="-1" aria-label="전달">◀</button>'
+      + '<b class="v35cal-title">' + esc(saleMonthLabel(ym)) + '</b>'
+      + '<button type="button" class="v35cal-nav" data-v35nav="1" aria-label="다음달">▶</button>'
+      + '</div>'
+      + '<div class="v35cal-wd" aria-hidden="true">' + WDKO.map(function(w, i){
+          return '<span class="' + (i === 6 ? 'sun' : i === 5 ? 'sat' : '') + '">' + w + '</span>';
+        }).join('') + '</div>'
+      + '<div class="v35cal-grid">';
+    ws.forEach(function(w){
+      w.cells.forEach(function(ds){
+        if (!ds){ h += '<span class="kcell blank" aria-hidden="true"></span>'; return; }
+        var d = Number(ds.slice(8, 10)), wd = saleWdIdx(ds), cnt = kkcalCountOf(ds);
+        var cls = 'kcell' + (wd === 6 ? ' sun' : wd === 5 ? ' sat' : '') + (ds === TODAY() ? ' today' : '') + (ds === sel ? ' sel' : '');
+        h += '<button type="button" class="' + cls + '" data-v35cal="' + esc(ds) + '"'
+          + ' aria-pressed="' + (ds === sel ? 'true' : 'false') + '"'
+          + ' aria-label="' + esc(saleMdKo(ds) + (cnt ? ' · 판매 ' + cnt + '건' : ' · 판매 없음')) + '">'
+          + '<span class="kdn">' + d + '</span>'
+          + '<span class="kda' + (cnt ? '' : ' off') + '">' + (cnt ? cnt + '건' : '·') + '</span>'
+          + '</button>';
+      });
+    });
+    return h + '</div>';
+  }
+  function v35CalPaint(){
+    var box = document.getElementById('v35CalBox'); if (!box) return;
+    var sel = v35SharedDate(), ym = V35.calYm || kkcalYmOf(sel);
+    box.innerHTML = v35CalBuild(ym, sel);
+    var now = document.getElementById('v35CalNow');
+    if (now) now.textContent = '지금 보는 날짜 · ' + prettyDatePeriod(sel);
+  }
+  function v35CalOpen(){
+    var s = document.getElementById('v35CalSheet'); if (!s) return;
+    V35.calYm = kkcalYmOf(v35SharedDate());
+    v35CalPaint();
+    s.hidden = false;
+  }
+  function v35CalClose(){ var s = document.getElementById('v35CalSheet'); if (s) s.hidden = true; }
+  function v35PickDate(ds){
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(ds || ''))) return;
+    v35CalClose();
+    var sd = $('#stmtDate'); if (sd) sd.value = ds;
+    v29SetSalesDate(ds);            /* 1번 탭 날짜 + stmtDate + 2·3번 탭 · header 갱신 · renderToday */
+    if (currentTab === 'sales'){
+      SALE_UI.month = ds.slice(0, 7); SALE_UI.selStart = ds; SALE_UI.selEnd = null; SALE_UI.auto = false;
+      paintDayClose();
+    }
+    renderHeader();
+    if (currentTab === 'statement'){ renderStatement(); dirty.statement = false; }
+    if (currentTab === 'customers'){ renderCustomers(); dirty.customers = false; }
+    uiSaveSoon();
+  }
+
+  /* ── 🔍 전 날짜 통합 검색 ───────────────────────────────────────────────── */
+  function v35ExtractPhone(text){
+    var m = String(text || '').match(/(01[016789])[^0-9]{0,3}(\d{3,4})[^0-9]{0,3}(\d{4})/);
+    return m ? (m[1] + '-' + m[2] + '-' + m[3]) : '';
+  }
+  function v35FmtPhone(p){
+    var d = digits(p);
+    if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+    if (d.length === 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    return String(p || '').trim();
+  }
+  function v35ExtractAddr(text){
+    var t = String(text || '');
+    var m = t.match(/주소\s*[:：]?\s*([^\/\n]+)/);
+    if (m){
+      var a = m[1].replace(/\s+/g, ' ').trim();
+      if (a.length >= 5) return a;
+    }
+    var m2 = t.match(/((?:[가-힣]{2,}시|[가-힣]{2,}군)\s+[가-힣0-9\s\-~·]{1,40}?(?:로|길)\s?[0-9\-]+[가-힣0-9\s\-]*?(?:호|번지))/);
+    if (m2) return m2[1].replace(/\s+/g, ' ').trim();
+    return '';
+  }
+  function v35SearchCards(qRaw){
+    var q = String(qRaw || '').trim();
+    var qn = v35Norm(q);
+    var qd = digits(q);
+    var isNo = /^#\d{1,4}$/.test(q);
+    var qNo = isNo ? Number(qd) : 0;
+    if (!qn) return [];
+    var cards = [], keyMap = {};
+    function normKeys(o){
+      var ks = [];
+      ['tiktok', 'kakao', 'name'].forEach(function(f){
+        var n = v35Norm(o && o[f]);
+        if (n.length >= 2) ks.push('n:' + n);
+      });
+      var pd = digits(o && o.phone);
+      if (pd.length >= 9) ks.push('p:' + pd);
+      return ks;
+    }
+    function cardFor(keys){
+      var found = null, i;
+      for (i = 0; i < keys.length; i++){ if (keyMap[keys[i]]){ found = keyMap[keys[i]]; break; } }
+      if (!found){ found = { tiktok: '', kakao: '', addrName: '', purchases: [], cs: [], dbs: [] }; cards.push(found); }
+      for (i = 0; i < keys.length; i++){ if (!keyMap[keys[i]]) keyMap[keys[i]] = found; }
+      return found;
+    }
+    /* ① 판매기록 (전 날짜) */
+    groupEntries(state.entries).forEach(function(g){
+      var db = dbFindByGroup(g);
+      var hit = v35Norm(g.tiktok).indexOf(qn) !== -1 || v35Norm(g.kakao).indexOf(qn) !== -1;
+      if (!hit && isNo && g.entries.some(function(e){ return Number(e.no) === qNo; })) hit = true;
+      if (!hit && db){
+        if (qd.length >= 4 && digits(db.phone).indexOf(qd) !== -1) hit = true;
+        if (v35Norm(db.addr).indexOf(qn) !== -1) hit = true;
+      }
+      if (!hit) return;
+      var ks = normKeys({ tiktok: g.tiktok, kakao: g.kakao, name: (db && db.name) || '', phone: (db && db.phone) || '' });
+      if (db && db.kakao) ks = ks.concat(normKeys({ kakao: db.kakao }));
+      var c = cardFor(ks);
+      if (!c.tiktok && g.tiktok) c.tiktok = g.tiktok;
+      if (!c.kakao && g.kakao) c.kakao = g.kakao;
+      if (db && c.dbs.indexOf(db) === -1) c.dbs.push(db);
+      g.entries.forEach(function(e){
+        if (!c.purchases.some(function(p){ return p.id === e.id; })){
+          c.purchases.push({ id: e.id, date: e.date, no: Number(e.no) || 0, price: Number(e.price) || 0 });
+        }
+      });
+    });
+    /* ② CS 기록 (전 날짜) */
+    (CSB.all || []).forEach(function(it){
+      var txt = (it.cs || []).join('\n');
+      var hit = v35Norm(it.tiktok).indexOf(qn) !== -1 || v35Norm(it.kakao).indexOf(qn) !== -1 || v35Norm(txt).indexOf(qn) !== -1;
+      if (!hit && qd.length >= 4 && digits(txt).indexOf(qd) !== -1) hit = true;
+      if (!hit && isNo && new RegExp('(^|[^0-9])' + qNo + '\\s*번').test(txt)) hit = true;
+      if (!hit) return;
+      var c = cardFor(normKeys({ tiktok: it.tiktok, kakao: it.kakao }));
+      if (!c.tiktok && it.tiktok) c.tiktok = it.tiktok;
+      if (!c.kakao && it.kakao) c.kakao = it.kakao;
+      c.cs.push(it);
+    });
+    /* ③ 주소록 */
+    (addrDB || []).forEach(function(x){
+      var hit = v35Norm(x.name).indexOf(qn) !== -1 || v35Norm(x.kakao).indexOf(qn) !== -1
+        || (qd.length >= 4 && digits(x.phone).indexOf(qd) !== -1) || v35Norm(x.addr).indexOf(qn) !== -1;
+      if (!hit) return;
+      var c = cardFor(normKeys(x));
+      if (!c.kakao && x.kakao) c.kakao = x.kakao;
+      if (!c.addrName && x.name) c.addrName = x.name;
+      c.dbs.push(x);
+    });
+    cards.forEach(function(c){
+      c.purchases.sort(function(a, b){ return String(b.date).localeCompare(String(a.date)) || (a.no - b.no); });
+      c.count = c.purchases.length;
+      c.total = c.purchases.reduce(function(a, p){ return a + p.price; }, 0);
+      c.cs.sort(function(a, b){
+        return ((b.createdAt || 0) - (a.createdAt || 0)) || String(b.date).localeCompare(String(a.date)) || (a.order - b.order);
+      });
+      c.csOpen = c.cs.some(function(i){ return i.status !== 'done'; });
+      c.phone = ''; c.addr = '';
+      (c.dbs || []).forEach(function(d){
+        if (!c.phone && digits(d.phone).length >= 9) c.phone = d.phone;
+        if (!c.addr && String(d.addr || '').trim()) c.addr = String(d.addr).trim();
+      });
+      c.cs.forEach(function(it){
+        var txt = (it.cs || []).join('\n');
+        if (!c.phone){ var p = v35ExtractPhone(txt); if (p) c.phone = p; }
+        if (!c.addr){ var a = v35ExtractAddr(txt); if (a) c.addr = a; }
+      });
+      if (c.phone) c.phone = v35FmtPhone(c.phone);
+    });
+    cards.sort(function(a, b){
+      var ap = a.purchases.length ? 1 : 0, bp = b.purchases.length ? 1 : 0;
+      if (ap !== bp) return bp - ap;
+      if (a.total !== b.total) return b.total - a.total;
+      if (a.csOpen !== b.csOpen) return (b.csOpen ? 1 : 0) - (a.csOpen ? 1 : 0);
+      return b.cs.length - a.cs.length;
+    });
+    return cards;
+  }
+  function v35SearchCardHtml(c, idx){
+    var nm = '';
+    if (c.tiktok) nm += '<div class="v35rnrow"><span class="tag t">틱톡</span><b class="v35rnm' + (c.tiktok.length > 7 ? ' long' : '') + '">' + esc(c.tiktok) + '</b></div>';
+    if (c.kakao) nm += '<div class="v35rnrow"><span class="tag k">카톡</span><b class="v35rnm' + (c.kakao.length > 7 ? ' long' : '') + '">' + esc(c.kakao) + '</b></div>';
+    if (!nm) nm = '<div class="v35rnrow"><b class="v35rnm">' + esc(c.addrName || (c.cs[0] && (c.cs[0].tiktok || c.cs[0].kakao)) || '손님') + '</b></div>';
+    var pills = '';
+    if (c.csOpen) pills += '<span class="v35rpill cs">🔴 CS 답변 필요</span>';
+    else if (c.cs.length) pills += '<span class="v35rpill ok">✅ CS 처리됨</span>';
+    pills += '<span class="v35rpill buy">' + (c.count ? ('구매 ' + c.count + '건 · ' + won(c.total)) : '구매기록 없음') + '</span>';
+
+    var body = '';
+    if (c.phone){
+      body += '<div class="v35rrow"><span class="v35rlbl">📞 전화번호</span><span class="v35rval num">' + esc(c.phone) + '</span>'
+        + '<button type="button" class="v35copy" data-r="copy-phone" data-idx="' + idx + '">📋 복사</button></div>';
+    }
+    if (c.addr){
+      body += '<div class="v35rrow addr"><div class="v35rlblrow"><span class="v35rlbl">🏠 주소</span>'
+        + '<button type="button" class="v35copy" data-r="copy-addr" data-idx="' + idx + '">📋 복사</button></div>'
+        + '<div class="v35rval">' + esc(c.addr) + '</div></div>';
+    }
+    if (!c.phone && !c.addr){
+      body += '<div class="v35rrow"><span class="v35rlbl">📞 🏠 연락처</span><span class="v35rval mute">주소·전화번호가 아직 없어요 · CS 기록에 있으면 여기에 표시돼요</span></div>';
+    }
+    if (c.count){
+      var MAXR = 12;
+      var rows = c.purchases.slice(0, MAXR).map(function(p){
+        return '<div class="v35rh-row"><span class="v35rh-d">' + esc(v35Mmdd(p.date)) + '</span><b class="v35rh-no">#' + esc(p.no) + '</b><span class="v35rh-p">' + esc(won(p.price)) + '</span></div>';
+      }).join('');
+      if (c.count > MAXR){
+        var rest = c.purchases.slice(MAXR).reduce(function(a, p){ return a + p.price; }, 0);
+        rows += '<div class="v35rh-row"><span class="v35rh-d">…</span><span class="v35rh-kk">외 ' + (c.count - MAXR) + '건</span><span class="v35rh-p">' + esc(won(rest)) + '</span></div>';
+      }
+      var fee = shipFeeOf(c.total);
+      body += '<div class="v35rhist"><div class="v35rh-h"><span>🧾 구매기록</span><b>총 ' + c.count + '건 · ' + won(c.total) + '</b></div>'
+        + rows
+        + '<div class="v35rh-total"><span>상품 합계</span>'
+        + (fee ? '<span class="fee">택배비 +' + num(fee) + '원 별도</span>' : '<span class="free">택배비 무료</span>')
+        + '<b>' + won(c.total) + '</b></div></div>';
+    }
+    var MAXCS = 2;
+    c.cs.slice(0, MAXCS).forEach(function(it, ci){
+      var txt = (it.cs || []).join(' · ');
+      if (txt.length > 170) txt = txt.slice(0, 170) + '…';
+      var when = it.last || (it.createdAt ? csFmtMD(it.createdAt) : '');
+      body += '<div class="v35rcs"><div class="v35rcs-h"><span>💬 ' + (it.status === 'done' ? '해결된 CS' : '최근 CS')
+        + (when ? ' · ' + esc(when) : '') + '</span>'
+        + (it.caps && it.caps.length ? '<button type="button" class="v35capbtn" data-r="cap" data-idx="' + idx + '" data-ci="' + ci + '">📷 캡처 보기 (' + it.caps.length + '장)</button>' : '')
+        + '</div><p>' + esc(txt) + '</p></div>';
+    });
+    if (c.cs.length > MAXCS) body += '<div class="v35r-hint">💬 이전 CS ' + (c.cs.length - MAXCS) + '건 더 있어요</div>';
+    return '<article class="v35rcard" data-idx="' + idx + '">'
+      + '<div class="v35rhead"><div class="v35rbadges">' + pills + '</div><div class="v35rnames">' + nm + '</div></div>'
+      + '<div class="v35rbody">' + body + '</div></article>';
+  }
+  function v35SearchClear(){
+    var inp = document.getElementById('v35Search'); if (inp) inp.value = '';
+    var x = document.getElementById('v35SearchX'); if (x) x.hidden = true;
+    var p = document.getElementById('v35Results'); if (p) p.hidden = true;
+    V35.q = ''; V35.cards = []; V35.shown = [];
+  }
+  function v35SearchRun(qRaw){
+    var q = String(qRaw || '').trim();
+    var panel = document.getElementById('v35Results');
+    if (!panel) return;
+    if (!q){ panel.hidden = true; V35.q = ''; V35.cards = []; V35.shown = []; return; }
+    V35.q = q;
+    var cards = v35SearchCards(q);
+    V35.cards = cards;
+    var shown = cards.slice(0, 20);
+    V35.shown = shown;
+    var title = document.getElementById('v35rTitle'), rq = document.getElementById('v35rQ'), body = document.getElementById('v35rBody');
+    if (title) title.textContent = '검색 결과 ' + cards.length + '명';
+    if (rq) rq.innerHTML = '"<b>' + esc(q) + '</b>" 일치' + (cards.length > shown.length ? (' · 상위 ' + shown.length + '명') : '');
+    var html = '';
+    if (!shown.length){
+      html = '<div class="v35r-empty">🔍 "<b>' + esc(q) + '</b>" — 판매기록 · 주소록 · CS 기록에서 찾지 못했어요.<br>틱톡 · 카톡 이름 · 전화번호 뒷자리 · 주소 · 상품번호(#22) · CS 내용으로 다시 찾아보세요.</div>';
+    } else {
+      html = shown.map(function(c, i){ return v35SearchCardHtml(c, i); }).join('');
+      var chips = [], c0 = shown[0];
+      if (c0.phone && digits(c0.phone).length >= 8) chips.push(v35FmtPhone(c0.phone).slice(0, 8));
+      if (c0.purchases.length) chips.push('#' + c0.purchases[0].no);
+      if (c0.addr) chips.push(String(c0.addr).split(' ').slice(0, 2).join(' '));
+      chips = chips.filter(function(x){ return x && v35Norm(x) !== v35Norm(q); });
+      if (chips.length){
+        html += '<p class="v35r-hint"><b>이렇게도 찾아요</b> — 틱톡 · 카톡 · 전화번호 · 주소 · 상품 번호</p><div class="v35r-chips">'
+          + chips.map(function(x){ return '<button type="button" class="v35r-chip" data-r="chip">' + esc(x) + '</button>'; }).join('') + '</div>';
+      }
+    }
+    if (body) body.innerHTML = html;
+    panel.hidden = false;
+    try { panel.scrollTop = 0; } catch (e) {}
+  }
+
+  /* ── 📄 A4 한눈에 보기 ──────────────────────────────────────────────────── */
+  function v35A4Build(){
+    var date = ($('#stmtDate') && $('#stmtDate').value) || TODAY();
+    var list = state.entries.filter(function(e){ return e.date === date; });
+    var groups = groupEntries(list).sort(function(a, b){ return b.total - a.total || a.firstNo - b.firstNo; });
+    var total = 0, ship = 0, shipPeople = 0;
+    groups.forEach(function(g){ total += g.total; var f = shipFeeOf(g.total); ship += f; if (f) shipPeople++; });
+    var now = new Date();
+    var stamp = now.getFullYear() + '. ' + (now.getMonth() + 1) + '. ' + now.getDate() + '. ' + csP2(now.getHours()) + ':' + csP2(now.getMinutes());
+    var p = date.split('-').map(Number);
+    var dateKo = p[0] + '년 ' + p[1] + '월 ' + p[2] + '일 (' + v29Wd(date) + ')';
+    var MAXR = 18;
+    var rows = '';
+    var restCnt = 0, restProd = 0, restShip = 0, restPay = 0;
+    groups.forEach(function(g, i){
+      var fee = shipFeeOf(g.total);
+      if (i < MAXR){
+        var who = '';
+        if (g.tiktok) who += '<span class="tk"><span class="pfx">틱톡 </span>' + esc(g.tiktok) + '</span>';
+        if (g.kakao) who += (g.tiktok ? '<span class="sep">·</span>' : '') + '<span class="kk"><span class="pfx">카톡 </span>' + esc(g.kakao) + '</span>';
+        var st = v23StatusOf(g);
+        var stH = st === 'sent' ? '<span class="v35a4-st done">발송완료</span>'
+          : st === 'failed' ? '<span class="v35a4-st ref">발송못함</span>'
+          : st === 'requested' ? '<span class="v35a4-st wait">요청됨</span>'
+          : '<span class="v35a4-st none">—</span>';
+        rows += '<tr><td class="c no">' + (i + 1) + '</td><td class="nm">' + who + '</td><td class="c">' + g.count + '</td>'
+          + '<td class="r num">' + num(g.total) + '</td><td class="r' + (fee ? '' : ' zero') + '">' + num(fee) + '</td>'
+          + '<td class="r pay">' + num(g.total + fee) + '</td><td class="c">' + stH + '</td></tr>';
+      } else {
+        restCnt += g.count; restProd += g.total; restShip += fee; restPay += g.total + fee;
+      }
+    });
+    if (groups.length > MAXR){
+      rows += '<tr class="more"><td class="c">…</td><td>외 ' + (groups.length - MAXR) + '명</td><td class="c">' + restCnt + '</td>'
+        + '<td class="r">' + num(restProd) + '</td><td class="r">' + num(restShip) + '</td><td class="r">' + num(restPay) + '</td><td class="c">이어짐</td></tr>';
+    }
+    rows += '<tr class="total"><td class="c">합계</td><td>' + groups.length + '명 · ' + list.length + '건</td><td class="c">' + list.length + '</td>'
+      + '<td class="r num">' + num(total) + '</td><td class="r shipv">' + num(ship) + '</td><td class="r num">' + num(total + ship) + '</td><td class="c">—</td></tr>';
+    var info = infoBlockOf(SI.data).replace(/\s*\n\s*/g, ' · ');
+    var footInfo = info || '5만 원 이상 무배 · 택배비 4,000원';
+
+    var html = ''
+      + '<div class="v35a4-phead"><div><h1>서리놀이터 정산 한눈에 보기</h1>'
+        + '<div class="sub">드림스튜디오빈티지 · 서리놀이터 정산서 · 출력 ' + esc(stamp) + '</div></div>'
+        + '<div class="v35a4-stamp"><b>' + esc(dateKo) + '</b><span>총 ' + list.length + '건 · 손님 ' + groups.length + '명</span></div></div>'
+      + '<div class="v35a4-sums">'
+        + '<div class="v35a4-sbox main"><span class="lbl">상품 매출 (택배비 제외)</span><span class="val">' + num(total) + '원</span><span class="note">매출 기준 · 택배비는 합산하지 않음</span></div>'
+        + '<div class="v35a4-sbox ship"><span class="lbl">택배비 집계 (별도)</span><span class="val">' + num(ship) + '원</span><span class="note">' + (shipPeople ? (shipPeople + '명 × ' + num(SHIP_FEE) + '원 · 매출 아님') : '택배비 없음') + '</span></div>'
+        + '<div class="v35a4-sbox"><span class="lbl">총 건수</span><span class="val">' + list.length + '건</span><span class="note">상품 ' + list.length + '개</span></div>'
+        + '<div class="v35a4-sbox"><span class="lbl">손님</span><span class="val">' + groups.length + '명</span><span class="note">' + esc(v35Mmdd(date)) + ' 정산</span></div>'
+      + '</div>'
+      + '<table class="v35a4-tbl"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"><col class="c7"></colgroup>'
+        + '<thead><tr><th class="c">순번</th><th>틱톡 · 카톡</th><th class="c">건수</th><th class="r">상품 금액</th><th class="r">택배비</th><th class="r">합계(입금)</th><th class="c">상태</th></tr></thead>'
+        + '<tbody>' + (groups.length ? rows
+            : '<tr><td class="c">—</td><td colspan="6">이 날짜에는 판매 내역이 없어요.</td></tr>'
+              + '<tr class="total"><td class="c">합계</td><td>0명 · 0건</td><td class="c">0</td><td class="r num">0</td><td class="r shipv">0</td><td class="r num">0</td><td class="c">—</td></tr>')
+        + '</tbody></table>'
+      + '<div class="v35a4-foot"><p><b>매출 = 상품 금액(택배비 제외) ' + num(total) + '원.</b> 택배비 ' + num(ship) + '원은 별도 집계이며 매출에 합산하지 않습니다. ‘합계(입금)’ 열은 실제 입금액(상품 금액 + 택배비)입니다.<br>' + esc(footInfo) + '</p>'
+        + '<div class="pg"><b>서리놀이터 정산서</b>' + p[0] + '. ' + p[1] + '. ' + p[2] + '. (' + v29Wd(date) + ') · 1 / 1</div></div>';
+    var paper = document.getElementById('v35A4Paper'); if (paper) paper.innerHTML = html;
+    var dt = document.getElementById('v35A4Date'); if (dt) dt.textContent = dateKo;
+  }
+  function v35A4Open(){
+    v35A4Build();
+    var el = document.getElementById('v35A4'); if (!el) return;
+    el.hidden = false;
+    try { el.scrollTop = 0; } catch (e) {}
+  }
+  function v35A4Close(){ var el = document.getElementById('v35A4'); if (el) el.hidden = true; }
+  function v35A4Print(){
+    try { window.print(); } catch (e) {}
+    toast('🖨️ 인쇄 창에서 프린터 또는 “PDF로 저장”을 고르세요');
+  }
+
+  /* ── 📦 AI 로젠송장 (CS·발송요청 고객 → 로젠택배 엑셀 요청) ─────────────── */
+  function v35RosItemDetail(it){
+    var txt = (it.cs || []).join('\n');
+    var db = null;
+    var names = [it.tiktok, it.kakao].map(nmKey).filter(Boolean);
+    if (names.length){
+      for (var i = 0; i < addrDB.length; i++){
+        var x = addrDB[i], xn = nmKey(x.name), xk = nmKey(x.kakao);
+        if ((xn && names.indexOf(xn) !== -1) || (xk && names.indexOf(xk) !== -1)){ db = x; break; }
+      }
+    }
+    var phone = (db && digits(db.phone).length >= 9) ? db.phone : '';
+    var addr = (db && String(db.addr || '').trim()) ? String(db.addr).trim() : '';
+    if (!phone) phone = v35ExtractPhone(txt);
+    if (!addr) addr = v35ExtractAddr(txt);
+    if (phone) phone = v35FmtPhone(phone);
+    return {
+      id: it.id, tiktok: it.tiktok || '', kakao: it.kakao || '',
+      name: it.tiktok || it.kakao || (db && db.name) || '손님',
+      phone: phone, addr: addr, cs: (it.cs || [])[0] || ''
+    };
+  }
+  function v35RosOpen(){
+    var ds = custDate();
+    var items = v35CsItemsOn(ds);
+    V35.rosItems = items.map(v35RosItemDetail);
+    V35.rosSel = {};
+    V35.rosItems.forEach(function(x){ V35.rosSel[x.id] = (x.phone || x.addr) ? 1 : 0; });
+    var sub = document.getElementById('v35RosSub');
+    if (sub) sub.textContent = prettyDatePeriod(ds) + ' · CS·발송요청 ' + items.length + '건 — 보낼 손님을 골라 주세요';
+    v35RosPaint();
+    var sh = document.getElementById('v35RosenSheet'); if (sh) sh.hidden = false;
+  }
+  function v35RosPaint(){
+    var box = document.getElementById('v35RosList'); if (!box) return;
+    var items = V35.rosItems || [];
+    if (!items.length){
+      box.innerHTML = '<div class="v35cs-empty">이 날짜에는 CS·발송요청이 없어요.<br>이전 날짜는 위 📅 달력으로 확인해요.</div>';
+    } else {
+      box.innerHTML = items.map(function(x){
+        var on = !!V35.rosSel[x.id];
+        var nm = '';
+        if (x.tiktok) nm += '<span class="tag t">틱톡</span>' + esc(x.tiktok) + ' ';
+        if (x.kakao) nm += '<span class="tag k">카톡</span>' + esc(x.kakao);
+        if (!nm) nm = esc(x.name);
+        var ln = '';
+        if (x.phone) ln += '📞 ' + esc(x.phone) + ' ';
+        if (x.addr) ln += '🏠 ' + esc(x.addr);
+        if (!x.phone && !x.addr) ln = '📮 주소·전화번호 없음 — CS 검색으로 채워 드려요';
+        return '<label class="v35ros-item' + (on ? '' : ' off') + '" data-rid="' + esc(x.id) + '">'
+          + '<input type="checkbox"' + (on ? ' checked' : '') + ' aria-label="' + esc(x.name) + ' 포함">'
+          + '<span class="t"><span class="nm">' + nm + '</span>'
+          + '<span class="ln' + ((!x.phone && !x.addr) ? ' noaddr' : '') + '">' + ln + '</span>'
+          + (x.cs ? '<span class="ln">💬 ' + esc(x.cs.slice(0, 90)) + '</span>' : '')
+          + '</span></label>';
+      }).join('');
+    }
+    var ta = document.getElementById('v35RosTa');
+    if (ta) ta.value = v35RosText();
+  }
+  function v35RosPicked(){
+    return (V35.rosItems || []).filter(function(x){ return V35.rosSel[x.id]; });
+  }
+  function v35RosText(){
+    var ds = custDate(), list = v35RosPicked();
+    var lines = ['[서리놀이터 로젠송장 요청 · ' + ds + ' · ' + list.length + '명]'];
+    if (!list.length) lines.push('(보낼 손님을 체크해 주세요)');
+    list.forEach(function(x, i){
+      var nm = x.tiktok ? ('틱톡 ' + x.tiktok) : '';
+      if (x.kakao) nm += (nm ? ' / ' : '') + '카톡 ' + x.kakao;
+      lines.push((i + 1) + '. ' + (nm || x.name) + ' · ' + (x.phone || '번호 없음') + ' · ' + (x.addr || '주소 없음'));
+      if (x.cs) lines.push('   💬 ' + x.cs.slice(0, 100));
+    });
+    return lines.join('\n');
+  }
+  function v35RosCopy(){
+    copyText(v35RosText()).then(function(ok){
+      toast(ok ? '📋 로젠송장 요청 요약을 복사했어요' : '복사가 안 됐어요 · 아래 칸을 길게 눌러 복사해 주세요');
+    });
+  }
+  function v35RosClose(){ var s = document.getElementById('v35RosenSheet'); if (s) s.hidden = true; }
+  function v35RosSend(){
+    var list = v35RosPicked();
+    if (!list.length){ toast('보낼 손님을 먼저 체크해 주세요'); return; }
+    var ds = custDate();
+    var payload = {
+      kind: 'rosen_xlsx_request', date: ds, createdAt: Date.now(), updatedAt: Date.now(),
+      status: 'requested', source: 'seori-sales-v35', count: list.length,
+      customers: list.map(function(x){
+        return { name: x.name, tiktok: x.tiktok, kakao: x.kakao, phone: x.phone, addr: x.addr, cs: x.cs, csId: x.id };
+      }),
+      summary: v35RosText()
+    };
+    var btn = document.getElementById('v35RosSend');
+    if (MOCK){
+      try {
+        var q = lsJson('seori.rosen.mock.v1', []);
+        if (Object.prototype.toString.call(q) !== '[object Array]') q = [];
+        q.push(payload);
+        localStorage.setItem('seori.rosen.mock.v1', JSON.stringify(q));
+      } catch (e) {}
+      toast('📦 로젠송장 요청 접수됨 · 피클이 CS 검색해 로젠택배 양식 .xlsx를 만들어 드려요');
+      return;
+    }
+    if (!(CL.on && CL.fs && CL.db && navigator.onLine !== false)){
+      toast('📴 지금은 연결이 안 돼 접수하지 못했어요 · 요약 복사로 보내 주세요');
+      return;
+    }
+    if (btn){ btn.disabled = true; btn.textContent = '⏳ 접수 중…'; }
+    var id = 'rosen_' + ds.replace(/-/g, '') + '_' + Date.now();
+    var ref;
+    try { ref = CL.fs.doc.apply(null, [CL.db].concat(SHOP, ['rosen_requests', id])); }
+    catch (e0){
+      if (btn){ btn.disabled = false; btn.textContent = '📦 로젠송장 요청 접수'; }
+      toast('⚠️ 접수하지 못했어요 · 요약 복사로 보내 주세요');
+      return;
+    }
+    CL.fs.setDoc(ref, payload, { merge: true }).then(function(){
+      if (btn){ btn.disabled = false; btn.textContent = '✅ 접수됨'; }
+      toast('📦 로젠송장 요청 접수됨 · 피클이 CS 검색해 로젠택배 양식 .xlsx를 만들어 드려요');
+      try { lsSet('seori.rosen.last.v1', JSON.stringify({ id: id, date: ds, count: list.length, at: Date.now() })); } catch (e) {}
+    }, function(e){
+      if (btn){ btn.disabled = false; btn.textContent = '📦 로젠송장 요청 접수'; }
+      toast('⚠️ 접수하지 못했어요 · 연결을 확인하거나 요약 복사로 보내 주세요');
+      try { console.warn('[v35] rosen request', e && e.message); } catch (e2) {}
+    });
+  }
+
+  /* ── 이벤트 연결 ─────────────────────────────────────────────────────────── */
+  function v35Init(){
+    v35SyncHdrH();
+    try {
+      window.addEventListener('resize', v35SyncHdrH);
+      window.addEventListener('orientationchange', function(){ setTimeout(v35SyncHdrH, 250); });
+    } catch (e) {}
+    setTimeout(v35SyncHdrH, 80); setTimeout(v35SyncHdrH, 500);
+
+    var inp = document.getElementById('v35Search');
+    if (inp){
+      inp.addEventListener('input', function(){
+        var q = inp.value || '';
+        var x = document.getElementById('v35SearchX'); if (x) x.hidden = !q;
+        clearTimeout(V35.timer);
+        V35.timer = setTimeout(function(){ v35SearchRun(q); }, 170);
+      });
+      inp.addEventListener('keydown', function(ev){
+        if (ev.key === 'Enter'){ ev.preventDefault(); clearTimeout(V35.timer); v35SearchRun(inp.value || ''); try { inp.blur(); } catch (e) {} }
+        if (ev.key === 'Escape'){ v35SearchClear(); }
+      });
+    }
+    v35On('#v35SearchX', 'click', v35SearchClear);
+    v35On('#v35rClose', 'click', v35SearchClear);
+    v35On('#v35Results', 'click', function(ev){
+      var b = ev.target && ev.target.closest ? ev.target.closest('[data-r]') : null;
+      if (!b) return;
+      var r = b.getAttribute('data-r');
+      if (r === 'copy-phone' || r === 'copy-addr'){
+        var c = V35.shown && V35.shown[Number(b.getAttribute('data-idx'))];
+        if (!c) return;
+        var val = r === 'copy-phone' ? c.phone : c.addr;
+        copyText(val).then(function(ok){ toast(ok ? '📋 복사했어요' : '복사가 안 됐어요 · 길게 눌러 복사해 주세요'); });
+        return;
+      }
+      if (r === 'cap'){
+        var c2 = V35.shown && V35.shown[Number(b.getAttribute('data-idx'))];
+        var it = c2 && c2.cs[Number(b.getAttribute('data-ci'))];
+        if (it) v35ZoomOpen(it);
+        return;
+      }
+      if (r === 'chip'){
+        var q = b.textContent;
+        var in2 = document.getElementById('v35Search'); if (in2) in2.value = q;
+        v35SearchRun(q);
+        return;
+      }
+    });
+    v35On('#v35CalBtn', 'click', v35CalOpen);
+    v35On('#v35CalX', 'click', v35CalClose);
+    v35On('#v35CalBg', 'click', v35CalClose);
+    v35On('#v35CalToday', 'click', function(){ v35PickDate(TODAY()); });
+    v35On('#v35CalBox', 'click', function(ev){
+      var t = ev.target;
+      var nv = t.closest ? t.closest('[data-v35nav]') : null;
+      if (nv){
+        V35.calYm = saleAddMonth(V35.calYm || kkcalYmOf(v35SharedDate()), Number(nv.getAttribute('data-v35nav')) || 0);
+        v35CalPaint();
+        return;
+      }
+      var cell = t.closest ? t.closest('[data-v35cal]') : null;
+      if (cell) v35PickDate(cell.getAttribute('data-v35cal'));
+    });
+    v35On('#tab-customers', 'click', function(ev){
+      var b = ev.target && ev.target.closest ? ev.target.closest('[data-csact]') : null;
+      if (!b) return;
+      var card = b.closest('.v35card'); if (!card) return;
+      var id = card.getAttribute('data-id');
+      var it = null, all = CSB.all || [];
+      for (var i = 0; i < all.length; i++){ if (all[i].id === id){ it = all[i]; break; } }
+      if (!it) return;
+      var act = b.getAttribute('data-csact');
+      if (act === 'cap'){ v35ZoomOpen(it); return; }
+      if (act === 'solve'){ csSolve(it); return; }
+      if (act === 'hold'){ csHold(it); return; }
+      if (act === 'undo'){ csUndoDone(it.id); return; }
+    });
+    v35On('#v35RosenBtn', 'click', v35RosOpen);
+    v35On('#v35RosX', 'click', v35RosClose);
+    v35On('#v35RosBg', 'click', v35RosClose);
+    v35On('#v35RosList', 'change', function(ev){
+      var cb = ev.target && ev.target.closest ? ev.target.closest('input[type="checkbox"]') : null;
+      if (!cb) return;
+      var lab = cb.closest('.v35ros-item'); var id = lab && lab.getAttribute('data-rid');
+      if (!id) return;
+      if (cb.checked) V35.rosSel[id] = 1; else delete V35.rosSel[id];
+      if (lab.classList) lab.classList.toggle('off', !cb.checked);
+      var ta = document.getElementById('v35RosTa'); if (ta) ta.value = v35RosText();
+    });
+    v35On('#v35RosCopy', 'click', v35RosCopy);
+    v35On('#v35RosSend', 'click', v35RosSend);
+    v35On('#v35A4Btn', 'click', v35A4Open);
+    v35On('#v35A4Close', 'click', v35A4Close);
+    v35On('#v35A4Print', 'click', v35A4Print);
+    v35On('#v35A4Pdf', 'click', function(){ toast('📥 인쇄 창에서 “PDF로 저장”을 고르면 PDF로 저장돼요'); v35A4Print(); });
+    v35On('#v35Zoom', 'click', function(ev){ if (ev.target && ev.target.id === 'v35Zoom') v35ZoomClose(); });
+    v35On('#v35zX', 'click', v35ZoomClose);
+    document.addEventListener('keydown', function(ev){
+      if (ev.key !== 'Escape') return;
+      var z = document.getElementById('v35Zoom'); if (z && !z.hidden){ v35ZoomClose(); return; }
+      var a = document.getElementById('v35A4'); if (a && !a.hidden){ v35A4Close(); return; }
+      var c = document.getElementById('v35CalSheet'); if (c && !c.hidden){ v35CalClose(); return; }
+      var r = document.getElementById('v35RosenSheet'); if (r && !r.hidden){ v35RosClose(); return; }
+      var p = document.getElementById('v35Results'); if (p && !p.hidden) v35SearchClear();
+    });
+  }
 
 })();
 </script>
