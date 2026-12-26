@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- 서리놀이터 정산서 v35 (2026-12-25) — 🚀 최종개편: 공통 상단 고정 헤더(선택 날짜 총매출 배지 — 택배비 제외) + 🔍 전 날짜 통합 검색(판매기록·주소록·CS) + 📅 달력 · 2번 탭 매출/택배비 분리 + 📄 A4 한눈에(인쇄·PDF) · 3번 탭 🤖 CS 카드(날짜별 · 📷 캡처 · 해결/보류) + 📦 AI 로젠송장 → rosen_requests · 기존 판매입력·정산·AI대행발송·매출 그대로 -->
-<html lang="ko" data-wide data-ver="v35">
+<!-- 서리놀이터 정산서 v36 (2026-12-26) — 🎨 2번 탭 개인정산서 AI대행발송 결과 표시(드림 정산 스타일 · 카톡 전용): 맨 위 빨간 발송 실패 카드(틱톡→카톡 같은 큰 굵은 제목 · 실패 사유 배지 · 🔄 다시 보내기 · 📋 카톡복사 · 항상 펼침) → 중간 ⏳ 대기 중 (N명) → 맨 아래 ✅ 발송 완료 (N명) 접힘 바(기본 접힘) + 한 줄 요약 · 🚫 취소됨(cancelled)은 대기와 섞지 않고 따로 · 필터 칩(성공/못함/대기) 누르면 그 상태 카드가 바로 펼쳐짐 · v35 이하 전부 그대로 -->
+<html lang="ko" data-wide data-ver="v36">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="v35">
+<meta name="app-version" content="v36">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#1C6B4C">
@@ -3439,6 +3439,101 @@
   .v35z-cnt{flex:0 0 auto;font-size:12px;font-weight:800;color:rgba(255,255,255,.8);white-space:nowrap;}
   .v35z-body{flex:1 1 auto;overflow-y:auto;padding:0 0 20px;display:flex;flex-direction:column;align-items:center;gap:8px;}
   .v35z-body img{max-width:100%;height:auto;display:block;}
+
+  /* ══════════════════════════════════════════════════════════════════════
+     🎨 v36 (2026-12-26) — 2번 탭 개인정산서 AI대행발송 결과 표시 (드림 정산 스타일 · 카톡 전용)
+       · 지원님: "결과표시를 이렇게 해줘 서리놀이터도안간것만 확인되게" · "페북아니고 카톡이야"
+       · 기본 '전체' 보기(검색어 없음):
+           ① 맨 위 — 발송 실패 카드(빨간 테두리 · 항상 펼침 · 틱톡→카톡 같은 큰 굵은 제목)
+              + 발송 실패 배지 · 실패 사유 배지 · 🔄 다시 보내기 · 📋 카톡복사
+           ② 중간 — ⏳ 대기 중 (N명) 접힘 바(기본 펼침 · 요청됨 + 미요청)
+           ③ 맨 아래 — ✅ 발송 완료 (N명) 접힘 바(기본 접힘) + 한 줄 요약
+           ④ 🚫 취소됨(cancelled) — 대기와 섞지 않고 회색 접힘 바로 따로
+     ══════════════════════════════════════════════════════════════════════ */
+  .v36-sentbar,.v36-waitbar,.v36-cancelbar{
+    width:100%;min-height:50px;padding:0 14px;border-radius:14px;
+    display:flex;align-items:center;gap:8px;text-align:left;line-height:1.2;
+    font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;
+    font-size:15px;font-weight:900;letter-spacing:-.02em;
+  }
+  .v36-sentbar{background:linear-gradient(160deg,#EDF4ED,#E6EFE7);border:1px solid #CFDFD2;color:#24523C;
+    box-shadow:0 1px 2px rgba(40,70,50,.04),0 10px 20px -18px rgba(40,70,50,.5);}
+  .v36-waitbar{background:linear-gradient(160deg,#FFF6DE,#FBEFD2);border:1px solid #E0C98E;color:var(--gold-d);
+    box-shadow:0 1px 2px rgba(120,85,15,.05),0 10px 20px -18px rgba(124,88,20,.55);}
+  .v36-cancelbar{background:linear-gradient(160deg,#F4F2EC,#ECE9E1);border:1px solid #D8D2C4;color:#6B6455;}
+  .v36-sentbar:active,.v36-waitbar:active,.v36-cancelbar:active{transform:translateY(1px);}
+  .v36-bar-t{flex:0 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;}
+  .v36-bar-sub{font-size:11px;font-weight:800;opacity:.8;margin-left:4px;white-space:nowrap;}
+  .v36-bar-open{flex:0 0 auto;margin-left:auto;font-size:12px;font-weight:900;white-space:nowrap;color:inherit;opacity:.85;}
+  .v36-hint{font-size:10.5px;font-weight:800;color:var(--sub);text-align:center;line-height:1.4;padding:0 4px;}
+
+  /* 발송 실패 카드 — 드림 정산 v45 스타일(연빨강 바탕 · 빨간 테두리) */
+  .v36fail{
+    padding:12px 14px 11px;min-width:0;
+    display:flex;flex-direction:column;gap:8px;
+    background:linear-gradient(165deg,#FEF2EE,#FBE7E0);
+    border:1.5px solid #E7B3A5;
+    box-shadow:0 1px 2px rgba(120,35,20,.05),0 12px 24px -20px rgba(169,59,41,.75);
+  }
+  .v36f-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0;}
+  .v36f-names{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px;}
+  .v36f-nmrow{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0;}
+  .v36f-tag{flex:0 0 auto;display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:6px;
+    font-size:11px;font-weight:900;letter-spacing:-.02em;line-height:1;}
+  .v36f-tag.t{background:var(--green-soft);color:var(--green-d);border:1px solid rgba(28,107,76,.25);}
+  .v36f-tag.k{background:var(--gold-soft);color:var(--gold-d);border:1px solid rgba(180,122,18,.35);}
+  .v36f-nm{min-width:0;font-size:21px;font-weight:900;letter-spacing:-.03em;line-height:1.15;color:var(--ink);overflow-wrap:anywhere;}
+  .v36f-edit{flex:0 0 auto;width:28px;height:28px;border-radius:9px;border:1.5px solid rgba(180,122,18,.35);
+    background:#fff;color:var(--gold-d);font-size:12.5px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;line-height:1;}
+  .v36f-edit:active{transform:translateY(1px);}
+  .v36f-kkrow .kk26{flex:1 1 100%;height:42px;padding:0 8px;gap:5px;border-radius:12px;border-width:1.8px;}
+  .v36f-kkrow .kk26-tag{font-size:12px;}
+  .v36f-kkrow .kk26-in{font-size:19px;font-weight:900;height:34px;}
+  .v36f-kkrow .kk26-in::placeholder{font-size:12.5px;}
+  .v36f-kkrow .kk26-ok{height:30px;min-width:30px;font-size:13px;}
+  .v36f-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+  .v36f-badge{flex:0 0 auto;font-size:11px;font-weight:900;letter-spacing:-.1px;color:#fff;background:#B5432F;
+    padding:4px 9px;border-radius:999px;line-height:1;white-space:nowrap;}
+  .v36f-amt{font-size:16px;font-weight:900;letter-spacing:-.2px;color:rgba(31,26,18,.8);white-space:nowrap;
+    font-variant-numeric:tabular-nums;}
+  .v36f-reason{display:flex;align-items:center;gap:7px;min-width:0;}
+  .v36f-chip{flex:0 0 auto;font-size:12px;font-weight:900;padding:4px 9px;border-radius:9px;line-height:1.1;
+    background:rgba(255,255,255,.82);color:#9C3619;border:1px solid rgba(169,59,41,.34);white-space:nowrap;}
+  .v36f-desc{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:800;color:#8A5145;white-space:normal;overflow-wrap:anywhere;line-height:1.3;}
+  .v36f-acts{display:flex;gap:8px;margin-top:1px;}
+  .v36f-btn{height:48px;border-radius:12px;font-family:inherit;font-size:15px;font-weight:900;letter-spacing:-.2px;
+    display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;line-height:1;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;}
+  .v36f-btn:active{transform:translateY(1px);}
+  .v36f-btn.primary{flex:1.25 1 0;min-width:0;color:#fff;border:0;background:linear-gradient(160deg,#C5523A,#A93B29);
+    box-shadow:0 10px 18px -12px rgba(169,59,41,.95),inset 0 1px 0 rgba(255,255,255,.18);}
+  .v36f-btn.copy{flex:1 1 0;min-width:0;background:rgba(255,255,255,.86);border:1.5px solid rgba(169,59,41,.36);color:#9C3619;}
+  .v36f-btn.copy.done{color:#0A5B38;border-color:rgba(14,123,76,.42);background:#E4F1E9;}
+  .v36f-more{width:100%;min-height:28px;padding:2px 0 0;background:transparent;border:0;color:#8A5145;
+    font-family:inherit;font-size:11.5px;font-weight:900;letter-spacing:-.01em;
+    display:flex;align-items:center;justify-content:center;gap:4px;}
+  .v36f-more:active{opacity:.7;}
+  .v36f-detail{min-width:0;display:flex;flex-direction:column;padding-top:2px;}
+  .v36f-detail .lines{margin-top:0;border-top:2px dashed rgba(169,59,41,.25);}
+  .v36f-detailnote{font-size:10.5px;font-weight:800;color:#8A5145;text-align:center;padding:6px 4px 0;}
+  .v36fail .kk26-cands{margin-top:0;}
+  .v36fail .kk26-cand{background:#fff;}
+  .v23aistat.cancel{background:#F1EEE7;color:#6B6455;border:2px solid #CFC8B8;}
+  .aiq.cancel{background:#F4F2EC;border-color:#D8D2C4;}
+  .aiq.cancel .aiq-l1{color:#6B6455;}
+  .aiq.cancel .aiq-l2{color:#7A7260;}
+  @media (max-width:340px){
+    .v36-sentbar,.v36-waitbar,.v36-cancelbar{min-height:46px;padding:0 11px;font-size:13.5px;}
+    .v36-bar-open{font-size:11px;}
+    .v36fail{padding:10px 11px 10px;gap:7px;}
+    .v36f-nm{font-size:18px;}
+    .v36f-badge{font-size:10px;padding:3px 7px;}
+    .v36f-amt{font-size:14px;}
+    .v36f-chip{font-size:11px;padding:3px 7px;}
+    .v36f-desc{font-size:10.5px;}
+    .v36f-btn{height:44px;font-size:13px;border-radius:11px;}
+    .v36-hint{font-size:10px;}
+  }
 </style>
 </head>
 <body>
@@ -7134,8 +7229,10 @@
     var id = aiDocIdOf(pk);
     var ex = AIQ.items[id];
     if (ex){
-      if (String(ex.status || 'requested') === 'sent'){ toast('✅ 이미 AI대행 발송완료된 정산서예요'); return; }
-      if (String(ex.status || 'requested') === 'failed'){ v23AiRetry(g, pk, opts); return; }   /* v23: 못함 → 재요청 */
+      var st0 = String(ex.status || 'requested');
+      if (st0 === 'sent'){ toast('✅ 이미 AI대행 발송완료된 정산서예요'); return; }
+      if (st0 === 'failed'){ v23AiRetry(g, pk, opts); return; }   /* v23: 못함 → 재요청 */
+      if (st0 === 'cancelled'){ v23AiRetry(g, pk, opts); return; }   /* v36: 취소된 건 → 새로 요청 */
       aiAskCancel(g, pk);
       return;
     }
@@ -7684,6 +7781,14 @@
         + '</div>'
       + '</div>';
     }
+    if (String(rq.status || 'requested') === 'cancelled'){
+      return '<div class="aiq cancel" data-act="ai-box">'
+        + '<div class="aiq-txt">'
+          + '<span class="aiq-l1">🚫 ' + esc(aiFmtTime(rq.cancelledAt || rq.updatedAt || rq.requestedAt)) + ' 취소됨</span>'
+          + '<span class="aiq-l2">' + esc(rq.failReason || '이번에는 발송하지 않았어요') + ' · 🤖 AI대행발송으로 다시 요청할 수 있어요</span>'
+        + '</div>'
+      + '</div>';
+    }
     return '<div class="aiq" data-act="ai-box">'
       + '<div class="aiq-txt">'
         + '<span class="aiq-l1">' + esc(aiFmtTime(rq.requestedAt)) + ' 요청 · AI가 카톡 1:1로 보내 드려요</span>'
@@ -7703,6 +7808,8 @@
       aiBtn = '<button type="button" class="btn ai-send retry' + (kkReady ? ' kk26-ready' : '') + '" data-act="v23-ai-retry" title="AI대행발송 다시 요청 — 누르면 ⏳ 요청됨으로 바뀌어요">🔄 AI 재발송</button>';
     } else if (st === 'sent'){
       aiBtn = '<button type="button" class="btn ai-send done" data-act="ai-send" aria-pressed="true" title="AI대행 발송완료">✅ AI대행 발송완료</button>';
+    } else if (st === 'cancelled'){
+      aiBtn = '<button type="button" class="btn ai-send" data-act="ai-send" title="AI가 카톡 채널 1:1로 정산서를 대신 보내 달라고 요청">🤖 AI대행발송</button>';
     } else if (rq){
       aiBtn = '<button type="button" class="btn ai-send on" data-act="ai-send" aria-pressed="true" title="AI대행발송 요청됨 — 다시 누르면 요청 취소">⏳ AI대행 요청됨</button>';
     } else {
@@ -7730,7 +7837,7 @@
       if (!r) return;
       var st = String(r.status || 'requested');
       if (st === 'failed') out.fail.push(r);
-      else if (st !== 'sent') out.wait.push(r);
+      else if (st === 'requested') out.wait.push(r);   /* v36: cancelled 는 대기와 섞지 않는다 */
     });
     var byT = function(a, b){ return (Number(a.requestedAt) || 0) - (Number(b.requestedAt) || 0); };
     out.wait.sort(byT); out.fail.sort(byT);
@@ -7761,7 +7868,7 @@
     } else {
       el.classList.add('warn');
       if (t) t.textContent = '⚠️ 발송 못함 ' + c.fail.length + '건 · 확인 필요';
-      if (s) s.textContent = '카톡 닉네임 · 대화방을 확인하고 카드의 🔄 AI 재발송을 눌러 주세요';
+      if (s) s.textContent = '카톡 닉네임 · 대화방을 확인하고 카드의 🔄 다시 보내기를 눌러 주세요';
     }
     el.hidden = false;
     v23PaintStmtBulk();                          /* v23: 선택 AI대행발송 버튼 · 필터 칩 상태 */
@@ -8022,35 +8129,19 @@
       return;
     }
 
-    box.innerHTML = groups.map(function(g){
-      var lines = v29LinesHtml(g);               /* 🎨 v29: 순번·금액도 눌러서 인라인 수정 (엑셀처럼) */
-      var who = '';
-      if (g.tiktok) who += v29TikHtml(g);         /* 🎨 v29: [틱톡 ○○] 누르면 그 자리에서 틱톡 이름 수정 */
-      who += kk26FieldHtml(g);   /* 💬 v26: [틱톡 ○○] 옆 💬 카톡 닉네임 인라인 입력(저장되면 노란 칩 + ✎ · 📋 복사) */
-      var fee = shipFeeOf(g.total);
-      /* v23: 이름 옆 개별 체크박스 + 상태 배지 (✅ 발송완료 / ⚠️ 발송못함 · 사유 / ⏳ 요청됨) */
-      var v23pick = '<label class="pick v23pick" title="체크해서 🤖 선택 AI대행발송에 사용">'
-        + '<input type="checkbox" class="stmtck" data-pick="' + esc(g.key) + '" aria-label="' + esc(g.name) + ' 선택"'
-        + (stmtSel[g.key] ? ' checked' : '') + '><span class="ckbox" aria-hidden="true">✓</span></label>';
-      return '<article class="card stmt" data-key="' + esc(g.key) + '">'
-        + '<div class="stmt-head">'
-          + '<div class="v23stmt-who">'
-            + '<div class="v23stmt-namerow">' + v23pick + '<h3 class="cust-name">' + v29NameHtml(g) + '</h3>' + v23BadgeHtml(g) + '</div>'
-          + '</div>'
-          + '<span class="pill-count">' + g.count + '건</span>'
-        + '</div>'
-        + v29AfterHeadHtml(g)                       /* 🎨 v29: 이름 편집 줄 + ⚠️ 비슷한 이름 경고 한 줄 */
-        + '<div class="who">' + who + '</div>'     /* 💬 v26: [틱톡 ○○] [💬 카톡 …] — 카드 전체 폭 사용 */
-        + v29AfterWhoHtml(g)                        /* 🎨 v29: 틱톡 편집 줄 (편집 중일 때) */
-        + kk26CandHtml(g)                           /* 💬 v26: 동명이인 후보 방 선택 칩 (발송못함 · 후보 있을 때) */
-        + '<ul class="lines">' + lines + '</ul>'
-        + '<div class="stmt-total"><span>상품 합계</span><b>' + won(g.total) + '</b></div>'
-        + '<div class="stmt-ship' + (fee ? '' : ' free') + '"><span>📦 택배비</span><b>'
-          + (fee ? ('+ ' + won(fee)) : '무료배송 (0원)') + '</b></div>'
-        + '<div class="stmt-total final"><span>최종 입금액</span><b>' + won(depositOf(g.total)) + '</b></div>'
-        + photoBoxHtml(g)                           /* v22: 접었다 펴는 사진 추가 + ⚡ 원클릭전송 | 🤖 AI대행발송 */
-        + '</article>';
-    }).join('');
+    /* 🎨 v36: 기본 '전체' 보기(검색어 없음) — 발송 실패 맨 위 · 대기 중간 · 발송 완료 접힘 바 */
+    if (V23_FILTER === 'all' && !q){
+      box.innerHTML = v36Html(v36Plan(groups, date), date);
+      updateAiBanner();
+      return;
+    }
+    /* v36: '⚠️ 못함' 칩을 직접 누르면 발송 실패 카드(빨간 카드 · 다시 보내기 · 카톡복사)가 바로 펼쳐진다 */
+    if (V23_FILTER === 'failed'){
+      box.innerHTML = groups.map(function(g){ return v36FailCardHtml(g); }).join('');
+      updateAiBanner();
+      return;
+    }
+    box.innerHTML = groups.map(function(g){ return stmtCardHtml(g); }).join('');
     updateAiBanner();                             /* v22: AI대행발송 요청 배너 */
     } finally {
       uiKeepScrollEnd(_keepScroll);
@@ -8058,11 +8149,53 @@
     }
   }
 
+  /* 손님 정산서 카드 1장 — v36: renderStatement 에서 떼어내 취소 카드·기타 목록에서도 같은 카드를 쓴다 */
+  function stmtCardHtml(g, extraClass){
+    var lines = v29LinesHtml(g);               /* 🎨 v29: 순번·금액도 눌러서 인라인 수정 (엑셀처럼) */
+    var who = '';
+    if (g.tiktok) who += v29TikHtml(g);         /* 🎨 v29: [틱톡 ○○] 누르면 그 자리에서 틱톡 이름 수정 */
+    who += kk26FieldHtml(g);   /* 💬 v26: [틱톡 ○○] 옆 💬 카톡 닉네임 인라인 입력(저장되면 노란 칩 + ✎ · 📋 복사) */
+    var fee = shipFeeOf(g.total);
+    /* v23: 이름 옆 개별 체크박스 + 상태 배지 (✅ 발송완료 / 발송 실패 / 🚫 취소됨 / ⏳ 요청됨) */
+    var v23pick = '<label class="pick v23pick" title="체크해서 🤖 선택 AI대행발송에 사용">'
+      + '<input type="checkbox" class="stmtck" data-pick="' + esc(g.key) + '" aria-label="' + esc(g.name) + ' 선택"'
+      + (stmtSel[g.key] ? ' checked' : '') + '><span class="ckbox" aria-hidden="true">✓</span></label>';
+    return '<article class="card stmt' + (extraClass ? (' ' + extraClass) : '') + '" data-key="' + esc(g.key) + '">'
+      + '<div class="stmt-head">'
+        + '<div class="v23stmt-who">'
+          + '<div class="v23stmt-namerow">' + v23pick + '<h3 class="cust-name">' + v29NameHtml(g) + '</h3>' + v23BadgeHtml(g) + '</div>'
+        + '</div>'
+        + '<span class="pill-count">' + g.count + '건</span>'
+      + '</div>'
+      + v29AfterHeadHtml(g)                       /* 🎨 v29: 이름 편집 줄 + ⚠️ 비슷한 이름 경고 한 줄 */
+      + '<div class="who">' + who + '</div>'     /* 💬 v26: [틱톡 ○○] [💬 카톡 …] — 카드 전체 폭 사용 */
+      + v29AfterWhoHtml(g)                        /* 🎨 v29: 틱톡 편집 줄 (편집 중일 때) */
+      + kk26CandHtml(g)                           /* 💬 v26: 동명이인 후보 방 선택 칩 (발송못함 · 후보 있을 때) */
+      + '<ul class="lines">' + lines + '</ul>'
+      + '<div class="stmt-total"><span>상품 합계</span><b>' + won(g.total) + '</b></div>'
+      + '<div class="stmt-ship' + (fee ? '' : ' free') + '"><span>📦 택배비</span><b>'
+        + (fee ? ('+ ' + won(fee)) : '무료배송 (0원)') + '</b></div>'
+      + '<div class="stmt-total final"><span>최종 입금액</span><b>' + won(depositOf(g.total)) + '</b></div>'
+      + photoBoxHtml(g)                           /* v22: 접었다 펴는 사진 추가 + ⚡ 원클릭전송 | 🤖 AI대행발송 */
+      + '</article>';
+  }
+
   function stmtGroupByKey(key){
     for (var i = 0; i < stmtGroups.length; i++){ if (stmtGroups[i].key === key) return stmtGroups[i]; }
     return null;
   }
   $('#stmtList').addEventListener('click', function(ev){
+    /* ── 🎨 v36: ⏳ 대기 중 · 🚫 취소됨 · ✅ 발송 완료 접힘 바 토글 ── */
+    var v36tg = ev.target.closest ? ev.target.closest('[data-v36toggle]') : null;
+    if (v36tg){
+      var v36k = v36tg.getAttribute('data-v36toggle');
+      if (v36k === 'sent') V36_UI.sent = !V36_UI.sent;
+      else if (v36k === 'cancel') V36_UI.cancel = !V36_UI.cancel;
+      else if (v36k === 'wait') V36_UI.wait = !V36_UI.wait;
+      renderStatement();
+      uiSaveNowWithScroll();
+      return;
+    }
     var kb = ev.target.closest ? ev.target.closest('[data-act="copy-kakao"]') : null;
     if (kb){                                             /* 카톡 아이디만 바로 복사 (#19773) */
       copyKakaoId(kb, kb.getAttribute('data-kakao'));
@@ -8125,6 +8258,7 @@
     if (act === 'collage-save'){ saveCollage(g); return; }
     if (act === 'collage-share'){ shareCollage(g); return; }
     if (act === 'copy-stmt'){ flashCopy(el, statementText(g, $('#stmtDate').value || TODAY()), '✅ 복사됨'); return; }
+    if (act === 'v36-detail'){ V36_DETAIL[g.key] = !V36_DETAIL[g.key]; renderStatement(); uiSaveNowWithScroll(); return; }   /* v36: 실패 카드 상세(품목·사진·전송) */
     if (act === 'share-stmt'){ shareStatement(g); return; }
     /* ⚡ v22/v24: 원클릭전송 — 글 복사 + 사진 전체(개별 650ms 순차) 저장 + 비즈파트너 열기 */
     if (act === 'oneclick-send'){ oneClickSend(g, el); return; }
@@ -12570,8 +12704,9 @@
     if (!rq) return '';
     var st = String(rq.status || 'requested');
     if (st === 'sent') return '<span class="v23aistat sent">✅ 발송완료</span>';
-    if (st === 'failed') return '<span class="v23aistat fail">⚠️ 발송못함 · ' + esc(rq.failReason || '대화방 없음') + '</span>';
+    if (st === 'failed') return '<span class="v23aistat fail">발송 실패</span>';
     if (st === 'requested') return '<span class="v23aistat wait">⏳ 요청됨</span>';
+    if (st === 'cancelled') return '<span class="v23aistat cancel">🚫 취소됨</span>';
     return '';
   }
   function v23FilterLabel(f){
@@ -12588,8 +12723,12 @@
     (groups || []).forEach(function(g){ alive[g.key] = 1; });
     Object.keys(stmtSel).forEach(function(k){ if (!alive[k]) delete stmtSel[k]; });
   }
+  /* v36: '전체 선택·선택 AI대행발송' 대상 카드 — 발송 실패 강조 카드(.v36fail, 체크박스 없음)는 뺀다 */
+  function stmtSelCards(){
+    return $$('#stmtList .stmt').filter(function(c){ return !(c.classList && c.classList.contains('v36fail')); });
+  }
   function v23PaintStmtBulk(){
-    var cards = $$('#stmtList .stmt');
+    var cards = stmtSelCards();
     var sel = cards.filter(function(c){ return stmtSel[c.getAttribute('data-key')]; });
     var btn = $('#stmtBulkAi');
     if (btn){
@@ -12662,6 +12801,137 @@
       toast('⚠️ AI대행 재요청을 보내지 못했어요 · 연결을 확인하고 다시 눌러 주세요');
     });
     return true;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     🎨 v36 (2026-12-26) — 2번 탭 개인정산서 AI대행발송 결과 표시
+       · 지원님: "결과표시를 이렇게 해줘 서리놀이터도안간것만 확인되게" · "페북아니고 카톡이야"
+       · 기본 '전체' 보기(검색어 없음)에서만 새 구조:
+           ① 맨 위 — 발송 실패 카드(빨간 테두리 · 항상 펼침 · 틱톡→카톡 같은 큰 굵은 제목)
+              + 발송 실패 배지 · 실패 사유 배지 · 🔄 다시 보내기 · 📋 카톡복사 · ▾ 상세 보기
+           ② 중간 — ⏳ 대기 중 (N명) 접힘 바(기본 펼침 · 요청됨 + 미요청)
+           ③ 맨 아래 — ✅ 발송 완료 (N명) 접힘 바(기본 접힘) + 한 줄 요약
+           ④ 🚫 취소됨(cancelled) — 대기와 섞지 않고 회색 접힘 바로 따로
+       · 성공 / 못함 / 대기 필터 칩을 직접 누르면 그 상태 카드가 바로 펼쳐진다 (기존 목록)
+     ══════════════════════════════════════════════════════════════════════ */
+  var V36_UI = { date: '', sent: false, cancel: false, wait: true };
+  var V36_DETAIL = {};                  /* 발송 실패 카드 ▾ 상세(품목·사진·전송) 펼침 — g.key 별 */
+  function v36ResetView(){ V36_UI.sent = false; V36_UI.cancel = false; V36_UI.wait = true; }
+  function v36Plan(groups, date){
+    if (V36_UI.date !== date){ V36_UI.date = date; v36ResetView(); }
+    var p = { fail: [], wait: [], sent: [], cancel: [], req: 0, none: 0 };
+    (groups || []).forEach(function(g){
+      var st = v23StatusOf(g);
+      if (st === 'failed') p.fail.push(g);
+      else if (st === 'sent') p.sent.push(g);
+      else if (st === 'cancelled') p.cancel.push(g);
+      else { p.wait.push(g); if (st === 'requested') p.req++; else p.none++; }
+    });
+    return p;
+  }
+  /* 실패 사유 → 사유 배지 + 설명 (카톡 전용 문구 · 모르는 사유는 failReason 원문 그대로) */
+  function v36ReasonOf(g, rq){
+    var fr = String((rq && rq.failReason) || '').trim();
+    var cands = kk26CandsOf(g);
+    if (cands.length || /동명이인|후보/.test(fr)){
+      var n = cands.length;
+      if (!n){ var m = fr.match(/후보\s*(\d+)\s*개/); n = m ? Number(m[1]) : 0; }
+      return { chip: n ? ('동명이인 ' + n + '명') : '동명이인',
+               desc: n ? ('같은 이름 방 ' + n + '개 중에서 골라 주세요') : '같은 이름 방 중에서 골라 주세요' };
+    }
+    if (/나감|나갔|나가|left/i.test(fr)) return { chip: '방 나감', desc: '손님이 채팅방을 나갔어요' };
+    if (/photo_items|사진.{0,6}없/i.test(fr) && /사진|photo/i.test(fr)) return { chip: '사진 없음', desc: fr };
+    if (/대화방 없음|방.{0,4}없|채널.{0,4}없|찾지 못|매칭되는 방 없음/i.test(fr)) return { chip: '방 못 찾음', desc: '카톡 채널에서 방을 찾지 못했어요' };
+    if (fr) return { chip: fr.length > 14 ? (fr.slice(0, 13) + '…') : fr, desc: fr };
+    return { chip: '발송 실패', desc: 'AI가 정산서를 보내지 못했어요' };
+  }
+  /* 실패 카드의 카톡 줄 — 저장된 닉네임은 틱톡과 같은 큰 굵은 제목 · 없으면 바로 입력칸 */
+  function v36FailKakaoHtml(g){
+    var k = String(g.kakao || '').trim();
+    if (!k || KK26_EDIT === g.key) return '<div class="v36f-nmrow v36f-kkrow">' + kk26FieldHtml(g) + '</div>';
+    return '<div class="v36f-nmrow"><span class="v36f-tag k">카톡</span><b class="v36f-nm">' + esc(k) + '</b>'
+      + '<button type="button" class="v36f-edit" data-act="kk26-edit" aria-label="' + esc(g.name) + ' 카톡 닉네임 고치기" title="눌러서 카톡 닉네임 고치기">✎</button></div>';
+  }
+  function v36FailCardHtml(g){
+    var pk = photoKeyOf(g);
+    var rq = aiReqOfPk(pk) || {};
+    var rs = v36ReasonOf(g, rq);
+    var tk = String(g.tiktok || '').trim();
+    var kk = String(g.kakao || '').trim();
+    var open = !!V36_DETAIL[g.key];
+    var names = '';
+    if (tk) names += '<div class="v36f-nmrow"><span class="v36f-tag t">틱톡</span><b class="v36f-nm">' + esc(tk) + '</b></div>';
+    if (!tk && !kk) names += '<div class="v36f-nmrow"><b class="v36f-nm">' + esc(g.name || '손님') + '</b></div>';
+    names += v36FailKakaoHtml(g);
+    var fee = shipFeeOf(g.total);
+    var detail = open ? ('<div class="v36f-detail"><ul class="lines">' + v29LinesHtml(g) + '</ul>'
+      + '<div class="stmt-total"><span>상품 합계</span><b>' + won(g.total) + '</b></div>'
+      + '<div class="stmt-ship' + (fee ? '' : ' free') + '"><span>📦 택배비</span><b>'
+        + (fee ? ('+ ' + won(fee)) : '무료배송 (0원)') + '</b></div>'
+      + '<div class="stmt-total final"><span>최종 입금액</span><b>' + won(depositOf(g.total)) + '</b></div>'
+      + photoBoxHtml(g)
+      + '<div class="v36f-detailnote">✏️ 번호·금액을 누르면 그 자리에서 고칠 수 있어요</div>'
+      + '</div>') : '';
+    return '<article class="card stmt v36fail" data-key="' + esc(g.key) + '" data-v36="fail">'
+      + '<div class="v36f-top">'
+        + '<div class="v36f-names">' + names + '</div>'
+        + '<div class="v36f-side"><span class="v36f-badge">발송 실패</span>'
+          + '<span class="v36f-amt">' + won(depositOf(g.total)) + '</span></div>'
+      + '</div>'
+      + '<div class="v36f-reason"><span class="v36f-chip">' + esc(rs.chip) + '</span><span class="v36f-desc">' + esc(rs.desc) + '</span></div>'
+      + kk26CandHtml(g)
+      + '<div class="v36f-acts">'
+        + '<button type="button" class="v36f-btn primary" data-act="v23-ai-retry">🔄 다시 보내기</button>'
+        + '<button type="button" class="v36f-btn copy" data-act="copy-stmt">📋 카톡복사</button>'
+      + '</div>'
+      + '<button type="button" class="v36f-more" data-act="v36-detail" aria-expanded="' + (open ? 'true' : 'false') + '">'
+        + (open ? '▴ 상세 접기' : '▾ 상세 보기 · 품목 · 사진 · 전송') + '</button>'
+      + detail
+      + '</article>';
+  }
+  function v36WaitBarHtml(p){
+    var open = !!V36_UI.wait;
+    var sub = (p.req && p.none) ? (' <small class="v36-bar-sub">요청 ' + p.req + ' · 미요청 ' + p.none + '</small>') : '';
+    return '<button type="button" class="v36-waitbar" data-v36toggle="wait" aria-expanded="' + (open ? 'true' : 'false') + '">'
+      + '<span class="v36-bar-t">⏳ 대기 중 (' + p.wait.length + '명)' + sub + '</span>'
+      + '<span class="v36-bar-open">' + (open ? '접기 ▴' : '펼치기 ▾') + '</span></button>';
+  }
+  function v36CancelBarHtml(p){
+    var open = !!V36_UI.cancel;
+    return '<button type="button" class="v36-cancelbar" data-v36toggle="cancel" aria-expanded="' + (open ? 'true' : 'false') + '">'
+      + '<span class="v36-bar-t">🚫 취소됨 (' + p.cancel.length + '명)</span>'
+      + '<span class="v36-bar-open">' + (open ? '접기 ▴' : '펼치기 ▾') + '</span></button>';
+  }
+  function v36SentBarHtml(p){
+    var open = !!V36_UI.sent;
+    return '<button type="button" class="v36-sentbar" data-v36toggle="sent" aria-expanded="' + (open ? 'true' : 'false') + '">'
+      + '<span class="v36-bar-t">✅ 발송 완료 (' + p.sent.length + '명)</span>'
+      + '<span class="v36-bar-open">' + (open ? '접기 ▴' : '펼치기 ▾') + '</span></button>';
+  }
+  function v36HintText(p, date){
+    var unsent = p.fail.length + p.wait.length;
+    if (unsent > 0 && p.sent.length) return '위 ' + unsent + '명만 먼저 처리하면 나머지 ' + p.sent.length + '명은 이미 발송 완료예요';
+    if (p.cancel.length) return '발송 완료 ' + p.sent.length + '명 · 취소 ' + p.cancel.length + '명이에요';
+    if (date === TODAY()) return '오늘 건은 모두 발송 완료예요';
+    return saleMmdd(date) + ' 건은 모두 발송 완료예요';
+  }
+  function v36Html(p, date){
+    var h = '';
+    p.fail.forEach(function(g){ h += v36FailCardHtml(g); });
+    if (p.wait.length){
+      h += v36WaitBarHtml(p);
+      if (V36_UI.wait) p.wait.forEach(function(g){ h += stmtCardHtml(g); });
+    }
+    if (p.cancel.length){
+      h += v36CancelBarHtml(p);
+      if (V36_UI.cancel) p.cancel.forEach(function(g){ h += stmtCardHtml(g, 'v36cancelled'); });
+    }
+    if (p.sent.length){
+      h += v36SentBarHtml(p);
+      if (V36_UI.sent) p.sent.forEach(function(g){ h += stmtCardHtml(g); });
+      h += '<div class="v36-hint">' + esc(v36HintText(p, date)) + '</div>';
+    }
+    return h;
   }
 
   /* ══════════════════════════════════════════════════════════════════════
@@ -13311,7 +13581,7 @@
 
     var allBtn = document.getElementById('stmtAll');
     if (allBtn) allBtn.addEventListener('click', function(){
-      var cards = $$('#stmtList .stmt');
+      var cards = stmtSelCards();
       var pressed = allBtn.getAttribute('aria-pressed') === 'true';
       cards.forEach(function(c){
         var k = c.getAttribute('data-key');
@@ -13324,7 +13594,7 @@
     });
     var bulkBtn = document.getElementById('stmtBulkAi');
     if (bulkBtn) bulkBtn.addEventListener('click', function(){
-      var cards = $$('#stmtList .stmt');
+      var cards = stmtSelCards();
       var sel = cards.filter(function(c){ return stmtSel[c.getAttribute('data-key')]; });
       if (!sel.length) return;
       var todo = [];
@@ -13371,6 +13641,7 @@
       var f = chip.getAttribute('data-aifilter') || 'all';
       if (V23_FILTERS.indexOf(f) === -1) f = 'all';
       V23_FILTER = f;
+      v36ResetView();                             /* v36: 필터에서 돌아오면 발송 완료 접힘 바 기본(접힘)으로 */
       renderStatement();
       uiSaveNowWithScroll();                      /* v23/v24: 상태 필터 즉시 저장 */
     });
