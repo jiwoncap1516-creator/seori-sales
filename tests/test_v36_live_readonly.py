@@ -357,6 +357,9 @@ def main():
 
             # ── 2번 탭 개인정산서 — 오늘(12/26) 현재 상태 ──
             tab(page, "statement", 1000)
+            # ai_send_queue 실시간 스냅샷이 도착할 때까지 기다린다 (그 전엔 전원 미요청으로 보인다)
+            wait_until(lambda: page.evaluate("""() => { const g = id => Number((document.getElementById(id) || {}).textContent || 0); return g('fSent') + g('fFail') + g('fWait') > 0; }"""), 25000, 300)
+            page.wait_for_timeout(700)
             mo = page.evaluate(MEASURE_JS)
             tf, tw, ts, tc = len(gtoday["fail"]), len(gtoday["wait"]), len(gtoday["sent"]), len(gtoday["cancel"])
             ok("★ 오늘(%s) 2번 탭 — 운영 상태(실패 %d · 대기 %d · 발송완료 %d · 취소 %d)와 화면 일치: 실패카드 %d · 대기바 %s · 취소바 %s · 발송바 %s" %
@@ -372,8 +375,9 @@ def main():
                and ("못함 %d" % tf) in mo["chips"][2] and ("대기 %d" % req_today) in mo["chips"][3], mo["chips"])
             ok("오늘 화면 390 넘침 0 · 페북 문구 0", mo["scrollW"] <= 390 and mo["overflowN"] == 0 and not mo["oldText"], mo["overflow"])
             page.screenshot(path=os.path.join(SHOTS, "seori_live_390_today_1226.png"))
-            if tw > 0:
-                page.screenshot(path=os.path.join(PREVIEW, "live_v36_390_today_full.png"), full_page=True)
+            page.screenshot(path=os.path.join(SHOTS, "seori_live_390_today_1226_full.png"), full_page=True)
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.wait_for_timeout(200)
 
             # ── 12/25 (발송 29 · 실패 2) ──
             pick_cal_date(page, "2026-12-25")
@@ -397,14 +401,20 @@ def main():
             ok("12/25 — 실패 카드 금액 (매니져 150,000원 · 섹쉬한옷쌤 55,000원)",
                [f["amt"] for f in m25["failInfo"]] == ["150,000원", "55,000원"], [f["amt"] for f in m25["failInfo"]])
             ok("12/25 — 390 넘침 0 · 페북 문구 0", m25["scrollW"] <= 390 and m25["overflowN"] == 0 and not m25["oldText"], m25["overflow"])
-            # 캡처: 실패 카드가 화면 위에 보이도록 스크롤 (참고 스타일과 같은 뷰)
+            # 캡처: 실패 카드가 화면 위에 보이도록 스크롤 (참고 스타일과 같은 뷰 · 토스트가 사라진 뒤)
+            page.wait_for_function("() => { const t = document.getElementById('toast'); return !t || !t.classList.contains('on'); }", timeout=10000)
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.wait_for_timeout(250)
+            page.screenshot(path=os.path.join(PREVIEW, "live_v36_390_1225_start.png"))
             page.evaluate("() => { const el = document.querySelector('#stmtList .v36fail'); if (el) el.scrollIntoView({block: 'start'}); window.scrollBy(0, -150); }")
             page.wait_for_timeout(500)
             page.screenshot(path=os.path.join(SHOTS, "seori_live_390.png"))
             page.screenshot(path=os.path.join(PREVIEW, "live_v36_390_1225_top.png"))
-            page.evaluate("() => window.scrollTo(0, 0)")
-            page.wait_for_timeout(300)
-            page.screenshot(path=os.path.join(PREVIEW, "live_v36_390_1225_start.png"))
+            page.screenshot(path=os.path.join(SHOTS, "seori_live_390_1225_full.png"), full_page=True)
+            # 발송 완료 접힘 바 + 한 줄 요약이 보이게
+            page.evaluate("() => { const el = document.querySelector('#stmtList .v36-sentbar'); if (el) el.scrollIntoView({block: 'center'}); }")
+            page.wait_for_timeout(400)
+            page.screenshot(path=os.path.join(SHOTS, "seori_live_390_sentbar.png"))
 
             # ✅ 발송 완료 펼침 → 접힘
             page.click(".v36-sentbar")
