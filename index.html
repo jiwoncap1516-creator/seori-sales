@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- 서리놀이터 정산서 v36 (2026-12-26) — 🎨 2번 탭 개인정산서 AI대행발송 결과 표시(드림 정산 스타일 · 카톡 전용): 맨 위 빨간 발송 실패 카드(틱톡→카톡 같은 큰 굵은 제목 · 실패 사유 배지 · 🔄 다시 보내기 · 📋 카톡복사 · 항상 펼침) → 중간 ⏳ 대기 중 (N명) → 맨 아래 ✅ 발송 완료 (N명) 접힘 바(기본 접힘) + 한 줄 요약 · 🚫 취소됨(cancelled)은 대기와 섞지 않고 따로 · 필터 칩(성공/못함/대기) 누르면 그 상태 카드가 바로 펼쳐짐 · v35 이하 전부 그대로 -->
-<html lang="ko" data-wide data-ver="v36">
+<!-- 서리놀이터 정산서 v37 (2026-12-30) — 🔍 검색 카드 🧾 구매기록을 날짜별(MM월 DD일 · 최신순) 한 줄씩 묶음: 12월 29일 12번(20,000) 18번(20,000) 총 2개 40,000원 📷2 · 외 N건 잘림 없이 전체 날짜 · 날짜 줄을 누르면 그날 사진 썸네일이 펼쳐지고 사진을 누르면 크게 보기 · 택배비 무료/별도 문구 제거 · 하단 누적 합계 '총 N개 · XXX,XXX원' · 카드 머리(CS 배지 · 구매 N건 · 틱톡→카톡 같은 큰 제목 · 연락처)와 다른 탭·AI 로젠송장·셀러·CS 전부 그대로 · v36 이하 그대로 -->
+<html lang="ko" data-wide data-ver="v37">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="v36">
+<meta name="app-version" content="v37">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#1C6B4C">
@@ -3312,6 +3312,28 @@
   .v35r-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;}
   .v35r-chip{height:28px;padding:0 10px;border-radius:999px;background:var(--card);border:1.5px solid var(--line-2);color:var(--sub);font-size:12.5px;font-weight:900;display:inline-flex;align-items:center;white-space:nowrap;}
   .v35r-empty{padding:34px 12px;text-align:center;font-size:14px;font-weight:800;color:var(--sub);line-height:1.65;}
+
+  /* ── v37: 검색 카드 🧾 구매기록 날짜별 묶음 (한 줄씩 · 전체 날짜 · 그날 사진 갯수/펼침/크게 보기) ── */
+  .v37d-day{border-top:1.5px dashed var(--line-2);}
+  .v37d-btn{display:block;width:100%;min-height:44px;padding:5px 2px 6px;background:none;border:0;font-family:inherit;text-align:left;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .v37d-btn:active{background:#FFF6E0;}
+  .v37d-btn.off{cursor:default;}
+  .v37d-btn.off:active{background:none;}
+  .v37d-top{display:flex;align-items:center;gap:6px;min-width:0;}
+  .v37d-date{flex:0 0 auto;font-size:13.5px;font-weight:900;color:var(--green-d);white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
+  .v37d-sum{flex:0 0 auto;margin-left:auto;font-size:13px;font-weight:900;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .v37d-items{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:3px;font-size:12.5px;font-weight:800;color:var(--ink);line-height:1.4;}
+  .v37d-it{white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .v37d-it b{font-weight:900;color:var(--green-d);}
+  .v37d-more{flex:0 0 auto;margin-left:auto;display:inline-flex;align-items:center;gap:4px;}
+  .v37d-cnt{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:999px;background:var(--green-soft);color:var(--green-d);font-size:11px;font-weight:900;line-height:1;white-space:nowrap;}
+  .v37d-arrow{display:inline-block;font-size:11px;color:var(--sub);transition:transform .15s;}
+  .v37d-btn[aria-expanded="true"] .v37d-arrow{transform:rotate(180deg);}
+  .v37ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:1px 2px 8px;}
+  .v37ph[hidden]{display:none;}
+  .v37ph button{display:block;width:100%;padding:0;border:0;background:none;border-radius:10px;overflow:hidden;cursor:zoom-in;-webkit-tap-highlight-color:transparent;}
+  .v37ph button:active{transform:translateY(1px);}
+  .v37ph img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:9px;border:1.5px solid var(--line);background:#fff;}
 
   /* ── 📅 날짜 선택 시트 ── */
   .v35cal-sheet .v35cal-now{margin:0;font-size:13.5px;font-weight:900;color:var(--green-d);}
@@ -15324,6 +15346,89 @@
     uiSaveSoon();
   }
 
+  /* ── v37: 검색 카드 구매기록 날짜별 묶음 · 그날 사진 ───────────────────────── */
+  function v37DayKo(ds){
+    var p = String(ds || '').split('-');
+    return p.length === 3 ? (Number(p[1]) + '월 ' + Number(p[2]) + '일') : String(ds || '');
+  }
+  /* 판매 줄 id → 그 줄이 속한 사진 버킷 키(날짜|g:그룹키) — groupEntries·photoKeyOf 그대로 재사용 */
+  function v37PhotoMap(){
+    var out = {}, byDate = {};
+    (state.entries || []).forEach(function(e){
+      if (!e || !e.date) return;
+      (byDate[e.date] = byDate[e.date] || []).push(e);
+    });
+    Object.keys(byDate).forEach(function(d){
+      groupEntries(byDate[d]).forEach(function(g){
+        var pk = photoKeyOf(g, d);
+        g.entries.forEach(function(x){ out[x.id] = pk; });
+      });
+    });
+    return out;
+  }
+  /* 카드 구매목록 → 날짜별 묶음(최신순 · 번호 오름차순) + 그날 사진(PHOTOS 버킷 · id 중복 제거) */
+  function v37CardDays(c, pmap){
+    var by = {}, keys = [];
+    (c.purchases || []).forEach(function(p){
+      var d = p.date || '';
+      if (!by[d]){ by[d] = { date: d, items: [], total: 0, count: 0, pks: [], photos: [] }; keys.push(d); }
+      var day = by[d];
+      day.items.push(p);
+      day.total += p.price;
+      day.count++;
+      var pk = pmap && pmap[p.id];
+      if (pk && day.pks.indexOf(pk) === -1) day.pks.push(pk);
+    });
+    keys.sort(function(a, b){ return String(b).localeCompare(String(a)); });
+    return keys.map(function(d){
+      var day = by[d], seen = {};
+      day.items.sort(function(a, b){ return (a.no - b.no); });
+      day.pks.forEach(function(pk){
+        (PHOTOS[pk] || []).forEach(function(ph){
+          if (!ph || !ph.id || seen[ph.id]) return;
+          seen[ph.id] = true;
+          day.photos.push(ph);
+        });
+      });
+      try { phSort(day.photos); } catch (e) {}
+      return day;
+    });
+  }
+  /* 펼칠 때 지금 PHOTOS 기준으로 다시 모은다 (사진 동기화 뒤에도 맞는 장수) */
+  function v37DayPhotosLive(day){
+    var out = [], seen = {};
+    ((day && day.pks) || []).forEach(function(pk){
+      (PHOTOS[pk] || []).forEach(function(ph){
+        if (!ph || !ph.id || seen[ph.id]) return;
+        seen[ph.id] = true;
+        out.push(ph);
+      });
+    });
+    try { phSort(out); } catch (e) {}
+    return out;
+  }
+  function v37ZoomOpen(list, start, ds, c){
+    if (!list || !list.length){ toast('📷 이 날짜에는 사진이 없어요'); return; }
+    var z = document.getElementById('v35Zoom'); if (!z) return;
+    var t = document.getElementById('v35zTitle'), cnt = document.getElementById('v35zCnt'), body = document.getElementById('v35zBody');
+    var who = (c && (c.tiktok || c.kakao)) || '손님';
+    if (t) t.textContent = v37DayKo(ds) + ' · ' + who + ' 사진';
+    if (cnt) cnt.textContent = '전체 ' + list.length + '장';
+    if (body){
+      body.innerHTML = list.map(function(p, i){
+        var src = p.url || p.dataUrl || '';
+        return '<img src="' + esc(src) + '" alt="' + esc(v37DayKo(ds) + ' 사진 ' + (i + 1)) + '">';
+      }).join('');
+    }
+    z.hidden = false;
+    try {
+      if (body){
+        var im = body.children[Number(start) || 0];
+        if (im){ var br = body.getBoundingClientRect(), ir = im.getBoundingClientRect(); body.scrollTop += (ir.top - br.top); }
+      }
+    } catch (e) {}
+  }
+
   /* ── 🔍 전 날짜 통합 검색 ───────────────────────────────────────────────── */
   function v35ExtractPhone(text){
     var m = String(text || '').match(/(01[016789])[^0-9]{0,3}(\d{3,4})[^0-9]{0,3}(\d{4})/);
@@ -15435,6 +15540,9 @@
       });
       if (c.phone) c.phone = v35FmtPhone(c.phone);
     });
+    /* v37: 날짜별 구매 묶음 + 그날 사진(photo_items 버킷) — 검색 1번에 한 번만 계산 */
+    var v37pmap = v37PhotoMap();
+    cards.forEach(function(c){ c.days = v37CardDays(c, v37pmap); });
     cards.sort(function(a, b){
       var ap = a.purchases.length ? 1 : 0, bp = b.purchases.length ? 1 : 0;
       if (ap !== bp) return bp - ap;
@@ -15468,20 +15576,27 @@
       body += '<div class="v35rrow"><span class="v35rlbl">📞 🏠 연락처</span><span class="v35rval mute">주소·전화번호가 아직 없어요 · CS 기록에 있으면 여기에 표시돼요</span></div>';
     }
     if (c.count){
-      var MAXR = 12;
-      var rows = c.purchases.slice(0, MAXR).map(function(p){
-        return '<div class="v35rh-row"><span class="v35rh-d">' + esc(v35Mmdd(p.date)) + '</span><b class="v35rh-no">#' + esc(p.no) + '</b><span class="v35rh-p">' + esc(won(p.price)) + '</span></div>';
+      /* v37: 날짜별(MM월 DD일 · 최신순) 한 줄씩 · 외 N건 잘림 없이 전체 날짜 · 그날 사진 갯수 📷N · 누르면 썸네일 펼침 · 택배비 문구 없음 */
+      var days = c.days || [];
+      var dayRows = days.map(function(day, di){
+        var itemsH = day.items.map(function(p){
+          return '<span class="v37d-it"><b>' + esc(num(p.no)) + '번</b>(' + esc(num(p.price)) + ')</span>';
+        }).join('');
+        var nph = (day.photos || []).length;
+        var inner = '<span class="v37d-top"><span class="v37d-date">' + esc(v37DayKo(day.date)) + '</span>'
+          + '<span class="v37d-sum">총 ' + day.count + '개 ' + esc(won(day.total)) + '</span></span>'
+          + '<span class="v37d-items">' + itemsH
+          + (nph ? ('<span class="v37d-more"><span class="v37d-cnt">📷' + nph + '</span><span class="v37d-arrow" aria-hidden="true">▾</span></span>') : '')
+          + '</span>';
+        var headH = nph
+          ? ('<button type="button" class="v37d-btn" data-r="v37d" data-idx="' + idx + '" data-d="' + esc(day.date) + '" aria-expanded="false" aria-controls="v37ph-' + idx + '-' + di + '">' + inner + '</button>')
+          : ('<div class="v37d-btn off">' + inner + '</div>');
+        return '<div class="v37d-day" data-d="' + esc(day.date) + '">' + headH
+          + '<div class="v37ph" id="v37ph-' + idx + '-' + di + '" hidden></div></div>';
       }).join('');
-      if (c.count > MAXR){
-        var rest = c.purchases.slice(MAXR).reduce(function(a, p){ return a + p.price; }, 0);
-        rows += '<div class="v35rh-row"><span class="v35rh-d">…</span><span class="v35rh-kk">외 ' + (c.count - MAXR) + '건</span><span class="v35rh-p">' + esc(won(rest)) + '</span></div>';
-      }
-      var fee = shipFeeOf(c.total);
       body += '<div class="v35rhist"><div class="v35rh-h"><span>🧾 구매기록</span><b>총 ' + c.count + '건 · ' + won(c.total) + '</b></div>'
-        + rows
-        + '<div class="v35rh-total"><span>상품 합계</span>'
-        + (fee ? '<span class="fee">택배비 +' + num(fee) + '원 별도</span>' : '<span class="free">택배비 무료</span>')
-        + '<b>' + won(c.total) + '</b></div></div>';
+        + dayRows
+        + '<div class="v35rh-total v37tot"><b>총 ' + c.count + '개 · ' + won(c.total) + '</b></div></div>';
     }
     var MAXCS = 2;
     c.cs.slice(0, MAXCS).forEach(function(it, ci){
@@ -15784,6 +15899,41 @@
         var q = b.textContent;
         var in2 = document.getElementById('v35Search'); if (in2) in2.value = q;
         v35SearchRun(q);
+        return;
+      }
+      if (r === 'v37d'){                       /* v37: 날짜 줄 누르면 그날 사진 썸네일 펼침/접힘 */
+        var c3 = V35.shown && V35.shown[Number(b.getAttribute('data-idx'))];
+        var dk = b.getAttribute('data-d');
+        var day = null;
+        if (c3 && c3.days) for (var di = 0; di < c3.days.length; di++){ if (c3.days[di].date === dk){ day = c3.days[di]; break; } }
+        var panel = b.parentNode ? b.parentNode.querySelector('.v37ph') : null;
+        if (!day || !panel) return;
+        if (b.getAttribute('aria-expanded') === 'true'){
+          b.setAttribute('aria-expanded', 'false');
+          panel.hidden = true;
+          return;
+        }
+        var ph = v37DayPhotosLive(day);
+        if (!ph.length){ toast('📷 이 날짜에는 사진이 없어요'); return; }
+        var idxS = b.getAttribute('data-idx');
+        panel.innerHTML = ph.map(function(p, pi){
+          var src = p.url || p.dataUrl || '';
+          var alt = v37DayKo(dk) + ' 사진 ' + (pi + 1);
+          return '<button type="button" data-r="v37p" data-idx="' + esc(idxS) + '" data-d="' + esc(dk) + '" data-pi="' + pi + '" aria-label="' + esc(alt + ' 크게 보기') + '">'
+            + '<img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="lazy"></button>';
+        }).join('');
+        var cntEl = b.querySelector('.v37d-cnt');
+        if (cntEl) cntEl.textContent = '📷' + ph.length;
+        panel.hidden = false;
+        b.setAttribute('aria-expanded', 'true');
+        return;
+      }
+      if (r === 'v37p'){                       /* v37: 사진 누르면 크게 보기(CS 캡처 크게 보기 뷰 재사용) */
+        var c4 = V35.shown && V35.shown[Number(b.getAttribute('data-idx'))];
+        var dk2 = b.getAttribute('data-d');
+        var day2 = null;
+        if (c4 && c4.days) for (var dj = 0; dj < c4.days.length; dj++){ if (c4.days[dj].date === dk2){ day2 = c4.days[dj]; break; } }
+        if (day2) v37ZoomOpen(v37DayPhotosLive(day2), Number(b.getAttribute('data-pi')) || 0, dk2, c4);
         return;
       }
     });
