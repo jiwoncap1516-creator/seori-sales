@@ -271,6 +271,25 @@ def ko_date(ds):
     return "%d월 %d일" % (int(p[1]), int(p[2]))
 
 
+IDB_COUNT_JS = r"""() => new Promise(res => {
+  try {
+    const rq = indexedDB.open('seori_photos_v1', 1);
+    rq.onupgradeneeded = () => { try { rq.result.createObjectStore('buckets', {keyPath: 'pk'}); } catch (e) {} };
+    rq.onsuccess = () => {
+      const db = rq.result;
+      try {
+        if (!db.objectStoreNames.contains('buckets')) { db.close(); res(0); return; }
+        const tx = db.transaction('buckets', 'readonly');
+        const r = tx.objectStore('buckets').count();
+        r.onsuccess = () => { db.close(); res(r.result); };
+        r.onerror = () => { db.close(); res(-1); };
+      } catch (e) { db.close(); res(-2); }
+    };
+    rq.onerror = () => res(-3);
+  } catch (e) { res(-4); }
+})"""
+
+
 def pick_day_photo(page, d):
     page.locator('#v35rBody .v37d-day[data-d="%s"] .v37d-btn' % d).click()
     page.wait_for_timeout(450)
@@ -335,28 +354,39 @@ def main():
            ]))
         # 검색 카드 함수 안에 옛 '외 N건' · 택배비 문구가 없는지 (다른 탭/함수는 그대로)
         card_fn = src[src.find("function v35SearchCardHtml("):src.find("function v35SearchClear(")]
-        ok("검색 카드 함수 — '외 N건' · '택배비' · '배송비' 없음 · v37d-day 있음 · 옛 v35rh-row 없음",
-           card_fn and "v37d-day" in card_fn and ("택배비" not in card_fn) and ("배송비" not in card_fn)
+        ok("검색 카드 함수 — '외 N건' · '택배비 무료/별도' 없음 · v37d-day 있음 · 옛 v35rh-row 없음",
+           card_fn and "v37d-day" in card_fn and ("택배비 무료" not in card_fn) and ("원 별도" not in card_fn)
+           and ('class="fee"' not in card_fn) and ('class="free"' not in card_fn)
            and ("외 '" not in card_fn) and ("v35rh-row" not in card_fn), card_fn[:200])
         # 다른 탭 UI 는 그대로
         ok("다른 탭 · AI 로젠송장 · 셀러 · CS · A4 코드 그대로",
-           all(s in src for s in ["function v36FailCardHtml(", "function v35RosenSheet", "function v35RosSend(",
-                                  "function v34PaintSellerUI(", "function v35A4Build(", "🏷️ v32", "id=\"stmtAll\""]))
+           all(s in src for s in ["function v36FailCardHtml(", 'id="v35RosenSheet"', "function v35RosSend(",
+                                  "function v34PaintSellerUI(", "function v35A4Build(", "🏷️ v32", 'id="stmtAll"']))
 
         opened = unlock(page)
         ok("운영 비밀번호 1515 로 열린다 (읽기만 — 데이터를 바꾸는 버튼은 누르지 않음)", opened,
            page.text_content("#pinMsg") if not opened else "")
         if opened:
             live = wait_until(lambda: page.evaluate(MEASURE_JS)["pill"] == "실시간", 30000, 300)
-            page.wait_for_timeout(800)
+            # entries · photo_items(IndexedDB 버킷에 저장됨) · cs_items 실시간 스냅샷이 도착할 때까지 기다린다
+            loaded = wait_until(lambda: page.evaluate("() => Object.keys(localStorage).some(k => k.indexOf('seori.entry.v1.') === 0)"), 30000, 300)
+            photos_ok = wait_until(lambda: page.evaluate(IDB_COUNT_JS) > 0, 30000, 300)
+            page.wait_for_timeout(1200)
             m0 = page.evaluate(MEASURE_JS)
-            ok("★ 390 라이브 로드 — [🔄 ● 실시간] · data-ver=v37 · 넘침 0 · scrollW %d" % m0["scrollW"],
-               live and m0["pill"] == "실시간" and m0["ver"] == "v37" and m0["scrollW"] <= 390 and m0["overflowN"] == 0, m0["overflow"])
+            ok("★ 390 라이브 로드 — [🔄 ● 실시간] · entries/사진 로드 · data-ver=v37 · 넘침 0 · scrollW %d" % m0["scrollW"],
+               live and loaded and photos_ok and m0["pill"] == "실시간" and m0["ver"] == "v37" and m0["scrollW"] <= 390 and m0["overflowN"] == 0, m0["overflow"])
 
             # ── 🔍 검색 '라미' ──
             page.fill("#v35Search", "라미")
             page.wait_for_timeout(1100)
             m = page.evaluate(MEASURE_JS)
+            for _ in range(6):
+                if any("CS" in x for x in m["pills"]): break
+                page.wait_for_timeout(900)
+                page.fill("#v35Search", "")
+                page.fill("#v35Search", "라미")
+                page.wait_for_timeout(900)
+                m = page.evaluate(MEASURE_JS)
             ok("★ 검색 '라미' — 결과 카드 있음 · '%s' · 카드 %d" % (m["title"], m["cards"]),
                m["resShown"] and m["cards"] >= 1 and "검색 결과" in m["title"], (m["title"], m["cards"]))
             want_pill = "구매 %d건 · %s원" % (exp["count"], format(exp["total"], ","))
@@ -384,7 +414,7 @@ def main():
                 if got["cnt"] != want_cnt: bad.append(("cnt", got["d"], got["cnt"], want_cnt))
                 if bool(want["photos"]) != bool(got["isBtn"]): bad.append(("btn", got["d"], got["isBtn"], want["photos"]))
             ok("★ 모든 날짜 줄 — 날짜 · 번호(가격) · 총 N개 X원 · 📷사진갯수(운영 photo_items) 일치",
-               not bad, bad[:6])
+               len(days) == len(exp["days"]) and len(days) > 0 and not bad, (len(days), len(exp["days"]), bad[:6]))
 
             tot_txt = "총 %d개 · %s원" % (exp["count"], format(exp["total"], ","))
             ok("★ 하단 누적 합계 '%s' · 헤더 '%s'" % (m["histTotal"], m["histHead"]),
